@@ -1,0 +1,114 @@
+// QuickTime Animation (RLE 32 bits, ARGB con alfa)
+function rleFrame(px,W,H,out){
+  for(let k=0;k<px.length;k++) if(px[k]<0x01000000) px[k]=0;
+  let o=6; out[4]=0; out[5]=0;
+  const put=p=>{ out[o]=p>>>24; out[o+1]=p&255; out[o+2]=(p>>>8)&255; out[o+3]=(p>>>16)&255; o+=4; };
+  for(let y=0;y<H;y++){ out[o++]=1; let i=y*W; const end=i+W;
+    while(i<end){ const p=px[i]; let r=1; while(i+r<end && r<128 && px[i+r]===p) r++;
+      if(r>=2){ out[o++]=256-r; put(p); i+=r; }
+      else { const st=i; let n=0; while(i<end && n<127 && !(i+1<end && px[i]===px[i+1])){ i++; n++; } out[o++]=n; for(let k=st;k<st+n;k++) put(px[k]); } }
+    out[o++]=0xFF; }
+  out[0]=o>>>24; out[1]=(o>>>16)&255; out[2]=(o>>>8)&255; out[3]=o&255;
+  return out.slice(0,o);
+}
+// sizes = tamaño de cada fotograma; parts = Blobs con los fotogramas seguidos (no hace falta tenerlos todos en memoria)
+function movMux(W,H,fps,sizes,parts,pcm){
+  const u8=v=>[v&255], u16=v=>[(v>>>8)&255,v&255], u32=v=>[(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255], u64=v=>[...u32(Math.floor(v/4294967296)),...u32(v>>>0)];
+  const str=t=>[...t].map(ch=>ch.charCodeAt(0)), z=n=>new Array(n).fill(0);
+  const box=(t,...p)=>{ const b=p.flat(Infinity); return [...u32(b.length+8),...str(t),...b]; };
+  const M=[0x10000,0,0,0,0x10000,0,0,0,0x40000000].map(u32);
+  const N=sizes.length, durMs=Math.round(N/fps*1000), nA=pcm?pcm.length/4:0;
+  const vBytes=sizes.reduce((a,f)=>a+f,0), head=20+16;
+  let off=head; const offs=sizes.map(f=>{ const v=off; off+=f; return v; }), aOff=off;
+  const hdlr=(ct,st,nm)=>box('hdlr',u32(0),str(ct),str(st),u32(0),u32(0),u32(0),u8(nm.length),str(nm));
+  const dinf=box('dinf',box('dref',u32(0),u32(1),box('alis',u32(1))));
+  const tkhd=(id,audio)=>box('tkhd',u32(15),u32(0),u32(0),u32(id),u32(0),u32(durMs),z(8),u16(0),u16(0),u16(audio?0x100:0),u16(0),M,u32(audio?0:W*65536),u32(audio?0:H*65536));
+  const mdhd=(ts,d)=>box('mdhd',u32(0),u32(0),u32(0),u32(ts),u32(d),u16(0),u16(0));
+  const vEntry=box('rle ',z(6),u16(1),u16(0),u16(0),str('appl'),u32(0),u32(512),u16(W),u16(H),u32(0x480000),u32(0x480000),u32(0),u16(1),[9,...str('Animation'),...z(22)],u16(32),u16(0xFFFF));
+  const vTrak=box('trak',tkhd(1,false),box('mdia',mdhd(fps,N),hdlr('mhlr','vide','VideoHandler'),
+    box('minf',box('vmhd',u32(1),u16(0x40),u16(0x8000),u16(0x8000),u16(0x8000)),hdlr('dhlr','alis','DataHandler'),dinf,
+      box('stbl',box('stsd',u32(0),u32(1),vEntry),box('stts',u32(0),u32(1),u32(N),u32(1)),box('stsc',u32(0),u32(1),u32(1),u32(1),u32(1)),
+        box('stsz',u32(0),u32(0),u32(N),sizes.map(u32)),box('co64',u32(0),u32(N),offs.map(u64))))));
+  const tracks=[vTrak];
+  if(pcm){ const aEntry=box('sowt',z(6),u16(1),u16(0),u16(0),u32(0),u16(2),u16(16),u16(0),u16(0),u32(SR*65536));
+    tracks.push(box('trak',tkhd(2,true),box('mdia',mdhd(SR,nA),hdlr('mhlr','soun','SoundHandler'),
+      box('minf',box('smhd',u32(0),u16(0),u16(0)),hdlr('dhlr','alis','DataHandler'),dinf,
+        box('stbl',box('stsd',u32(0),u32(1),aEntry),box('stts',u32(0),u32(1),u32(nA),u32(1)),box('stsc',u32(0),u32(1),u32(1),u32(nA),u32(1)),
+          box('stsz',u32(0),u32(1),u32(nA)),box('co64',u32(0),u32(1),u64(aOff))))))); }
+  const moov=box('moov',box('mvhd',u32(0),u32(0),u32(0),u32(1000),u32(durMs),u32(0x10000),u16(0x100),z(10),M,z(24),u32(tracks.length+1)),tracks);
+  const ftyp=box('ftyp',str('qt  '),u32(0x20050300),str('qt  '));
+  const mdat=[...u32(1),...str('mdat'),...u64(16+vBytes+(pcm?pcm.length:0))];
+  return new Blob([new Uint8Array(ftyp),new Uint8Array(mdat),...parts,...(pcm?[pcm]:[]),new Uint8Array(moov)],{type:'video/quicktime'});
+}
+function dims(){ const W=+cfg.res; return [W, W*9/16]; }
+const slug=()=>(cfg.name||'boton').replace(/[^a-z0-9]+/gi,'_')+'_'+cfg.plat;
+let cancel=false;
+async function run(name,job,opt={}){ if(busy) return; saved=null; saveTo=null; batchDir=null;
+  modal('work',''); status('Preparando…');
+  try{ const ok=await Promise.race([opt.folder?pickFolder(name):pick(name), new Promise((_,rej)=>setTimeout(()=>rej(new Error('el programa no respondió al preparar la carpeta')),10000))]); if(!ok){ modal('off'); return; } }catch(e){ modal('err','No se pudo preparar la carpeta de guardado. '+errTxt(e)); return; }
+  busy=true; cancel=false; $('export').disabled=$('still').disabled=$('lExport').disabled=true; prog(0); modal('work',''); status('Preparando…');
+  try{ await ensureFont(); await job(name);
+    if(cancel){ modal('cancel', saved&&saved.count?`Se paró. Ya se habían guardado ${saved.count} archivos.`:'No se guardó nada.'); }
+    else if(saved){ modal('done', saved.dir ? `${saved.count} archivos (${mb(saved.size)} en total)`+(saved.path?' guardados en la carpeta:':'') : (KIND[extOf(name)]||'Archivo')+' de '+mb(saved.size)+(saved.path?' guardado en:':'')); }
+    else modal('off');
+  } catch(e){ modal('err', errTxt(e)); }
+  busy=false; $('export').disabled=$('still').disabled=$('lExport').disabled=false; prog(null); }
+
+// Renderiza uno o varios botones seguidos (segs) en MOV / ZIP / MP4.
+// segs = [{job:{cfg,ub}, t0, D}]; los huecos entre botones quedan transparentes (o del color de croma en MP4).
+async function renderVideo(name, segs, total, fmt, onProg){
+  const [W,H]=dims(), fps=+cfg.fps, N=Math.max(1,Math.round(total*fps));
+  const oc=new OffscreenCanvas(W,H);
+  const segAt=t=>segs.find(s=>t>=s.t0-1e-9 && t<s.t0+s.D+1e-9);
+  const frame=(c2,i,alpha)=>{ const t=i/fps, s=segAt(t), c=s?s.job.cfg:null;
+    if(!s){ c2.setTransform(1,0,0,1,0,0); c2.clearRect(0,0,W,H); if(!alpha){ const b=segs[0].job.cfg; c2.fillStyle=b.bg==='custom'?b.bgc:b.bg; c2.fillRect(0,0,W,H); } return; }
+    draw(c2,W,H,t-s.t0,c,alpha); };
+  const tick=()=>new Promise(r=>setTimeout(r,0));
+  if (fmt==='mov'){
+    const c2=oc.getContext('2d',{willReadFrequently:true}), work=new Uint8Array(W*H*4+H*(Math.ceil(W/64)+4)+16), sizes=[], parts=[]; let pend=[], pendB=0;
+    for(let i=0;i<N;i++){ if(cancel) return null; frame(c2,i,true);
+      const f=rleFrame(new Uint32Array(c2.getImageData(0,0,W,H).data.buffer),W,H,work); sizes.push(f.length); pend.push(f); pendB+=f.length;
+      if(pendB>48e6){ parts.push(new Blob(pend)); pend=[]; pendB=0; }   // pasa los fotogramas a un Blob para liberar memoria (4K)
+      if(i%3===0){ onProg(i,N); await tick(); } }
+    if(pend.length) parts.push(new Blob(pend)); pend=null;
+    status('Armando el MOV…'); const mixed=await mixAudio(segs,total);
+    const pcm = mixed ? new Uint8Array(await toWav(mixed).arrayBuffer(),44) : null;
+    return movMux(W,H,fps,sizes,parts,pcm);
+  }
+  if (fmt==='zip'){
+    const c2=oc.getContext('2d'), files=[], base=name.replace(/\.zip$/i,'');
+    for(let i=0;i<N;i++){ if(cancel) return null; frame(c2,i,true); const b=await oc.convertToBlob({type:'image/png'});
+      files.push({name:`${base}_${String(i).padStart(4,'0')}.png`, blob:b, size:b.size, crc:crc32(new Uint8Array(await b.arrayBuffer()))});
+      onProg(i,N); }
+    const mixed=await mixAudio(segs,total); if(mixed) files.push({name:`${base}_audio.wav`,data:new Uint8Array(await toWav(mixed).arrayBuffer())});
+    status('Empaquetando .zip…'); return makeZip(files);
+  }
+  if (!('VideoEncoder' in window)) throw new Error('este navegador no puede crear MP4. Usa Chrome o Edge.');
+  const c2=oc.getContext('2d'), br = W>=3840?50e6:W>=2560?30e6:16e6; let conf=null;
+  for (const codec of ['avc1.640033','avc1.640034','avc1.4d0033','avc1.42003e']){
+    const c={codec,width:W,height:H,bitrate:br,framerate:fps,avc:{format:'avc'}};
+    try{ if((await VideoEncoder.isConfigSupported(c)).supported){ conf=c; break; } }catch(e){} }
+  if (!conf) throw new Error('tu equipo no soporta H.264 a esta resolución; prueba 1080p.');
+  const mixed=await mixAudio(segs,total), aConf={codec:'mp4a.40.2',sampleRate:SR,numberOfChannels:2,bitrate:192000}; let aOK=false;
+  if (mixed && 'AudioEncoder' in window){ try{ aOK=(await AudioEncoder.isConfigSupported(aConf)).supported; }catch(e){} }
+  const mo={target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:fps},fastStart:'in-memory'};
+  if (aOK) mo.audio={codec:'aac',numberOfChannels:2,sampleRate:SR};
+  const muxer=new Mp4Muxer.Muxer(mo);
+  let err=null; const enc=new VideoEncoder({output:(ch,meta)=>muxer.addVideoChunk(ch,meta),error:e=>{err=e;}});
+  enc.configure(conf);
+  for(let i=0;i<N;i++){ if(cancel){ try{enc.close();}catch(e){} return null; } if(err) throw err; frame(c2,i,false);
+    const fr=new VideoFrame(oc,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
+    enc.encode(fr,{keyFrame:i%(fps*2)===0}); fr.close();
+    while(enc.encodeQueueSize>8) await new Promise(r=>setTimeout(r,4));
+    if(i%5===0){ onProg(i,N); await tick(); } }
+  await enc.flush();
+  if (aOK){ const ae=new AudioEncoder({output:(ch,meta)=>muxer.addAudioChunk(ch,meta),error:e=>{err=e;}}); ae.configure(aConf);
+    const L=mixed.getChannelData(0), R=mixed.getChannelData(1);
+    for(let i=0;i<L.length;i+=1024){ const n=Math.min(1024,L.length-i), d=new Float32Array(n*2); d.set(L.subarray(i,i+n),0); d.set(R.subarray(i,i+n),n);
+      const ad=new AudioData({format:'f32-planar',sampleRate:SR,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/SR*1e6),data:d}); ae.encode(ad); ad.close(); }
+    await ae.flush(); ae.close(); if(err) throw err; }
+  muxer.finalize(); enc.close();
+  return new Blob([muxer.target.buffer],{type:'video/mp4'});
+}
+const frameProg=(pre)=>(i,N)=>{ prog(i/N); status(`${pre}fotograma ${i+1} de ${N}…`); };
+

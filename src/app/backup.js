@@ -1,0 +1,19 @@
+// ---------- copia de seguridad (.json) ----------
+$('bkExport').addEventListener('click',()=>{ const used=new Set(), ps=presets(), ls=lists();
+  Object.values(ps).forEach(p=>snapRefs(asSnap(p),used)); [...Object.values(ls),list].forEach(l=>(l.rows||[]).forEach(r=>snapRefs(r.snap,used)));
+  const assets={}; used.forEach(k2=>{ const u=assetGet(k2); if(u) assets[k2]=u; });
+  const d=new Date(), stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const data={app:'BotonesSuscripcion',version:VERSION,date:d.toISOString(),presets:ps,lists:ls,listCur:list,cal,assets};
+  run(`botones_respaldo_${stamp}.json`, async n=>{ await deliver(n, new Blob([JSON.stringify(data)],{type:'application/json'})); }); });
+$('bkImport').addEventListener('click',()=>$('bkFile').click());
+$('bkFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d||d.app!=='BotonesSuscripcion') throw new Error('este archivo no es una copia de Botones de suscripción');
+      Object.entries(d.assets||{}).forEach(([k2,u])=>{ try{ if(localStorage.getItem(AKEY+k2)===null) localStorage.setItem(AKEY+k2,u); }catch(err){ throw new Error('no queda espacio para las fotos y sonidos'); } });
+      const ps=Object.assign(presets(),d.presets||{}), ls=Object.assign(lists(),d.lists||{});
+      localStorage.setItem(PKEY,JSON.stringify(ps)); localStorage.setItem(LKEY,JSON.stringify(ls));
+      if(Array.isArray(d.cal)){ cal=d.cal; saveCal(); renderCal(); }
+      listPresets(); renderList();
+      say('pStatus',`Importado: ${Object.keys(d.presets||{}).length} presets, ${Object.keys(d.lists||{}).length} listas${Array.isArray(d.cal)?' y el calendario':''}.`); }
+    catch(err){ say('pStatus','No se pudo importar: '+err.message); } e.target.value=''; };
+  r.readAsText(f); });
+

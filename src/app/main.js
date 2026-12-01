@@ -1,0 +1,6 @@
+fill(); listPresets(); renderList(); renderCal(); setPhoto(photoURL); ensureFont(); requestAnimationFrame(loop);
+
+(async()=>{ if(!window.claude||!claude.use) return;
+  try{ dl=await claude.use('downloads'); }catch(e){}
+  try{ const d=await claude.use('desktop'); if(d&&d.install&&await d.install.state()==='available'){ const b=$('install'); b.style.display='inline-block'; b.onclick=()=>d.install.request().catch(()=>{}); } }catch(e){}
+})();

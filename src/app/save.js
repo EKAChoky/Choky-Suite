@@ -1,0 +1,92 @@
+// ---------- exportación ----------
+let dl=null;
+const status=(m)=>{ $('status').textContent=m; $('mMsg').textContent=m; };
+const prog=(p)=>{ $('bar').style.display=p===null?'none':'block'; $('barI').style.width=(p||0)*100+'%'; $('mbarI').style.width=(p||0)*100+'%'; };
+const NEU = !!(window.Neutralino && window.NL_PORT);
+let saveTo=null, saved=null, batchDir=null;
+if (NEU){ try{ Neutralino.init(); Neutralino.events.on('windowClose',()=>Neutralino.app.exit()); }catch(e){} }
+const extOf=n=>n.split('.').pop().toLowerCase();
+const KIND={mov:'Video MOV',mp4:'Video MP4',zip:'Archivo ZIP',png:'Imagen PNG',wav:'Audio WAV',html:'Página para OBS',json:'Copia de seguridad'};
+const WIN = (window.NL_OS||'')==='Windows';
+const fix = p => WIN ? String(p).replace(/\//g,'\\') : String(p);
+const join = (d,f) => fix(String(d).replace(/[\\/]+$/,'') + '/' + f);
+let saveDir = '';
+async function getDir(){
+  if (saveDir) return saveDir;
+  try{ saveDir = localStorage.getItem('subBtnDir2')||''; }catch(e){}
+  if (!saveDir){ let base=''; try{ base = await Neutralino.os.getPath('video'); }catch(e){}
+    if(!base){ try{ base = await Neutralino.os.getPath('documents'); }catch(e){} }
+    saveDir = join(base||'.', 'Botones de suscripcion'); }
+  saveDir = fix(saveDir); $('dirShow').textContent = saveDir; return saveDir;
+}
+async function exists(p){ try{ await Neutralino.filesystem.getStats(p); return true; }catch(e){ return false; } }
+async function pick(name){
+  if (!NEU) return true;
+  const dir = await getDir();
+  if (!(await exists(dir))){ try{ await Neutralino.filesystem.createDirectory(dir); }catch(e){} }
+  const dot = name.lastIndexOf('.'), base = name.slice(0,dot), ext = name.slice(dot);
+  let p = join(dir,name), k = 2;
+  while (await exists(p)) p = join(dir, `${base} (${k++})${ext}`);
+  saveTo = p; return true;
+}
+async function pickFolder(base){ // carpeta nueva para una exportación por lotes (nunca sobrescribe)
+  if (!NEU) return true;
+  const dir = await getDir(); if (!(await exists(dir))){ try{ await Neutralino.filesystem.createDirectory(dir); }catch(e){} }
+  let p = join(dir,base), k = 2; while (await exists(p)) p = join(dir, `${base} (${k++})`);
+  await Neutralino.filesystem.createDirectory(p); batchDir = p; return true;
+}
+const errTxt = e => (e && (e.message || e.code)) ? [e.code,e.message].filter(Boolean).join(': ') : String(e);
+async function writeTo(path, blob, showProg){ const CH=8*1024*1024;
+  for(let o=0;o<Math.max(blob.size,1);o+=CH){ const buf=await blob.slice(o,o+CH).arrayBuffer();
+    if(o===0) await Neutralino.filesystem.writeBinaryFile(path,buf); else await Neutralino.filesystem.appendBinaryFile(path,buf);
+    if(showProg){ prog(Math.min(1,(o+CH)/blob.size)); status('Guardando en el disco…'); } } }
+async function download(name, blob){
+  if (dl){ try{ await dl.save({filename:name,data:blob}); return {name,size:blob.size}; }
+    catch(e){ if(e&&e.code==='declined'){ throw new Error('descarga cancelada'); } if(e&&e.code==='not_signed'){ throw new Error('Claude no deja guardar MOV desde aquí. Usa el programa de PC o la secuencia PNG.'); } } }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  return {name,size:blob.size,browser:true}; }
+async function deliver(name, data){
+  const blob = data instanceof Blob ? data : new Blob([data]);
+  if (NEU && saveTo){ await writeTo(saveTo, blob, true); saved={path:saveTo,size:blob.size}; return; }
+  saved = await download(name, blob);
+}
+async function deliverInto(fname, blob){ // un archivo de un lote
+  if (NEU && batchDir){ await writeTo(join(batchDir,fname), blob, false); }
+  else await download(fname, blob);
+  saved = saved || {dir:true, path:batchDir, size:0, count:0, browser:!NEU}; saved.size+=blob.size; saved.count++; }
+const mb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function modal(state,msg){
+  $('modal').hidden = state==='off';
+  $('mTitle').textContent = state==='work'?'Exportando…':state==='done'?'Guardado ✓':state==='err'?'No se pudo exportar':'Cancelado';
+  $('mbar').style.display = state==='work'?'block':'none';
+  $('mCancel').hidden = state!=='work'; $('mClose').hidden = state==='work';
+  const p = state==='done' && saved && saved.path;
+  $('mPath').hidden = state!=='done'; $('mOpenDir').hidden = !p; $('mOpen').hidden = !p || !!saved.dir;
+  if(state==='done') $('mPath').textContent = p ? fix(saved.path) : (saved.browser? (saved.count?`Se descargaron ${saved.count} archivos`:'Se descargó como "'+saved.name+'"')+' en la carpeta Descargas del navegador.' : saved.name);
+  if(msg!==undefined) $('mMsg').textContent=msg;
+  if(state!=='work') $('mClose').focus();
+}
+$('mCancel').addEventListener('click',()=>{ cancel=true; status('Cancelando…'); });
+$('mClose').addEventListener('click',()=>modal('off'));
+$('mOpenDir').addEventListener('click',()=>{ if(!NEU||!saved) return; if(saved.dir) Neutralino.os.open(fix(saved.path)).catch(()=>Neutralino.os.execCommand('explorer "'+fix(saved.path)+'"',{background:true}).catch(()=>{}));
+  else Neutralino.os.execCommand('explorer /select,"'+fix(saved.path)+'"',{background:true}).catch(()=>{}); });
+$('dirOpen').addEventListener('click',async()=>{ const d=await getDir(); if(!(await exists(d))){ try{ await Neutralino.filesystem.createDirectory(d); }catch(e){} } Neutralino.os.open(d).catch(()=>Neutralino.os.execCommand('explorer "'+d+'"',{background:true})); });
+$('dirChange').addEventListener('click',async()=>{ try{ const d=await Neutralino.os.showFolderDialog('Elige dónde guardar las exportaciones',{defaultPath:await getDir()});
+  if(d){ saveDir=fix(d); try{ localStorage.setItem('subBtnDir2',saveDir); }catch(e){} $('dirShow').textContent=saveDir; } }
+  catch(e){ status('No se pudo abrir el selector de carpetas: '+errTxt(e)); } });
+if (NEU){ $('dirWrap').hidden=false; getDir(); }
+$('mOpen').addEventListener('click',()=>{ if(NEU&&saved) Neutralino.os.open(fix(saved.path)).catch(()=>Neutralino.os.execCommand('"'+fix(saved.path)+'"',{background:true})); });
+addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('modal').hidden && $('mCancel').hidden) modal('off'); });
+const CRC=(()=>{const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0;}return T;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function makeZip(files){ // files: {name, data:Uint8Array} o {name, blob, crc, size}
+  const parts=[], cen=[]; let off=0; const enc=new TextEncoder();
+  for(const f of files){ const n=enc.encode(f.name), crc=f.crc??crc32(f.data), sz=f.size??f.data.length;
+    const h=new DataView(new ArrayBuffer(30)); h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint32(14,crc,true); h.setUint32(18,sz,true); h.setUint32(22,sz,true); h.setUint16(26,n.length,true);
+    parts.push(h.buffer,n,f.blob||f.data);
+    const c=new DataView(new ArrayBuffer(46)); c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint32(16,crc,true); c.setUint32(20,sz,true); c.setUint32(24,sz,true); c.setUint16(28,n.length,true); c.setUint32(42,off,true);
+    cen.push(c.buffer,n); off+=30+n.length+sz; }
+  const cs=cen.reduce((a,b)=>a+b.byteLength,0), e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,cs,true); e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e.buffer],{type:'application/zip'}); }
+

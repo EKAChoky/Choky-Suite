@@ -1,10 +1,11 @@
 // Builds the single-file app (fonts + mp4-muxer inlined, works offline),
 // copies it into the Neutralino app for the .exe and into releases/v<version>/.
 import fs from 'fs';
+import { assemble } from './tools/assemble.mjs';
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const VER = pkg.appVersion; // e.g. "3.0"
 if (!/^\d+\.\d+$/.test(VER || '')) throw new Error('build: package.json needs "appVersion": "X.Y"');
-const src = fs.readFileSync('src/index.html', 'utf8').replaceAll('__VERSION__', VER);
+const src = assemble().replaceAll('__VERSION__', VER);
 const fonts = fs.readFileSync('vendor/fonts.css', 'utf8');
 const muxer = fs.readFileSync('vendor/mp4-muxer.js', 'utf8').replace(/<\/script/g, '<\\/script');
 let out = src.replace(/<link rel="preconnect"[^>]*>\n<link href="https:\/\/fonts\.googleapis\.com[^>]*>/, () => '<style id="fonts">\n' + fonts + '</style>');
@@ -16,7 +17,7 @@ const exeHtml = out.replace('<script id="core">', () => '<script src="/js/neutra
 fs.writeFileSync('app/resources/index.html', exeHtml);
 // window title + version of the .exe
 const confPath = 'app/neutralino.config.json', conf = JSON.parse(fs.readFileSync(confPath, 'utf8'));
-conf.version = VER + '.0'; conf.modes.window.title = 'Botones de suscripción v' + VER;
+conf.version = VER + '.0'; conf.modes.window.title = 'Choky Studio — Botones y plantillas v' + VER;
 fs.writeFileSync(confPath, JSON.stringify(conf, null, 2));
 const rel = `releases/v${VER}`;
 fs.mkdirSync(rel, { recursive: true });

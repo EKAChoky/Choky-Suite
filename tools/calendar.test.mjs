@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import vm from 'vm';
 
-const html = fs.readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
-const core = html.split('<script id="core">')[1].split('</script>')[0];
+import { assemble, coreOf } from './assemble.mjs';
+const core = coreOf(assemble());
 const C = vm.runInNewContext(core + '\n;({easter,nthWeekday,ruleSpan,holidayFor,applyHoliday,CAL_DEFAULT,THEMES,SND,SHAPES,FX_BACK,FX_DECO,FX_OVER,FX_PART,SELF,synth,dnum,dfrom,safeCol})', {});
 const D = (y, m, d) => new Date(y, m - 1, d);
 const day = n => C.dfrom(n).join('-');

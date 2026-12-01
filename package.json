@@ -5,8 +5,9 @@
   "scripts": {
     "build": "node build.mjs",
     "exe": "node build.mjs && cd app && neu update && cd .. && node tools/set-icon.mjs && cd app && neu build --release --embed-resources && cd .. && node tools/package-exe.mjs",
-    "test": "node build.mjs && node --test tools/calendar.test.mjs && node tools/test.mjs",
-    "test:unit": "node --test tools/calendar.test.mjs"
+    "test": "node build.mjs && node --test tools/calendar.test.mjs && node tools/identity.test.mjs && node tools/test.mjs",
+    "test:unit": "node --test tools/calendar.test.mjs",
+    "test:identity": "node build.mjs && node tools/identity.test.mjs"
   },
   "devDependencies": {
     "@neutralinojs/neu": "11.8.0",
