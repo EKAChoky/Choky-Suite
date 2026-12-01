@@ -8,7 +8,7 @@ var LIVE = {last:{}, goal:null};
 function palOf(c){ const light=c.card==='light', brand=c.brand||'#7B5EF8', brand2=c.brand2||'#6B3FA0', T=c.tema&&c.tema!=='none'?THEMES[c.tema]:null;
   if(!T) return {T:null, light, bg:light?'#FFFFFF':'#15121D', bg2:light?'#F1EEF7':'#241E33', ink:light?'#15121D':'#FFFFFF', mute:light?'#5A5466':'#C9C2D9', acc:brand, acc2:brand2, outline:[brand,brand2]};
   return {T, light, bg:light?(T.card0Light||'#FFFFFF'):T.card0, bg2:mix(light?(T.card0Light||'#FFFFFF'):T.card0,T.flash,0.12), ink:light?'#15121D':T.ink, mute:light?'#4A4458':T.mute,
-    acc:lum(T.flash)>0.25?T.flash:T.done, acc2:T.done, outline:T.outline||[T.flash]}; }
+    acc:light?([T.flash,T.done,(T.grad&&T.grad[0]||[])[1],'#3A2E6E'].find(x=>x&&lum(x)<0.55)):(lum(T.flash)>0.25?T.flash:T.done), acc2:T.done, outline:T.outline||[T.flash]}; }
 // tema con croma: colores que se apartan del color de fondo en MP4
 function themeFor(c,alpha){ const key=(!alpha&&c.bg&&c.bg!=='alpha')?(c.bg==='custom'?c.bgc:c.bg):null; let T=c.tema&&c.tema!=='none'&&THEMES[c.tema]?THEMES[c.tema]:null;
   if(T&&key&&/^#[0-9a-f]{6}$/i.test(key)) T=chromaSafe(c.tema,T,key); return T; }
@@ -20,7 +20,8 @@ function kitPanel(ctx,c,G,T,P,r,opts){ opts=opts||{}; const {x,y,cardW:w,cardH:h
   const tp=T?easeIO(clamp((t-tl.click)/(T.sweep||0.7))):0, tb=T&&tl.bellT!=null?easeIO(clamp((t-tl.bellT)/(T.sweep||0.7))):0;
   ctx.save(); if(opts.shadow!==false){ ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=24*k; ctx.shadowOffsetY=8*k; }
   rr(ctx,x,y,w,h,r); ctx.fillStyle=P.bg; ctx.fill(); ctx.restore();
-  if (T && opts.sweep!==false){ ctx.save(); rr(ctx,x,y,w,h,r); ctx.clip(); themeCard(ctx,T,Object.assign({},G,{op:1,cardH:Math.max(h,r*2)}),tp*(opts.sweepMax??1),tb); ctx.restore(); }
+  // el barrido del tema recorta con forma de píldora: se le da una píldora más ancha que cubra toda la tarjeta
+  if (T && opts.sweep!==false && !P.light){ ctx.save(); rr(ctx,x,y,w,h,r); ctx.clip(); themeCard(ctx,T,Object.assign({},G,{op:1,x:x-h,cardW:w+2*h,cardH:h}),tp*(opts.sweepMax??1),tb); ctx.restore(); }
   ctx.save(); rr(ctx,x,y,w,h,r); ctx.lineWidth=(opts.lineW||2.4)*k; const og=ctx.createLinearGradient(x,y,x+w,y+h); P.outline.forEach((col,i,a)=>og.addColorStop(i/Math.max(1,a.length-1),col));
   ctx.strokeStyle=og; ctx.globalAlpha=T?clamp(0.45+tp):0.9; ctx.stroke(); ctx.restore();
   if (T && opts.deco!==false){ ctx.save(); themeLayer(ctx,(T.deco||[]).filter(n=>n!=='lights'),FX_DECO,T,Object.assign({},G,{op:1}),tp); ctx.restore(); }

@@ -85,6 +85,8 @@ const G = {
     ["red",{pos:"bl",dir:"l"},2.2],["red",{pos:"bc",dir:"l"},2.2],["red",{pos:"br",dir:"l"},2.2],["red",{pos:"bl",dir:"r"},2.2],["red",{pos:"bc",dir:"r"},2.2],["red",{pos:"br",dir:"r"},2.2],
     ["red",{pos:"bc",dir:"l",net:"yt"},0.7],["red",{pos:"bc",dir:"r",net:"tt"},0.7],["red",{net:"kick",tema:"vice"},1.0],["red",{net:"discord",radius:20},2.2],
     ["redes_seq",{pos:"bl"},4],["redes_barra",{tema:"gamer"},4],["red",{pos:"bl",net:"tw"},2.2,"9:16"],["redes_rot",{pos:"bc"},3.2,"9:16"]]); },
+  async rotulos() { return G.kit(["inferior","ubicacion","noticia","ficha","nota","comparativa","llamada","recordatorio","capitulo"], "Rótulos", [
+    ["inferior",{tema:"vice",pos:"bl"},2],["ubicacion",{tema:"nieve",pos:"br"},2],["noticia",{tema:"terror"},2.2],["nota",{tema:"hito",style:"bar"},3],["comparativa",{tema:"espartano",card:"light"},3],["capitulo",{tema:"cueva"},1.6],["recordatorio",{tema:"navidad"},2.6],["ubicacion",{pos:"bl"},2,"9:16"]]); },
   async perfil() {
     return p.evaluate(async () => {
       const cells = [];
