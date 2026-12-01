@@ -1,0 +1,64 @@
+// Hojas de capturas del motor (sin interfaz): node tools/sheets.mjs <carpeta> [grupo ...]
+// Cada grupo dibuja varios elementos/configuraciones en una sola imagen para revisarlos a ojo.
+import puppeteer from 'puppeteer';
+import fs from 'fs';
+import path from 'path';
+const [out = 'test-out/sheets', ...groups] = process.argv.slice(2);
+fs.mkdirSync(out, { recursive: true });
+const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
+const b = await puppeteer.launch({ headless: true, executablePath: exe, protocolTimeout: 600000 });
+const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.goto('file:///' + path.resolve('dist/BotonesSuscripcion.html').split(path.sep).join('/'));
+await p.evaluate(() => localStorage.clear()); await p.reload(); await new Promise(r => setTimeout(r, 1200));
+const save = (name, data) => fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(data.split(',')[1], 'base64'));
+
+// Utilidad dentro de la página: cuadrícula de celdas; cada celda = {label, W, H, fn(ctx,W,H)} (W×H = lienzo lógico, se escala a la celda)
+const GRID = `window.__sheet = async (cells, cellW, cols, title) => {
+  await document.fonts.ready; const rows = Math.ceil(cells.length / cols);
+  const hs = cells.map(c => cellW * c.H / c.W), rowH = []; for (let r = 0; r < rows; r++) rowH.push(Math.max(...hs.slice(r * cols, r * cols + cols)) + 18);
+  const cv = document.createElement('canvas'); cv.width = cellW * cols; cv.height = 28 + rowH.reduce((a, b) => a + b, 0);
+  const c = cv.getContext('2d'); c.fillStyle = '#111'; c.fillRect(0, 0, cv.width, cv.height); c.fillStyle = '#fff'; c.font = '600 18px Inter'; c.fillText(title, 8, 20);
+  let y = 28; for (let r = 0; r < rows; r++) { for (let i = 0; i < cols; i++) { const cell = cells[r * cols + i]; if (!cell) continue; const x = i * cellW, h = cellW * cell.H / cell.W;
+      for (let gx = 0; gx < cellW; gx += 16) for (let gy = 0; gy < h; gy += 16) { c.fillStyle = ((gx + gy) / 16) % 2 ? '#3a3a3a' : '#2a2a2a'; c.fillRect(x + gx, y + gy, 16, 16); }
+      const oc = new OffscreenCanvas(cell.W, cell.H), o = oc.getContext('2d'); await cell.fn(o, cell.W, cell.H); c.drawImage(oc, x, y, cellW, h);
+      c.strokeStyle = '#000'; c.strokeRect(x, y, cellW, h); c.fillStyle = '#ddd'; c.font = '12px Inter'; c.fillText(cell.label, x + 4, y + h + 13); }
+    y += rowH[r]; }
+  return cv.toDataURL('image/png'); };`;
+await p.evaluate(GRID);
+
+const G = {
+  // tarjeta en vertical / cuadrado con anclas y desplazamientos
+  async layout() {
+    return p.evaluate(async () => {
+      const base = { plat: 'yt', name: 'Choky', sub: '@iChokyTV · 1.4 K suscriptores', verified: true, b1: 'SUSCRIBIRSE', b2: 'SUSCRITO', theme: 'dark', font: 'Roboto', accent: '#7B5EF8', bell: true, cursor: true, confetti: true, shadow: true, dur: 5, scale: 1.3, bg: 'alpha', tema: 'vice', hito: '1K' };
+      const cells = []; const add = (label, aspect, o) => { const [W, H] = canvasDims('1280', aspect); cells.push({ label, W, H, fn: (x, W, H) => draw(x, W, H, 2.9, Object.assign({}, base, o), true) }); };
+      for (const pos of ['tl', 'tc', 'tr', 'ml', 'c', 'mr', 'bl', 'bc', 'br']) add('16:9 ' + pos, '16:9', { pos });
+      for (const pos of ['tc', 'c', 'bc']) add('9:16 ' + pos, '9:16', { pos });
+      add('9:16 bl tw', '9:16', { pos: 'bl', plat: 'tw', b1: 'Seguir', b2: 'Siguiendo', font: 'Inter', tema: 'navidad', theme: 'light' });
+      add('1:1 c', '1:1', { pos: 'c' }); add('1:1 br offX -100 offY -200', '1:1', { pos: 'br', offX: -100, offY: -200 });
+      add('16:9 bl offX 300 offY -150', '16:9', { pos: 'bl', offX: 300, offY: -150 });
+      return __sheet(cells, 420, 6, 'Tarjeta: formatos 16:9 / 9:16 / 1:1, anclas y X/Y');
+    });
+  },
+  async vlog() {
+    return p.evaluate(async () => {
+      const base = { plat: 'yt', name: 'Choky', sub: '@iChokyTV · 1.4 K suscriptores', verified: true, b1: 'SUSCRIBIRSE', b2: 'SUSCRITO', theme: 'dark', font: 'Roboto', accent: '#7B5EF8', bell: true, cursor: true, confetti: true, shadow: true, dur: 5, scale: 1.3, bg: 'alpha', pos: 'c' };
+      const cells = [];
+      for (const tema of ['lago', 'cueva', 'playa', 'nieve', 'ciudad']) for (const [t, o] of [[1.0, {}], [1.95, {}], [2.85, {}], [2.85, { plat: 'tw', b1: 'Seguir', b2: 'Siguiendo', font: 'Inter', theme: 'light' }]])
+        cells.push({ label: `${tema} t=${t}${o.plat ? ' twitch clara' : ''}`, W: 1280, H: 720, fn: (x, W, H) => draw(x, W, H, t, Object.assign({}, base, { tema, font: THEMES[tema].font || 'Roboto' }, o), true) });
+      return __sheet(cells, 480, 4, 'Temas de vlog');
+    });
+  },
+  async perfil() {
+    return p.evaluate(async () => {
+      const cells = [];
+      for (const t of [0, 0.5, 1.1, 3.75]) cells.push({ label: 'mascota t=' + t, W: 400, H: 400, fn: (x, W, H) => drawMascot(x, W / 2, H - 20, 330, t, 'peek') });
+      cells.push({ label: 'mascota cabeza', W: 400, H: 400, fn: (x, W, H) => drawMascot(x, W / 2, H - 20, 330, 0.3, 'head') });
+      cells.push({ label: 'iconos de redes', W: 900, H: 400, fn: (x, W, H) => { Object.keys(NET_TYPES).forEach((ty, i) => { const cx = 70 + (i % 5) * 180, cy = 100 + Math.floor(i / 5) * 200;
+        drawNetIcon(x, { type: ty }, cx, cy, 60); x.fillStyle = '#fff'; x.font = '600 20px Inter'; x.textAlign = 'center'; x.fillText(NET_TYPES[ty].label, cx, cy + 90); }); } });
+      return __sheet(cells, 300, 3, 'Mi perfil: mascota provisional e iconos genéricos de redes');
+    });
+  }
+};
+for (const g of groups.length ? groups : Object.keys(G)) { save('sheet_' + g, await G[g]()); }
+console.log('hojas en', out, '| errores:', errs.length ? errs : 'ninguno'); await b.close();

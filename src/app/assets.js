@@ -1,12 +1,21 @@
 // ---------- archivos guardados (fotos y sonidos de presets y listas, sin duplicar) ----------
 const AKEY='subBtnAsset_';
 function hashStr(s){ let h1=0x811c9dc5, h2=7; for(let i=0;i<s.length;i++){ const c2=s.charCodeAt(i); h1=Math.imul(h1^c2,16777619)>>>0; h2=Math.imul(h2+c2,31)>>>0; } return h1.toString(36)+h2.toString(36)+s.length.toString(36); }
+// En el .exe, si el almacenamiento del navegador se llena, los archivos se guardan junto al programa (carpeta .storage).
+const fileAssets = {}, NEU_A = !!(window.Neutralino && window.NL_PORT);
 function assetPut(url){ if(!url) return ''; const k2=hashStr(url);
-  try{ if(localStorage.getItem(AKEY+k2)===null) localStorage.setItem(AKEY+k2,url); }catch(e){ throw new Error('no queda espacio para guardar la foto o el sonido. Borra presets o listas que no uses.'); } return k2; }
-function assetGet(k2){ try{ return k2 ? (localStorage.getItem(AKEY+k2)||'') : ''; }catch(e){ return ''; } }
+  if (fileAssets[k2]) return k2;
+  try{ if(localStorage.getItem(AKEY+k2)===null) localStorage.setItem(AKEY+k2,url); }
+  catch(e){ if(!NEU_A) throw new Error('no queda espacio para guardar la foto o el sonido. Borra presets o listas que no uses.');
+    fileAssets[k2]=url; Neutralino.storage.setData('a_'+k2,url).catch(err=>assetErr('No se pudo guardar el archivo junto al programa: '+((err&&err.message)||err))); }
+  return k2; }
+function assetGet(k2){ if(!k2) return ''; try{ const v=localStorage.getItem(AKEY+k2); if(v) return v; }catch(e){} return fileAssets[k2]||''; }
+function assetErr(m){ try{ say('pStatus',m); }catch(e){} console.error(m); }
+async function assetLoadFiles(){ if(!NEU_A) return; try{ for(const k of await Neutralino.storage.getKeys()) if(k.startsWith('a_')) fileAssets[k.slice(2)]=await Neutralino.storage.getData(k); }catch(e){} }
 function snapRefs(sn,set){ if(!sn) return; if(sn.photo) set.add(sn.photo); Object.values(sn.snd||{}).forEach(v=>v&&v.k&&set.add(v.k)); }
-function assetGC(){ const used=new Set(); Object.values(presets()).forEach(p=>snapRefs(p,used)); [...Object.values(lists()),list].forEach(l=>(l.rows||[]).forEach(r=>snapRefs(r.snap,used)));
-  try{ Object.keys(localStorage).filter(k2=>k2.startsWith(AKEY)&&!used.has(k2.slice(AKEY.length))).forEach(k2=>localStorage.removeItem(k2)); }catch(e){} }
+function assetGC(){ const used=new Set(); profileRefs(used); Object.values(presets()).forEach(p=>snapRefs(p,used)); [...Object.values(lists()),list].forEach(l=>(l.rows||[]).forEach(r=>snapRefs(r.snap,used)));
+  try{ Object.keys(localStorage).filter(k2=>k2.startsWith(AKEY)&&!used.has(k2.slice(AKEY.length))).forEach(k2=>localStorage.removeItem(k2)); }catch(e){}
+  Object.keys(fileAssets).filter(k2=>!used.has(k2)).forEach(k2=>{ delete fileAssets[k2]; (Neutralino.storage.removeData?Neutralino.storage.removeData('a_'+k2):Neutralino.storage.setData('a_'+k2,null)).catch(()=>{}); }); }
 const cleanCfg = c=>{ const o=Object.assign({},c); delete o._photo; return JSON.parse(JSON.stringify(o)); };
 function snapshot(){ // todos los ajustes actuales + foto + sonidos propios
   const snd={}; EVS.forEach(([e])=>{ if(cfg['s_'+e]==='file' && userURL[e]) snd[e]={k:assetPut(userURL[e]), n:userName[e]||'propio'}; });

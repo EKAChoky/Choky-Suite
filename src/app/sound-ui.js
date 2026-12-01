@@ -5,8 +5,7 @@ document.addEventListener('pointerdown',()=>{ const a=getAC(); if(a.state==='sus
 function synthBuf(name){ if(!synthCache[name]){ const d=synth(name), b=getAC().createBuffer(1,d.length,SR); b.copyToChannel(d,0); synthCache[name]=b; } return synthCache[name]; }
 function bufFor(c,ub,e){ const name=c['s_'+e]; if(!name||name==='none') return null; if(name==='file') return ub[e]||null; return synthBuf(name); }
 const curJob = ()=>({cfg, ub:userBuf});
-function events(job){ const c=job.cfg, tl=timeline(+c.dur,c.bell), ev=[{e:'in',t:0.02},{e:'click',t:tl.click}];
-  if(c.bell) ev.push({e:'bell',t:tl.bellT}); return ev.map(o=>({...o,buf:bufFor(c,job.ub,o.e),vol:+c['v_'+o.e]})).filter(o=>o.buf&&o.vol>0); }
+function events(job){ const c=job.cfg, ev=elCues(c).map(([e,t])=>({e,t})); return ev.map(o=>({...o,buf:bufFor(c,job.ub,o.e),vol:+c['v_'+o.e]})).filter(o=>o.buf&&o.vol>0); }
 function playNow(buf,vol){ const a=getAC(); if(a.state!=='running') return; const s=a.createBufferSource(), g=a.createGain(); s.buffer=buf; g.gain.value=vol; s.connect(g).connect(a.destination); s.start(); }
 async function mixAudio(segs,total){ // segs = [{job, t0}] → AudioBuffer estéreo 48 kHz (o null si no hay sonidos)
   const all=[]; segs.forEach(s=>events(s.job).forEach(x=>all.push({...x,t:x.t+s.t0}))); if(!all.length) return null;
@@ -29,5 +28,5 @@ EVS.forEach(([e])=>{
 $('snds').addEventListener('click',ev=>{ const b=ev.target.closest('[data-test]'); if(!b) return; const e=b.dataset.test, a=getAC();
   a.resume().then(()=>{ const buf=bufFor(cfg,userBuf,e); if(buf) playNow(buf,+cfg['v_'+e]); else if(cfg['s_'+e]==='file') $('f_'+e).click(); }); });
 $('wav').addEventListener('click',()=>{ if(!events(curJob()).length){ status('No hay sonidos activados.'); return; }
-  run(`${slug()}_audio.wav`, async n=>{ const D=timeline(+cfg.dur,cfg.bell).D; await deliver(n, toWav(await mixAudio([{job:curJob(),t0:0}],D))); }); });
+  run(`${slug()}_audio.wav`, async n=>{ const D=elDur(cfg); await deliver(n, toWav(await mixAudio([{job:curJob(),t0:0}],D))); }); });
 

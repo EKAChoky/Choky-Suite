@@ -40,7 +40,7 @@ function movMux(W,H,fps,sizes,parts,pcm){
   const mdat=[...u32(1),...str('mdat'),...u64(16+vBytes+(pcm?pcm.length:0))];
   return new Blob([new Uint8Array(ftyp),new Uint8Array(mdat),...parts,...(pcm?[pcm]:[]),new Uint8Array(moov)],{type:'video/quicktime'});
 }
-function dims(){ const W=+cfg.res; return [W, W*9/16]; }
+function dims(){ return canvasDims(cfg.res, cfg.aspect); }
 const slug=()=>(cfg.name||'boton').replace(/[^a-z0-9]+/gi,'_')+'_'+cfg.plat;
 let cancel=false;
 async function run(name,job,opt={}){ if(busy) return; saved=null; saveTo=null; batchDir=null;
@@ -62,7 +62,7 @@ async function renderVideo(name, segs, total, fmt, onProg){
   const segAt=t=>segs.find(s=>t>=s.t0-1e-9 && t<s.t0+s.D+1e-9);
   const frame=(c2,i,alpha)=>{ const t=i/fps, s=segAt(t), c=s?s.job.cfg:null;
     if(!s){ c2.setTransform(1,0,0,1,0,0); c2.clearRect(0,0,W,H); if(!alpha){ const b=segs[0].job.cfg; c2.fillStyle=b.bg==='custom'?b.bgc:b.bg; c2.fillRect(0,0,W,H); } return; }
-    draw(c2,W,H,t-s.t0,c,alpha); };
+    elDraw(c2,W,H,t-s.t0,c,alpha); };
   const tick=()=>new Promise(r=>setTimeout(r,0));
   if (fmt==='mov'){
     const c2=oc.getContext('2d',{willReadFrequently:true}), work=new Uint8Array(W*H*4+H*(Math.ceil(W/64)+4)+16), sizes=[], parts=[]; let pend=[], pendB=0;

@@ -26,12 +26,12 @@ async function play(){ if(busy) return; const i=pickNext(); if(i<0) return; busy
   if(OBS.dyn){ const h=holidayFor(CAL, simDate||new Date()); if(h) c=applyHoliday(c,h); }
   c._photo=imgs[i]||null; window.__ultimo={fila:i,tema:c.tema,plat:c.plat};
   const a=getAC(); if(a&&a.state!=='running'){ try{ await a.resume(); }catch(e){} }
-  const tl=timeline(+c.dur,c.bell), ev=[['in',0.02],['click',tl.click]]; if(c.bell) ev.push(['bell',tl.bellT]);
+  const D=elDur(c), ev=elCues(c);
   const bufs=[]; for(const [e,t] of ev){ const b=await bufOf(r,i,e,c['s_'+e]), v=+c['v_'+e]; if(b&&v>0) bufs.push([b,v,t]); }
   if(a){ const base=a.currentTime+0.05; bufs.forEach(([b,v,t])=>{ const s=a.createBufferSource(), g=a.createGain(); s.buffer=b; g.gain.value=v; s.connect(g).connect(a.destination); s.start(base+t); }); }
   const t0=performance.now()+50;
-  const step=now=>{ const t=(now-t0)/1000; if(t>tl.D){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); busy=false; return; }
-    draw(ctx,cv.width,cv.height,Math.max(0,t),c,true); requestAnimationFrame(step); };
+  const step=now=>{ const t=(now-t0)/1000; if(t>D){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); busy=false; return; }
+    elDraw(ctx,cv.width,cv.height,Math.max(0,t),c,true); requestAnimationFrame(step); };
   requestAnimationFrame(step); }
 let timer=null;
 function schedule(min){ clearTimeout(timer); if(!(OBS.every>0)) return; timer=setTimeout(function tick(){ play(); timer=setTimeout(tick, OBS.every*60000); }, Math.max(0.05,min)*60000); }

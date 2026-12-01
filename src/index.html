@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Botones de suscripción v__VERSION__</title>
+<title>Choky Studio — Botones y plantillas v__VERSION__</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Rajdhani:wght@600;700&family=Roboto:wght@500;700&family=Orbitron:wght@600;800&family=Montserrat:wght@600;800&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -11,12 +11,29 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app">
+<nav class="side" id="side" aria-label="Secciones">
+  <p class="brand">Choky Studio<small>Botones y plantillas</small></p>
+  <button class="tab" data-tab="sub"><span class="ti" aria-hidden="true">▶</span>Suscripción</button>
+  <button class="tab" data-tab="qr"><span class="ti" aria-hidden="true">▦</span>QR</button>
+  <button class="tab" data-tab="redes"><span class="ti" aria-hidden="true">◎</span>Redes</button>
+  <button class="tab" data-tab="alertas"><span class="ti" aria-hidden="true">✦</span>Alertas</button>
+  <button class="tab" data-tab="stream"><span class="ti" aria-hidden="true">◉</span>Stream</button>
+  <button class="tab" data-tab="rotulos"><span class="ti" aria-hidden="true">▭</span>Rótulos</button>
+  <button class="tab" data-tab="intros"><span class="ti" aria-hidden="true">✸</span>Intros y escenas</button>
+  <button class="tab" data-tab="finales"><span class="ti" aria-hidden="true">▣</span>Pantallas finales</button>
+  <button class="tab" data-tab="contador"><span class="ti" aria-hidden="true">⏱</span>Contador</button>
+  <button class="tab" data-tab="packs"><span class="ti" aria-hidden="true">▤</span>Packs</button>
+  <button class="tab" data-tab="ajustes"><span class="ti" aria-hidden="true">⚙</span>Ajustes</button>
+  <p class="sidever">v__VERSION__</p>
+</nav>
+<main class="wrap">
 <header>
-  <h1>Botones de suscripción <span class="ver" id="ver">v__VERSION__</span><small>Animación de suscribirse / seguir con tu foto y nombre, lista para Premiere y OBS</small></h1>
+  <h1><span id="tabTitle">Suscripción</span> <span class="ver" id="ver">v__VERSION__</span><small id="tabSub">Animación de suscribirse / seguir con tu foto y nombre, lista para Premiere y OBS</small></h1>
   <button id="install">Instalar como app</button>
 </header>
 
+<div id="monitor">
 <div class="stage" id="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
 <div class="transport">
   <button class="play" id="play" aria-label="Pausar">❚❚</button>
@@ -25,7 +42,9 @@
   <button id="replay">Probar</button>
 </div>
 <p class="pvinfo" id="pvinfo" aria-live="polite"></p>
+</div>
 
+<section class="page" data-page="sub">
 <div class="grid">
   <fieldset>
     <legend>Perfil</legend>
@@ -102,8 +121,17 @@
       <label>Duración: <span id="durV"></span><input type="range" id="dur" min="3" max="10" step="0.5"></label>
       <label>Tamaño: <span id="scaleV"></span><input type="range" id="scale" min="0.5" max="2.2" step="0.05"></label>
     </div>
-    <label>Posición<select id="pos">
-      <option value="c">Centro</option><option value="bc">Abajo centro</option><option value="bl">Abajo izquierda</option><option value="br">Abajo derecha</option><option value="tl">Arriba izquierda</option><option value="tc">Arriba centro</option></select></label>
+    <label>Formato del lienzo<select id="aspect"><option value="16:9">Horizontal 16:9</option><option value="9:16">Vertical 9:16 (Shorts / TikTok)</option><option value="1:1">Cuadrado 1:1</option></select></label>
+    <input type="hidden" id="pos">
+    <div class="row">
+      <label>Posición vertical<select id="posV"><option value="t">Arriba</option><option value="m">En medio</option><option value="b">Abajo</option></select></label>
+      <label>Posición horizontal<select id="posH"><option value="l">Izquierda</option><option value="c">Centro</option><option value="r">Derecha</option></select></label>
+    </div>
+    <div class="row">
+      <label>Mover en X (px)<input type="number" id="offX" step="1" min="-3840" max="3840"></label>
+      <label>Mover en Y (px)<input type="number" id="offY" step="1" min="-3840" max="3840"></label>
+    </div>
+    <p class="hint">X/Y en píxeles de un lienzo 1080p; en 1440p y 4K se escalan solos, así que el botón queda en el mismo sitio (por ejemplo, dentro del marco de tu cámara). Positivo = derecha / abajo.</p>
     <label>Fondo<select id="bg">
       <option value="alpha">Transparente</option><option value="#00FF00">Pantalla verde</option><option value="#FF00FF">Pantalla morada (magenta)</option><option value="#0000FF">Pantalla azul</option><option value="custom">Otro color</option></select></label>
     <label id="bgcWrap" hidden>Color de fondo<input type="color" id="bgc" value="#00FF00"></label>
@@ -122,7 +150,18 @@
     <p class="status" id="status" role="status"></p>
     <p class="hint" id="hint"></p>
   </fieldset>
-
+</div>
+</section>
+<section class="page" data-page="qr" hidden><div class="soon"><h2>QR</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
+<section class="page" data-page="redes" hidden><div class="soon"><h2>Redes</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
+<section class="page" data-page="alertas" hidden><div class="soon"><h2>Alertas</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
+<section class="page" data-page="stream" hidden><div class="soon"><h2>Stream</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
+<section class="page" data-page="rotulos" hidden><div class="soon"><h2>Rótulos</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
+<section class="page" data-page="intros" hidden><div class="soon"><h2>Intros y escenas</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
+<section class="page" data-page="finales" hidden><div class="soon"><h2>Pantallas finales</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
+<section class="page" data-page="contador" hidden><div class="soon"><h2>Contador</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
+<section class="page" data-page="packs" hidden><div class="soon"><h2>Packs</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
+<div class="grid shared" id="shared">
   <fieldset class="wide">
     <legend>Lista</legend>
     <p class="hint">Una lista es una secuencia de botones distintos: cada fila guarda todos los ajustes (plataforma, textos, foto, tema, sonidos, tamaño, posición, duración…). En OBS salen por turnos; para Premiere se exporta cada fila como su propio archivo o todo en un solo video. Arrastra las filas para cambiar el orden.</p>
@@ -202,6 +241,46 @@
     </div>
   </fieldset>
 </div>
+<section class="page" data-page="ajustes" hidden>
+<div class="grid">
+  <fieldset class="wide" id="perfil">
+    <legend>Mi perfil</legend>
+    <p class="hint">Lo usan todas las pestañas (alertas, redes, QR, pantallas finales…). Se guarda en la copia de seguridad .json.</p>
+    <div class="pfgrid">
+      <div class="sub">
+        <label>Nombre visible<input type="text" id="pfName" maxlength="40"></label>
+        <div class="photo"><img id="pfThumb" alt="" hidden><span class="ph" id="pfPh"></span><button id="pfPhoto">Cambiar foto…</button></div>
+        <div class="row"><label>Color de marca 1<input type="color" id="pfC1"></label><label>Color de marca 2<input type="color" id="pfC2"></label></div>
+      </div>
+      <div class="sub">
+        <h3>Mascota</h3>
+        <div class="mascot"><canvas id="pfMascot" width="220" height="220" aria-label="Vista de la mascota"></canvas>
+          <div class="btnrow col"><button id="pfMascotUp">Cambiar mascota (PNG transparente)…</button><button id="pfMascotReset">Volver al perrito dibujado</button></div></div>
+        <input type="file" id="pfMascotFile" accept="image/png,image/webp,image/*" hidden>
+        <p class="hint" id="pfMascotInfo"></p>
+      </div>
+    </div>
+    <h3>Mis redes</h3>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Activa</th><th>Red</th><th>Usuario / texto</th><th>Enlace</th><th>Barra</th><th>Texto</th><th>Icono</th><th></th></tr></thead><tbody id="pfNets"></tbody></table></div>
+    <div class="btnrow"><button id="pfNetAdd">Añadir red</button><button id="pfNetReset">Restaurar mis redes por defecto</button></div>
+    <input type="file" id="pfIconFile" accept="image/*" hidden>
+    <p class="status" id="pfStatus" role="status"></p>
+  </fieldset>
+  <fieldset id="setFolder">
+    <legend>Carpeta de guardado</legend>
+    <p class="hint" id="setDirNote">En el programa de PC todo se guarda directamente en esta carpeta. En el navegador se usa la carpeta de Descargas.</p>
+    <p class="path" id="setDirShow">—</p>
+    <div class="row"><button id="setDirChange">Cambiar carpeta…</button><button id="setDirOpen">Abrir carpeta</button></div>
+  </fieldset>
+  <fieldset>
+    <legend>Copia de seguridad</legend>
+    <p class="hint">Guarda en un solo archivo .json tus presets, listas, calendario, fotos y sonidos propios. Sirve para pasarlos a otro PC o para no perderlos.</p>
+    <div class="btnrow"><button id="setBkExport">Exportar copia (.json)</button><button id="setBkImport">Importar copia…</button></div>
+    <p class="status" id="setStatus" role="status"></p>
+  </fieldset>
+</div>
+</section>
+</main>
 </div>
 
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -214,10 +293,14 @@
 <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
 <script id="core">
 //@include engine/base.js
+//@include engine/layout.js
+//@include engine/registry.js
+//@include engine/profile.js
 //@include engine/themes.js
 //@include engine/fx.js
 //@include engine/elements/sub.js
 //@include engine/sound.js
+//@include engine/vlog.js
 //@include engine/calendar.js
 </script>
 <script>
@@ -236,6 +319,8 @@
 //@include app/save.js
 //@include app/encode.js
 //@include app/export-sub.js
+//@include app/tabs.js
+//@include app/profile-ui.js
 //@include app/main.js
 }
 </script>

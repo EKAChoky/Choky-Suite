@@ -8,7 +8,7 @@ function timeline(D, bell){
 // c._photo (opcional) = imagen de la foto de esta fila; si no, se usa la foto global.
 function draw(ctx, W, H, t, c, alpha){
   const P = PLAT[c.plat]||PLAT.yt, tl = timeline(c.dur, c.bell), ph = c._photo!==undefined ? c._photo : photo;
-  const k = W/1920*c.scale, F = `"${c.font}", Inter, sans-serif`;
+  let k = unitOf(W,H)*c.scale; const F = `"${c.font}", Inter, sans-serif`;
   const btnCol = P.btn || c.accent, btnTxt = P.btn ? P.txt : '#FFFFFF';
   const key = (!alpha && c.bg && c.bg!=='alpha') ? (c.bg==='custom'?c.bgc:c.bg) : null;
   let T = c.tema && c.tema!=='none' && THEMES[c.tema] ? THEMES[c.tema] : null;
@@ -23,18 +23,20 @@ function draw(ctx, W, H, t, c, alpha){
   ctx.clearRect(0,0,W,H);
   if (!alpha && c.bg!=='alpha'){ ctx.fillStyle = c.bg==='custom'?c.bgc:c.bg; ctx.fillRect(0,0,W,H); }
 
-  const pad=22*k, av=84*k, gap=20*k, cardH=av+pad*2, btnH=58*k, bellD=58*k;
-  ctx.font = `700 ${31*k}px ${F}`; const nameW = ctx.measureText(c.name||' ').width + (c.verified?34*k:0);
-  ctx.font = `500 ${21*k}px ${F}`; const subW = ctx.measureText(c.sub||'').width;
-  ctx.font = `700 ${22*k}px ${F}`;
-  const w1 = ctx.measureText(c.b1).width + 60*k + (P.heart?30*k:0);
-  const w2 = ctx.measureText(c.b2).width + 60*k + 30*k;
-  const maxB = Math.max(w1,w2), textW = Math.max(nameW, subW);
-  const cardW = pad+av+gap+textW+34*k+maxB+(c.bell?16*k+bellD:0)+pad;
-  const m = 90*W/1920;
-  let x=(W-cardW)/2, y=(H-cardH)/2;
-  if (c.pos[0]==='b') y = H-cardH-m; if (c.pos[0]==='t') y = m;
-  if (c.pos[1]==='l') x = m; if (c.pos[1]==='r') x = W-cardW-m;
+  const measure = k=>{ const pad=22*k, av=84*k, gap=20*k, cardH=av+pad*2, btnH=58*k, bellD=58*k;
+    ctx.font = `700 ${31*k}px ${F}`; const nameW = ctx.measureText(c.name||' ').width + (c.verified?34*k:0);
+    ctx.font = `500 ${21*k}px ${F}`; const subW = ctx.measureText(c.sub||'').width;
+    ctx.font = `700 ${22*k}px ${F}`;
+    const w1 = ctx.measureText(c.b1).width + 60*k + (P.heart?30*k:0);
+    const w2 = ctx.measureText(c.b2).width + 60*k + 30*k;
+    const maxB = Math.max(w1,w2), textW = Math.max(nameW, subW);
+    const cardW = pad+av+gap+textW+34*k+maxB+(c.bell?16*k+bellD:0)+pad;
+    return {pad,av,gap,cardH,btnH,bellD,w1,w2,maxB,textW,cardW}; };
+  let M = measure(k);
+  const fitW = W-2*90*unitOf(W,H);                                   // vertical / cuadrado: que quepa entre los márgenes
+  if (W<=H && M.cardW>fitW){ k *= fitW/M.cardW; M = measure(k); }
+  const {pad,av,gap,cardH,btnH,bellD,w1,w2,maxB,textW,cardW} = M;
+  const {x, y} = place(W,H,c,cardW,cardH);
 
   // entrada / salida
   let sc = easeOutBack(clamp(t/0.55)), op = clamp(t/0.25);
@@ -143,3 +145,9 @@ function draw(ctx, W, H, t, c, alpha){
   ctx.restore();
 }
 
+ELEMENTS.sub = { label:'Suscripción', tab:'sub',
+  sounds:[['in','Entrada'],['click','Clic'],['bell','Campana']],
+  dur:c=>timeline(+c.dur,c.bell).D,
+  cues(c){ const tl=timeline(+c.dur,c.bell), ev=[['in',0.02],['click',tl.click]]; if(c.bell) ev.push(['bell',tl.bellT]); return ev; },
+  draw, still(c){ const tl=timeline(+c.dur,c.bell); return Math.min((tl.bellT||tl.click)+0.9, tl.outA-0.05); },
+  name:c=>`${(PLAT[c.plat]||PLAT.yt).label}_${(THEMES[c.tema]||THEMES.none).label}` };

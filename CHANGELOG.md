@@ -3,6 +3,11 @@
 ## v4.0 — en desarrollo
 **Choky Studio — Botones y plantillas**: la app pasa a ser un kit completo para creador de contenido (ver PLAN.md). El programa sigue llamándose `BotonesSuscripcion.exe` para no perder tus presets y listas.
 - Copia completa de la v3.0 en `versions/v3.0/` (código + html + exe).
+- Nueva barra lateral con 11 pestañas (Suscripción, QR, Redes, Alertas, Stream, Rótulos, Intros y escenas, Pantallas finales, Contador, Packs, Ajustes). La ventana se llama "Choky Studio — Botones y plantillas".
+- Suscripción: formato **vertical 9:16** y **cuadrado 1:1** además de 16:9; posición con 9 anclas (arriba/en medio/abajo × izquierda/centro/derecha) y **mover en X/Y** en píxeles de 1080p (se escalan solos a 1440p y 4K). Los botones horizontales salen idénticos a la v3.0.
+- Ajustes → **Mi perfil**: nombre, foto, colores de marca, **mascota** (perrito provisional dibujado en código; sube tu PNG transparente y cambia en todas partes) y **Mis redes** (YouTube, Twitch, Kick, TikTok, Instagram, Linktree, Discord… con colores e iconos genéricos o tu propio icono). Va dentro de la copia .json.
+- 5 temas de **vlog**: Lago y Montaña, Cueva, Playa, Nieve y Ciudad (paisajes, partículas y sonidos nuevos).
+- En el programa de PC, si el almacenamiento se llena, las fotos y sonidos se guardan junto al programa.
 
 ## v3.0 — 2026-11-30
 **Temas nuevos** (todos dibujados en código, originales, sin logos ni personajes ni melodías copiadas; cada uno con sonidos propios de clic y campana)

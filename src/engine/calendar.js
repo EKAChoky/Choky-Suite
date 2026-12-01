@@ -48,4 +48,4 @@ function holidayFor(cal,date){ // date = Date local del PC → fila del calendar
   return best ? best.h : null; }
 function applyHoliday(c,h){ // mismo botón (plataforma, foto, textos, tamaño…) con el tema de la fiesta y sus sonidos (salvo archivos propios)
   const T=THEMES[h.tema]||{}, s=T.sounds||{}, o=Object.assign({},c,{tema:h.tema});
-  ['in','click','bell'].forEach(e=>{ if(o['s_'+e]!=='file' && o['s_'+e]!=='none') o['s_'+e]=s[e]||DEF_SND[e]; }); return o; }
+  elOf(c).sounds.forEach(([e,,role])=>{ const r=role||e; if(o['s_'+e]!=='file' && o['s_'+e]!=='none') o['s_'+e]=s[r]||DEF_SND[r]||o['s_'+e]; }); return o; }

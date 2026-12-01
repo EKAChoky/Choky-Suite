@@ -14,7 +14,7 @@ function renderList(){
       <td><input type="text" data-a="name" value="${esc(r.name)}" aria-label="Nombre de la fila ${i+1}"></td>
       <td><span class="dot" style="background:${P.btn||c.accent}"></span>${P.label}</td>
       <td><span class="sw sm" style="background:${swatchCss(T)}"></span>${esc(T.label)}</td>
-      <td>${timeline(+c.dur,c.bell).D.toFixed(1)} s</td>
+      <td>${elDur(c).toFixed(1)} s</td>
       <td class="acts"><button data-a="prev" title="Ver en la vista previa" aria-label="Ver fila ${i+1}">▶</button><button data-a="dup" title="Duplicar" aria-label="Duplicar fila ${i+1}">⧉</button><button data-a="up" title="Subir" aria-label="Subir fila ${i+1}">↑</button><button data-a="down" title="Bajar" aria-label="Bajar fila ${i+1}">↓</button><button data-a="del" title="Quitar" aria-label="Quitar fila ${i+1}">✕</button></td></tr>`; }).join('')
     : '<tr><td colspan="8" class="hint" style="padding:14px">La lista está vacía. Añade los ajustes actuales o un preset.</td></tr>';
   $('lName').value=list.name; $('lMode').value=list.mode; $('lEvery').value=list.every; $('lFirst').value=list.first; $('lGap').value=list.gap;
