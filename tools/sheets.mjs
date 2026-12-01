@@ -49,6 +49,20 @@ const G = {
       return __sheet(cells, 480, 4, 'Temas de vlog');
     });
   },
+  async alertas() {
+    return p.evaluate(async () => {
+      await document.fonts.load('700 30px "Rajdhani"');
+      const cells = [], base = { kind: 'alert', tema: 'none', corner: 'l', sizeH: 18, sizeV: 60, font: 'Rajdhani', card: 'dark', accent: 'plat', brand: '#7B5EF8', showMsg: true };
+      const crop = (label, o, t, right) => cells.push({ label, W: 640, H: 360, fn: (x) => { const oc = new OffscreenCanvas(1920, 1080), c = Object.assign({}, base, o); drawAlert(oc.getContext('2d'), 1920, 1080, t, c, true); x.drawImage(oc, right ? 1280 : 0, 720, 640, 360, 0, 0, 640, 360); } });
+      const ev = (kind, platform) => ({ _ev: Object.assign({ kind, platform }, ALERT_SAMPLE[kind]), _type: ALERT_TYPES[kind] });
+      for (const t of [0.2, 0.4, 1.2, 4.7]) crop('follow twitch t=' + t, ev('follow', 'tw'), t);
+      crop('sub kick', ev('sub', 'kick'), 1.4); crop('raid tw (big)', ev('raid', 'tw'), 1.4); crop('superchat yt + mensaje', ev('superchat', 'yt'), 1.4); crop('nombre larguísimo', { _ev: { kind: 'follow', platform: 'yt', user: 'ElUsuarioConNombreMuyMuyLargo_2026' }, _type: ALERT_TYPES.follow }, 1.4);
+      crop('esquina derecha', Object.assign({ corner: 'r' }, ev('follow', 'tw')), 1.4, true); crop('tema vice', Object.assign({ tema: 'vice' }, ev('sub', 'tw')), 1.4); crop('tema navidad', Object.assign({ tema: 'navidad' }, ev('giftbomb', 'tw')), 1.5); crop('clara + halloween', Object.assign({ tema: 'halloween', card: 'light' }, ev('bits', 'tw')), 1.4);
+      for (const [lab, o, t] of [['vertical follow', ev('follow', 'tw'), 1.3], ['vertical raid manada', Object.assign({ tema: 'manada' }, ev('raid', 'tw')), 1.2], ['vertical derecha lago', Object.assign({ tema: 'lago', corner: 'r' }, ev('member', 'yt')), 1.4]])
+        cells.push({ label: lab, W: 1080, H: 1920, fn: (x, W, H) => drawAlert(x, W, H, t, Object.assign({}, base, o), true) });
+      return __sheet(cells, 360, 4, 'Alertas (recortes de la esquina en 1080p; abajo vertical completo)');
+    });
+  },
   async perfil() {
     return p.evaluate(async () => {
       const cells = [];

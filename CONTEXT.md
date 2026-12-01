@@ -1,8 +1,71 @@
-# Botones de suscripción — project context
+# Choky Studio — Botones y plantillas (formerly "Botones de suscripción") — project context
 
-Desktop tool for a Spanish-speaking YouTuber/streamer (Choky). It creates an animated
-"subscribe / follow" card (his photo + name + subtitle + button) and exports it for
-Adobe Premiere Pro and OBS. UI language: **Spanish**. Target: **Windows 10/11**.
+Desktop toolkit for a Spanish-speaking YouTuber/streamer (Choky): animated subscribe buttons, alerts, overlays,
+lower thirds, intros, counters… exported for Adobe Premiere Pro (MOV with alpha) and OBS (standalone .html).
+UI language: **Spanish**. Target: **Windows 10/11**. The exe keeps the name `BotonesSuscripcion.exe` (same WebView2
+storage → presets/lists survive). Plan and milestone status: `PLAN.md` + `git log`.
+
+## v4 architecture (read this first)
+
+**Source is split, the build joins it.** `src/index.html` is a shell with `//@include path` / `/*@include path*/`
+lines; `tools/assemble.mjs` replaces them with the files (relative to `src/`). `/*@vendor file*/` (only in build.mjs)
+inlines `vendor/<file>`. Result: one offline html (`dist/BotonesSuscripcion.html`, `app/resources/index.html`).
+- `src/engine/*` → `<script id="core">` = the shared engine. It is **embedded verbatim in every exported OBS/alert
+  html**, so it must not touch the DOM or app state. Order matters (see the include list in `src/index.html`).
+  - `base.js` (utils, PLAT), `layout.js` (canvas formats, anchors, offsets), `registry.js` (ELEMENTS),
+    `profile.js` (network types, generic icons, mascot), `themes.js`, `fx.js`, `elements/*.js` (one per element
+    type), `sound.js` (SND + synth), `vlog.js` (vlog themes), `calendar.js`, `sb.js` (Streamer.bot).
+- `src/app/*` → the main script, wrapped in one `{ … }` block (all files share that scope).
+- `src/styles.css`; `vendor/` (fonts, mp4-muxer, @streamerbot/client 2.0.2 MIT).
+
+**Element registry** (`engine/registry.js`). Every animated thing is `ELEMENTS[kind]` with
+`label, tab, sounds:[[event,label,themeRole]], dur(c), cues(c)→[[event,sec]], draw(ctx,W,H,t,c,alpha), still(c), name(c)`.
+A config `c` has `kind` (default `'sub'` = the v3 card). Preview, `renderVideo` (MOV/ZIP/MP4), WAV (`mixAudio`),
+OBS player, Lista and Temas dinámicos all go through `elDur/elDraw/elCues`. Sounds per event live in
+`c['s_'+event]` (SND name, basic name, `'file'`, `'none'`) and `c['v_'+event]`.
+
+**Layout** (`engine/layout.js`): `cfg.aspect` `'16:9'|'9:16'|'1:1'`, `canvasDims(res,aspect)` (res = 16:9 width:
+1920/2560/3840). Design unit `unitOf(W,H)` = W/1920 landscape, W/1080 portrait/square, so **X/Y offsets are
+1080p pixels** and scale to 1440p/4K. `cfg.pos` = 2 letters (t|m|b + l|c|r; `'c'` = centre; v3 values still valid).
+`place(W,H,c,w,h)` positions a box. Landscape output is bit-identical to v3.0 (guarded by `tools/identity.test.mjs`).
+
+**Tabs** (`app/tabs.js`): `TAB_INFO`, `TAB_READY`, `TAB_PREVIEW` (monitor visible), `TAB_LISTA`/`TAB_CAL`
+(shared panels), `TAB_HOOKS[id]()` runs on entering a tab. `curJob()` (sound-ui.js) returns the preview job of the
+active tab.
+
+**Mi perfil** (`app/profile-ui.js`, localStorage `chokyProfile`): name, colors, mascot (asset key; `mascotImg` in
+core, placeholder dog drawn by `drawMascot`), networks (`NET_TYPES`, `drawNetIcon`, own icon = asset). Photo = the
+Suscripción photo (`subBtnPhoto`).
+
+**Assets** (`app/assets.js`): photos/sounds/icons stored once by hash in localStorage `subBtnAsset_<hash>`; in the exe,
+when localStorage is full they go to Neutralino storage (`.storage/` next to the exe, key `a_<hash>`), loaded at start
+by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and alert sounds.
+
+### How to add a tab / element type
+1. `src/engine/elements/<name>.js`: draw function + `ELEMENTS.<kind> = {…}`; include it in `src/index.html` after `sub.js`.
+2. `src/app/<tab>.js`: its state (own localStorage key), form, `TAB_HOOKS.<tab>`; add to `TAB_READY`/`TAB_PREVIEW`;
+   replace the placeholder `<section data-page="<tab>">` in `src/index.html`; make `curJob()` return its job.
+3. Backup: add its state to `backup.js` (export + import) and its assets to `assetGC`/backup refs.
+4. Sheets for review: add a group to `tools/sheets.mjs`; tests: a `tools/<tab>.test.mjs` and add it to `npm test`.
+
+## Streamer.bot (Alertas, Stream)
+- User guide (Spanish) + C# actions: `streamerbot/` (copied by the build next to the exe and to `dist/`).
+- Setup: Streamer.bot ≥ 1.0 → **Servers/Clients → WebSocket Server → Enabled + Auto Start**, 127.0.0.1, port 8080,
+  endpoint `/` → Start Server. In Choky Studio: **Ajustes → Streamer.bot → Probar conexión**. Then **Alertas →
+  Descargar alertas para OBS** and add it as a Browser Source (Local file, canvas size, "Control audio via OBS",
+  untick "Shutdown source when not visible") to the alerts scene.
+- `engine/sb.js`: `sbConnect(cfg, {onEvent, onCommand, onStatus, onRaw})` uses `StreamerbotClient` with its own
+  reconnect loop (1–5 s, forever), `GetInfo` (version; <1.0 = warning), `GetEvents` → subscribes only to supported
+  events in `SB_EVENTS`; `SB_MAP` maps `Source.Type` → alert kind; `sbNormalize` finds user/amount/months/message
+  with `sbPick` (priority order, case-insensitive, nested). Gift subs that belong to a gift bomb are dropped.
+- Custom messages (`CPH.WebsocketBroadcastJson`, arrive as General.Custom or raw): `{choky:'alert',type,user,amount,…}`,
+  `{choky:'corner',side}`, `{choky:'skip'}`, `{choky:'clear'}`, `{choky:'test',type,platform}`.
+- Alert OBS html (`app/alertas.js` → `obsAlertHTML()`): `alertPlayer` function embedded via `toString()` (only uses
+  core + `DATA` + `CAL` + `StreamerbotClient`). Queue (one at a time, 0.5 s gap), skip, corner, dynamic themes.
+  Hash: `#test-<kind>[-tw|yt|kick]`, `#left`, `#right`, `#debug`, `#date-YYYY-MM-DD`. `window.__alerts` / `window.__sb`
+  for tests.
+- Test: `tools/fake-sb.mjs` (fake Streamer.bot 1.0 on any port, also usable by hand: `npm run fake-sb -- 8080`),
+  `tools/alerts.test.mjs` (port 18080).
 
 ## What already works (do not lose any of it)
 
@@ -53,18 +116,19 @@ Adobe Premiere Pro and OBS. UI language: **Spanish**. Target: **Windows 10/11**.
 - Calendar: `CAL_DEFAULT` in core, user copy in localStorage `subBtnCal`. Row `{name, tema, rule, before, after, on, prio}`. Rules: `fija` (m/d, optional m2/d2, crosses the year if the end is earlier), `pascua` (days from Easter Sunday, Computus), `nth` (n-th weekday of a month, -1 = last). Overlaps: higher `prio`, then the shorter window. Editor in "Calendario de festividades" (Editar / Añadir fecha propia / Restaurar); "Simular fecha" previews.
 - Unit tests: `tools/calendar.test.mjs` (`npm run test:unit`).
 
-**Versions** — `package.json` `appVersion` (window title + UI label). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
+**Versions** — `package.json` `appVersion` (window title + UI label). Current: 4.0 (in development, see PLAN.md). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
 
 ## Files
-- `src/index.html` — the whole app source (HTML + CSS + 2 scripts: `#core` = shared drawing/sound code that OBS mode also embeds; the main app script). **Edit this.**
-- `vendor/fonts.css` — base64 @font-face (latin) for the 6 fonts, so it works offline.
-- `vendor/mp4-muxer.js` — mp4-muxer 5.1.3 UMD (global `Mp4Muxer`).
-- `tools/test.mjs` — headless test (puppeteer): contact sheets of every theme, every export, list batch/combined, OBS list order, dynamic dates, presets/.json, ffprobe (`--4k` adds a 4K60 MOV).
-- `tools/calendar.test.mjs` — unit tests (calendar logic, theme data, sounds).
-- `CHANGELOG.md`; `versions/` = snapshots of old versions; `releases/` = built html + exe per version.
-- `build.mjs` — replaces `__VERSION__`, inlines fonts + muxer → `dist/BotonesSuscripcion.html` + `releases/v<ver>/`, writes `app/resources/index.html` (adds `/js/neutralino.js`) and the window title/version in `app/neutralino.config.json`.
-- `app/` — Neutralino 6.9.0 project (`neutralino.config.json`: fixed port 52733 so localStorage persists, `exitProcessOnClose`, window 1300×920, logging off). `app/icon.ico` is put into the exe by `tools/set-icon.mjs`.
-- `npm run build` → HTML only. `npm run exe` → full `dist/BotonesSuscripcion.exe` (downloads Neutralino binaries from GitHub).
+- `src/index.html` — shell (markup + include list). `src/engine/*` = core (embedded in OBS files), `src/app/*` = app script, `src/styles.css`. **Edit these.**
+- `tools/assemble.mjs` — joins `src/` (used by build and unit tests).
+- `vendor/fonts.css` — base64 @font-face (latin) for the 6 fonts. `vendor/mp4-muxer.js` — mp4-muxer 5.1.3 UMD (global `Mp4Muxer`). `vendor/streamerbot-client.js` — @streamerbot/client 2.0.2 UMD (global `StreamerbotClient`, MIT, license next to it).
+- `streamerbot/` — Spanish Streamer.bot guide + C# actions (copied by the build to `dist/` and `releases/v<ver>/`).
+- `reference/contador-animado.html` — the user's original counter tool (spec for the Contador tab).
+- Tests: `tools/calendar.test.mjs` (unit), `tools/identity.test.mjs` (card pixels = v3.0), `tools/alerts.test.mjs` (fake Streamer.bot), `tools/test.mjs` (every export, lists, OBS, dynamic themes; `--4k`). Review tools: `tools/sheets.mjs <dir> [group]` (engine contact sheets), `tools/ui-shots.mjs <dir> [tabs]` (UI screenshots).
+- `CHANGELOG.md`; `PLAN.md`; `versions/` = snapshots of old versions; `releases/` = built html + exe per version (both git-ignored, never delete).
+- `build.mjs` — assembles src, replaces `__VERSION__`, inlines fonts + muxer + vendor files → `dist/BotonesSuscripcion.html` + `releases/v<ver>/`, writes `app/resources/index.html` (adds `/js/neutralino.js`), window title/version in `app/neutralino.config.json`, copies `streamerbot/`.
+- `app/` — Neutralino 6.9.0 project (`neutralino.config.json`: fixed port 52733 so localStorage persists, `exitProcessOnClose`, window 1300×920, logging off, `storage.*` allowed). `app/icon.ico` is put into the exe by `tools/set-icon.mjs`.
+- `npm run build` → HTML only. `npm run exe` → full `dist/BotonesSuscripcion.exe` + `releases/v<ver>/`. `npm test` → everything above.
 
 ## Gotchas learned the hard way
 - A previous edit accidentally deleted `makeZip/rleFrame/movMux/dims/slug` and every export silently did nothing. After any edit, **run every export once** (see checklist).

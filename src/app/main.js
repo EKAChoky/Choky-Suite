@@ -1,5 +1,6 @@
 fill(); listPresets(); renderList(); renderCal(); setPhoto(photoURL); ensureFont(); requestAnimationFrame(loop);
 assetLoadFiles().then(loadProfileImages);
+try{ showTab(localStorage.getItem('chokyTab')||'sub'); }catch(e){ showTab('sub'); }
 
 (async()=>{ if(!window.claude||!claude.use) return;
   try{ dl=await claude.use('downloads'); }catch(e){}

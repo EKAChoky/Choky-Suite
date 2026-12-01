@@ -283,7 +283,49 @@ main.wrap{max-width:1240px;width:100%;margin:0 auto}
 </section>
 <section class="page" data-page="qr" hidden><div class="soon"><h2>QR</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="redes" hidden><div class="soon"><h2>Redes</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
-<section class="page" data-page="alertas" hidden><div class="soon"><h2>Alertas</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
+<section class="page" data-page="alertas" hidden>
+<div class="grid">
+  <fieldset>
+    <legend>Aspecto</legend>
+    <div id="alTemas" role="group" aria-label="Tema de las alertas"></div>
+    <div class="row">
+      <label>Esquina<select id="alCorner"><option value="l">Abajo a la izquierda</option><option value="r">Abajo a la derecha</option></select></label>
+      <label>Bocadillo<select id="alCard"><option value="dark">Oscuro</option><option value="light">Claro</option></select></label>
+    </div>
+    <label>Tamaño en horizontal: <span id="alSizeHV"></span><input type="range" id="alSizeH" min="8" max="40" step="1"></label>
+    <label>Tamaño en vertical: <span id="alSizeVV"></span><input type="range" id="alSizeV" min="30" max="90" step="1"></label>
+    <div class="row">
+      <label>Mover en X (px)<input type="number" id="alOffX" step="1"></label>
+      <label>Mover en Y (px)<input type="number" id="alOffY" step="1"></label>
+    </div>
+    <div class="row">
+      <label>Color de acento<select id="alAccent"><option value="plat">El de cada plataforma</option><option value="brand">Mi color de marca</option></select></label>
+      <label>Fuente<select id="alFont"><option>Rajdhani</option><option>Inter</option><option>Roboto</option><option>Orbitron</option><option>Montserrat</option><option>Poppins</option></select></label>
+    </div>
+    <div class="checks"><label><input type="checkbox" id="alMsg">Mostrar el mensaje (bits, super chat, Kicks, propinas)</label></div>
+    <label>Ver la vista previa en<select id="alPv"><option value="16:9">Horizontal 16:9</option><option value="9:16">Vertical 9:16</option></select></label>
+    <p class="hint">El tamaño es el ancho de la alerta en % del lienzo. X/Y en píxeles de 1080p (se escalan solos). La mascota sale de tu perfil (Ajustes).</p>
+  </fieldset>
+  <fieldset>
+    <legend>Probar</legend>
+    <label>Plataforma de la prueba<select id="alTestPlat"><option value="tw">Twitch</option><option value="yt">YouTube</option><option value="kick">Kick</option></select></label>
+    <div class="chips" id="alTests"></div>
+    <p class="hint">Cada botón saca esa alerta en la vista previa con su sonido. En OBS, añade al final de la ruta del .html: #test-follow, #test-sub, #test-raid… (varias con &amp;), #left o #right para la esquina y #debug para ver la conexión y los eventos que llegan.</p>
+    <h3>OBS</h3>
+    <div class="checks"><label><input type="checkbox" id="alDyn">Temas dinámicos (festividades)</label></div>
+    <button class="go" id="alObs">Descargar alertas para OBS (.html)</button>
+    <p class="hint">Fuente de navegador en tu escena de alertas → "Archivo local" → este .html → ancho y alto de tu lienzo (2560 × 1440, o 1080 × 1920 en vertical) → marca "Controlar audio mediante OBS". Se conecta solo a Streamer.bot (Ajustes → Streamer.bot) y se reconecta si lo cierras y lo vuelves a abrir. Las alertas salen de una en una, nunca encima de otra.</p>
+    <p class="status" id="alStatus" role="status"></p>
+  </fieldset>
+  <fieldset class="wide">
+    <legend>Tipos de alerta</legend>
+    <p class="hint">En el texto: {user} = nombre, {amount} = cantidad (bits, subs regaladas, personas del raid, importe), {months} = meses. Los nombres muy largos se acortan solos.</p>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Activa</th><th>Tipo</th><th>Título</th><th>Texto</th><th>Duración (s)</th><th>Sonido</th><th>Volumen</th><th></th></tr></thead><tbody id="alRows"></tbody></table></div>
+    <input type="file" id="alSndFile" accept="audio/*" hidden>
+    <button id="alReset">Restaurar textos y sonidos por defecto</button>
+  </fieldset>
+</div>
+</section>
 <section class="page" data-page="stream" hidden><div class="soon"><h2>Stream</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="rotulos" hidden><div class="soon"><h2>Rótulos</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="intros" hidden><div class="soon"><h2>Intros y escenas</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
@@ -291,7 +333,7 @@ main.wrap{max-width:1240px;width:100%;margin:0 auto}
 <section class="page" data-page="contador" hidden><div class="soon"><h2>Contador</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="packs" hidden><div class="soon"><h2>Packs</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <div class="grid shared" id="shared">
-  <fieldset class="wide">
+  <fieldset class="wide" id="fsLista">
     <legend>Lista</legend>
     <p class="hint">Una lista es una secuencia de botones distintos: cada fila guarda todos los ajustes (plataforma, textos, foto, tema, sonidos, tamaño, posición, duración…). En OBS salen por turnos; para Premiere se exporta cada fila como su propio archivo o todo en un solo video. Arrastra las filas para cambiar el orden.</p>
     <div class="row3">
@@ -330,7 +372,7 @@ main.wrap{max-width:1240px;width:100%;margin:0 auto}
     <p class="status" id="lStatus" role="status"></p>
   </fieldset>
 
-  <fieldset class="wide">
+  <fieldset class="wide" id="fsCal">
     <legend>Calendario de festividades</legend>
     <p class="hint">Solo para OBS con "Temas dinámicos": en estas fechas el botón usa el tema de la fiesta (y sus sonidos, salvo tus archivos propios); el resto del año usa tu tema. Si coinciden varias, gana la de mayor prioridad y, si empatan, la de ventana más corta. Las fechas que se mueven (Pascua, Carnaval, Día del Padre…) se calculan solas cada año.</p>
     <div class="scroll"><table class="tbl"><thead><tr><th>Activa</th><th>Prioridad</th><th>Festividad</th><th>Tema</th><th>Fecha</th><th>Días antes / después</th><th>Este año</th><th></th></tr></thead><tbody id="crows"></tbody></table></div>
@@ -394,6 +436,22 @@ main.wrap{max-width:1240px;width:100%;margin:0 auto}
     <div class="btnrow"><button id="pfNetAdd">Añadir red</button><button id="pfNetReset">Restaurar mis redes por defecto</button></div>
     <input type="file" id="pfIconFile" accept="image/*" hidden>
     <p class="status" id="pfStatus" role="status"></p>
+  </fieldset>
+  <fieldset class="wide" id="sbSet">
+    <legend>Streamer.bot</legend>
+    <p class="hint">Para Alertas y Stream. En Streamer.bot: Servers/Clients → WebSocket Server → marca Enabled y Auto Start, puerto 8080. La guía completa está en la carpeta streamerbot del programa.</p>
+    <div class="row3">
+      <label>Dirección (host)<input type="text" id="sbHost" placeholder="127.0.0.1"></label>
+      <label>Puerto<input type="number" id="sbPort" min="1" max="65535"></label>
+      <label>Ruta (endpoint)<input type="text" id="sbEndpoint" placeholder="/"></label>
+    </div>
+    <div class="row3">
+      <label>Contraseña (si la pusiste en Streamer.bot)<input type="password" id="sbPass" autocomplete="off"></label>
+      <button id="sbTest">Probar conexión</button>
+      <button id="sbStop" hidden>Desconectar</button>
+    </div>
+    <p class="status" id="sbStatus" role="status"></p>
+    <p class="hint" id="sbLast"></p>
   </fieldset>
   <fieldset id="setFolder">
     <legend>Carpeta de guardado</legend>
@@ -2291,6 +2349,8 @@ If you want to offset all timestamps of a track such that the first one is zero,
 if (typeof module === "object" && typeof module.exports === "object") Object.assign(module.exports, Mp4Muxer)
 
 </script>
+<script id="sbclient">/*! @streamerbot/client 2.0.2 — MIT License, Copyright (c) 2023 Streamer.bot — https://github.com/Streamerbot/client */
+var Streamerbot=(function(e){Object.defineProperty(e,Symbol.toStringTag,{value:`Module`});function t(e){"@babel/helpers - typeof";return t=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},t(e)}function n(e,n){if(t(e)!=`object`||!e)return e;var r=e[Symbol.toPrimitive];if(r!==void 0){var i=r.call(e,n||`default`);if(t(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(e)}function r(e){var r=n(e,`string`);return t(r)==`symbol`?r:r+``}function i(e,t,n){return(t=r(t))in e?Object.defineProperty(e,t,{value:n,enumerable:!0,configurable:!0,writable:!0}):e[t]=n,e}let a=new class{constructor(e={}){i(this,`level`,void 0),i(this,`customLogger`,void 0),i(this,`logLevels`,{verbose:0,debug:1,info:2,warn:3,error:4,none:5}),this.level=e.level||`info`,this.customLogger=e.customLogger}setLevel(e){this.level=e}setCustomLogger(e){this.customLogger=e}verbose(...e){this.log(`verbose`,...e)}debug(...e){this.log(`debug`,...e)}info(...e){this.log(`info`,...e)}warn(...e){this.log(`warn`,...e)}error(...e){this.log(`error`,...e)}log(e,...t){if(!(this.logLevels[e]<this.logLevels[this.level]))if(this.customLogger)this.customLogger(e,...t);else switch(e){default:case`verbose`:console.log(...t);break;case`debug`:console.debug(...t);break;case`info`:console.info(...t);break;case`warn`:console.warn(...t);break;case`error`:console.error(...t);break}}},o={General:[`Custom`],Twitch:`Follow.Cheer.Sub.ReSub.GiftSub.GiftBomb.Raid.HypeTrainStart.HypeTrainUpdate.HypeTrainLevelUp.HypeTrainEnd.RewardRedemption.RewardCreated.RewardUpdated.RewardDeleted.CommunityGoalContribution.CommunityGoalEnded.StreamUpdate.Whisper.FirstWord.SubCounterRollover.BroadcastUpdate.StreamUpdateGameOnConnect.PresentViewers.PollCreated.PollUpdated.PollCompleted.PredictionCreated.PredictionUpdated.PredictionCompleted.PredictionCanceled.PredictionLocked.ChatMessage.ChatMessageDeleted.UserTimedOut.UserBanned.Announcement.AdRun.BotWhisper.CharityDonation.CharityCompleted.CoinCheer.ShoutoutCreated.UserUntimedOut.CharityStarted.CharityProgress.GoalBegin.GoalProgress.GoalEnd.ShieldModeBegin.ShieldModeEnd.StreamOnline.StreamOffline.ShoutoutReceived.ChatCleared.RaidStart.RaidSend.RaidCancelled.PollTerminated.PyramidSuccess.PyramidBroken.ViewerCountUpdate.GuestStarSessionBegin.GuestStarSessionEnd.GuestStarGuestUpdate.GuestStarSlotUpdate.GuestStarSettingsUpdate.HypeChat.RewardRedemptionUpdated.HypeChatLevel.BroadcasterAuthenticated.BroadcasterChatConnected.BroadcasterChatDisconnected.BroadcasterEventSubConnected.BroadcasterEventSubDisconnected.SevenTVEmoteAdded.SevenTVEmoteRemoved.BetterTTVEmoteAdded.BetterTTVEmoteRemoved.BotEventSubConnected.BotEventSubDisconnected.UpcomingAd.ModeratorAdded.ModeratorRemoved.VipAdded.VipRemoved.UserUnbanned.UnbanRequestApproved.UnbanRequestDenied.AutomaticRewardRedemption.UnbanRequestCreated.PowerUp.ChatEmoteModeOn.ChatEmoteModeOff.ChatFollowerModeOn.ChatFollowerModeOff.ChatFollowerModeChanged.ChatSlowModeOn.ChatSlowModeOff.ChatSlowModeChanged.ChatSubscriberModeOn.ChatSubscriberModeOff.ChatUniqueModeOn.ChatUniqueModeOff.AutoModMessageHeld.AutoModMessageUpdate.BlockedTermsAdded.BlockedTermsDeleted.WarnedUser.SuspiciousUserUpdate.PermittedTermsAdded.PermittedTermsDeleted.WarningAcknowledged.WatchStreak.PollArchived.SharedChatSessionBegin.SharedChatSessionUpdate.SharedChatSessionEnd.PrimePaidUpgrade.PayItForward.GiftPaidUpgrade.BitsBadgeTier.SharedChatAnnouncement.SharedChatRaid.SharedChatPrimePaidUpgrade.SharedChatGiftPaidUpgrade.SharedChatPayItForward.SharedChatSub.SharedChatResub.SharedChatSubGift.SharedChatCommunitySubGift.SharedChatUserBanned.SharedChatUserUnbanned.SharedChatUserTimedout.SharedChatUserUntimedout.SharedChatMessageDeleted`.split(`.`),Streamlabs:[`Donation`,`Merchandise`,`Connected`,`Disconnected`,`CharityDonation`,`Authenticated`],SpeechToText:[`Dictation`,`Command`],Command:[`Triggered`,`Cooldown`],FileWatcher:[`Changed`,`Created`,`Deleted`,`Renamed`],FileTail:[`Changed`],Quote:[`Added`,`Show`],Misc:[`TimedAction`,`Test`,`ProcessStarted`,`ProcessStopped`,`ChatWindowAction`,`StreamerbotStarted`,`StreamerbotExiting`,`ToastActivation`,`GlobalVariableUpdated`,`UserGlobalVariableUpdated`,`GlobalVariableCreated`,`GlobalVariableDeleted`,`ApplicationImport`],Raw:[`Action`,`SubAction`,`ActionCompleted`],WebsocketClient:[`Open`,`Close`,`Message`],StreamElements:[`Tip`,`Merch`,`Connected`,`Disconnected`,`Authenticated`],WebsocketCustomServer:[`Open`,`Close`,`Message`],DonorDrive:[`Donation`,`ProfileUpdated`,`Incentive`],YouTube:`BroadcastStarted.BroadcastEnded.Message.MessageDeleted.UserBanned.SuperChat.SuperSticker.NewSponsor.MemberMileStone.NewSponsorOnlyStarted.NewSponsorOnlyEnded.StatisticsUpdated.BroadcastUpdated.MembershipGift.GiftMembershipReceived.FirstWords.PresentViewers.NewSubscriber.BroadcastMonitoringStarted.BroadcastMonitoringEnded.BroadcastAdded.BroadcastRemoved.SevenTVEmoteAdded.SevenTVEmoteRemoved.BetterTTVEmoteAdded.BetterTTVEmoteRemoved.PollClosed.PollStarted.PollUpdated`.split(`.`),Pulsoid:[`HeartRatePulse`],HypeRate:[`HeartRatePulse`,`TwitchClipCreated`,`Connected`,`Disconnected`],Kofi:[`Donation`,`Subscription`,`Resubscription`,`ShopOrder`,`Commission`],Patreon:[`FollowCreated`,`FollowDeleted`,`PledgeCreated`,`PledgeUpdated`,`PledgeDeleted`],Application:[`ActionAdded`,`ActionUpdated`,`ActionDeleted`,`CommandAdded`,`CommandUpdated`,`CommandDeleted`],TipeeeStream:[`Donation`],TreatStream:[`Treat`,`Authenticated`,`Connected`,`Disconnected`],Shopify:[`OrderCreated`,`OrderPaid`],Obs:[`Connected`,`Disconnected`,`Event`,`SceneChanged`,`StreamingStarted`,`StreamingStopped`,`RecordingStarted`,`RecordingStopped`,`VendorEvent`],Midi:[`Message`],Inputs:[`InputKeyPress`,`InputMouseClick`],StreamDeck:[`Action`,`Connected`,`Disconnected`,`Info`],Custom:[`Event`,`CodeEvent`],VTubeStudio:[`ModelLoaded`,`ModelUnloaded`,`BackgroundChanged`,`ModelConfigChanged`,`HotkeyTriggered`,`ModelAnimation`,`Connected`,`Disconnected`,`TrackingStatusChanged`,`ItemEvent`,`ModelClicked`],CrowdControl:[`GameSessionStart`,`GameSessionEnd`,`EffectRequest`,`EffectSuccess`,`EffectFailure`,`TimedEffectStarted`,`TimedEffectEnded`,`TimedEffectUpdated`,`CoinExchange`],Elgato:`WaveLinkOutputSwitched.WaveLinkOutputVolumeChanged.WaveLinkOutputMuteChanged.WaveLinkSelectedOutputChanged.WaveLinkInputVolumeChanged.WaveLinkInputMuteChanged.WaveLinkInputNameChanged.WaveLinkMicrophoneGainChanged.WaveLinkMicrophoneOutputVolumeChanged.WaveLinkMicrophoneBalanceChanged.WaveLinkMicrophoneMuteChanged.WaveLinkMicrophoneSettingChanged.WaveLinkFilterAdded.WaveLinkFilterChanged.WaveLinkFilterDeleted.WaveLinkFilterBypassStateChanged.WaveLinkConnected.WaveLinkDisconnected.WaveLinkInputLevelMeterChanged.WaveLinkOutputLevelMeterChanged.CameraHubConnected.CameraHubDisconnected.CameraHubWebcamConnected.CameraHubWebcamrDisconnected.CameraHubWebcamActivated.CameraHubWebcamDeactivated.CameraHubSelectedWebcamChanged.CameraHubWebcamMirrored.CameraHubWebcamFlipped.CameraHubWebcamDeviceOrientationChanged.CameraHubWebcamExposureAutoLockEnabled.CameraHubWebcamExposureAutoLockDisabled.CameraHubWebcamSnapshotTaken.CameraHubWebcamZoomChanged.CameraHubWebcamContrastChanged.CameraHubWebcamWhiteBalanceChanged.CameraHubWebcamAutoExposureEnabled.CameraHubWebcamAutoExposureDisabled.CameraHubWebcamAutoWhiteBalanceEnabled.CameraHubWebcamAutoWhiteBalanceDisabled.CameraHubWebcamNoiseReductionEnabled.CameraHubWebcamNoiseReductionDisabled.CameraHubWebcamISOChanged.CameraHubWebcamShutterSpeedChanged.CameraHubWebcamSharpnessChanged.CameraHubWebcamAntiFlickerChanged.CameraHubWebcamLensChanged.CameraHubWebcamARLensChanged.CameraHubWebcamBitrateChanged.CameraHubWebcamFlashEnabled.CameraHubWebcamFlashDisabled.CameraHubWebcamPanChanged.CameraHubTiltChanged.CameraHubWebcamOverscanChanged.CameraHubWebcamAutoFocusEnabled.CameraHubWebcamAutoFocusDisabled.CameraHubWebcamFocusChanged.CameraHubWebcamWhiteBalanceTintChanged.CameraHubWebcamBrightnessChanged.CameraHubWebcamSaturationChanged.CameraHubWebcamLiveISOChanged.CameraHubWebcamLiveShutterSpeedChanged.CameraHubWebcamLiveWhiteBalanceChanged.CameraHubWebcamLiveWhiteBalanceTintChanged.CameraHubPrompterConnected.CameraHubPrompterDisconnected.CameraHubPrompterModeChanged.CameraHubPrompterBrightnessChanged.CameraHubPrompterFontChanged.CameraHubPrompterFontSizeChanged.CameraHubPrompterAutoScrollEnabled.CameraHubPrompterAutoScrollDisabled.CameraHubPrompterAutoScrollChapterEnabled.CameraHubPrompterAutoScrollChapterDisabled.CameraHubPrompterScrollSpeedChanged.CameraHubPrompterOpacityChanged.CameraHubPrompterHorizontalMarginChanged.CameraHubPrompterVerticalMarginChanged.CameraHubPrompterLineSpacingChanged.CameraHubPrompterFontColorChanged.CameraHubPrompterBackgroundColorChanged.CameraHubPrompterSelectedChapterChanged.CameraHubPrompterChannelsChanged.CameraHubPrompterSelectedChannelChanged.CameraHubPrompterContrastChanged.CameraHubPrompterCrosshairEnabled.CameraHubPrompterCrosshairDisabled.CameraHubPrompterCrosshairImageChanged.CameraHubPrompterCrosshairColorChanged.CameraHubPrompterSelectedScriptChanged`.split(`.`),StreamlabsDesktop:[`Connected`,`Disconnected`,`SceneChanged`,`StreamingStarted`,`StreamingStopped`,`RecordingStarted`,`RecordingStopped`],SpeakerBot:[`Connected`,`Disconnected`],Fourthwall:[`ProductCreated`,`ProductUpdated`,`GiftPurchase`,`OrderPlaced`,`OrderUpdated`,`Donation`,`SubscriptionPurchased`,`SubscriptionExpired`,`SubscriptionChanged`,`ThankYouSent`,`NewsletterSubscribed`,`GiftDrawStarted`,`GiftDrawEnded`],Trovo:[`BroadcasterAuthenticated`,`BroadcasterChatConnected`,`BroadcasterChatDisconnected`,`FirstWords`,`PresentViewers`,`ChatMessage`,`Follow`,`SpellCast`,`CustomSpellCast`,`Raid`,`Subscription`,`Resubscription`,`GiftSubscription`,`MassGiftSubscription`,`StreamOnline`,`StreamOffline`],ThrowingSystem:[`Connected`,`WebsocketConnected`,`WebsocketDisconnected`,`EventsConnected`,`EventsDisconnected`,`ItemHit`,`TriggerActivated`,`TriggerEnded`],Pallygg:[`Connected`,`Disconnected`,`CampaignTip`],StreamerBotRemote:[`InstanceConnected`,`InstanceDisconnected`,`InstanceTrigger`,`InstanceSignal`],VoiceMod:[`Connected`,`Disconnected`,`VoiceLoaded`,`SoundboardChanged`],Group:[`Added`,`Removed`,`Cleared`,`UsersAdded`,`UsersRemoved`],MeldStudio:[`Connected`,`Disconnected`,`StreamingStarted`,`StreamingStopped`,`RecordingStarted`,`RecordingStopped`,`SceneChanged`,`LayerVisbilityChanged`,`LEffectEnabledStateChanged`,`TrackMonitoringStateChanged`,`TrackMustedStateChanged`,`Event`],StreamerBot:[`CustomWebook`],Kick:[`BroadcasterAuthenticated`,`BroadcasterChatConnected`,`BroadcasterChatDisconnected`,`FirstWords`,`PresentViewers`,`ChatMessage`,`Follow`,`StreamOnline`,`StreamOffline`,`Subscription`,`Resubscription`,`GiftSubscription`,`MassGiftSubscription`,`UserTimedOut`,`UserBanned`,`ChannelUpdate`,`SevenTVEmoteAdded`,`SevenTVEmoteRemoved`,`ViewerCountUpdate`],System:[`ClipboardChanged`]},s=globalThis.crypto,c=s.subtle,l=e=>s.getRandomValues(e);function u(e=`req`){return`sb:client:${e}:${Date.now()}-${l(new Uint32Array(12))[0]}`}function d(e){let t;return t=e.code==1e3?`Connection closed.`:e.code==1001?`Endpoint is "going away".`:e.code==1002?`Connection closed due to a protocol error.`:e.code==1003||e.code==1007||e.code==1008||e.code==1010?`Bad request.`:e.code==1004?`Reserved`:e.code==1005?`Missing status code.`:e.code==1006?`The connection was closed abnormally.`:e.code==1009?`Message size limit exceeded.`:e.code==1011?`Server terminated connection because due to unexpected condition.`:e.code==1015?`TLS handshake failure`:`Unknown error`,t}async function f(e,t){let{timeout:n,message:r=`Operation timed out.`,controller:i}=t,a;return await Promise.race([new Promise((e,o)=>{a=setTimeout(()=>(i.abort(),console.debug(`[withTimeout] timeout reached`,t),o(Error(r))),n),t.signal?.addEventListener(`abort`,()=>{clearTimeout(a),i?.abort(),o(Error(`Operation aborted.`))},{once:!0,signal:i.signal})}),e]).finally(()=>{clearTimeout(a),i.abort()})}async function p(e){let t=new TextEncoder().encode(e),n=await c.digest(`SHA-256`,t);return m(Array.from(new Uint8Array(n)).map(e=>e.toString(16).padStart(2,`0`)).join(``))}function m(e){let t=new Uint8Array(e.match(/.{1,2}/g).map(e=>parseInt(e,16)));return btoa(String.fromCharCode.apply(null,Array.from(t)))}function h({timeout:e=1e4,addEventListener:t,removeEventListener:n}){let r=u(`res`),i=new AbortController,a=i.signal;return{responseId:r,promise:new Promise((o,s)=>{let c=e=>{let t=e?.data;t?.eventName===r&&(i.abort(),o(t?.args))};t(`Custom.Event`,c);let l=setTimeout(()=>{i.abort(),s(Error(`Timed out waiting for Custom Event`))},e);a.addEventListener(`abort`,()=>{clearTimeout(l),n(e=>e.events?.includes(`Custom.Event`)&&e.callback===c)},{once:!0})}),controller:i}}let g={scheme:`ws`,host:`127.0.0.1`,port:8080,endpoint:`/`,immediate:!0,autoReconnect:!0,retries:-1,subscribe:{},logger:a,logLevel:`info`};var _=class{constructor(e=g){i(this,`options`,void 0),i(this,`logger`,void 0),i(this,`socket`,void 0),i(this,`info`,void 0),i(this,`version`,void 0),i(this,`supportedEvents`,void 0),i(this,`_authEnabled`,!1),i(this,`_authenticated`,!1),i(this,`listeners`,[]),i(this,`subscriptions`,{}),i(this,`_explicitlyClosed`,!1),i(this,`_retried`,0),i(this,`_connectController`,new AbortController),i(this,`_reconnectTimeout`,void 0),this.options={...g,...e},this.logger=this.options.logger||null,this.logger&&this.options.logLevel&&this.logger.setLevel(this.options.logLevel),!0===this.options.immediate&&this.connect().catch(e=>this.logger?.warn(`Failed to connect:`,e))}get authenticated(){return!!this.socket&&this.socket.readyState===this.socket.OPEN&&this._authenticated}get ready(){return!this.socket||this.socket.readyState!==this.socket.OPEN||this._authEnabled&&!this._authenticated?!1:!!this.info&&!!this.version}async connect(e=1e4){if(this.socket?.readyState!==this.socket?.CLOSED)try{await this.disconnect()}catch(e){this.logger?.warn(`Unexpected error while calling disconnect():`,e)}this._explicitlyClosed=!1,this._connectController.abort(),this._connectController=new AbortController;let t=new AbortController,{signal:n}=t;return this._connectController.signal.addEventListener(`abort`,()=>t.abort(),{once:!0,signal:n}),await f(new Promise((e,t)=>{try{this.options.password&&(this._authEnabled=!0);let r=`${this.options.scheme}://${this.options.host}:${this.options.port}${this.options.endpoint}`;this.logger?.debug(`Connecting to Streamer.bot WebSocket server at`,r,this._authEnabled?`with authentication`:``),this.socket=new WebSocket(r),this.socket.onmessage=this.onMessage.bind(this),this.socket.onopen=this.onOpen.bind(this),this.socket.onclose=this.onClose.bind(this),this.socket.onerror=this.onError.bind(this),this.socket.addEventListener(`open`,()=>{if(!this.socket)return t(Error(`WebSocket not initialized`));e()},{once:!0,signal:n}),this.socket.addEventListener(`close`,()=>t(Error(`WebSocket closed`)),{once:!0,signal:n})}catch(e){this.disconnect().catch(e=>this.logger?.warn(`Unexpected error while calling disconnect():`,e)),this?.options?.onError?.(e),t(e)}}),{timeout:e,message:`WebSocket connection timeout exceeded`,controller:t,signal:this._connectController.signal})}async disconnect(e=1e3,t=1e3){if(this._explicitlyClosed=!0,this._connectController.abort(),this._reconnectTimeout&&clearTimeout(this._reconnectTimeout),!this.socket||this.socket.readyState===this.socket.CLOSED)return;let n=new AbortController,r=n.signal;return this._connectController.signal.addEventListener(`abort`,()=>n.abort(),{once:!0,signal:r}),await f(new Promise((t,n)=>{if(this.socket&&(this.socket.addEventListener(`close`,()=>{this.logger?.debug(`Disconnected from Streamer.bot WebSocket server`),t()},{signal:r}),this.socket.readyState!==this.socket.CLOSING))try{this.socket?.close(e)}catch(e){n(e)}}),{timeout:t,message:`Timeout exceeded while closing connection`,controller:n,signal:this._connectController.signal})}async handshake(){if(!this.socket)throw Error(`WebSocket not initialized`);let e=new AbortController,{signal:t}=e;this._connectController.signal.addEventListener(`abort`,()=>e.abort(),{once:!0,signal:t});let n=await f(new Promise((e,n)=>{this.socket&&this.socket.addEventListener(`message`,async t=>{if(!(`data`in t)||!t.data||typeof t.data!=`string`){this.logger?.debug(`Unknown message received :: ${typeof t}`);return}try{let n=JSON.parse(t.data);n&&`info`in n&&e(n)}catch(e){this.logger?.warn(`Invalid JSON payload received`,t.data),n(e)}},{signal:t})}),{timeout:5e3,message:`Handshake timeout exceeded`,controller:e,signal:this._connectController.signal});if(!n||!(`info`in n))throw Error(`Handshake failed (invalid payload)`);if(`request`in n&&n?.request===`Hello`&&n.authentication)return await this.authenticate(n);if(n.info&&!n.authentication){this.logger?.debug(`Connected to Streamer.bot WebSocket server`,n.info),this.info=n.info,this.version=n.info.version;return}throw Error(`Handshake failed (unknown)`)}async authenticate(e){if(!this._authEnabled||!this.options.password){if(this.logger?.debug(`No password provided for authentication. Checking if auth is enforced for all requests...`),(await this.getInfo()).status===`ok`){this._authenticated=!1,this.version=e.info.version,this.info=e.info;return}throw await this.disconnect(),Error(`Authentication required`)}if(!e.authentication)throw this.logger?.debug(`Missing authentication payload`),await this.disconnect(),Error(`Invalid authentication payload`);this.logger?.debug(`Authenticating with Streamer.bot WebSocket server...`);let{salt:t,challenge:n}=e.authentication,r=await p(`${await p(`${this.options.password}${t}`)}${n}`);if((await this.request({request:`Authenticate`,authentication:r})).status===`ok`)this._authenticated=!0,this.version=e.info.version,this.info=e.info;else throw await this.disconnect(),Error(`Authentication failed`)}async onOpen(){this._retried=0,this._reconnectTimeout&&clearTimeout(this._reconnectTimeout);try{this._authEnabled||this.getInfo().catch(()=>this.logger?.debug(`Failed to fetch Streamer.bot instance info`)),await this.handshake(),this.version&&this.info&&(this.logger?.debug(`Connected to Streamer.bot: v${this.version} (${this.info.name})`),await this.updateSupportedEvents(),this?.options?.onConnect?.(this.info))}catch(e){return this.logger?.warn(`Failed handshake with Streamer.bot`,e),this.options?.onError?.(e instanceof Error?e:Error(`Failed handshake with Streamer.bot`)),await this.disconnect()}try{if(this.options.subscribe===`*`||typeof this.options.subscribe==`object`&&!Array.isArray(this.options.subscribe)&&Object.keys(this.options.subscribe??{}).length)this.logger?.debug(`Subscribing to initial events from options:`,this.options.subscribe),await this.subscribe(this.options.subscribe);else if(typeof this.options.subscribe==`string`||Array.isArray(this.options.subscribe)){this.logger?.debug(`Subscribing to initial events from options:`,this.options.subscribe);let e=await this.getSubscriptionsFromEventStrings(this.options.subscribe);this.logger?.debug(`Parsed subscriptions from options:`,e),e&&await this.subscribe(e)}if(this.listeners.length){let e=await this.getSubscriptionsFromListeners();await this.subscribe(e)}this.logger?.verbose(`Subscribed to requested events`,this.subscriptions,this.listeners)}catch(e){this.logger?.warn(`Error subscribing to requested events`,e)}}onClose(e){this._connectController.abort();try{(e.type===`error`||!e.wasClean)&&this.options.onError&&this?.options?.onError(Error(d(e))),this?.options?.onDisconnect?.()}catch(e){this.logger?.warn(`Error invoking user-provided onDisconnect handler`,e)}if(this._explicitlyClosed||!this.options.autoReconnect)return this.logger?.debug(`Cleaning up...`),this.cleanup();this._retried+=1,typeof this.options.retries==`number`&&(this.options.retries<0||this._retried<this.options.retries)?(this._reconnectTimeout&&clearTimeout(this._reconnectTimeout),this._reconnectTimeout=setTimeout(async()=>{if(!(this.socket&&this.socket.readyState!==this.socket.CLOSED)){this.logger?.debug(`Reconnecting... (attempt ${this._retried})`);try{await this.connect(1e4)}catch(e){this._retried&&this.logger?.warn(`Failed to reconnect (attempt ${this._retried-1})`,e)}}},Math.min(3e4,this._retried*1e3))):(this.logger?.debug(`Auto-reconnect limit reached. Cleaning up...`),this.cleanup())}async onMessage(e){if(!e.data||typeof e.data!=`string`){this.logger?.debug(`Unknown message received`,e,e.data);return}let t;try{t=JSON.parse(e.data)}catch(t){this.logger?.warn(`Invalid JSON payload received`,e.data,t);return}this.logger?.verbose(`RECV`,t);try{this.options.onData&&this?.options?.onData(t)}catch(e){this.logger?.warn(`Error occurred within user-provided onData callback`,e)}if(t?.event?.source&&t?.event?.type){for(let e of this.listeners)if(e.events?.length&&e.events.find(e=>e===`*`||e===`${t?.event?.source}.${t?.event?.type}`||e.split(`.`,2)?.[1]===`*`&&e.split(`.`,2)?.[0]===t?.event?.source))try{e.callback(t)}catch(t){this.logger?.warn(`Error occurred within user-provided event callback (${e.events})`,t)}}}onError(e){this.logger?.debug(`WebSocket onError`,e),this.socket&&this.socket.readyState!==this.socket.OPEN&&this._connectController.abort();try{this?.options?.onError?.(Error(`WebSocket Error`))}catch(e){this.logger?.warn(`Error occurred within user-provided onError callback`,e)}}cleanup(){this.socket&&(this.socket.onopen=null,this.socket.onclose=null,this.socket.onerror=null,this.socket.onmessage=null,this.socket=void 0),this.listeners=[],this._retried=0,this._connectController.abort(),this._reconnectTimeout&&clearTimeout(this._reconnectTimeout)}send(e){this.socket?.send(JSON.stringify(e))}async request(e,t=``,n=1e4){if(!this.socket||this.socket.readyState!==this.socket.OPEN)throw Error(`WebSocket is not connected`);t||(t=u());let r=new AbortController,i=r.signal;this._connectController.signal.addEventListener(`abort`,()=>r.abort(),{once:!0,signal:i});let a=await f(new Promise((n,r)=>{this.socket&&(this.socket.addEventListener(`message`,i=>{if(!(`data`in i)||!i.data||typeof i.data!=`string`){this.logger?.debug(`Unknown message received`,i.data);return}try{let r=JSON.parse(i?.data);if(r?.id===t)return this.logger?.verbose(`RECV :: ${e.request}`,r),n(r)}catch(e){this.logger?.warn(`Invalid JSON payload received`,i.data),r(e)}},{signal:i}),this.logger?.verbose(`SEND :: ${e.request}`,{...e,id:t}),this.send({...e,id:t}))}),{timeout:n,message:`Request timed out`,controller:r,signal:this._connectController.signal});if(a?.status===`ok`){try{this.options.onData&&this?.options?.onData(a)}catch(e){this.logger?.warn(`Error invoking onData handler`,e)}return{event:{source:`Request`,type:e.request??`Unknown`},...a}}throw Error(`Request failed`)}async on(e,t){try{if(!e)return;let n={events:[e],callback:t};if(this.listeners.push(n),this.ready){let e=await this.getSubscriptionsFromListeners([n]);await this.subscribe(e)}this.logger?.debug(`LISTEN :: ${e}`)}catch(t){this.logger?.warn(`LISTEN :: ${e} :: Unexpected error while adding listener`,t)}}async updateSupportedEvents(){if(this.ready){if(this.info?.source&&this.info.source!==`websocketServer`){this.logger?.debug(`Connected to Streamer.bot source "${this.info.source}", skipping supported events fetch`),this.supportedEvents=o;return}try{let e=await this.getEvents();if(e.status!==`ok`||!e.events)throw Error(e.status);this.supportedEvents=e.events,this.logger?.debug(`Successfully fetched supported event types for Streamer.bot v${this.version}`)}catch(e){this.logger?.warn(`Failed to fetch supported events from Streamer.bot, falling back to stored events type.`,e),this.supportedEvents=o}}}async getSupportedEvents(){return this.supportedEvents||(this.logger?.warn(`Supported event types not yet initialized, fetching from Streamer.bot instance...`),await this.updateSupportedEvents()),this.supportedEvents??o}getEventsFromListeners(e){return(e??this.listeners).reduce((e,t)=>(t.events.forEach(n=>{e[n]||(e[n]=[]),e[n].push(t.callback)}),e),{})}async getSubscriptionsFromListeners(e){let t=this.getEventsFromListeners(e);return this.getSubscriptionsFromEventStrings(Object.keys(t))}async getSubscriptionsFromEventStrings(e){let t={};typeof e==`string`&&(e=[e]);for(let n of e){let e=await this.parseEventString(n);if(e)for(let n of e){let{source:e,eventTypes:r}=n;t[e]=[...new Set([...t[e]??[],...r])]}}return t}async parseEventString(e){let t=await this.getSupportedEvents();if(!e||typeof e!=`string`){this.logger?.warn(`Invalid event subscription requested "${e}"`);return}if(e===`*`)return Object.keys(t).map(e=>{let n=e;return{source:n,eventTypes:t[n]??[]}});{let[n,r]=e.split(`.`,2);if(!n||!r||!(n in t)){this.logger?.warn(`Invalid event subscription requested "${e}"`);return}let i=n,a=r;if(a)return[{source:i,eventTypes:a===`*`?t[i]:[a]}];this.logger?.warn(`Invalid event type requested "${e}"`);return}}async subscribe(e){let t=await this.getSupportedEvents();e===`*`&&(e=t);for(let n in e){if(!n||n===`err`)continue;if(!(n in t)){this.logger?.warn(`Attempted to subscribe to empty or unknown event source: "${n}"`,Object.keys(e));continue}let r=n,i=e[r]??[];if(i&&i.length){let e=new Set([...this.subscriptions[r]??[],...i]);this.subscriptions[r]=[...e]}}return Object.keys(this.subscriptions).length===0?(this.logger?.warn(`No valid events to subscribe to. Please provide valid event sources and types.`),{id:`invalid`,status:`error`,error:`No valid events to subscribe to`}):await this.request({request:`Subscribe`,events:this.subscriptions})}async unsubscribe(e){let t=await this.getSupportedEvents();e===`*`&&(e=t);for(let n in e){if(n===void 0||!Object.keys(t).includes(n))continue;let r=n,i=e[r];if(i&&i.length)for(let e of i)e&&this.subscriptions[r]?.filter&&(this.subscriptions[r]=this.subscriptions[r])?.filter(t=>e!==t)}return await this.request({request:`UnSubscribe`,events:e})}async getEvents(){return await this.request({request:`GetEvents`})}async getActions(){return await this.request({request:`GetActions`})}async doAction(e,t,n){if(n?.customEventResponse)return this.doActionWithCustomEventResponse(e,t);let r,i;return typeof e==`string`?r=e:(r=e.id,i=e.name),await this.request({request:`DoAction`,action:{id:r,name:i},args:t})}async doActionWithCustomEventResponse(e,t={},n=1e4){if(!this.socket||this.socket.readyState!==this.socket.OPEN)throw Error(`WebSocket is not connected`);let{responseId:r,promise:i,controller:a}=h({timeout:n,addEventListener:(e,t)=>this.on(e,t),removeEventListener:e=>{this.listeners=this.listeners.filter(t=>!e(t))}}),o={...t,sbClientResponse:r};try{let t=await this.doAction(e,o),n=await i;return{...t,customEventResponseArgs:n}}catch(e){throw a.signal.aborted||a.abort(),e}}async getBroadcaster(){return await this.request({request:`GetBroadcaster`})}async getMonitoredYouTubeBroadcasts(){return await this.request({request:`GetMonitoredYouTubeBroadcasts`})}async getCredits(){return await this.request({request:`GetCredits`})}async testCredits(){return await this.request({request:`TestCredits`})}async clearCredits(){return await this.request({request:`ClearCredits`})}async getInfo(){return await this.request({request:`GetInfo`})}async getActiveViewers(){return await this.request({request:`GetActiveViewers`})}async executeCodeTrigger(e,t,n){return n?.customEventResponse?this.executeCodeTriggerWithCustomEventResponse(e,t):await this.request({request:`ExecuteCodeTrigger`,triggerName:e,args:t})}async executeCodeTriggerWithCustomEventResponse(e,t={},n=1e4){if(!this.socket||this.socket.readyState!==this.socket.OPEN)throw Error(`WebSocket is not connected`);let{responseId:r,promise:i,controller:a}=h({timeout:n,addEventListener:(e,t)=>this.on(e,t),removeEventListener:e=>{this.listeners=this.listeners.filter(t=>!e(t))}}),o={...t,sbClientResponse:r};try{let t=await this.executeCodeTrigger(e,o),n=await i;return{...t,customEventResponseArgs:n}}catch(e){throw a.signal.aborted||a.abort(),e}}async getCodeTriggers(){return await this.request({request:`GetCodeTriggers`})}async getCommands(){return await this.request({request:`GetCommands`})}async getEmotes(e){switch(e){case`twitch`:return await this.request({request:`TwitchGetEmotes`});case`youtube`:return await this.request({request:`YouTubeGetEmotes`});default:throw Error(`Invalid platform`)}}async getGlobals(e=!0){return await this.request({request:`GetGlobals`,persisted:e})}async getGlobal(e,t=!0){let n=await this.request({request:`GetGlobal`,variable:e,persisted:t});return n.status===`ok`?n.variables[e]?{id:n.id,status:n.status,variable:n.variables[e]}:{status:`error`,error:`Variable not found`}:n}async getUserGlobals(e,t=null,n=!0){let r={twitch:`TwitchGetUserGlobals`,youtube:`YouTubeGetUserGlobals`,trovo:`TrovoGetUserGlobals`,kick:`KickGetUserGlobals`}[e];if(!r)throw Error(`Invalid platform`);return await this.request({request:r,variable:t,persisted:n})}async getUserGlobal(e,t,n=null,r=!0){let i={twitch:`TwitchGetUserGlobal`,youtube:`YouTubeGetUserGlobal`,trovo:`TrovoGetUserGlobal`,kick:`KickGetUserGlobal`}[e];if(!i)throw Error(`Invalid platform`);let a=await this.request({request:i,userId:t,variable:n||null,persisted:r});if(a.status===`ok`&&t&&n){let e=a.variables.find(e=>e.name===n);return e?{id:a.id,status:a.status,variable:e}:{status:`error`,error:`Variable not found`}}return a}async sendMessage(e,t,{bot:n=!1,internal:r=!0,...i}={}){if(!this._authenticated)return{status:`error`,error:`Authentication required`};let a={platform:e,message:t,bot:n,internal:r};return[`twitch`,`kick`].includes(e)&&i.replyId&&Object.assign(a,{replyId:i.replyId}),[`youtube`].includes(e)&&i.broadcastId&&Object.assign(a,{broadcastId:i.broadcastId}),await this.request({...a,request:`SendMessage`})}async getUserPronouns(e,t){return await this.request({request:`GetUserPronouns`,platform:e,userLogin:t})}};return Object.assign(globalThis,{StreamerbotClient:_}),e.Client=_,e})({});</script>
 <script src="/js/neutralino.js"></script>
 <script id="core">
 var photo = null; const SR = 48000, TAU = Math.PI*2;
@@ -3075,6 +3135,118 @@ ELEMENTS.sub = { label:'Suscripción', tab:'sub',
   cues(c){ const tl=timeline(+c.dur,c.bell), ev=[['in',0.02],['click',tl.click]]; if(c.bell) ev.push(['bell',tl.bellT]); return ev; },
   draw, still(c){ const tl=timeline(+c.dur,c.bell); return Math.min((tl.bellT||tl.click)+0.9, tl.outA-0.05); },
   name:c=>`${(PLAT[c.plat]||PLAT.yt).label}_${(THEMES[c.tema]||THEMES.none).label}` };
+
+// ---------- ALERTA EN DIRECTO (pestaña Alertas) ----------
+// Pequeña y fluida: la mascota asoma por la esquina de abajo, un bocadillo con el texto aterriza a su lado
+// (color de la plataforma, partículas y sonidos del tema) y todo se recoge. En vertical es más grande y con más energía.
+// cfg: {kind:'alert', tema, corner:'l'|'r', sizeH (% del ancho en horizontal), sizeV (% en vertical), offX, offY, font, card:'dark'|'light',
+//       accent:'plat'|'brand', brand, showMsg, _ev:{kind, platform, user, amount, months, message}, _type:{title, text, dur, big}}
+const ALERT_TYPES = {
+  follow:{label:'Follow / seguidor', title:'NUEVO SEGUIDOR', text:'¡Gracias por el follow, {user}!', dur:5},
+  sub:{label:'Suscripción', title:'NUEVA SUSCRIPCIÓN', text:'¡Gracias por suscribirte, {user}!', dur:6},
+  resub:{label:'Resuscripción', title:'RESUSCRIPCIÓN', text:'¡{user}, {months} meses en la manada!', dur:6},
+  gift:{label:'Sub de regalo', title:'SUB DE REGALO', text:'¡{user} regaló una suscripción!', dur:6},
+  giftbomb:{label:'Lluvia de regalos', title:'LLUVIA DE REGALOS', text:'¡{user} regaló {amount} subs!', dur:7, big:true},
+  bits:{label:'Bits', title:'BITS', text:'¡{user} envió {amount} bits!', dur:6, msg:true},
+  raid:{label:'Raid', title:'¡RAID!', text:'¡{user} llega con {amount} personas!', dur:8, big:true},
+  superchat:{label:'Super Chat (YouTube)', title:'SUPER CHAT', text:'¡{user} envió {amount}!', dur:7, big:true, msg:true},
+  supersticker:{label:'Super Sticker (YouTube)', title:'SUPER STICKER', text:'¡Gracias por el sticker, {user}!', dur:6},
+  member:{label:'Miembro (YouTube)', title:'NUEVO MIEMBRO', text:'¡Bienvenido a la membresía, {user}!', dur:6},
+  giftmember:{label:'Membresías de regalo (YouTube)', title:'MEMBRESÍAS DE REGALO', text:'¡{user} regaló {amount} membresías!', dur:7, big:true},
+  kicks:{label:'Kicks (Kick)', title:'KICKS', text:'¡{user} envió {amount} Kicks!', dur:6, msg:true},
+  tip:{label:'Propina', title:'PROPINA', text:'¡Gracias por la propina, {user}!', dur:6, msg:true}
+};
+const ALERT_SAMPLE = { follow:{user:'Pepito'}, sub:{user:'Laurita'}, resub:{user:'Marcos',months:7,message:'¡Siete meses ya!'}, gift:{user:'Regalón'},
+  giftbomb:{user:'Regalón',amount:10}, bits:{user:'BitsMan',amount:500,message:'¡Vamos Choky!'}, raid:{user:'AmigoStreamer',amount:42},
+  superchat:{user:'Generoso',amount:'5,00 US$',message:'¡Saludos desde México!'}, supersticker:{user:'Stickerero'}, member:{user:'MiembroFiel'},
+  giftmember:{user:'Padrino',amount:5}, kicks:{user:'FanKick',amount:100}, tip:{user:'Propinero',amount:'5 €'} };
+const PLAT_ACC = {tw:'#9146FF', yt:'#FF0033', kick:'#53FC18', tt:'#FE2C55', ig:'#E1306C'};
+const shortName = (s,n=18)=>{ s=String(s||''); return [...s].length>n ? [...s].slice(0,n-1).join('')+'…' : s; };
+function alertText(tpl, ev){ return String(tpl||'').replace(/\{(user|amount|months|count|viewers)\}/g,(m,k)=>k==='user'?'\u0001':String(k==='months'?(ev.months??'?'):(ev.amount??'?')).replace(/\s+/g,' ')); }
+function alertTimes(c){ const T=c._type||ALERT_TYPES.follow, D=Math.max(2.5,+T.dur||5); return {D, rise:0.45, pop:0.3, hit:0.33, big:T.big?0.75:null, out:D-0.55}; }
+function drawAlert(ctx, W, H, t, c, alpha){
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H);
+  if (!alpha && c.bg && c.bg!=='alpha'){ ctx.fillStyle=c.bg==='custom'?c.bgc:c.bg; ctx.fillRect(0,0,W,H); }
+  const ev=c._ev||{user:'Pepito',kind:'follow'}, TY=c._type||ALERT_TYPES.follow, tm=alertTimes(c), vert=W<=H, u=unitOf(W,H);
+  const key=(!alpha&&c.bg&&c.bg!=='alpha')?(c.bg==='custom'?c.bgc:c.bg):null;
+  let T=c.tema&&c.tema!=='none'&&THEMES[c.tema]?THEMES[c.tema]:null; if(T&&key&&/^#[0-9a-f]{6}$/i.test(key)) T=chromaSafe(c.tema,T,key);
+  const S=W*clamp((vert?+c.sizeV||60:+c.sizeH||18)/100,0.05,1), right=c.corner==='r', F=`"${c.font||'Rajdhani'}", Inter, sans-serif`;
+  const acc = c.accent==='brand' ? (c.brand||'#7B5EF8') : (PLAT_ACC[ev.platform]||c.brand||'#7B5EF8');
+  const light=c.card==='light', k=S/345;                                      // k = 1 con 18 % de 1920 px
+  // texto: tamaño legible; si no cabe en una línea, pasa a dos (el nombre solo se acorta si de verdad no cabe)
+  const msgOn=c.showMsg!==false && TY.msg && ev.message, bw=S*0.8, pad=S*0.085, iw=bw-pad*2;
+  const toks=[]; alertText(TY.text,ev).split('\u0001').forEach((p,i,a)=>{ p.split(/(\s+)/).filter(Boolean).forEach(s=>toks.push({s})); if(i<a.length-1) toks.push({s:'',name:true}); });
+  let nm=shortName(ev.user||'Alguien'), fs=0, lines=null;
+  const wrap=(f)=>{ ctx.font=`700 ${f}px ${F}`; const sp=ctx.measureText(' ').width, L=[[]]; let w=0;
+    for(const tk of toks){ const s=tk.name?nm:tk.s, tw=ctx.measureText(s).width; if(/^\s+$/.test(s)){ if(w>0){ L[L.length-1].push({s:' ',w:sp}); w+=sp; } continue; }
+      if(w+tw>iw && w>0){ const cur=L[L.length-1]; while(cur.length&&cur[cur.length-1].s===' ') w-=cur.pop().w; L.push([]); w=0; }
+      L[L.length-1].push({s,w:tw,name:!!tk.name}); w+=tw; }
+    return L.map(l=>{ while(l.length&&l[l.length-1].s===' ') l.pop(); return l; }); };
+  const fits=L=>L.every(l=>l.reduce((a,b)=>a+b.w,0)<=iw+0.5);
+  for(const f of [26,24,22]){ const L=wrap(f*S/345); if(L.length===1){ fs=f*S/345; lines=L; break; } }
+  if(!lines){ for(const f of [24,22,20,19]){ const L=wrap(f*S/345); if(L.length<=2&&fits(L)){ fs=f*S/345; lines=L; break; } } }
+  if(!lines){ fs=19*S/345; let L=wrap(fs); while((L.length>2||!fits(L)) && [...nm].length>4){ nm=[...nm].slice(0,[...nm].length-2).join('')+'…'; L=wrap(fs); } lines=L.slice(0,2); }
+  const lh=fs*1.12, bh=S*0.1+fs*0.62+lines.length*lh+(msgOn?S*0.075:0)+S*0.03;
+  // geometría: mascota abajo en la esquina, bocadillo a su lado
+  const mh=S*0.48, m=40*u, by=H+(+c.offY||0)*u+mh*0.04, mx=(right?W-m-mh*0.36:m+mh*0.36)+(+c.offX||0)*u;
+  const bx=right?mx-mh*0.3-bw:mx+mh*0.3, bY=Math.min(by-mh*0.72-bh/2, by-bh-S*0.04);
+  // tiempos
+  const rise=easeOutBack(clamp(t/tm.rise)), pop=easeOutBack(clamp((t-tm.pop)/0.32)), out=easeIO(clamp((t-tm.out)/0.5));
+  if (t>=tm.D) return;
+  const energy=vert?1.6:1, bob=Math.sin(t*3.2)*mh*0.012*energy, bsc=pop*(1-out);
+  const r=Math.min(bh/2,S*0.11), cx=bx+bw/2, cy=bY+bh/2, tl={click:tm.hit, bellT:tm.big};
+  const G={x:bx,y:bY,cardW:bw,cardH:bh,cx,cy,k:k*0.8,op:1-out,t,tl,F,c,bcx:right?bx+bw:bx,bellX:cx};
+  const tp=T?easeIO(clamp((t-tm.hit)/(T.sweep||0.7))):0, tb=T&&tm.big!==null?easeIO(clamp((t-tm.big)/(T.sweep||0.7))):0;
+  // tema: paisaje y partículas DETRÁS de todo (mascota incluida)
+  if (T && bsc>0.01){ ctx.save(); ctx.globalAlpha=1-out; themeBack(ctx,T,G); ctx.restore(); }
+  // mascota
+  ctx.save(); const mY=by+mh*(1-rise)+mh*1.1*out+bob; const sq=1+0.08*energy*Math.max(0,Math.sin(clamp(t/0.5)*Math.PI))*(1-out);
+  ctx.translate(mx,mY); ctx.scale(right?-1/sq:1/sq, sq); drawMascot(ctx,0,0,mh,t,'peek'); ctx.restore();
+  // bocadillo
+  if(bsc<=0.01) return;
+  const ox=right?bx+bw:bx, oy=cy; ctx.save(); ctx.translate(ox,oy); ctx.scale(bsc,bsc); if(vert&&t>tm.hit&&t<tm.hit+0.3){ const s2=1+0.05*Math.sin((t-tm.hit)/0.3*Math.PI); ctx.scale(s2,s2); } ctx.translate(-ox,-oy);
+  if (t>tm.hit && t<tm.hit+0.35){ const a=(t-tm.hit)/0.35; ctx.translate((hr(Math.floor(t*60),5)-.5)*6*k*energy*(1-a),0); }
+  ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=18*k; ctx.shadowOffsetY=6*k;
+  rr(ctx,bx,bY,bw,bh,r); ctx.fillStyle=T?(light?(T.card0Light||'#FFFFFF'):T.card0):(light?'#FFFFFF':'#15121D'); ctx.fill(); ctx.shadowColor='transparent';
+  // la cola del bocadillo apunta a la mascota
+  ctx.beginPath(); const tx=right?bx+bw-2*k:bx+2*k, dir=right?1:-1, ty=bY+bh-r*0.9; ctx.moveTo(tx,ty-bh*0.18); ctx.lineTo(tx+dir*15*k,ty+bh*0.04); ctx.lineTo(tx,ty+bh*0.02); ctx.closePath(); ctx.fill();
+  const Gc=Object.assign({},G,{op:1});
+  if (T){ ctx.save(); rr(ctx,bx,bY,bw,bh,r); ctx.clip(); themeCard(ctx,T,Object.assign({},Gc,{cardH:Math.max(bh,r*2)}),tp,tb); ctx.restore();
+    ctx.save(); rr(ctx,bx,bY,bw,bh,r); ctx.lineWidth=2.4*k; const og=ctx.createLinearGradient(bx,bY,bx+bw,bY+bh); (T.outline||[acc]).forEach((col,i,a)=>og.addColorStop(i/Math.max(1,a.length-1),col)); ctx.strokeStyle=og; ctx.globalAlpha=clamp(0.35+tp); ctx.stroke(); ctx.restore(); }
+  else { ctx.save(); rr(ctx,bx,bY,bw,bh,r); ctx.clip(); ctx.fillStyle=acc; ctx.fillRect(right?bx+bw-6*k:bx,bY,6*k,bh);
+    const sw=clamp((t-tm.hit)/0.6); if(sw>0&&sw<1){ const sx=bx+sw*bw*1.4-bw*0.2, g=ctx.createLinearGradient(sx-40*k,0,sx+40*k,0); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(.5,'rgba(255,255,255,.25)'); g.addColorStop(1,'rgba(255,255,255,0)'); ctx.fillStyle=g; ctx.fillRect(bx,bY,bw,bh); }
+    ctx.restore(); rr(ctx,bx,bY,bw,bh,r); ctx.lineWidth=2.2*k; ctx.strokeStyle=rgba(acc,0.9); ctx.stroke(); }
+  // icono de la plataforma
+  const icR=11*k, icx=right?bx+icR*1.2:bx+bw-icR*1.2;
+  if (NET_TYPES[ev.platform]) drawNetIcon(ctx,{type:ev.platform},icx,bY,icR);
+  // textos
+  const ink=T?mix(light?'#111111':'#FFFFFF',T.ink,tp):(light?'#15121D':'#FFFFFF'), mute=T?mix(light?'#555555':'#BBBBBB',T.mute,tp):(light?'#5A5466':'#C9C2D9');
+  const nameCol=T?(lum(T.flash)>0.35&&!light?T.flash:acc):(light&&lum(acc)>0.7?'#2B2B2B':acc);
+  const ta=clamp((t-tm.hit-0.02)/0.25), tx0=bx+pad+(t<tm.hit+0.3?(1-easeOutBack(clamp((t-tm.hit)/0.3)))*12*k:0);
+  ctx.globalAlpha=ta; ctx.textBaseline='alphabetic'; ctx.textAlign='left';
+  let yy=bY+S*0.08+fs*0.5; ctx.font=`700 ${fs*0.62}px ${F}`; ctx.fillStyle=nameCol; ctx.fillText(String(TY.title||'').toUpperCase(),tx0,yy);
+  if (T && tp>0 && lum(ink)>0.5){ ctx.shadowColor=`rgba(0,0,0,${0.5*tp})`; ctx.shadowBlur=5*k; ctx.shadowOffsetY=1.5*k; }
+  ctx.font=`700 ${fs}px ${F}`;
+  lines.forEach(l=>{ yy+=lh; let px=tx0; l.forEach(p=>{ ctx.fillStyle=p.name?nameCol:ink; ctx.fillText(p.s,px,yy); px+=p.w; }); });
+  if (msgOn){ yy+=S*0.075; ctx.font=`500 ${fs*0.6}px ${F}`; ctx.fillStyle=mute; let s=String(ev.message); while(ctx.measureText(s).width>iw && s.length>4) s=s.slice(0,-2)+'…'; ctx.fillText(s,tx0,yy); }
+  ctx.shadowColor='transparent'; ctx.globalAlpha=1;
+  ctx.restore();
+}
+ELEMENTS.alert = { label:'Alerta', tab:'alertas',
+  sounds:[['in','Entrada de la mascota','in'],['hit','Bocadillo','click'],['big','Golpe extra (alertas grandes)','bell']],
+  dur:c=>alertTimes(c).D,
+  cues(c){ const tm=alertTimes(c), ev=[['in',0.02],['hit',tm.hit]]; if(tm.big!==null) ev.push(['big',tm.big]); return ev; },
+  draw:drawAlert, still:c=>1.6,
+  name:c=>`Alerta_${(c._ev&&c._ev.kind)||'follow'}` };
+// Ajustes de alertas (A) + un evento → cfg lista para dibujar y sonar (la usan la app y el .html de OBS)
+// A.types[tipo] = {on, title, text, dur, snd:'auto'|nombre|'file', vol}. 'auto' = sonidos del tema (o pop/chime sin tema).
+const ALERT_DEF = {tema:'none', corner:'l', sizeH:18, sizeV:60, offX:0, offY:0, card:'dark', accent:'plat', font:'Rajdhani', showMsg:true, dyn:false, preview:'16:9', types:{}};
+function alertType(A, kind){ const base=ALERT_TYPES[kind]||ALERT_TYPES.follow; return Object.assign({on:true, snd:'auto', vol:0.8}, base, (A.types||{})[kind]||{}); }
+function alertFlat(A, ev){ const kind=ALERT_TYPES[ev.kind]?ev.kind:'follow', base=ALERT_TYPES[kind], ty=alertType(A,kind), T=THEMES[A.tema]||{}, ts=T.sounds||{}, vol=+ty.vol;
+  return { kind:'alert', tema:THEMES[A.tema]?A.tema:'none', corner:A.corner==='r'?'r':'l', sizeH:+A.sizeH||18, sizeV:+A.sizeV||60, offX:+A.offX||0, offY:+A.offY||0,
+    card:A.card, accent:A.accent, brand:A.brand||'#7B5EF8', font:A.font||'Rajdhani', showMsg:A.showMsg!==false, bg:'alpha',
+    _ev:Object.assign({}, ev, {kind}), _type:{title:ty.title, text:ty.text, dur:+ty.dur||base.dur, big:!!base.big, msg:!!base.msg},
+    s_in:ts.in||'whoosh', v_in:vol*0.45, s_hit:ty.snd==='auto'?(ts.click||'pop'):ty.snd, v_hit:vol, s_big:base.big?(ty.snd==='auto'?(ts.bell||'chime'):'none'):'none', v_big:vol*0.8 }; }
 // ---------- sonidos sintetizados (todos originales) ----------
 const sinw=x=>Math.sin(TAU*x), sqw=x=>(x-Math.floor(x))<.5?1:-1, triw=x=>{const f=x-Math.floor(x);return f<.5?4*f-1:3-4*f;}, saww=x=>2*(x-Math.floor(x+.5));
 const env=(t,a,d)=>t<0?0:Math.min(1,t/a)*Math.exp(-t*d);
@@ -3328,6 +3500,85 @@ function holidayFor(cal,date){ // date = Date local del PC → fila del calendar
 function applyHoliday(c,h){ // mismo botón (plataforma, foto, textos, tamaño…) con el tema de la fiesta y sus sonidos (salvo archivos propios)
   const T=THEMES[h.tema]||{}, s=T.sounds||{}, o=Object.assign({},c,{tema:h.tema});
   elOf(c).sounds.forEach(([e,,role])=>{ const r=role||e; if(o['s_'+e]!=='file' && o['s_'+e]!=='none') o['s_'+e]=s[r]||DEF_SND[r]||o['s_'+e]; }); return o; }
+
+// ---------- STREAMER.BOT (WebSocket Server, v1.0 o superior) ----------
+// Conecta con el cliente oficial @streamerbot/client (copiado en vendor/, funciona sin internet), se reconecta siempre
+// (cada 1–5 s), lee la versión con GetInfo, se suscribe SOLO a los eventos que esa versión tiene (GetEvents) y convierte
+// los eventos de Twitch / YouTube / Kick a un formato común: {kind, platform, user, amount, months, message, avatar}.
+const SB_EVENTS = {
+  Twitch:['Follow','Sub','ReSub','GiftSub','GiftBomb','Cheer','Raid','ShoutoutCreated'],
+  YouTube:['NewSubscriber','SuperChat','SuperSticker','NewSponsor','MemberMileStone','MembershipGift'],
+  Kick:['Follow','Subscription','Resubscription','GiftSubscription','MassGiftSubscription','KicksGifted','Tip'],
+  General:['Custom']
+};
+const SB_MAP = {
+  'Twitch.Follow':'follow','Twitch.Sub':'sub','Twitch.ReSub':'resub','Twitch.GiftSub':'gift','Twitch.GiftBomb':'giftbomb','Twitch.Cheer':'bits','Twitch.Raid':'raid',
+  'YouTube.NewSubscriber':'follow','YouTube.SuperChat':'superchat','YouTube.SuperSticker':'supersticker','YouTube.NewSponsor':'member','YouTube.MemberMileStone':'member','YouTube.MembershipGift':'giftmember',
+  'Kick.Follow':'follow','Kick.Subscription':'sub','Kick.Resubscription':'resub','Kick.GiftSubscription':'gift','Kick.MassGiftSubscription':'giftbomb','Kick.KicksGifted':'kicks','Kick.Tip':'tip'
+};
+const SB_PLAT = {Twitch:'tw', YouTube:'yt', Kick:'kick'};
+// busca por orden de preferencia la primera clave (sin importar mayúsculas) con texto o número; nivel a nivel, hasta 3 de profundidad
+function sbPick(o, keys, depth=3){ if(!o||typeof o!=='object') return undefined; const low=keys.map(k=>k.toLowerCase()); let q=[[o,0]];
+  const ok=v=>(typeof v==='string'&&v.trim()!=='')||typeof v==='number';
+  while(q.length){ for(const key of low) for(const [x] of q) for(const [k,v] of Object.entries(x)) if(k.toLowerCase()===key && ok(v)) return v;
+    const nx=[]; for(const [x,d] of q) if(d<depth) for(const v of Object.values(x)) if(v&&typeof v==='object'&&!Array.isArray(v)) nx.push([v,d+1]); q=nx; }
+  return undefined; }
+// solo texto plano, sin caracteres de control
+const sbText = (v,max=200)=>String(v??'').replace(/[\u0000-\u001f\u007f​-‏‪-‮]/g,'').trim().slice(0,max);
+const SB_NAME = ['displayName','display_name','userName','user_name','username','name','login','user_login'];
+function sbNormalize(kind, src, d){ d=d||{};
+  const who = kind==='raid' ? (sbPick(d,['from_broadcaster_user_name','fromBroadcasterName','from_broadcaster_name','fromBroadcasterUserName','raiderName'],2) ?? sbPick(d.from_broadcaster||d.fromBroadcaster||d.raider||d,SB_NAME))
+    : (sbPick(d.user||d.gifter||d.sender||d,SB_NAME) ?? sbPick(d,SB_NAME));
+  const num = keys=>{ const v=sbPick(d,keys); return v===undefined?undefined:v; };
+  const ev = {kind, platform:SB_PLAT[src]||'custom', user:sbText(who||'Alguien',60)};
+  if (kind==='bits') ev.amount=num(['bits','amount']);
+  if (kind==='raid') ev.amount=num(['viewers','viewerCount','viewer_count']);
+  if (kind==='giftbomb'||kind==='giftmember') ev.amount=num(['gifts','count','total','quantity','gift_count','giftCount','amount']);
+  if (kind==='resub'||kind==='member') ev.months=num(['cumulativeMonths','cumulative_months','months','duration_months','totalMonths','streak']);
+  if (kind==='superchat'||kind==='supersticker'||kind==='tip'||kind==='kicks') ev.amount=num(['formattedAmount','amountDisplay','amount_display','displayString','kicks','amount','total']);
+  const msg = sbPick(d,['message','text','comment','userMessage','user_message'],2); if(msg!==undefined && typeof msg==='string') ev.message=sbText(msg,160);
+  const av = sbPick(d,['profileImageUrl','profile_image_url','avatar','avatarUrl','profilePicture','profile_picture'],2); if(typeof av==='string'&&/^https?:\/\//.test(av)) ev.avatar=av;
+  if (ev.amount!==undefined) ev.amount=sbText(ev.amount,24); if (ev.months!==undefined) ev.months=+ev.months||undefined;
+  return ev; }
+// regalos sueltos que forman parte de una "bomba" de regalos: no se muestran por separado
+const SB_BOMB_KEYS=['fromsubbomb','fromgiftbomb','from_sub_bomb','from_gift_bomb','isfromgiftbomb','frommassgift','is_from_mass_gift'];
+function sbFromBomb(d,depth=2){ if(!d||typeof d!=='object') return false; for(const [k,v] of Object.entries(d)){ if(SB_BOMB_KEYS.includes(k.toLowerCase()) && (v===true||v==='true'||v===1)) return true;
+    if(depth>0&&v&&typeof v==='object'&&!Array.isArray(v)&&sbFromBomb(v,depth-1)) return true; } return false; }
+// h = {onEvent(ev, raw), onCommand(cmd), onStatus(estado, info), onRaw(payload)}
+function sbConnect(o, h){
+  let client=null, tries=0, timer=null, stopped=false, lastBomb={};
+  const sched=()=>{ if(stopped||timer) return; const d=Math.min(5000,1000+tries*1000); tries++; timer=setTimeout(()=>{ timer=null; go(); },d); };
+  const status=(s,i)=>{ try{ h.onStatus&&h.onStatus(s,i||{}); }catch(e){} };
+  function custom(d){ if(!d||typeof d!=='object') return; const c=d.choky!==undefined?d:(d.data&&d.data.choky!==undefined?d.data:null); if(!c) return;
+    if(c.choky==='alert'){ h.onEvent&&h.onEvent({kind:sbText(c.type||'follow',20), platform:sbText(c.platform||'custom',10), user:sbText(c.user||'Alguien',60),
+      amount:c.amount!==undefined?sbText(c.amount,24):undefined, months:+c.months||undefined, message:c.message?sbText(c.message,160):undefined,
+      avatar:typeof c.avatar==='string'&&/^https?:\/\//.test(c.avatar)?c.avatar:undefined}, c); }
+    else h.onCommand&&h.onCommand(Object.assign({},c,{choky:sbText(c.choky,20)})); }
+  function handle(p){ try{ h.onRaw&&h.onRaw(p); }catch(e){}
+    if(p&&p.event&&p.event.source&&p.event.type){ const key=p.event.source+'.'+p.event.type;
+      if(key==='General.Custom') return custom(p.data);
+      const kind=SB_MAP[key]; if(!kind) return;
+      if(kind==='gift' && sbFromBomb(p.data)) return;
+      const ev=sbNormalize(kind,p.event.source,p.data);
+      if(kind==='giftbomb') lastBomb[ev.platform+ev.user]=Date.now();
+      if(kind==='gift' && Date.now()-(lastBomb[ev.platform+ev.user]||0)<15000) return;   // regalos de una bomba que llegan sueltos
+      try{ h.onEvent&&h.onEvent(ev,p); }catch(e){ console.error(e); } }
+    else if(p && p.choky!==undefined) custom(p); }
+  async function go(){ if(stopped) return; status('connecting');
+    try{ client=new StreamerbotClient({host:o.host||'127.0.0.1', port:+o.port||8080, endpoint:o.endpoint||'/', password:o.password||undefined,
+        immediate:false, autoReconnect:false, subscribe:{}, logLevel:'none',
+        onConnect: async info=>{ tries=0; let sup=null; try{ const r=await client.getEvents(); if(r&&r.events) sup=r.events; }catch(e){}
+          const subs={}; for(const [src,ts] of Object.entries(SB_EVENTS)){ const ok=sup ? ts.filter(t=>(sup[src]||[]).includes(t)) : ts; if(ok.length) subs[src]=ok; }
+          try{ await client.subscribe(subs); }catch(e){}
+          const v=String(info&&info.version||''), major=parseInt(v,10);
+          status('connected',{version:v, name:info&&info.name, old:!(major>=1), subs}); },
+        onDisconnect: ()=>{ status('disconnected'); sched(); },
+        onError: ()=>{}, onData: handle });
+      await client.connect(8000);
+    }catch(e){ status('disconnected',{error:String(e&&e.message||e)}); sched(); } }
+  go();
+  return { stop(){ stopped=true; clearTimeout(timer); try{ client&&client.disconnect(); }catch(e){} }, get client(){ return client; } };
+}
 </script>
 <script>
 {
@@ -3439,7 +3690,7 @@ function assetGet(k2){ if(!k2) return ''; try{ const v=localStorage.getItem(AKEY
 function assetErr(m){ try{ say('pStatus',m); }catch(e){} console.error(m); }
 async function assetLoadFiles(){ if(!NEU_A) return; try{ for(const k of await Neutralino.storage.getKeys()) if(k.startsWith('a_')) fileAssets[k.slice(2)]=await Neutralino.storage.getData(k); }catch(e){} }
 function snapRefs(sn,set){ if(!sn) return; if(sn.photo) set.add(sn.photo); Object.values(sn.snd||{}).forEach(v=>v&&v.k&&set.add(v.k)); }
-function assetGC(){ const used=new Set(); profileRefs(used); Object.values(presets()).forEach(p=>snapRefs(p,used)); [...Object.values(lists()),list].forEach(l=>(l.rows||[]).forEach(r=>snapRefs(r.snap,used)));
+function assetGC(){ const used=new Set(); profileRefs(used); alertRefs(used); Object.values(presets()).forEach(p=>snapRefs(p,used)); [...Object.values(lists()),list].forEach(l=>(l.rows||[]).forEach(r=>snapRefs(r.snap,used)));
   try{ Object.keys(localStorage).filter(k2=>k2.startsWith(AKEY)&&!used.has(k2.slice(AKEY.length))).forEach(k2=>localStorage.removeItem(k2)); }catch(e){}
   Object.keys(fileAssets).filter(k2=>!used.has(k2)).forEach(k2=>{ delete fileAssets[k2]; (Neutralino.storage.removeData?Neutralino.storage.removeData('a_'+k2):Neutralino.storage.setData('a_'+k2,null)).catch(()=>{}); }); }
 const cleanCfg = c=>{ const o=Object.assign({},c); delete o._photo; return JSON.parse(JSON.stringify(o)); };
@@ -3458,7 +3709,7 @@ const getAC = ()=>{ if(!ac){ try{ ac = new (window.AudioContext||window.webkitAu
 document.addEventListener('pointerdown',()=>{ const a=getAC(); if(a.state==='suspended') a.resume(); });
 function synthBuf(name){ if(!synthCache[name]){ const d=synth(name), b=getAC().createBuffer(1,d.length,SR); b.copyToChannel(d,0); synthCache[name]=b; } return synthCache[name]; }
 function bufFor(c,ub,e){ const name=c['s_'+e]; if(!name||name==='none') return null; if(name==='file') return ub[e]||null; return synthBuf(name); }
-const curJob = ()=>({cfg, ub:userBuf});
+const curJob = ()=> curTab==='alertas' ? alertJob() : ({cfg, ub:userBuf});
 function events(job){ const c=job.cfg, ev=elCues(c).map(([e,t])=>({e,t})); return ev.map(o=>({...o,buf:bufFor(c,job.ub,o.e),vol:+c['v_'+o.e]})).filter(o=>o.buf&&o.vol>0); }
 function playNow(buf,vol){ const a=getAC(); if(a.state!=='running') return; const s=a.createBufferSource(), g=a.createGain(); s.buffer=buf; g.gain.value=vol; s.connect(g).connect(a.destination); s.start(); }
 async function mixAudio(segs,total){ // segs = [{job, t0}] → AudioBuffer estéreo 48 kHz (o null si no hay sonidos)
@@ -3637,11 +3888,11 @@ $('cSimBtn').addEventListener('click',()=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.
   startPv([{cfg:Object.assign({},c2),ub:userBuf}],[h?`Simulación ${m[3]}/${m[2]}/${m[1]}: ${h.name}`:`Simulación ${m[3]}/${m[2]}/${m[1]}: día normal`],0); });
 
 // ---------- copia de seguridad (.json) ----------
-$('bkExport').addEventListener('click',()=>{ const used=new Set(), ps=presets(), ls=lists(); profileRefs(used);
+$('bkExport').addEventListener('click',()=>{ const used=new Set(), ps=presets(), ls=lists(); profileRefs(used); alertRefs(used);
   Object.values(ps).forEach(p=>snapRefs(asSnap(p),used)); [...Object.values(ls),list].forEach(l=>(l.rows||[]).forEach(r=>snapRefs(r.snap,used)));
   const assets={}; used.forEach(k2=>{ const u=assetGet(k2); if(u) assets[k2]=u; });
   const d=new Date(), stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const data={app:'BotonesSuscripcion',version:VERSION,date:d.toISOString(),presets:ps,lists:ls,listCur:list,cal,profile,assets};
+  const data={app:'BotonesSuscripcion',version:VERSION,date:d.toISOString(),presets:ps,lists:ls,listCur:list,cal,profile,alerts:alCfg,sb:Object.assign({},sbCfg,{password:''}),assets};
   run(`botones_respaldo_${stamp}.json`, async n=>{ await deliver(n, new Blob([JSON.stringify(data)],{type:'application/json'})); }); });
 $('bkImport').addEventListener('click',()=>$('bkFile').click());
 $('bkFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
@@ -3651,6 +3902,8 @@ $('bkFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) ret
       localStorage.setItem(PKEY,JSON.stringify(ps)); localStorage.setItem(LKEY,JSON.stringify(ls));
       if(Array.isArray(d.cal)){ cal=d.cal; saveCal(); renderCal(); }
       if(d.profile&&typeof d.profile==='object'){ profile=Object.assign(cloneJ(PROFILE_DEFAULT),d.profile); saveProfile(); fillProfile(); loadProfileImages(); }
+      if(d.alerts&&typeof d.alerts==='object'){ alCfg=Object.assign(cloneJ(ALERT_DEF),d.alerts); saveAl(); alFill(); renderAlRows(); Object.keys(alCfg.types||{}).forEach(k2=>alLoadFile(k2)); }
+      if(d.sb&&typeof d.sb==='object'){ sbCfg=Object.assign({},SB_DEF,d.sb,{password:sbCfg.password}); saveSB(); sbFill(); }
       listPresets(); renderList();
       say('pStatus',`Importado: ${Object.keys(d.presets||{}).length} presets, ${Object.keys(d.lists||{}).length} listas${Array.isArray(d.cal)?', el calendario':''}${d.profile?' y tu perfil':''}.`); }
     catch(err){ say('pStatus','No se pudo importar: '+err.message); } e.target.value=''; };
@@ -3969,17 +4222,20 @@ const TAB_INFO = {
   finales:['Pantallas finales','Pantalla final de YouTube y despedidas'], contador:['Contador','Contadores animados de tiempo, distancia o números'],
   packs:['Packs','Kits listos de un clic'], ajustes:['Ajustes','Tu perfil, carpeta de guardado, Streamer.bot y copia de seguridad']
 };
-const TAB_READY = new Set(['sub','ajustes']);      // pestañas con contenido (las demás llegan por etapas)
-const TAB_PREVIEW = new Set(['sub']);              // pestañas que usan la vista previa y la Lista
+const TAB_READY = new Set(['sub','alertas','ajustes']);      // pestañas con contenido (las demás llegan por etapas)
+const TAB_PREVIEW = new Set(['sub','alertas']);    // pestañas que usan la vista previa
+const TAB_LISTA = new Set(['sub']), TAB_CAL = new Set(['sub','alertas']); // paneles compartidos visibles en cada pestaña
+const TAB_HOOKS = {};
 let curTab = 'sub';
 function showTab(id){ if(!TAB_INFO[id]) id='sub'; curTab=id;
   document.querySelectorAll('#side .tab').forEach(b=>{ if(b.dataset.tab===id) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('.page').forEach(p=>{ p.hidden = p.dataset.page!==id; });
-  $('monitor').hidden = !TAB_PREVIEW.has(id); $('shared').hidden = !TAB_PREVIEW.has(id);
+  $('monitor').hidden = !TAB_PREVIEW.has(id); $('fsLista').hidden = !TAB_LISTA.has(id); $('fsCal').hidden = !TAB_CAL.has(id); $('shared').hidden = !TAB_LISTA.has(id)&&!TAB_CAL.has(id);
   say('tabTitle', TAB_INFO[id][0]); say('tabSub', TAB_INFO[id][1]); document.body.dataset.tab=id;
-  try{ localStorage.setItem('chokyTab', id); }catch(e){} }
+  try{ localStorage.setItem('chokyTab', id); }catch(e){}
+  if (TAB_HOOKS[id]) TAB_HOOKS[id](); if (TAB_PREVIEW.has(id)) replay(); }
+TAB_HOOKS.sub = ()=>refresh();
 $('side').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b){ showTab(b.dataset.tab); scrollTo({top:0}); } });
-try{ showTab(localStorage.getItem('chokyTab')||'sub'); }catch(e){ showTab('sub'); }
 
 // Ajustes: carpeta y copia de seguridad (usan las mismas funciones que Suscripción)
 $('setDirChange').addEventListener('click',()=>$('dirChange').click());
@@ -4064,8 +4320,152 @@ $('pfIconFile').addEventListener('change',async e=>{ const f=e.target.files[0]; 
 $('pfNetAdd').addEventListener('click',()=>{ profile.nets.push({type:'web',handle:'',url:'',on:true}); saveProfile(); renderNets(); });
 $('pfNetReset').addEventListener('click',()=>{ if(!confirm('¿Volver a tus redes por defecto? Se pierden los cambios de la tabla.')) return; profile.nets=cloneJ(PROFILE_DEFAULT.nets); saveProfile(); assetGC(); renderNets(); });
 fillProfile();
+
+// ---------- Ajustes → Streamer.bot ----------
+const SBKEY='chokySB', SB_DEF={host:'127.0.0.1', port:8080, endpoint:'/', password:''};
+let sbCfg=Object.assign({},SB_DEF); try{ Object.assign(sbCfg, JSON.parse(localStorage.getItem(SBKEY)||'{}')); }catch(e){}
+const saveSB=()=>{ try{ localStorage.setItem(SBKEY,JSON.stringify(sbCfg)); }catch(e){} };
+const SB_FIELDS=[['sbHost','host'],['sbPort','port'],['sbEndpoint','endpoint'],['sbPass','password']];
+function sbFill(){ SB_FIELDS.forEach(([id,k2])=>{ $(id).value=sbCfg[k2]??''; }); }
+SB_FIELDS.forEach(([id,k2])=>$(id).addEventListener('input',()=>{ sbCfg[k2]=id==='sbPort'?(+$(id).value||8080):$(id).value.trim(); saveSB(); }));
+let sbLive=null;
+const SB_TXT={connecting:'Conectando con Streamer.bot…', disconnected:'Sin conexión. ¿Está abierto Streamer.bot con el WebSocket Server activado (Enabled, puerto '+'8080)? Reintentando cada pocos segundos…'};
+$('sbTest').addEventListener('click',()=>{ if(sbLive) sbLive.stop(); say('sbLast','');
+  sbLive=sbConnect(sbCfg,{
+    onStatus:(s,i)=>{ let m=SB_TXT[s]||s;
+      if(s==='disconnected') m=m.replace('8080',sbCfg.port);
+      if(s==='connected'){ const src=Object.entries(i.subs||{}).filter(([k2])=>k2!=='General').map(([k2,v])=>`${k2} (${v.length})`).join(', ');
+        m=`Conectado a Streamer.bot ${i.version||''} (${i.name||'tu PC'}). Escuchando: ${src||'ningún evento'}.`+(i.old?' Ojo: es una versión antigua; usa Streamer.bot 1.0 o superior (Kick lo necesita).':''); }
+      say('sbStatus',m); },
+    onEvent:ev=>{ say('sbLast',`Último evento: ${(ALERT_TYPES[ev.kind]||{label:ev.kind}).label} de ${ev.user} (${(NET_TYPES[ev.platform]||{label:ev.platform}).label}). En la pestaña Alertas se ve en la vista previa.`); alertFromLive(ev); },
+    onCommand:c=>say('sbLast','Comando de Choky Studio recibido: '+c.choky) });
+  $('sbStop').hidden=false; });
+$('sbStop').addEventListener('click',()=>{ if(sbLive){ sbLive.stop(); sbLive=null; } $('sbStop').hidden=true; say('sbStatus','Desconectado.'); });
+sbFill();
+
+// ---------- PESTAÑA ALERTAS ----------
+const ALKEY='chokyAlerts';
+let alCfg=cloneJ(ALERT_DEF); try{ Object.assign(alCfg, JSON.parse(localStorage.getItem(ALKEY)||'{}')); }catch(e){}
+if(!alCfg.types||typeof alCfg.types!=='object') alCfg.types={};
+if(!THEMES[alCfg.tema]) alCfg.tema='none';
+const saveAl=()=>{ try{ localStorage.setItem(ALKEY,JSON.stringify(alCfg)); }catch(e){ say('alStatus','No se pudo guardar: '+e.message); } };
+const alA=()=>Object.assign({},alCfg,{brand:(profile.colors&&profile.colors[1])||'#7B5EF8'});
+let alPv={kind:'follow', platform:'tw', ev:null};
+const alUB={};   // sonidos propios ya decodificados, por tipo
+async function alLoadFile(kind){ const ty=alCfg.types[kind]; if(!ty||ty.snd!=='file'||!ty.file){ delete alUB[kind]; return; }
+  if(!audCache[ty.file]){ try{ audCache[ty.file]=await getAC().decodeAudioData(await (await fetch(assetGet(ty.file))).arrayBuffer()); }catch(e){ say('alStatus','No se pudo leer el sonido propio de '+ALERT_TYPES[kind].label+'.'); return; } }
+  alUB[kind]=audCache[ty.file]; }
+function alertJob(){ const ev=Object.assign({kind:alPv.kind, platform:alPv.platform}, ALERT_SAMPLE[alPv.kind]||{}, alPv.ev||{});
+  return {cfg:Object.assign(alertFlat(alA(),ev),{_alert:true}), ub:{hit:alUB[ev.kind]||null}}; }
+
+// aspecto
+$('alTemas').innerHTML = `<div class="chips">${tChip('none')}</div>` + THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(id=>THEMES[id].group===g);
+  return ts.length?`<p class="tgl">${l}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join('');
+const AL_IDS=[['alCorner','corner'],['alCard','card'],['alSizeH','sizeH',1],['alSizeV','sizeV',1],['alOffX','offX',1],['alOffY','offY',1],['alAccent','accent'],['alFont','font'],['alPv','preview']];
+function alFill(){ AL_IDS.forEach(([id,k2])=>{ $(id).value=alCfg[k2]; }); $('alMsg').checked=alCfg.showMsg!==false; $('alDyn').checked=!!alCfg.dyn;
+  document.querySelectorAll('#alTemas .chip').forEach(b=>b.setAttribute('aria-pressed', b.dataset.t===alCfg.tema));
+  say('alSizeHV',alCfg.sizeH+' %'); say('alSizeVV',alCfg.sizeV+' %'); }
+AL_IDS.forEach(([id,k2,num])=>$(id).addEventListener('input',()=>{ alCfg[k2]=num?(+$(id).value||0):$(id).value; saveAl(); alFill();
+  if(k2==='preview'&&curTab==='alertas'){ setPreviewAspect(alCfg.preview); } if(k2==='font') ensureFont([alCfg.font]); }));
+$('alMsg').addEventListener('change',()=>{ alCfg.showMsg=$('alMsg').checked; saveAl(); });
+$('alDyn').addEventListener('change',()=>{ alCfg.dyn=$('alDyn').checked; saveAl(); });
+$('alTemas').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; alCfg.tema=b.dataset.t; saveAl(); alFill(); replay(); });
+
+// probar
+$('alTests').innerHTML=Object.entries(ALERT_TYPES).map(([k2,v])=>`<button class="chip" data-al="${k2}">${esc(v.label)}</button>`).join('');
+function alPlay(kind, ev){ alPv={kind, platform:(ev&&ev.platform)||$('alTestPlat').value, ev:ev||null}; if(curTab!=='alertas') return; ensureFont([alCfg.font]); replay(); }
+$('alTests').addEventListener('click',e=>{ const b=e.target.closest('[data-al]'); if(b){ getAC().resume(); alPlay(b.dataset.al); } });
+function alertFromLive(ev){ if(ALERT_TYPES[ev.kind] && curTab==='alertas') alPlay(ev.kind, ev); }   // eventos reales de Streamer.bot en la vista previa
+
+// tabla de tipos
+const alSndOpts='<option value="auto">Del tema</option>'+sndOpts;
+let alFileFor='';
+function renderAlRows(){ $('alRows').innerHTML=Object.keys(ALERT_TYPES).map(k2=>{ const ty=alertType(alCfg,k2); return `<tr data-k="${k2}" class="${ty.on===false?'off':''}">
+  <td><input type="checkbox" data-a="on" ${ty.on!==false?'checked':''} aria-label="${esc(ty.label)} activa"></td><td>${esc(ty.label)}</td>
+  <td><input type="text" data-a="title" value="${esc(ty.title)}" aria-label="Título de ${esc(ty.label)}"></td>
+  <td><input type="text" data-a="text" value="${esc(ty.text)}" aria-label="Texto de ${esc(ty.label)}" style="min-width:230px"></td>
+  <td><input type="number" data-a="dur" min="2.5" max="20" step="0.5" value="${+ty.dur}" aria-label="Duración de ${esc(ty.label)}"></td>
+  <td><select data-a="snd" aria-label="Sonido de ${esc(ty.label)}">${alSndOpts}</select>${ty.snd==='file'?`<div class="hint">${esc(ty.fileName||'archivo propio')}</div>`:''}</td>
+  <td><input type="range" data-a="vol" min="0" max="1.5" step="0.05" value="${+ty.vol}" aria-label="Volumen de ${esc(ty.label)}" style="min-width:90px"></td>
+  <td class="acts"><button data-a="play" aria-label="Probar ${esc(ty.label)}">▶</button></td></tr>`; }).join('');
+  $('alRows').querySelectorAll('select[data-a=snd]').forEach(s=>{ s.value=alertType(alCfg,s.closest('tr').dataset.k).snd; }); }
+const alSet=(k2,a,v)=>{ alCfg.types[k2]=Object.assign({},alCfg.types[k2]||{},{[a]:v}); saveAl(); };
+$('alRows').addEventListener('input',e=>{ const el=e.target, a=el.dataset.a, k2=el.closest('tr[data-k]')?.dataset.k; if(!k2||!['title','text','dur','vol'].includes(a)) return;
+  alSet(k2,a,(a==='dur'||a==='vol')?+el.value:el.value); if(curTab==='alertas'&&alPv.kind===k2) replay(); });
+$('alRows').addEventListener('change',async e=>{ const el=e.target, a=el.dataset.a, k2=el.closest('tr[data-k]')?.dataset.k; if(!k2) return;
+  if(a==='on'){ alSet(k2,'on',el.checked); renderAlRows(); }
+  if(a==='snd'){ if(el.value==='file'){ alFileFor=k2; $('alSndFile').click(); el.value=alertType(alCfg,k2).snd; return; } alSet(k2,'snd',el.value); await alLoadFile(k2); renderAlRows(); } });
+$('alRows').addEventListener('click',e=>{ const b=e.target.closest('button[data-a=play]'); if(b){ getAC().resume(); alPlay(b.closest('tr').dataset.k); } });
+$('alSndFile').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!alFileFor) return; const r=new FileReader();
+  r.onload=async()=>{ try{ const k=assetPut(r.result); alCfg.types[alFileFor]=Object.assign({},alCfg.types[alFileFor]||{},{snd:'file',file:k,fileName:f.name}); saveAl(); assetGC(); await alLoadFile(alFileFor); renderAlRows(); say('alStatus','Sonido propio puesto en '+ALERT_TYPES[alFileFor].label+'.'); }
+    catch(err){ say('alStatus','No se pudo guardar el sonido: '+err.message); } }; r.readAsDataURL(f); });
+$('alReset').addEventListener('click',()=>{ if(!confirm('¿Volver a los textos, duraciones y sonidos por defecto de todas las alertas?')) return; alCfg.types={}; saveAl(); assetGC(); renderAlRows(); });
+function alertRefs(set){ Object.values(alCfg.types||{}).forEach(t=>t&&t.file&&set.add(t.file)); }
+
+// ---------- .html para OBS (cola de alertas + Streamer.bot) ----------
+// Este código se copia tal cual dentro del .html: solo usa el motor (core), DATA, CAL y StreamerbotClient.
+function alertPlayer(){
+  const cv=document.getElementById('c'), ctx=cv.getContext('2d'), dbg=document.getElementById('dbg');
+  function fit(){ const r=window.devicePixelRatio||1; cv.width=Math.round(innerWidth*r); cv.height=Math.round(innerHeight*r); }
+  addEventListener('resize',fit); fit();
+  try{ document.fonts.load('700 30px "'+DATA.A.font+'"'); document.fonts.load('500 30px "'+DATA.A.font+'"'); }catch(e){}
+  if(DATA.mascot){ const im=new Image(); im.onload=()=>{ mascotImg=im; }; im.src=DATA.mascot; }
+  let ac=null; const synthC={}, fileC={};
+  const getAC=()=>{ if(!ac){ try{ ac=new AudioContext({sampleRate:SR}); }catch(e){ try{ ac=new AudioContext(); }catch(e2){} } } return ac; };
+  const b64=u=>{ const b=atob(u.split(',')[1]), a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a.buffer; };
+  async function buf(name, kind){ const a=getAC(); if(!a||!name||name==='none') return null;
+    if(name==='file'){ const u=DATA.files[kind]; if(!u) return null; if(!fileC[kind]){ try{ fileC[kind]=await a.decodeAudioData(b64(u)); }catch(e){ return null; } } return fileC[kind]; }
+    if(!synthC[name]){ const d=synth(name), b=a.createBuffer(1,d.length,SR); b.copyToChannel(d,0); synthC[name]=b; } return synthC[name]; }
+  let corner=DATA.A.corner, simDate=null, debug=false, playing=false, skip=false; const log=[], queue=[];
+  window.__alerts=[]; window.__sb='connecting';
+  const show=()=>{ if(!debug) return; dbg.style.display='block'; dbg.textContent='Streamer.bot: '+({connected:'conectado',connecting:'conectando…',disconnected:'sin conexión (reintentando)'}[window.__sb]||window.__sb)+(window.__sbInfo?' '+window.__sbInfo:'')+' · esquina '+(corner==='r'?'derecha':'izquierda')+' · en cola: '+queue.length+'\n'+log.slice(-12).join('\n'); };
+  function enqueue(ev, src){ if(!ev||!ALERT_TYPES[ev.kind]||alertType(DATA.A,ev.kind).on===false) return; queue.push(ev); log.push((src||'evento')+': '+ev.kind+' · '+ev.user); show(); next(); }
+  async function next(){ if(playing||!queue.length) return; playing=true; skip=false;
+    const ev=queue.shift(), A=Object.assign({},DATA.A,{corner}); show();
+    if(DATA.dyn){ const h=holidayFor(CAL, simDate||new Date()); if(h) A.tema=h.tema; }
+    const c=alertFlat(A, ev), D=elDur(c), rec={kind:ev.kind,user:ev.user,platform:ev.platform,corner:c.corner,tema:c.tema,start:performance.now(),end:0,px:0};
+    window.__alerts.push(rec);
+    const a=getAC(); if(a&&a.state!=='running'){ try{ await a.resume(); }catch(e){} }
+    const bufs=[]; for(const [e,t] of elCues(c)){ const b=await buf(c['s_'+e], ev.kind), v=+c['v_'+e]; if(b&&v>0) bufs.push([b,v,t]); }
+    const srcs=[]; if(a){ const base=a.currentTime+0.05; bufs.forEach(([b,v,t])=>{ const s=a.createBufferSource(), g=a.createGain(); s.buffer=b; g.gain.value=v; s.connect(g).connect(a.destination); s.start(base+t); srcs.push(s); }); }
+    let t0=performance.now()+50;
+    await new Promise(res=>{ const step=now=>{ let t=(now-t0)/1000;
+        if(skip){ skip=false; const out=D-0.55; if(t<out){ t0=now-out*1000; t=out; srcs.forEach(s=>{ try{ s.stop(); }catch(e){} }); } }
+        if(t>D){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); return res(); }
+        elDraw(ctx,cv.width,cv.height,Math.max(0,t),c,true);
+        if(!rec.px && t>1.2){ const d=ctx.getImageData(0,0,cv.width,cv.height).data; let n=0; for(let i=3;i<d.length;i+=64) if(d[i]) n++; rec.px=n; }
+        requestAnimationFrame(step); }; requestAnimationFrame(step); });
+    rec.end=performance.now(); await new Promise(r=>setTimeout(r,500)); playing=false; next(); }
+  function command(cmd){ log.push('comando: '+cmd.choky); show();
+    if(cmd.choky==='corner'){ const s=String(cmd.side||cmd.corner||'').toLowerCase(); corner=/^(r|der)/.test(s)?'r':/^(l|izq)/.test(s)?'l':(corner==='l'?'r':'l'); }
+    else if(cmd.choky==='skip'){ if(playing) skip=true; }
+    else if(cmd.choky==='clear'){ queue.length=0; if(playing) skip=true; }
+    else if(cmd.choky==='test'){ const k=ALERT_TYPES[cmd.type]?cmd.type:'follow'; enqueue(Object.assign({kind:k,platform:cmd.platform||'tw'},ALERT_SAMPLE[k]),'prueba'); }
+    show(); }
+  function onHash(){ const ps=decodeURIComponent(location.hash.slice(1)).split(/[&,;#]/).filter(Boolean);
+    ps.forEach(p=>{ if(p==='left'||p==='izquierda') corner='l'; else if(p==='right'||p==='derecha') corner='r'; else if(p==='debug'){ debug=true; }
+      const m=/^date-(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(p); if(m) simDate=new Date(+m[1],m[2]-1,+m[3]); });     // primero los ajustes, luego las pruebas
+    ps.forEach(p=>{ const tm=/^test(?:-([a-z]+))?(?:-(tw|yt|kick))?$/.exec(p); if(tm){ const k=ALERT_TYPES[tm[1]]?tm[1]:'follow'; enqueue(Object.assign({kind:k,platform:tm[2]||'tw'},ALERT_SAMPLE[k]),'prueba'); } }); show(); }
+  onHash(); addEventListener('hashchange',onHash);
+  if(typeof StreamerbotClient!=='undefined') sbConnect(DATA.sb,{ onEvent:ev=>enqueue(ev,ev.platform), onCommand:command,
+    onStatus:(s,i)=>{ window.__sb=s; window.__sbInfo=s==='connected'?('v'+i.version+(i.old?' (antigua)':'')):''; show(); },
+    onRaw:p=>{ if(debug&&p&&p.event){ log.push('← '+p.event.source+'.'+p.event.type); show(); } } });
+}
+function obsAlertHTML(){ const A=alA(), files={};
+  Object.entries(A.types).forEach(([k2,ty])=>{ if(ty&&ty.snd==='file'&&ty.file){ const u=assetGet(ty.file); if(u) files[k2]=u; } });
+  const fonts=document.getElementById('fonts'), core=document.getElementById('core').textContent, sbc=document.getElementById('sbclient').textContent;
+  const js=x=>JSON.stringify(x).replace(/</g,'\\u003c');
+  const DATA={A, sb:{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}, mascot:profile.mascot?assetGet(profile.mascot):'', files, dyn:!!A.dyn, cal:A.dyn?cal:[]};
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Alertas · Choky Studio</title>'+(fonts?'<style>'+fonts.textContent+'</style>':'')+
+    '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}#dbg{position:fixed;left:8px;top:8px;font:13px/1.35 monospace;color:#fff;background:rgba(0,0,0,.75);padding:8px 10px;border-radius:8px;max-width:60vw;white-space:pre-wrap;display:none;z-index:2}</style></head>'+
+    '<body><canvas id="c"></canvas><div id="dbg"></div><script>'+sbc+'<\/script><script>'+core+'<\/script><script>const DATA='+js(DATA)+';const CAL=DATA.cal;('+alertPlayer.toString()+')();<\/script></body></html>'; }
+$('alObs').addEventListener('click',()=>run('Alertas_OBS.html', async n=>{ await deliver(n, obsAlertHTML()); }));
+
+alFill(); renderAlRows(); Object.keys(alCfg.types).forEach(k2=>alLoadFile(k2));
+TAB_HOOKS.alertas=()=>{ setPreviewAspect(alCfg.preview); ensureFont([alCfg.font]); };
 fill(); listPresets(); renderList(); renderCal(); setPhoto(photoURL); ensureFont(); requestAnimationFrame(loop);
 assetLoadFiles().then(loadProfileImages);
+try{ showTab(localStorage.getItem('chokyTab')||'sub'); }catch(e){ showTab('sub'); }
 
 (async()=>{ if(!window.claude||!claude.use) return;
   try{ dl=await claude.use('downloads'); }catch(e){}

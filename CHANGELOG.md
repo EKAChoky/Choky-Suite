@@ -8,6 +8,8 @@
 - Ajustes → **Mi perfil**: nombre, foto, colores de marca, **mascota** (perrito provisional dibujado en código; sube tu PNG transparente y cambia en todas partes) y **Mis redes** (YouTube, Twitch, Kick, TikTok, Instagram, Linktree, Discord… con colores e iconos genéricos o tu propio icono). Va dentro de la copia .json.
 - 5 temas de **vlog**: Lago y Montaña, Cueva, Playa, Nieve y Ciudad (paisajes, partículas y sonidos nuevos).
 - En el programa de PC, si el almacenamiento se llena, las fotos y sonidos se guardan junto al programa.
+- **Alertas** (nueva pestaña): alerta pequeña y fluida con tu mascota que asoma por la esquina de abajo y un bocadillo con el texto ("¡Gracias por el follow, NOMBRE!"), color de cada plataforma, temas con sus partículas y sonidos, tamaño ajustable (18 % del ancho en horizontal, 60 % en vertical), esquina izquierda/derecha, X/Y, textos, duración, sonido (del tema, de la lista o tu archivo) y volumen por tipo; 13 tipos (follow, sub, resub, sub regalada, lluvia de regalos, bits, raid, Super Chat, Super Sticker, miembro, membresías regaladas, Kicks, propina). Botones de prueba y temas dinámicos.
+- **Streamer.bot**: Ajustes → Streamer.bot (dirección, puerto, contraseña, "Probar conexión" con versión y eventos). El .html de alertas para OBS se conecta solo (Streamer.bot 1.0+, Twitch, YouTube y Kick), se reconecta siempre, pone las alertas en cola (nunca se pisan), ignora lo desconocido y acepta #test-…, #left/#right y #debug. Guía en español y acciones C# para pegar (esquina, saltar, probar, alerta propia) en la carpeta `streamerbot`.
 
 ## v3.0 — 2026-11-30
 **Temas nuevos** (todos dibujados en código, originales, sin logos ni personajes ni melodías copiadas; cada uno con sonidos propios de clic y campana)

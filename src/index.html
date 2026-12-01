@@ -154,7 +154,49 @@
 </section>
 <section class="page" data-page="qr" hidden><div class="soon"><h2>QR</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="redes" hidden><div class="soon"><h2>Redes</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
-<section class="page" data-page="alertas" hidden><div class="soon"><h2>Alertas</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
+<section class="page" data-page="alertas" hidden>
+<div class="grid">
+  <fieldset>
+    <legend>Aspecto</legend>
+    <div id="alTemas" role="group" aria-label="Tema de las alertas"></div>
+    <div class="row">
+      <label>Esquina<select id="alCorner"><option value="l">Abajo a la izquierda</option><option value="r">Abajo a la derecha</option></select></label>
+      <label>Bocadillo<select id="alCard"><option value="dark">Oscuro</option><option value="light">Claro</option></select></label>
+    </div>
+    <label>Tamaño en horizontal: <span id="alSizeHV"></span><input type="range" id="alSizeH" min="8" max="40" step="1"></label>
+    <label>Tamaño en vertical: <span id="alSizeVV"></span><input type="range" id="alSizeV" min="30" max="90" step="1"></label>
+    <div class="row">
+      <label>Mover en X (px)<input type="number" id="alOffX" step="1"></label>
+      <label>Mover en Y (px)<input type="number" id="alOffY" step="1"></label>
+    </div>
+    <div class="row">
+      <label>Color de acento<select id="alAccent"><option value="plat">El de cada plataforma</option><option value="brand">Mi color de marca</option></select></label>
+      <label>Fuente<select id="alFont"><option>Rajdhani</option><option>Inter</option><option>Roboto</option><option>Orbitron</option><option>Montserrat</option><option>Poppins</option></select></label>
+    </div>
+    <div class="checks"><label><input type="checkbox" id="alMsg">Mostrar el mensaje (bits, super chat, Kicks, propinas)</label></div>
+    <label>Ver la vista previa en<select id="alPv"><option value="16:9">Horizontal 16:9</option><option value="9:16">Vertical 9:16</option></select></label>
+    <p class="hint">El tamaño es el ancho de la alerta en % del lienzo. X/Y en píxeles de 1080p (se escalan solos). La mascota sale de tu perfil (Ajustes).</p>
+  </fieldset>
+  <fieldset>
+    <legend>Probar</legend>
+    <label>Plataforma de la prueba<select id="alTestPlat"><option value="tw">Twitch</option><option value="yt">YouTube</option><option value="kick">Kick</option></select></label>
+    <div class="chips" id="alTests"></div>
+    <p class="hint">Cada botón saca esa alerta en la vista previa con su sonido. En OBS, añade al final de la ruta del .html: #test-follow, #test-sub, #test-raid… (varias con &amp;), #left o #right para la esquina y #debug para ver la conexión y los eventos que llegan.</p>
+    <h3>OBS</h3>
+    <div class="checks"><label><input type="checkbox" id="alDyn">Temas dinámicos (festividades)</label></div>
+    <button class="go" id="alObs">Descargar alertas para OBS (.html)</button>
+    <p class="hint">Fuente de navegador en tu escena de alertas → "Archivo local" → este .html → ancho y alto de tu lienzo (2560 × 1440, o 1080 × 1920 en vertical) → marca "Controlar audio mediante OBS". Se conecta solo a Streamer.bot (Ajustes → Streamer.bot) y se reconecta si lo cierras y lo vuelves a abrir. Las alertas salen de una en una, nunca encima de otra.</p>
+    <p class="status" id="alStatus" role="status"></p>
+  </fieldset>
+  <fieldset class="wide">
+    <legend>Tipos de alerta</legend>
+    <p class="hint">En el texto: {user} = nombre, {amount} = cantidad (bits, subs regaladas, personas del raid, importe), {months} = meses. Los nombres muy largos se acortan solos.</p>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Activa</th><th>Tipo</th><th>Título</th><th>Texto</th><th>Duración (s)</th><th>Sonido</th><th>Volumen</th><th></th></tr></thead><tbody id="alRows"></tbody></table></div>
+    <input type="file" id="alSndFile" accept="audio/*" hidden>
+    <button id="alReset">Restaurar textos y sonidos por defecto</button>
+  </fieldset>
+</div>
+</section>
 <section class="page" data-page="stream" hidden><div class="soon"><h2>Stream</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="rotulos" hidden><div class="soon"><h2>Rótulos</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="intros" hidden><div class="soon"><h2>Intros y escenas</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
@@ -162,7 +204,7 @@
 <section class="page" data-page="contador" hidden><div class="soon"><h2>Contador</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="packs" hidden><div class="soon"><h2>Packs</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <div class="grid shared" id="shared">
-  <fieldset class="wide">
+  <fieldset class="wide" id="fsLista">
     <legend>Lista</legend>
     <p class="hint">Una lista es una secuencia de botones distintos: cada fila guarda todos los ajustes (plataforma, textos, foto, tema, sonidos, tamaño, posición, duración…). En OBS salen por turnos; para Premiere se exporta cada fila como su propio archivo o todo en un solo video. Arrastra las filas para cambiar el orden.</p>
     <div class="row3">
@@ -201,7 +243,7 @@
     <p class="status" id="lStatus" role="status"></p>
   </fieldset>
 
-  <fieldset class="wide">
+  <fieldset class="wide" id="fsCal">
     <legend>Calendario de festividades</legend>
     <p class="hint">Solo para OBS con "Temas dinámicos": en estas fechas el botón usa el tema de la fiesta (y sus sonidos, salvo tus archivos propios); el resto del año usa tu tema. Si coinciden varias, gana la de mayor prioridad y, si empatan, la de ventana más corta. Las fechas que se mueven (Pascua, Carnaval, Día del Padre…) se calculan solas cada año.</p>
     <div class="scroll"><table class="tbl"><thead><tr><th>Activa</th><th>Prioridad</th><th>Festividad</th><th>Tema</th><th>Fecha</th><th>Días antes / después</th><th>Este año</th><th></th></tr></thead><tbody id="crows"></tbody></table></div>
@@ -266,6 +308,22 @@
     <input type="file" id="pfIconFile" accept="image/*" hidden>
     <p class="status" id="pfStatus" role="status"></p>
   </fieldset>
+  <fieldset class="wide" id="sbSet">
+    <legend>Streamer.bot</legend>
+    <p class="hint">Para Alertas y Stream. En Streamer.bot: Servers/Clients → WebSocket Server → marca Enabled y Auto Start, puerto 8080. La guía completa está en la carpeta streamerbot del programa.</p>
+    <div class="row3">
+      <label>Dirección (host)<input type="text" id="sbHost" placeholder="127.0.0.1"></label>
+      <label>Puerto<input type="number" id="sbPort" min="1" max="65535"></label>
+      <label>Ruta (endpoint)<input type="text" id="sbEndpoint" placeholder="/"></label>
+    </div>
+    <div class="row3">
+      <label>Contraseña (si la pusiste en Streamer.bot)<input type="password" id="sbPass" autocomplete="off"></label>
+      <button id="sbTest">Probar conexión</button>
+      <button id="sbStop" hidden>Desconectar</button>
+    </div>
+    <p class="status" id="sbStatus" role="status"></p>
+    <p class="hint" id="sbLast"></p>
+  </fieldset>
   <fieldset id="setFolder">
     <legend>Carpeta de guardado</legend>
     <p class="hint" id="setDirNote">En el programa de PC todo se guarda directamente en esta carpeta. En el navegador se usa la carpeta de Descargas.</p>
@@ -291,6 +349,7 @@
   <div class="mbtns"><button id="mOpenDir" hidden>Abrir carpeta</button><button id="mOpen" hidden>Abrir archivo</button><button id="mCancel">Cancelar</button><button class="go" id="mClose" hidden>Listo</button></div>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
+<script id="sbclient">/*@vendor streamerbot-client.js*/</script>
 <script id="core">
 //@include engine/base.js
 //@include engine/layout.js
@@ -299,9 +358,11 @@
 //@include engine/themes.js
 //@include engine/fx.js
 //@include engine/elements/sub.js
+//@include engine/elements/alert.js
 //@include engine/sound.js
 //@include engine/vlog.js
 //@include engine/calendar.js
+//@include engine/sb.js
 </script>
 <script>
 {
@@ -321,6 +382,8 @@
 //@include app/export-sub.js
 //@include app/tabs.js
 //@include app/profile-ui.js
+//@include app/sb-ui.js
+//@include app/alertas.js
 //@include app/main.js
 }
 </script>

@@ -101,7 +101,7 @@ await page.click('#lrows tr[data-i="0"] button[data-a=down]');
 check((await page.$eval('#lrows tr[data-i="0"] input[data-a=name]', e => e.value)).startsWith('YouTube'), 'Bajar fila (orden original)');
 await page.click('#lTest'); await sleep(600); const pvTxt = await page.$eval('#pvinfo', e => e.textContent); check(/Probando lista/.test(pvTxt), 'Probar lista: ' + pvTxt);
 await page.screenshot({ path: path.join(SHOTS, 'ui_probar_lista.png') }); await page.click('#lTest');
-await (await page.$$('fieldset'))[6].screenshot({ path: path.join(SHOTS, 'ui_lista.png') });
+await (await page.$('#fsLista')).screenshot({ path: path.join(SHOTS, 'ui_lista.png') });
 const [obsList] = await exp('lObs', 'OBS lista');
 const batch = await exp('lExport', 'Lista para Premiere (lote MOV)', 3);
 check(batch.length === 3 && batch.every(isMov), 'Lote: 3 MOV qtrle argb + audio: ' + batch.map(f => path.basename(f)).join(', '));
@@ -147,7 +147,7 @@ await setChk('obsDyn', false);
 const [obsOff] = await exp('obsBtn', 'OBS un botón SIN temas dinámicos');
 await dynRun(obsOff, 'apagado', () => 'vice');
 await page.bringToFront(); check(await page.evaluate(() => { document.getElementById('cSim').value = '2026-12-25'; document.getElementById('cSimBtn').click(); return document.getElementById('cStatus').textContent; }).then(t => /Navidad/.test(t)), 'Simular fecha en la app (25 dic → Navidad)');
-await (await page.$$('fieldset'))[7].screenshot({ path: path.join(SHOTS, 'ui_calendario.png') });
+await (await page.$('#fsCal')).screenshot({ path: path.join(SHOTS, 'ui_calendario.png') });
 
 // ---------- 7) presets y copia .json ----------
 console.log('\n7) Presets y copia de seguridad');

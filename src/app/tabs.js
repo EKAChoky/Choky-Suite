@@ -8,17 +8,20 @@ const TAB_INFO = {
   finales:['Pantallas finales','Pantalla final de YouTube y despedidas'], contador:['Contador','Contadores animados de tiempo, distancia o números'],
   packs:['Packs','Kits listos de un clic'], ajustes:['Ajustes','Tu perfil, carpeta de guardado, Streamer.bot y copia de seguridad']
 };
-const TAB_READY = new Set(['sub','ajustes']);      // pestañas con contenido (las demás llegan por etapas)
-const TAB_PREVIEW = new Set(['sub']);              // pestañas que usan la vista previa y la Lista
+const TAB_READY = new Set(['sub','alertas','ajustes']);      // pestañas con contenido (las demás llegan por etapas)
+const TAB_PREVIEW = new Set(['sub','alertas']);    // pestañas que usan la vista previa
+const TAB_LISTA = new Set(['sub']), TAB_CAL = new Set(['sub','alertas']); // paneles compartidos visibles en cada pestaña
+const TAB_HOOKS = {};
 let curTab = 'sub';
 function showTab(id){ if(!TAB_INFO[id]) id='sub'; curTab=id;
   document.querySelectorAll('#side .tab').forEach(b=>{ if(b.dataset.tab===id) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('.page').forEach(p=>{ p.hidden = p.dataset.page!==id; });
-  $('monitor').hidden = !TAB_PREVIEW.has(id); $('shared').hidden = !TAB_PREVIEW.has(id);
+  $('monitor').hidden = !TAB_PREVIEW.has(id); $('fsLista').hidden = !TAB_LISTA.has(id); $('fsCal').hidden = !TAB_CAL.has(id); $('shared').hidden = !TAB_LISTA.has(id)&&!TAB_CAL.has(id);
   say('tabTitle', TAB_INFO[id][0]); say('tabSub', TAB_INFO[id][1]); document.body.dataset.tab=id;
-  try{ localStorage.setItem('chokyTab', id); }catch(e){} }
+  try{ localStorage.setItem('chokyTab', id); }catch(e){}
+  if (TAB_HOOKS[id]) TAB_HOOKS[id](); if (TAB_PREVIEW.has(id)) replay(); }
+TAB_HOOKS.sub = ()=>refresh();
 $('side').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b){ showTab(b.dataset.tab); scrollTo({top:0}); } });
-try{ showTab(localStorage.getItem('chokyTab')||'sub'); }catch(e){ showTab('sub'); }
 
 // Ajustes: carpeta y copia de seguridad (usan las mismas funciones que Suscripción)
 $('setDirChange').addEventListener('click',()=>$('dirChange').click());

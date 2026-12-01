@@ -1,0 +1,79 @@
+
+// ---------- STREAMER.BOT (WebSocket Server, v1.0 o superior) ----------
+// Conecta con el cliente oficial @streamerbot/client (copiado en vendor/, funciona sin internet), se reconecta siempre
+// (cada 1–5 s), lee la versión con GetInfo, se suscribe SOLO a los eventos que esa versión tiene (GetEvents) y convierte
+// los eventos de Twitch / YouTube / Kick a un formato común: {kind, platform, user, amount, months, message, avatar}.
+const SB_EVENTS = {
+  Twitch:['Follow','Sub','ReSub','GiftSub','GiftBomb','Cheer','Raid','ShoutoutCreated'],
+  YouTube:['NewSubscriber','SuperChat','SuperSticker','NewSponsor','MemberMileStone','MembershipGift'],
+  Kick:['Follow','Subscription','Resubscription','GiftSubscription','MassGiftSubscription','KicksGifted','Tip'],
+  General:['Custom']
+};
+const SB_MAP = {
+  'Twitch.Follow':'follow','Twitch.Sub':'sub','Twitch.ReSub':'resub','Twitch.GiftSub':'gift','Twitch.GiftBomb':'giftbomb','Twitch.Cheer':'bits','Twitch.Raid':'raid',
+  'YouTube.NewSubscriber':'follow','YouTube.SuperChat':'superchat','YouTube.SuperSticker':'supersticker','YouTube.NewSponsor':'member','YouTube.MemberMileStone':'member','YouTube.MembershipGift':'giftmember',
+  'Kick.Follow':'follow','Kick.Subscription':'sub','Kick.Resubscription':'resub','Kick.GiftSubscription':'gift','Kick.MassGiftSubscription':'giftbomb','Kick.KicksGifted':'kicks','Kick.Tip':'tip'
+};
+const SB_PLAT = {Twitch:'tw', YouTube:'yt', Kick:'kick'};
+// busca por orden de preferencia la primera clave (sin importar mayúsculas) con texto o número; nivel a nivel, hasta 3 de profundidad
+function sbPick(o, keys, depth=3){ if(!o||typeof o!=='object') return undefined; const low=keys.map(k=>k.toLowerCase()); let q=[[o,0]];
+  const ok=v=>(typeof v==='string'&&v.trim()!=='')||typeof v==='number';
+  while(q.length){ for(const key of low) for(const [x] of q) for(const [k,v] of Object.entries(x)) if(k.toLowerCase()===key && ok(v)) return v;
+    const nx=[]; for(const [x,d] of q) if(d<depth) for(const v of Object.values(x)) if(v&&typeof v==='object'&&!Array.isArray(v)) nx.push([v,d+1]); q=nx; }
+  return undefined; }
+// solo texto plano, sin caracteres de control
+const sbText = (v,max=200)=>String(v??'').replace(/[\u0000-\u001f\u007f​-‏‪-‮]/g,'').trim().slice(0,max);
+const SB_NAME = ['displayName','display_name','userName','user_name','username','name','login','user_login'];
+function sbNormalize(kind, src, d){ d=d||{};
+  const who = kind==='raid' ? (sbPick(d,['from_broadcaster_user_name','fromBroadcasterName','from_broadcaster_name','fromBroadcasterUserName','raiderName'],2) ?? sbPick(d.from_broadcaster||d.fromBroadcaster||d.raider||d,SB_NAME))
+    : (sbPick(d.user||d.gifter||d.sender||d,SB_NAME) ?? sbPick(d,SB_NAME));
+  const num = keys=>{ const v=sbPick(d,keys); return v===undefined?undefined:v; };
+  const ev = {kind, platform:SB_PLAT[src]||'custom', user:sbText(who||'Alguien',60)};
+  if (kind==='bits') ev.amount=num(['bits','amount']);
+  if (kind==='raid') ev.amount=num(['viewers','viewerCount','viewer_count']);
+  if (kind==='giftbomb'||kind==='giftmember') ev.amount=num(['gifts','count','total','quantity','gift_count','giftCount','amount']);
+  if (kind==='resub'||kind==='member') ev.months=num(['cumulativeMonths','cumulative_months','months','duration_months','totalMonths','streak']);
+  if (kind==='superchat'||kind==='supersticker'||kind==='tip'||kind==='kicks') ev.amount=num(['formattedAmount','amountDisplay','amount_display','displayString','kicks','amount','total']);
+  const msg = sbPick(d,['message','text','comment','userMessage','user_message'],2); if(msg!==undefined && typeof msg==='string') ev.message=sbText(msg,160);
+  const av = sbPick(d,['profileImageUrl','profile_image_url','avatar','avatarUrl','profilePicture','profile_picture'],2); if(typeof av==='string'&&/^https?:\/\//.test(av)) ev.avatar=av;
+  if (ev.amount!==undefined) ev.amount=sbText(ev.amount,24); if (ev.months!==undefined) ev.months=+ev.months||undefined;
+  return ev; }
+// regalos sueltos que forman parte de una "bomba" de regalos: no se muestran por separado
+const SB_BOMB_KEYS=['fromsubbomb','fromgiftbomb','from_sub_bomb','from_gift_bomb','isfromgiftbomb','frommassgift','is_from_mass_gift'];
+function sbFromBomb(d,depth=2){ if(!d||typeof d!=='object') return false; for(const [k,v] of Object.entries(d)){ if(SB_BOMB_KEYS.includes(k.toLowerCase()) && (v===true||v==='true'||v===1)) return true;
+    if(depth>0&&v&&typeof v==='object'&&!Array.isArray(v)&&sbFromBomb(v,depth-1)) return true; } return false; }
+// h = {onEvent(ev, raw), onCommand(cmd), onStatus(estado, info), onRaw(payload)}
+function sbConnect(o, h){
+  let client=null, tries=0, timer=null, stopped=false, lastBomb={};
+  const sched=()=>{ if(stopped||timer) return; const d=Math.min(5000,1000+tries*1000); tries++; timer=setTimeout(()=>{ timer=null; go(); },d); };
+  const status=(s,i)=>{ try{ h.onStatus&&h.onStatus(s,i||{}); }catch(e){} };
+  function custom(d){ if(!d||typeof d!=='object') return; const c=d.choky!==undefined?d:(d.data&&d.data.choky!==undefined?d.data:null); if(!c) return;
+    if(c.choky==='alert'){ h.onEvent&&h.onEvent({kind:sbText(c.type||'follow',20), platform:sbText(c.platform||'custom',10), user:sbText(c.user||'Alguien',60),
+      amount:c.amount!==undefined?sbText(c.amount,24):undefined, months:+c.months||undefined, message:c.message?sbText(c.message,160):undefined,
+      avatar:typeof c.avatar==='string'&&/^https?:\/\//.test(c.avatar)?c.avatar:undefined}, c); }
+    else h.onCommand&&h.onCommand(Object.assign({},c,{choky:sbText(c.choky,20)})); }
+  function handle(p){ try{ h.onRaw&&h.onRaw(p); }catch(e){}
+    if(p&&p.event&&p.event.source&&p.event.type){ const key=p.event.source+'.'+p.event.type;
+      if(key==='General.Custom') return custom(p.data);
+      const kind=SB_MAP[key]; if(!kind) return;
+      if(kind==='gift' && sbFromBomb(p.data)) return;
+      const ev=sbNormalize(kind,p.event.source,p.data);
+      if(kind==='giftbomb') lastBomb[ev.platform+ev.user]=Date.now();
+      if(kind==='gift' && Date.now()-(lastBomb[ev.platform+ev.user]||0)<15000) return;   // regalos de una bomba que llegan sueltos
+      try{ h.onEvent&&h.onEvent(ev,p); }catch(e){ console.error(e); } }
+    else if(p && p.choky!==undefined) custom(p); }
+  async function go(){ if(stopped) return; status('connecting');
+    try{ client=new StreamerbotClient({host:o.host||'127.0.0.1', port:+o.port||8080, endpoint:o.endpoint||'/', password:o.password||undefined,
+        immediate:false, autoReconnect:false, subscribe:{}, logLevel:'none',
+        onConnect: async info=>{ tries=0; let sup=null; try{ const r=await client.getEvents(); if(r&&r.events) sup=r.events; }catch(e){}
+          const subs={}; for(const [src,ts] of Object.entries(SB_EVENTS)){ const ok=sup ? ts.filter(t=>(sup[src]||[]).includes(t)) : ts; if(ok.length) subs[src]=ok; }
+          try{ await client.subscribe(subs); }catch(e){}
+          const v=String(info&&info.version||''), major=parseInt(v,10);
+          status('connected',{version:v, name:info&&info.name, old:!(major>=1), subs}); },
+        onDisconnect: ()=>{ status('disconnected'); sched(); },
+        onError: ()=>{}, onData: handle });
+      await client.connect(8000);
+    }catch(e){ status('disconnected',{error:String(e&&e.message||e)}); sched(); } }
+  go();
+  return { stop(){ stopped=true; clearTimeout(timer); try{ client&&client.disconnect(); }catch(e){} }, get client(){ return client; } };
+}
