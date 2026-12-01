@@ -1,4 +1,8 @@
-# Changelog — Botones de suscripción
+# Changelog — Choky Studio (antes "Botones de suscripción")
+
+## v4.0 — en desarrollo
+**Choky Studio — Botones y plantillas**: la app pasa a ser un kit completo para creador de contenido (ver PLAN.md). El programa sigue llamándose `BotonesSuscripcion.exe` para no perder tus presets y listas.
+- Copia completa de la v3.0 en `versions/v3.0/` (código + html + exe).
 
 ## v3.0 — 2026-11-30
 **Temas nuevos** (todos dibujados en código, originales, sin logos ni personajes ni melodías copiadas; cada uno con sonidos propios de clic y campana)
