@@ -7043,7 +7043,8 @@ ELEMENTS.endscreen = { label:'Pantalla final de YouTube', tab:'finales', hint:'2
   sounds:[['in','Entrada','in','whoosh']], dur:c=>Math.min(20,Math.max(5,+c.dur||20)), cues:()=>[['in',0.05]], noLayout:['card','posV','posH','offX','offY','scale'],
   draw(ctx,W,H,t,c,alpha){ const D=elDur(c), L=D; sceneBg(ctx,W,H,c,t,L,alpha); if(t>D) return; const u=Math.min(W,H)/1080, Z=endZones(W,H), P=palOf(c), a=easeOutBack(clamp(t/0.6));
     [[Z.v1,c.title],[Z.v2,c.title2]].forEach(([z,s],i)=>{ const aa=clamp(a-i*0.1); ctx.save(); ctx.globalAlpha*=clamp(aa); const pad=10*u, gl=0.6+0.4*Math.sin(t*2+i);
-      ctx.shadowColor=P.acc; ctx.shadowBlur=30*u*gl; rr(ctx,z.x-pad,z.y-pad,z.w+2*pad,z.h+2*pad,18*u); ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fill(); ctx.shadowBlur=0; ctx.lineWidth=5*u; ctx.strokeStyle=P.acc; ctx.stroke();
+      rr(ctx,z.x-pad,z.y-pad,z.w+2*pad,z.h+2*pad,18*u); ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fill();   // dentro, solo un velo suave: ahí pone YouTube la miniatura
+      ctx.shadowColor=P.acc; ctx.shadowBlur=30*u*gl; ctx.lineWidth=5*u; ctx.strokeStyle=P.acc; ctx.stroke(); ctx.shadowBlur=0;
       if(s) bigText(ctx,s,z.x+z.w/2,z.y-28*u,52*u,c,'#FFFFFF',z.w+40*u); ctx.restore(); });
     const S=Z.sub, pa=easeOutBack(clamp((t-0.3)/0.6)); ctx.save(); ctx.translate(S.cx,S.cy); ctx.scale(pa,pa); ctx.beginPath(); ctx.arc(0,0,S.r+8*u,0,TAU); ctx.lineWidth=10*u; ctx.strokeStyle=P.acc; ctx.stroke(); ctx.restore();   // anillo: el hueco queda libre para el botón de YouTube
     if(c.subTxt){ ctx.save(); ctx.globalAlpha=clamp((t-0.6)/0.4); const ft=fitText(ctx,c.subTxt,W*0.25,46*u,900,scF(c)); ctx.font=`900 ${ft.size}px ${scF(c)}`; ctx.fillStyle='#FFFFFF'; ctx.textAlign='left'; ctx.textBaseline='middle';
