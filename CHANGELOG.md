@@ -1,6 +1,6 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
-## v4.0 — en desarrollo
+## v4.0 — 2026-12-01
 **Choky Studio — Botones y plantillas**: la app pasa a ser un kit completo para creador de contenido (ver PLAN.md). El programa sigue llamándose `BotonesSuscripcion.exe` para no perder tus presets y listas.
 - Copia completa de la v3.0 en `versions/v3.0/` (código + html + exe).
 - Nueva barra lateral con 11 pestañas (Suscripción, QR, Redes, Alertas, Stream, Rótulos, Intros y escenas, Pantallas finales, Contador, Packs, Ajustes). La ventana se llama "Choky Studio — Botones y plantillas".

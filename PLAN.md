@@ -1,6 +1,6 @@
 # PLAN — v4.0 "Choky Studio — Botones y plantillas"
 
-Status: **in progress** (GO on 2026-12-01). Done: M0–M10 (see git log). Open: M11 final (full test run, exe, docs). See §4 for decisions and `git log` for finished milestones.
+Status: **done** (2026-12-01). M0–M11 finished; tag `v4.0`. Final run: 232 checks OK (`npm run test:full`), exe in `releases/v4.0/`.
 
 ## 0. What I found (starting point)
 

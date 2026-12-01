@@ -41,12 +41,53 @@ Suscripción photo (`subBtnPhoto`).
 when localStorage is full they go to Neutralino storage (`.storage/` next to the exe, key `a_<hash>`), loaded at start
 by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and alert sounds.
 
+### Tab kit (`app/tabkit.js`) — every tab except Suscripción, Alertas, Packs and Ajustes
+`makeKit({tab, kinds:[…], extra:[{label, run(K,c)}], tools:[{label, run(K)}], warn(c), info(c)})` builds the whole page in
+`<section data-page="TAB">`: Tipo chips, Contenido (from `ELEMENTS[kind].fields`), Tema + presets of the tab
+(`chokyPresets_TAB`), Diseño y posición (aspect, anchors, X/Y, size, card, font; hide with `noLayout`), Sonidos (from
+`sounds`; hide with `noSoundPanel`), Exportar (MOV/ZIP/MP4/PNG/WAV, OBS, Añadir a la Lista, `extra` buttons). State:
+`chokyTab_TAB` = {kind, cfgs:{kind:cfg}, exp}. Field types: text, area, number, range, select, color, check, rows
+(table, `cols`, `max`), image (asset in `img_*`), audio (asset in `f_*`, `sets` = select switched to 'custom'), fontfile,
+h (heading). `show:c=>bool` hides a field, `rerender:true` redraws the form on change.
+`kitResolve(c)`: 'auto' sounds → theme sound by role (or the element default), brand colours, `_prof` (name + active networks),
+then `ELEMENTS[kind].resolve(c)` if present. Preview jobs get `c._live=true` (live clocks, guides); the OBS player too.
+Element extras: `defaults`, `fields`, `hint`, `obsHint`, `persistable` ("Siempre visible": dur → Infinity with
+`c._persist`), `live` (OBS file gets the Streamer.bot client; `onLive(c,ev,LIVE)`, `trigger(c,ev)`, `sample` for #test),
+`opaque(c)` (own full-screen background → exported as MP4, never MOV: a full-screen MOV is hundreds of MB),
+`cut(c)` (stinger cut time → `_cutNN` in the file name), `usesPhoto(c)`.
+Engine helpers (`engine/kit.js` and friends): `palOf`, `themeFor`, `kitClear`, `kitG` (geometry for theme FX), `kitPanel`,
+`fitText`, `kitIn/kitOut`, `KIT_ICONS`, `streamFrame` (pop-in card, stream.js), `wipeFrame` (side reveal, rotulos.js),
+`sceneBg` (looping full-screen background, escenas.js), `drawPill`/`netFor` (Redes), `ASSET_IMGS`/`imgOf`, `LIVE`.
+Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
+
+### Elements per tab
+- Stream (`stream.js`): comandos, pausa, meta (live), ultimo (live), shoutout (live, trigger), pregunta.
+- QR (`qr.js`, `vendor/qrcode.js` inlined in core): qr; `qrColors` (contrast ≥ 4.5 for theme colours; own colours respected +
+  warning), `qrStill` (PNG 2048), `qrSVG`. EC H with a centre image (≤ ~9 % of the area), quiet zone 4 modules.
+- Redes (`redes.js`): red, redes_seq, redes_barra, redes_rot. Batch "cada red en su archivo" in `tab-redes.js`.
+- Rótulos (`rotulos.js`): inferior, ubicacion, noticia, ficha, nota, comparativa, llamada, recordatorio, capitulo (batch).
+- Contador (`contador.js`, `contador-snd.js`; fonts `vendor/fonts/*.css` from `tools/fetch-fonts.mjs` → `<style id="cfonts">`,
+  OBS files keep only the families they use): a port of `reference/contador-animado.html` — same field ids, defaults and formulas
+  (`cntParseTime`, `cntFmtTime`, `cntDisplay`, `CNT_EASE`, `cntTickStep`, `cntLayout`/`cntDrawText`/`cntRender`); its sounds are the
+  same oscillator/noise recipes rendered as samples (`cOsc`, `cNoise`). Cues may carry a 3rd value = playback rate (MrBeast pitch).
+  `clock` = count down to a real time of day (OBS / preview).
+- Intros y escenas / Pantallas finales (`escenas.js`): intro, stinger, empezando, vuelvo, findirecto, cuenta, endscreen, gracias.
+  Loops are periodic in `loopLen` (seamless); end-screen zones = `endZones(W,H)`.
+
 ### How to add a tab / element type
-1. `src/engine/elements/<name>.js`: draw function + `ELEMENTS.<kind> = {…}`; include it in `src/index.html` after `sub.js`.
-2. `src/app/<tab>.js`: its state (own localStorage key), form, `TAB_HOOKS.<tab>`; add to `TAB_READY`/`TAB_PREVIEW`;
-   replace the placeholder `<section data-page="<tab>">` in `src/index.html`; make `curJob()` return its job.
-3. Backup: add its state to `backup.js` (export + import) and its assets to `assetGC`/backup refs.
-4. Sheets for review: add a group to `tools/sheets.mjs`; tests: a `tools/<tab>.test.mjs` and add it to `npm test`.
+1. `src/engine/elements/NAME.js`: draw function + `ELEMENTS.KIND = {label, tab, defaults, fields, sounds, dur, cues, draw, still, name}`;
+   include it in `src/index.html` (core list, after `kit.js`). It must not use app variables (it also runs inside OBS files).
+2. Kit tab: `src/app/tab-TAB.js` with `makeKit({tab:'TAB', kinds:[…]})`, include it in `src/index.html`. New tab: add it to
+   `TAB_INFO` (`app/tabs.js`), the sidebar list and a placeholder `<section data-page="TAB">` in `src/index.html`.
+3. Assets and backup are automatic for kit tabs (`K.refs`, backup `kits`). Custom tabs: add their state to `backup.js` and `assetGC`.
+4. Review: a group in `tools/sheets.mjs` (`G.kit([...kinds], title, extra)`); tests: `tools/TAB.test.mjs` (helpers in
+   `tools/kit-helpers.mjs`), added to `npm test`.
+
+### How to add a pack
+- Example pack: add an entry to `PACK_EXAMPLES` in `src/app/packs.js`: `'Nombre':{tema, items:[pi(kind, fileName, {field:value…})…]}`.
+  `kind` = any element kind or `'sub'` (Suscripción, `{plat}`). `PACK_TEXTS[kind]` = the fields edited in the "Textos" column.
+- In the app: Packs → "Pack vacío" → theme → "Añadir" → texts → "Guardar pack". Export = `Packs/NAME - DATE/NN_file.ext` + README.txt
+  (scenes with their own background as MP4, everything else MOV with alpha or MP4 green screen).
 
 ## Streamer.bot (Alertas, Stream)
 - User guide (Spanish) + C# actions: `streamerbot/` (copied by the build next to the exe and to `dist/`).
@@ -131,6 +172,13 @@ by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and a
 - `npm run build` → HTML only. `npm run exe` → full `dist/BotonesSuscripcion.exe` + `releases/v<ver>/`. `npm test` → everything above.
 
 ## Gotchas learned the hard way
+- v4: core (engine) code cannot see app-scope names (`plain`, `profile`, `cfg`…): the core is a separate script and is embedded in OBS files.
+- Full-screen opaque scenes as QuickTime Animation are huge (≈ 870 MB for 4.5 s 1080p30): they export as MP4 (`opaque`).
+- QR: a rounded finder ring with a square hole, or SVG modules without overlap, stop jsQR at some sizes — keep the hole rounded and
+  modules overlapping slightly; `tools/qr.test.mjs` decodes the SVG at 6 sizes.
+- Puppeteer: closing a second page resets `Browser.setDownloadBehavior`; set it again on the main page afterwards.
+- Spanish `toLocaleString('es')` does not group 4-digit numbers (1000, but 12.345) — same as the reference counter.
+- Shell one-liners with quotes/backticks broke several edits: write longer edit scripts to a file.
 - A previous edit accidentally deleted `makeZip/rleFrame/movMux/dims/slug` and every export silently did nothing. After any edit, **run every export once** (see checklist).
 - Neutralino `os.getPath` names: `video`, `documents`, `downloads`… (not `videos`). Use backslashes for Windows paths shown to the user / passed to `explorer /select,`.
 - Wrap all native calls in try/catch and show the error in the modal.
@@ -139,6 +187,9 @@ by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and a
 - Chroma magenta eats purple buttons — warn the user to use green with purple themes.
 
 ## Test checklist (do it after every change)
+`npm test` = build + unit (`calendar.test.mjs`) + identity (v3.0 pixels) + alerts (fake Streamer.bot) + stream + qr (jsQR) + redes +
+rotulos + contador (pixel diff vs reference, tick onsets) + escenas + packs + the v3 suite (`test.mjs`). `npm run test:full` also makes a
+4K60 MOV, every engine contact sheet (`test-out/sheets`) and UI screenshots of every tab (`test-out/ui`): look at them.
 Automatic: `npm test` (build + unit tests + headless test; needs Chrome or Edge; puppeteer is a dev dependency). Then look at `test-out/shots`. Gotcha: in puppeteer a background tab throttles requestAnimationFrame — bring the tab to the front before waiting on it.
 
 Run the app (`app/bin` Neutralino in browser mode, or open `dist/BotonesSuscripcion.html` in Chrome/Edge) and export each: PNG still, OBS html, WAV, MOV transparent, MP4 green, ZIP. Check: a file appears with the right size; MOV probes as `qtrle argb` + audio; the OBS html played with `#test` shows the card on a transparent page and clears after; screenshots of the preview at several times look right for every platform and theme.
