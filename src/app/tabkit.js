@@ -93,7 +93,7 @@ function makeKit(o){
     root.querySelectorAll('[data-x]').forEach(x=>{ const v=st.exp[x.dataset.x]; if(x.type==='checkbox') x.checked=!!v; else x.value=v; });
     root.querySelector('[data-xs=bgc]').hidden=st.exp.bg!=='custom'; root.querySelector('[data-xs=fmt]').hidden=st.exp.bg!=='alpha';
     root.querySelector('[data-xs=persist]').hidden=!E.persistable;
-    $(id('exp')).textContent=st.exp.bg!=='alpha'?'Exportar MP4 con fondo de color':st.exp.fmt==='mov'?'Exportar MOV transparente':'Exportar secuencia PNG (.zip)';
+    $(id('exp')).textContent=(E.opaque&&E.opaque(kitResolve(c)))?'Exportar vídeo MP4 (con su fondo)':st.exp.bg!=='alpha'?'Exportar MP4 con fondo de color':st.exp.fmt==='mov'?'Exportar MOV transparente':'Exportar secuencia PNG (.zip)';
     say(id('xhint'),(E.obsHint?E.obsHint+' ':'')+'OBS: Fuente de navegador → Archivo local → ancho y alto de tu lienzo → "Controlar audio mediante OBS". Al final de la ruta, #test lo saca al instante.');
     K.listPresets(); K.dirty=true; if(curTab===o.tab){ setPreviewAspect(c.aspect); } };
   // ---------- trabajo para la vista previa y las exportaciones ----------
@@ -164,9 +164,11 @@ function makeKit(o){
   // ---------- exportar ----------
   const dimsK=c=>canvasDims(st.exp.res,c.aspect);
   K.fname=c=>`${elOf(c).name(c).split('_').map(s=>plain(s)).filter(Boolean).join('_')||o.tab}`;
-  $(id('exp')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0), fps=+st.exp.fps, fmt=st.exp.bg!=='alpha'?'mp4':st.exp.fmt;
-    run(`${K.fname(c0)}_${W}x${H}_${fps}fps_${fmt==='mp4'?'croma.mp4':fmt==='mov'?'transparente.mov':'transparente.zip'}`, async name=>{
-      await K.loadAssets(); const j=K.job(fmt==='mp4'?st.exp.bg:'alpha'); await ensureFont([j.cfg.font]); const D=elDur(j.cfg);
+  // las escenas con fondo propio no necesitan transparencia: van en MP4 (un MOV a pantalla completa ocuparía cientos de MB)
+  $(id('exp')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0), fps=+st.exp.fps, opq=!!(elOf(c0).opaque&&elOf(c0).opaque(kitResolve(c0))), fmt=(opq||st.exp.bg!=='alpha')?'mp4':st.exp.fmt;
+    const cutTag=elOf(c0).cut?`_cut${Math.round(elOf(c0).cut(kitResolve(c0))*fps)}`:'';   // fotograma de corte del stinger (OBS / Premiere)
+    run(`${K.fname(c0)}${cutTag}_${W}x${H}_${fps}fps_${opq?'fondo.mp4':fmt==='mp4'?'croma.mp4':fmt==='mov'?'transparente.mov':'transparente.zip'}`, async name=>{
+      await K.loadAssets(); const j=K.job(fmt==='mp4'&&!opq?st.exp.bg:'alpha'); await ensureFont([j.cfg.font]); const D=elDur(j.cfg);
       const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps});
       if(cancel||!blob) return; await deliver(name,blob); }); });
   $(id('png')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0);

@@ -87,6 +87,8 @@ const G = {
     ["redes_seq",{pos:"bl"},4],["redes_barra",{tema:"gamer"},4],["red",{pos:"bl",net:"tw"},2.2,"9:16"],["redes_rot",{pos:"bc"},3.2,"9:16"]]); },
   async rotulos() { return G.kit(["inferior","ubicacion","noticia","ficha","nota","comparativa","llamada","recordatorio","capitulo"], "Rótulos", [
     ["inferior",{tema:"vice",pos:"bl"},2],["ubicacion",{tema:"nieve",pos:"br"},2],["noticia",{tema:"terror"},2.2],["nota",{tema:"hito",style:"bar"},3],["comparativa",{tema:"espartano",card:"light"},3],["capitulo",{tema:"cueva"},1.6],["recordatorio",{tema:"navidad"},2.6],["ubicacion",{pos:"bl"},2,"9:16"]]); },
+  async escenas() { return G.kit(["intro","stinger","empezando","vuelvo","findirecto","cuenta","endscreen","gracias"], "Intros, escenas y pantallas finales", [
+    ["intro",{tema:"vice"},4.3],["stinger",{tema:"navidad"},0.6],["stinger",{tema:"lago",logo:"name"},0.45],["findirecto",{tema:"ciudad"},3,"9:16"],["empezando",{bgMode:"brand"},2,"9:16"],["endscreen",{tema:"gamer"},3]]); },
   async perfil() {
     return p.evaluate(async () => {
       const cells = [];
