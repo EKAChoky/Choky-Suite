@@ -7,6 +7,7 @@ function obsPlayer(){
   addEventListener('resize',fit); fit();
   ROWS.forEach((r,i)=>{ if(r.photo){ const im=new Image(); im.onload=()=>{ imgs[i]=im; }; im.src=r.photo; } });
   Object.entries(EXTRA.imgs||{}).forEach(([k,u])=>{ const im=new Image(); im.onload=()=>{ ASSET_IMGS[k]=im; }; im.src=u; });
+  Object.entries(EXTRA.fonts||{}).forEach(([n,u])=>{ try{ const ff=new FontFace(n,'url('+u+')'); ff.load().then(f2=>document.fonts.add(f2)).catch(()=>{}); }catch(e){} });
   if(EXTRA.mascot){ const im=new Image(); im.onload=()=>{ mascotImg=im; }; im.src=EXTRA.mascot; }
   function b64buf(u){ const b=atob(u.split(',')[1]), a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a.buffer; }
   function getAC(){ if(!ac){ try{ ac=new AudioContext({sampleRate:SR}); }catch(e){ try{ ac=new AudioContext(); }catch(e2){} } } return ac; }
@@ -31,12 +32,12 @@ function obsPlayer(){
     st.last=i; played.add(i); saveSt(); return i; }
   async function playRow(i, ev){ if(busy){ waiting.push([i,ev]); return; } busy=true; const r=ROWS[i]; let c=Object.assign({},r.cfg);
     if(OBS.dyn){ const h=holidayFor(CAL, simDate||new Date()); if(h) c=applyHoliday(c,h); }
-    c._photo=imgs[i]||null; if(ev) c._ev=ev; if(OBS.persist) c._persist=true;
+    c._photo=imgs[i]||null; c._live=true; if(ev) c._ev=ev; if(OBS.persist) c._persist=true;
     window.__ultimo={fila:i,tema:c.tema,plat:c.plat,kind:c.kind||'sub',user:ev&&ev.user}; (window.__plays=window.__plays||[]).push(window.__ultimo);
     const a=getAC(); if(a&&a.state!=='running'){ try{ await a.resume(); }catch(e){} }
     const D=elDur(c), evs=elCues(c);
-    const bufs=[]; for(const [e,t] of evs){ const b=await bufOf(r,i,e,c['s_'+e]), v=+c['v_'+e]; if(b&&v>0) bufs.push([b,v,t]); }
-    if(a){ const base=a.currentTime+0.05; bufs.forEach(([b,v,t])=>{ const s=a.createBufferSource(), g=a.createGain(); s.buffer=b; g.gain.value=v; s.connect(g).connect(a.destination); s.start(base+t); }); }
+    const bufs=[]; for(const [e,t,rt] of evs){ const b=await bufOf(r,i,e,c['s_'+e]), v=+c['v_'+e]; if(b&&v>0) bufs.push([b,v,t,rt||1]); }
+    if(a){ const base=a.currentTime+0.05; bufs.forEach(([b,v,t,rt])=>{ const s=a.createBufferSource(), g=a.createGain(); s.buffer=b; if(rt&&rt!==1) s.playbackRate.value=rt; g.gain.value=v; s.connect(g).connect(a.destination); s.start(base+t); }); }
     const t0=performance.now()+50;
     const step=now=>{ const t=(now-t0)/1000; if(t>D){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); busy=false;
         if(waiting.length){ const [j,e2]=waiting.shift(); setTimeout(()=>playRow(j,e2),400); } return; }
@@ -61,10 +62,12 @@ function obsPlayer(){
 function obsHTML(rows, o){
   const fonts=document.getElementById('fonts'), core=document.getElementById('core').textContent, sbc=document.getElementById('sbclient');
   const js=x=>JSON.stringify(x).replace(/</g,'\\u003c');
-  const head = fonts ? '<style>'+fonts.textContent+'</style>' : '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Rajdhani:wght@500;700&family=Roboto:wght@500;700&family=Orbitron:wght@500;700;800&family=Montserrat:wght@500;700;800&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">';
+  const cf=document.getElementById('cfonts'), used=new Set(rows.map(r=>r.cfg.fuente).filter(Boolean)), cfonts=cf?[...cf.textContent.matchAll(/\/\*@font ([^*]+)\*\/([\s\S]*?)\/\*@end\*\//g)].filter(m=>used.has(m[1])).map(m=>m[2]).join('\n'):'';
+  const head = fonts ? '<style>'+fonts.textContent+cfonts+'</style>' : '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Rajdhani:wght@500;700&family=Roboto:wght@500;700&family=Orbitron:wght@500;700;800&family=Montserrat:wght@500;700;800&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">';
   // imágenes de los elementos (img_*, iconos de redes) y la mascota, solo si alguna fila es de las pestañas nuevas
   const extra={imgs:{}, mascot:''}, keys=new Set(); rows.forEach(r=>{ cfgRefs(r.cfg,keys); ((r.cfg._prof||{}).nets||[]).forEach(n=>n.icon&&keys.add(n.icon)); });
-  keys.forEach(k=>{ if(!/^f_/.test(k)){ const u=assetGet(k); if(u&&/^data:image/.test(u)) extra.imgs[k]=u; } });
+  keys.forEach(k=>{ const u=assetGet(k); if(u&&/^data:image/.test(u)) extra.imgs[k]=u; });
+  extra.fonts={}; rows.forEach(r=>{ if(r.cfg.fontFile&&r.cfg.fontName){ const u=assetGet(r.cfg.fontFile); if(u) extra.fonts[r.cfg.fontName]=u; } });
   if(rows.some(r=>r.cfg.kind&&r.cfg.kind!=='sub') && profile.mascot) extra.mascot=assetGet(profile.mascot);
   const live=!!o.live || rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).live);
   const O=Object.assign({},o,{live, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}:undefined});

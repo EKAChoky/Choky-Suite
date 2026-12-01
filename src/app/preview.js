@@ -10,7 +10,7 @@ function loop(now){
     if (pv){ tt=(now-t0)/1000; if(tt>D+(pv.i<pv.jobs.length-1?pv.gap:0.4)){ pv.i++; if(pv.i>=pv.jobs.length){ endPv(); job=curJob(); D=elDur(cfg); } else { t0=now; tt=0; lastT=0; job=pv.jobs[pv.i]; D=elDur(job.cfg); pvLabel(); } } }
     else tt=((now-t0)/1000)%(D+0.4);
     $('scrub').max=D; $('scrub').value=Math.min(tt,D);
-    if (cfg.prevSnd && ac && ac.state==='running' && !busy){ const a=tt>=lastT?lastT:-1; events(job).forEach(x=>{ if(x.t>a && x.t<=tt) playNow(x.buf,x.vol); }); }
+    if (cfg.prevSnd && ac && ac.state==='running' && !busy){ const a=tt>=lastT?lastT:-1; events(job).forEach(x=>{ if(x.t>a && x.t<=tt) playNow(x.buf,x.vol,x.rate); }); }
     lastT=tt; }
   if(!busy) elDraw(ctx,cv.width,cv.height,Math.min(tt,D),job.cfg,false);
   $('time').textContent=`${Math.min(tt,D).toFixed(2)} / ${D.toFixed(2)} s`; requestAnimationFrame(loop); }

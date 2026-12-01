@@ -13,10 +13,12 @@ const profSnap = ()=>({name:profile.name||'Choky', colors:(profile.colors||[]).s
 function kitResolve(c0){ const c=Object.assign({},c0), el=elOf(c), T=THEMES[c.tema]||{}, ts=T.sounds||{};
   (el.sounds||[]).forEach(([e,,role,def])=>{ if(c['s_'+e]===undefined||c['s_'+e]==='auto') c['s_'+e]=ts[role||e]||def||'pop'; if(c['v_'+e]===undefined) c['v_'+e]=0.8; });
   if(!c.brand) c.brand=(profile.colors&&profile.colors[1])||'#7B5EF8'; if(!c.brand2) c.brand2=(profile.colors&&profile.colors[0])||'#6B3FA0';
-  if(!c._prof) c._prof=profSnap(); return c; }
+  if(!c._prof) c._prof=profSnap(); if(el.resolve) el.resolve(c); return c; }
 // claves de archivos usadas por una cfg (imágenes img_*, sonidos propios f_*, iconos de redes del perfil)
-function cfgRefs(c,set){ Object.entries(c||{}).forEach(([k,v])=>{ if((/^img_/.test(k)||/^f_/.test(k))&&v) set.add(v); }); }
-async function kitLoadImgs(c){ for(const [k,v] of Object.entries(c)) if(/^img_/.test(k)&&v&&!ASSET_IMGS[v]){ const im=await loadImg(assetGet(v)); if(im) ASSET_IMGS[v]=im; }
+function cfgRefs(c,set){ Object.entries(c||{}).forEach(([k,v])=>{ if((/^img_/.test(k)||/^f_/.test(k)||k==='fontFile')&&v&&typeof v==='string') set.add(v); }); }
+const fontsDone={};
+async function registerFont(name,url){ if(!name||!url||fontsDone[name]) return; const ff=new FontFace(name,`url(${url})`); await ff.load(); document.fonts.add(ff); fontsDone[name]=1; }
+async function kitLoadImgs(c){ if(c.fontFile&&c.fontName){ try{ await registerFont(c.fontName,assetGet(c.fontFile)); }catch(e){} } for(const [k,v] of Object.entries(c)) if(/^img_/.test(k)&&v&&!ASSET_IMGS[v]){ const im=await loadImg(assetGet(v)); if(im) ASSET_IMGS[v]=im; }
   for(const n of profile.nets||[]) if(n.icon&&!ASSET_IMGS[n.icon]&&netIconImgs[n.icon]) ASSET_IMGS[n.icon]=netIconImgs[n.icon]; }
 
 function makeKit(o){
@@ -28,11 +30,15 @@ function makeKit(o){
   const defOf=kind=>{ const el=ELEMENTS[kind], d=Object.assign({kind},KIT_COMMON,cloneJ(el.defaults||{}),cloneJ((o.defaults||{})[kind]||{}));
     (el.sounds||[]).forEach(([e])=>{ if(d['s_'+e]===undefined) d['s_'+e]='auto'; if(d['v_'+e]===undefined) d['v_'+e]=0.8; }); return d; };
   K.cfg=(kind=st.kind)=>Object.assign(defOf(kind), st.cfgs[kind]||{});
+  K.setFields=o2=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},o2); save(); K.render(); };
   const setC=(k,v)=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},{[k]:v}); save(); };
   K.state=()=>st; K.setState=s=>{ st=Object.assign({kind:o.kinds[0],cfgs:{},exp:Object.assign({},KIT_EXP)},s); save(); K.render(); };
   const el=()=>ELEMENTS[st.kind], id=s=>`${o.tab}_${s}`, P=s=>`#${o.tab}_${s}`;
   // ---------- HTML ----------
   const fieldHTML=(f,c)=>{ const v=c[f.k], lab=esc(f.label||f.k), da=`data-f="${f.k}"`;
+    if(f.t==='h') return `<h3 class="kith">${lab}</h3>`;
+    if(f.t==='audio') return `<div class="imgf"><span>${lab}</span><em class="hint">${esc(c['n_'+f.k]||'ninguno')}</em><button data-aud="${f.k}">Elegir audio…</button></div>`;
+    if(f.t==='fontfile') return `<div class="imgf"><span>${lab}</span><em class="hint">${esc(c.fontName||'ninguna')}</em><button data-fontup="1">Subir fuente (.ttf, .otf, .woff, .woff2)…</button></div>`;
     if(f.t==='check') return `<div class="checks"><label><input type="checkbox" ${da} ${v?'checked':''}>${lab}</label></div>`;
     if(f.t==='select') return `<label>${lab}<select ${da}>${f.opts.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
     if(f.t==='area') return `<label>${lab}<textarea ${da} rows="${f.rows||3}">${esc(v)}</textarea></label>`;
@@ -50,7 +56,7 @@ function makeKit(o){
       <p class="fn">${c['s_'+e]==='file'?'Archivo: '+esc(c['n_'+e]||'propio'):''}</p></div>`).join('');
   root.innerHTML=`<div class="grid">
     ${o.kinds.length>1?`<fieldset class="wide"><legend>Tipo</legend><div class="chips" id="${id('kinds')}">${o.kinds.map(k2=>`<button class="chip" data-kind="${k2}">${esc(ELEMENTS[k2].label)}</button>`).join('')}</div><p class="hint" id="${id('khint')}"></p></fieldset>`:''}
-    <fieldset><legend>Contenido</legend><div class="kitform" id="${id('form')}"></div><p class="warn" id="${id('warn')}" role="status"></p></fieldset>
+    <fieldset><legend>Contenido</legend>${(o.tools||[]).length?`<div class="btnrow">${o.tools.map((x,i)=>`<button data-tool="${i}">${esc(x.label)}</button>`).join('')}</div>`:''}<div class="kitform" id="${id('form')}"></div><p class="hint" id="${id('info')}"></p><p class="warn" id="${id('warn')}" role="status"></p></fieldset>
     <fieldset><legend>Tema</legend><div id="${id('temas')}"></div>
       <h3>Presets de ${esc(TAB_INFO[o.tab][0])}</h3><label>Mis presets<select id="${id('psel')}"></select></label>
       <div class="btnrow"><button id="${id('pload')}">Cargar</button><button id="${id('pdel')}">Borrar</button></div>
@@ -58,7 +64,7 @@ function makeKit(o){
     <fieldset><legend>Diseño y posición</legend><div id="${id('lay')}"></div></fieldset>
     <fieldset><legend>Sonidos</legend><div id="${id('snds')}"></div><input type="file" id="${id('sfile')}" accept="audio/*" hidden></fieldset>
     <fieldset class="wide"><legend>Exportar</legend>
-      <div class="row3"><label>Resolución<select data-x="res"><option value="1920">1080p</option><option value="2560">1440p</option><option value="3840">4K</option></select></label>
+      <div class="row3"><label>Resolución<select data-x="res"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p</option><option value="3840">4K</option></select></label>
         <label>FPS<select data-x="fps"><option>30</option><option>60</option></select></label>
         <label>Fondo<select data-x="bg"><option value="alpha">Transparente</option><option value="#00FF00">Pantalla verde</option><option value="#FF00FF">Pantalla morada (magenta)</option><option value="#0000FF">Pantalla azul</option><option value="custom">Otro color</option></select></label></div>
       <div class="row3"><label data-xs="bgc">Color de fondo<input type="color" data-x="bgc"></label>
@@ -76,10 +82,11 @@ function makeKit(o){
   // ---------- pintar / rellenar ----------
   K.render=()=>{ const c=K.cfg(), E=el();
     if(o.kinds.length>1){ document.querySelectorAll(P('kinds')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===st.kind)); say(id('khint'),E.hint||''); }
-    say(id('warn'), o.warn?o.warn(kitResolve(c)):'');
+    say(id('warn'), o.warn?o.warn(kitResolve(c)):''); say(id('info'), o.info?o.info(kitResolve(c)):'');
     $(id('form')).innerHTML=(E.fields||[]).filter(f=>!f.show||f.show(c)).map(f=>fieldHTML(f,c)+(f.hint?`<p class="hint">${esc(f.hint)}</p>`:'')).join('');
     const lc=Object.assign({},c,{posV:posV(c.pos),posH:posH(c.pos)}), lay=LAY.filter(f=>!(E.noLayout||[]).includes(f.k));
     $(id('lay')).innerHTML=lay.map(f=>fieldHTML(Object.assign({},f,{k:'L_'+f.k}),Object.fromEntries(Object.entries(lc).map(([a,b])=>['L_'+a,b])))).join('')+'<p class="hint">X/Y en píxeles de 1080p (se escalan solos a 1440p y 4K). Tamaño 100 % = el normal.</p>';
+    $(id('snds')).closest('fieldset').hidden=!!E.noSoundPanel;
     $(id('snds')).innerHTML=sndHTML(c)||'<p class="hint">Este tipo no tiene sonidos.</p>';
     $(id('snds')).querySelectorAll('select[data-snd]').forEach(s=>{ s.value=c['s_'+s.dataset.snd]||'auto'; });
     document.querySelectorAll(P('temas')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===(c.tema||'none')));
@@ -90,7 +97,7 @@ function makeKit(o){
     say(id('xhint'),(E.obsHint?E.obsHint+' ':'')+'OBS: Fuente de navegador → Archivo local → ancho y alto de tu lienzo → "Controlar audio mediante OBS". Al final de la ruta, #test lo saca al instante.');
     K.listPresets(); K.dirty=true; if(curTab===o.tab){ setPreviewAspect(c.aspect); } };
   // ---------- trabajo para la vista previa y las exportaciones ----------
-  K.job=(bg)=>{ if(!K.dirty && K._job && bg===undefined) return K._job; const c=kitResolve(K.cfg()); c.bg=bg!==undefined?bg:st.exp.bg; c.bgc=st.exp.bgc; c._photo=photo;
+  K.job=(bg)=>{ if(!K.dirty && K._job && bg===undefined) return K._job; const c=kitResolve(K.cfg()); c.bg=bg!==undefined?bg:st.exp.bg; c.bgc=st.exp.bgc; c._photo=photo; if(bg===undefined) c._live=true;
     const ub={}; (el().sounds||[]).forEach(([e])=>{ if(c['s_'+e]==='file'&&c['f_'+e]&&audCache[c['f_'+e]]) ub[e]=audCache[c['f_'+e]]; });
     const j={cfg:c,ub}; if(bg===undefined){ K._job=j; K.dirty=false; } return j; };
   K.loadAssets=async()=>{ const c=K.cfg(); await kitLoadImgs(c);
@@ -103,7 +110,7 @@ function makeKit(o){
       if(k2.startsWith('L_')){ const k3=k2.slice(2); if(k3==='posV'||k3==='posH'){ const c=K.cfg(); setC('pos',posOf(k3==='posV'?t.value:posV(c.pos),k3==='posH'?t.value:posH(c.pos))); }
         else setC(k3, ['offX','offY','scale'].includes(k3)?(+t.value||0):t.value); if(k3==='aspect') setPreviewAspect(t.value); if(k3==='font') ensureFont([t.value]);
         const rv=root.querySelector(`[data-rv="${k2}"]`); if(rv) rv.textContent=t.value; return; }
-      const f=fOf(k2); setC(k2, f&&f.t==='check'?t.checked:num(f,t.value)); if(o.warn) say(id('warn'),o.warn(kitResolve(K.cfg()))); const rv=root.querySelector(`[data-rv="${k2}"]`); if(rv) rv.textContent=t.value+(f&&f.unit||'');
+      const f=fOf(k2); setC(k2, f&&f.t==='check'?t.checked:num(f,t.value)); if(o.warn) say(id('warn'),o.warn(kitResolve(K.cfg()))); if(o.info) say(id('info'),o.info(kitResolve(K.cfg()))); const rv=root.querySelector(`[data-rv="${k2}"]`); if(rv) rv.textContent=t.value+(f&&f.unit||'');
       if(f&&(f.rerender||f.t==='select'||f.t==='check')) K.render(); return; }
     if(t.dataset.rows){ const k2=t.dataset.rows, i=+t.closest('tr').dataset.ri, rows=cloneJ(K.cfg()[k2]||[]); const cl=fOf(k2).cols.find(x=>x.k===t.dataset.c);
       rows[i][t.dataset.c]=cl.t==='check'?t.checked:cl.t==='number'?(+t.value||0):t.value; setC(k2,rows); return; }
@@ -120,12 +127,23 @@ function makeKit(o){
       if(b.dataset.rowadd) rows.push(Object.fromEntries(f.cols.map(cl=>[cl.k,cl.t==='check'?true:cl.t==='number'?0:cl.t==='select'?cl.opts[0][0]:'']))); else if(b.dataset.rowdel) rows.splice(i,1);
       else if(b.dataset.rowup&&i>0) [rows[i-1],rows[i]]=[rows[i],rows[i-1]]; else if(b.dataset.rowdown&&i<rows.length-1) [rows[i+1],rows[i]]=[rows[i],rows[i+1]];
       setC(rk,rows); K.render(); return; }
+    if(b.dataset.tool!==undefined){ o.tools[+b.dataset.tool].run(K); return; }
+    if(b.dataset.aud){ K.audFor=b.dataset.aud; afile.click(); return; }
+    if(b.dataset.fontup){ ffile.click(); return; }
     if(b.dataset.extra!==undefined){ const x=o.extra[+b.dataset.extra]; await K.loadAssets(); x.run(K, kitResolve(Object.assign(K.cfg(),{_photo:photo}))); return; }
     if(b.dataset.img){ K.imgFor=b.dataset.img; K.pickImage(); return; }
     if(b.dataset.noimg){ setC(b.dataset.noimg,''); assetGC(); K.render(); return; }
     if(b.dataset.ptest){ const j=K.job(), x=events(j).find(v=>v.e===b.dataset.ptest); getAC().resume().then(()=>{ if(x) playNow(x.buf,x.vol); }); return; } });
   const ifile=document.createElement('input'); ifile.type='file'; ifile.accept='image/*'; ifile.hidden=true; root.appendChild(ifile);
   K.pickImage=()=>ifile.click();
+  const afile=document.createElement('input'); afile.type='file'; afile.accept='audio/*'; afile.hidden=true; root.appendChild(afile);
+  afile.addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!K.audFor) return; const r=new FileReader();
+    r.onload=async()=>{ try{ const k2=assetPut(r.result), fd=fOf(K.audFor); setC(K.audFor,k2); setC('n_'+K.audFor,f.name); if(fd&&fd.sets) setC(fd.sets,'custom'); assetGC(); await K.loadAssets(); K.render(); }
+      catch(err){ say(id('st'),'No se pudo guardar el sonido: '+err.message); } }; r.readAsDataURL(f); });
+  const ffile=document.createElement('input'); ffile.type='file'; ffile.accept='.ttf,.otf,.woff,.woff2'; ffile.hidden=true; root.appendChild(ffile);
+  ffile.addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; const r=new FileReader();
+    r.onload=async()=>{ try{ const name=f.name.replace(/\.[^.]+$/,'').replace(/["\\]/g,''), k2=assetPut(r.result); await registerFont(name,r.result); setC('fontFile',k2); setC('fontName',name); setC('fuente',name); assetGC(); K.render(); }
+      catch(err){ say(id('st'),'No se pudo usar esa fuente: '+err.message); } }; r.readAsDataURL(f); });
   ifile.addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!K.imgFor) return;
     try{ const im=await readImage(f), url=shrinkPNG(im,(fOf(K.imgFor)||{}).maxPx||1024), k2=assetPut(url); ASSET_IMGS[k2]=await loadImg(url); setC(K.imgFor,k2); assetGC(); K.render(); }
     catch(err){ say(id('st'),'No se pudo usar esa imagen: '+err.message); } });
@@ -157,7 +175,7 @@ function makeKit(o){
   $(id('wav')).addEventListener('click',()=>{ const j=K.job(); if(!events(j).length){ say(id('st'),'Este elemento no tiene sonidos activados.'); return; }
     run(`${K.fname(j.cfg)}_audio.wav`, async n=>{ await deliver(n, toWav(await mixAudio([{job:j,t0:0}],elDur(j.cfg)))); }); });
   K.snapshot=()=>{ const c=cloneJ(st.cfgs[st.kind]||{}); c.kind=st.kind; const full=Object.assign(defOf(st.kind),c), snd={};
-    (el().sounds||[]).forEach(([e])=>{ if(full['s_'+e]==='file'&&full['f_'+e]) snd[e]={k:full['f_'+e],n:full['n_'+e]||'propio'}; });
+    const rs=kitResolve(Object.assign({},full)); (el().sounds||[]).forEach(([e])=>{ if(rs['s_'+e]==='file'&&rs['f_'+e]) snd[e]={k:rs['f_'+e],n:rs['n_'+e]||'propio'}; });
     return {cfg:full, photo:(el().usesPhoto&&el().usesPhoto(full)&&photoURL)?assetPut(photoURL):null, snd}; };
   $(id('list')).addEventListener('click',()=>{ try{ const sn=K.snapshot(); addRow(sn, `${TAB_INFO[o.tab][0]} · ${elOf(sn.cfg).label}`); say(id('st'),'Añadido a la Lista (pestaña Suscripción, panel Lista). Puedes mezclarlo con botones y otros elementos.'); }
     catch(e){ say(id('st'),e.message); } });
