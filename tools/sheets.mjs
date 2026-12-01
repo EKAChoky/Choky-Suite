@@ -81,6 +81,10 @@ const G = {
     ['shoutout', { tema: 'manada' }, 2.5], ['pregunta', { tema: 'halloween' }, 3], ['ultimo', { card: 'light', tema: 'ciudad' }, 2], ['shoutout', {}, 2.5, '9:16'], ['comandos', { pos: 'bl' }, 3, '9:16'], ['meta', {}, 3, '1:1']]); },
   async qr() { return G.kit(["qr"], "QR", [["qr",{tema:"vice",style:"dots"},3],["qr",{tema:"navidad",eyes:"circle",center:"none"},3],["qr",{tema:"lago",card:"light",style:"square"},3],["qr",{invert:true,tema:"ciudad"},3],
     ["qr",{frame:false,tema:"halloween"},3],["qr",{tema:"manada",centerSize:"l"},3],["qr",{},3,"9:16"],["qr",{tema:"cueva",build:"random"},0.9]]); },
+  async redes() { return G.kit(["red","redes_seq","redes_barra","redes_rot"], "Redes", [
+    ["red",{pos:"bl",dir:"l"},2.2],["red",{pos:"bc",dir:"l"},2.2],["red",{pos:"br",dir:"l"},2.2],["red",{pos:"bl",dir:"r"},2.2],["red",{pos:"bc",dir:"r"},2.2],["red",{pos:"br",dir:"r"},2.2],
+    ["red",{pos:"bc",dir:"l",net:"yt"},0.7],["red",{pos:"bc",dir:"r",net:"tt"},0.7],["red",{net:"kick",tema:"vice"},1.0],["red",{net:"discord",radius:20},2.2],
+    ["redes_seq",{pos:"bl"},4],["redes_barra",{tema:"gamer"},4],["red",{pos:"bl",net:"tw"},2.2,"9:16"],["redes_rot",{pos:"bc"},3.2,"9:16"]]); },
   async perfil() {
     return p.evaluate(async () => {
       const cells = [];

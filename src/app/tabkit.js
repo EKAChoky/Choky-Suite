@@ -172,3 +172,4 @@ function makeKit(o){
 // filas (snapshots) → datos para el .html de OBS: cfg resuelta + sonidos propios como data URL
 function obsRows(snaps){ return snaps.map(sn0=>{ const sn=asSnap(sn0), snd={}; Object.entries(sn.snd||{}).forEach(([e,v])=>{ const u=assetGet(v.k); if(u) snd[e]=u; });
   const c=Object.assign({},(sn.cfg.kind&&sn.cfg.kind!=='sub')?{}:DEF,sn.cfg); return {cfg:(c.kind&&c.kind!=='sub')?kitResolve(c):c, photo:sn.photo?assetGet(sn.photo):'', snd}; }); }
+window.__kit=KIT; window.__kitResolve=kitResolve;   // para las pruebas automáticas

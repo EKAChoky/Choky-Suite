@@ -95,8 +95,8 @@ ELEMENTS.redes_rot = { label:'Rotador', tab:'redes', persistable:true, hint:'Un 
     if(c.shadow!==false){ ctx.shadowColor='rgba(0,0,0,.4)'; ctx.shadowBlur=16*k; ctx.shadowOffsetY=5*k; }
     const rad=Math.min(R,(+c.radius>=0?+c.radius:100)/100*R); rr(ctx,x,y+R*0.2,w,R*1.6,rad*0.8); ctx.fillStyle=mix(netStyle(prev).bar,S2.bar,sw<1?easeIO(sw):1); ctx.fill(); ctx.shadowColor='transparent';
     ctx.save(); rr(ctx,x,y+R*0.2,w,R*1.6,rad*0.8); ctx.clip(); ctx.textBaseline='middle'; ctx.textAlign='left'; const tx=dirL?x+2*R+14*k:x+16*k, tw=w-2*R-34*k;
-    [[prev,-1],[n,0]].forEach(([nn,off])=>{ const dy=(off+ (sw<1?1-easeIO(sw):0)*(off===0?1:0) + (off===-1?-easeIO(sw):0))*R*1.6; if(off===-1&&sw>=1) return;
-      const ft=fitText(ctx,nn.handle,tw,R*0.78,800,F); ctx.font=`800 ${ft.size}px ${F}`; ctx.fillStyle=netStyle(nn).text; ctx.fillText(ft.txt,tx,y+R+1*k+dy); }); ctx.restore();
+    const e=sw<1?easeIO(sw):1, list=sw<1?[[prev,-e],[n,1-e]]:[[n,0]];   // el usuario anterior sube y sale; el nuevo entra desde abajo
+    list.forEach(([nn,off])=>{ const ft=fitText(ctx,nn.handle,tw,R*0.78,800,F); ctx.font=`800 ${ft.size}px ${F}`; ctx.fillStyle=netStyle(nn).text; ctx.fillText(ft.txt,tx,y+R+1*k+off*R*1.6); }); ctx.restore();
     const icx=dirL?x+R:x+w-R, flip=Math.abs(Math.cos(sw*Math.PI)); ctx.translate(icx,y+R); ctx.scale(Math.max(0.02,flip),1);
     ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.fillStyle='#FFFFFF'; ctx.fill(); drawNetIcon(ctx,cur,0,0,R*0.88,cur.icon?imgOf(cur.icon):null); ctx.restore(); },
   still:c=>1.2, name:c=>'Redes_rotador' };
