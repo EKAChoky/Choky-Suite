@@ -5,14 +5,14 @@ const lists=()=>{ try{ return JSON.parse(localStorage.getItem(LKEY)||'{}')||{}; 
 let list = newList(); try{ const s=JSON.parse(localStorage.getItem(LCUR)||'null'); if(s&&Array.isArray(s.rows)) list=Object.assign(newList(),s); }catch(e){}
 function saveCur(){ try{ localStorage.setItem(LCUR,JSON.stringify(list)); }catch(e){ say('lStatus','No se pudo guardar la lista: '+e.message); } }
 let rid=Date.now();
-const rowLabel = r=>{ const c=r.snap.cfg; return `${(PLAT[c.plat]||PLAT.yt).label} · ${(THEMES[c.tema]||THEMES.none).label}`; };
+const rowLabel = r=>{ const c=r.snap.cfg; return (c.kind&&c.kind!=='sub') ? `${elOf(c).label} · ${(THEMES[c.tema]||THEMES.none).label}` : `${(PLAT[c.plat]||PLAT.yt).label} · ${(THEMES[c.tema]||THEMES.none).label}`; };
 function renderList(){
   const tb=$('lrows');
-  tb.innerHTML = list.rows.length ? list.rows.map((r,i)=>{ const c=Object.assign({},DEF,r.snap.cfg), P=PLAT[c.plat]||PLAT.yt, T=THEMES[c.tema]||THEMES.none;
+  tb.innerHTML = list.rows.length ? list.rows.map((r,i)=>{ const c=(r.snap.cfg.kind&&r.snap.cfg.kind!=='sub')?kitResolve(r.snap.cfg):Object.assign({},DEF,r.snap.cfg), P=PLAT[c.plat]||PLAT.yt, T=THEMES[c.tema]||THEMES.none;
     return `<tr draggable="true" data-i="${i}" class="${r.on?'':'off'}"><td class="grab" title="Arrastra para mover" aria-hidden="true">⠿</td>
       <td><input type="checkbox" data-a="on" ${r.on?'checked':''} aria-label="Fila ${i+1} activa"></td><td>${i+1}</td>
       <td><input type="text" data-a="name" value="${esc(r.name)}" aria-label="Nombre de la fila ${i+1}"></td>
-      <td><span class="dot" style="background:${P.btn||c.accent}"></span>${P.label}</td>
+      <td>${(c.kind&&c.kind!=='sub')?esc(elOf(c).label):`<span class="dot" style="background:${P.btn||c.accent}"></span>${P.label}`}</td>
       <td><span class="sw sm" style="background:${swatchCss(T)}"></span>${esc(T.label)}</td>
       <td>${elDur(c).toFixed(1)} s</td>
       <td class="acts"><button data-a="prev" title="Ver en la vista previa" aria-label="Ver fila ${i+1}">▶</button><button data-a="dup" title="Duplicar" aria-label="Duplicar fila ${i+1}">⧉</button><button data-a="up" title="Subir" aria-label="Subir fila ${i+1}">↑</button><button data-a="down" title="Bajar" aria-label="Bajar fila ${i+1}">↓</button><button data-a="del" title="Quitar" aria-label="Quitar fila ${i+1}">✕</button></td></tr>`; }).join('')

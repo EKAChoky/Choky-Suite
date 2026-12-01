@@ -56,8 +56,8 @@ async function run(name,job,opt={}){ if(busy) return; saved=null; saveTo=null; b
 
 // Renderiza uno o varios botones seguidos (segs) en MOV / ZIP / MP4.
 // segs = [{job:{cfg,ub}, t0, D}]; los huecos entre botones quedan transparentes (o del color de croma en MP4).
-async function renderVideo(name, segs, total, fmt, onProg){
-  const [W,H]=dims(), fps=+cfg.fps, N=Math.max(1,Math.round(total*fps));
+async function renderVideo(name, segs, total, fmt, onProg, o){
+  const [W,H]=(o&&o.dims)||dims(), fps=(o&&o.fps)||+cfg.fps, N=Math.max(1,Math.round(total*fps));
   const oc=new OffscreenCanvas(W,H);
   const segAt=t=>segs.find(s=>t>=s.t0-1e-9 && t<s.t0+s.D+1e-9);
   const frame=(c2,i,alpha)=>{ const t=i/fps, s=segAt(t), c=s?s.job.cfg:null;

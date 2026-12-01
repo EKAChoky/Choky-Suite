@@ -3247,6 +3247,206 @@ function alertFlat(A, ev){ const kind=ALERT_TYPES[ev.kind]?ev.kind:'follow', bas
     card:A.card, accent:A.accent, brand:A.brand||'#7B5EF8', font:A.font||'Rajdhani', showMsg:A.showMsg!==false, bg:'alpha',
     _ev:Object.assign({}, ev, {kind}), _type:{title:ty.title, text:ty.text, dur:+ty.dur||base.dur, big:!!base.big, msg:!!base.msg},
     s_in:ts.in||'whoosh', v_in:vol*0.45, s_hit:ty.snd==='auto'?(ts.click||'pop'):ty.snd, v_hit:vol, s_big:base.big?(ty.snd==='auto'?(ts.bell||'chime'):'none'):'none', v_big:vol*0.8 }; }
+
+// ---------- KIT DE DIBUJO común para las pestañas nuevas (Stream, QR, Redes, Rótulos, Contador, Intros, Finales) ----------
+// Imágenes de los archivos guardados (portadas, iconos…) por clave, y datos en vivo de Streamer.bot (solo en OBS).
+var ASSET_IMGS = {};
+const imgOf = k=>k ? (ASSET_IMGS[k]||null) : null;
+var LIVE = {last:{}, goal:null};
+// paleta: con tema usa sus colores; sin tema, los de tu marca sobre tarjeta oscura o clara
+function palOf(c){ const light=c.card==='light', brand=c.brand||'#7B5EF8', brand2=c.brand2||'#6B3FA0', T=c.tema&&c.tema!=='none'?THEMES[c.tema]:null;
+  if(!T) return {T:null, light, bg:light?'#FFFFFF':'#15121D', bg2:light?'#F1EEF7':'#241E33', ink:light?'#15121D':'#FFFFFF', mute:light?'#5A5466':'#C9C2D9', acc:brand, acc2:brand2, outline:[brand,brand2]};
+  return {T, light, bg:light?(T.card0Light||'#FFFFFF'):T.card0, bg2:mix(light?(T.card0Light||'#FFFFFF'):T.card0,T.flash,0.12), ink:light?'#15121D':T.ink, mute:light?'#4A4458':T.mute,
+    acc:lum(T.flash)>0.25?T.flash:T.done, acc2:T.done, outline:T.outline||[T.flash]}; }
+// tema con croma: colores que se apartan del color de fondo en MP4
+function themeFor(c,alpha){ const key=(!alpha&&c.bg&&c.bg!=='alpha')?(c.bg==='custom'?c.bgc:c.bg):null; let T=c.tema&&c.tema!=='none'&&THEMES[c.tema]?THEMES[c.tema]:null;
+  if(T&&key&&/^#[0-9a-f]{6}$/i.test(key)) T=chromaSafe(c.tema,T,key); return T; }
+function kitClear(ctx,W,H,c,alpha){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H); if(!alpha&&c.bg&&c.bg!=='alpha'){ ctx.fillStyle=c.bg==='custom'?c.bgc:c.bg; ctx.fillRect(0,0,W,H); } }
+// geometría que entienden los efectos de los temas (como la tarjeta de Suscripción): caja + "golpes" (beats)
+const kitG = (x,y,w,h,k,t,beats,c,op)=>({x,y,cardW:w,cardH:h,cx:x+w/2,cy:y+h/2,k,op:op??1,t,tl:{click:beats[0]??0.4,bellT:beats[1]??null},F:`"${c.font||'Rajdhani'}", Inter, sans-serif`,c,bcx:x,bellX:x+w/2});
+// panel con el tema: fondo, barrido de color tras el primer golpe, borde y decoración. r = radio de las esquinas
+function kitPanel(ctx,c,G,T,P,r,opts){ opts=opts||{}; const {x,y,cardW:w,cardH:h,k,t,tl}=G;
+  const tp=T?easeIO(clamp((t-tl.click)/(T.sweep||0.7))):0, tb=T&&tl.bellT!=null?easeIO(clamp((t-tl.bellT)/(T.sweep||0.7))):0;
+  ctx.save(); if(opts.shadow!==false){ ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=24*k; ctx.shadowOffsetY=8*k; }
+  rr(ctx,x,y,w,h,r); ctx.fillStyle=P.bg; ctx.fill(); ctx.restore();
+  if (T && opts.sweep!==false){ ctx.save(); rr(ctx,x,y,w,h,r); ctx.clip(); themeCard(ctx,T,Object.assign({},G,{op:1,cardH:Math.max(h,r*2)}),tp*(opts.sweepMax??1),tb); ctx.restore(); }
+  ctx.save(); rr(ctx,x,y,w,h,r); ctx.lineWidth=(opts.lineW||2.4)*k; const og=ctx.createLinearGradient(x,y,x+w,y+h); P.outline.forEach((col,i,a)=>og.addColorStop(i/Math.max(1,a.length-1),col));
+  ctx.strokeStyle=og; ctx.globalAlpha=T?clamp(0.45+tp):0.9; ctx.stroke(); ctx.restore();
+  if (T && opts.deco!==false){ ctx.save(); themeLayer(ctx,(T.deco||[]).filter(n=>n!=='lights'),FX_DECO,T,Object.assign({},G,{op:1}),tp); ctx.restore(); }
+  return tp; }
+// texto que cabe: reduce el tamaño hasta que entra en maxW (y si no, recorta con "…")
+function fitText(ctx,txt,maxW,size,weight,F,min){ txt=String(txt??''); let s=size; ctx.font=`${weight} ${s}px ${F}`;
+  while(ctx.measureText(txt).width>maxW && s>(min||size*0.55)){ s*=0.94; ctx.font=`${weight} ${s}px ${F}`; }
+  while(ctx.measureText(txt).width>maxW && txt.length>2) txt=txt.slice(0,-2)+'…'; return {txt,size:s}; }
+// entrada / salida estándar de un elemento: 0→1 al entrar, 1→0 al salir
+const kitIn = (t,d=0.5)=>easeOutBack(clamp(t/d)), kitOut = (t,D,d=0.45)=>easeIO(clamp((t-(D-d))/d));
+// iconitos genéricos para los elementos de Stream
+const KIT_ICONS = {
+  water(ctx,s,col,t){ ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(0,-s); ctx.bezierCurveTo(s*0.6,-s*0.1,s*0.75,s*0.6,0,s*0.65); ctx.bezierCurveTo(-s*0.75,s*0.6,-s*0.6,-s*0.1,0,-s); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(-s*0.22,s*0.12,s*0.1,s*0.2,0.3,0,TAU); ctx.fill(); },
+  stretch(ctx,s,col,t){ ctx.strokeStyle=col; ctx.lineWidth=s*0.16; ctx.lineCap='round'; const a=Math.sin(t*3)*0.25;
+    ctx.beginPath(); ctx.arc(0,-s*0.62,s*0.2,0,TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,-s*0.4); ctx.lineTo(0,s*0.25); ctx.moveTo(0,s*0.25); ctx.lineTo(-s*0.35,s*0.85); ctx.moveTo(0,s*0.25); ctx.lineTo(s*0.35,s*0.85);
+    ctx.moveTo(0,-s*0.25); ctx.lineTo(-s*0.6,-s*(0.75+a)); ctx.moveTo(0,-s*0.25); ctx.lineTo(s*0.6,-s*(0.75-a)); ctx.stroke(); },
+  coffee(ctx,s,col,t){ ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=s*0.14; ctx.lineJoin='round'; rr(ctx,-s*0.55,-s*0.2,s*0.85,s*0.8,s*0.12); ctx.fill();
+    ctx.beginPath(); ctx.arc(s*0.32,s*0.18,s*0.22,-Math.PI/2,Math.PI/2); ctx.stroke(); ctx.lineWidth=s*0.08; ctx.globalAlpha*=0.8;
+    for(const d of [-0.3,0,0.3]){ ctx.beginPath(); for(let i=0;i<=8;i++){ const yy=-s*0.35-i*s*0.07, xx=d*s+Math.sin(i*0.9+t*4+d*5)*s*0.06; i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy); } ctx.stroke(); } },
+  chat(ctx,s,col){ ctx.fillStyle=col; rr(ctx,-s*0.8,-s*0.6,s*1.6,s*1.05,s*0.3); ctx.fill(); ctx.beginPath(); ctx.moveTo(-s*0.35,s*0.4); ctx.lineTo(-s*0.55,s*0.85); ctx.lineTo(0,s*0.42); ctx.fill(); },
+  star(ctx,s,col){ ctx.save(); ctx.scale(s/10,s/10); SHAPES.star5(ctx,1,col); ctx.restore(); },
+  question(ctx,s,col){ ctx.fillStyle=col; ctx.font=`900 ${s*1.6}px Inter, sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('?',0,s*0.08); }
+};
+
+// ---------- PESTAÑA STREAM: elementos automáticos del directo ----------
+// Comandos, Pausa/Hidratación, Meta, Último evento, Shoutout, Pregunta al chat. Todos con tema, sonidos, posición y tamaño.
+function wrapLines(ctx,txt,maxW,maxLines){ const words=String(txt||'').split(/\s+/).filter(Boolean), L=[]; let cur='';
+  for(const w of words){ const t2=cur?cur+' '+w:w; if(ctx.measureText(t2).width>maxW && cur){ L.push(cur); cur=w; } else cur=t2; } if(cur) L.push(cur);
+  if(maxLines && L.length>maxLines){ const rest=L.slice(maxLines-1).join(' '); L.length=maxLines-1; let s=rest; while(ctx.measureText(s+'…').width>maxW && s.length>1) s=s.slice(0,-1); L.push(s+(s===rest?'':'…')); } return L; }
+const inObs = ()=>typeof OBS!=='undefined';
+// marco común: entrada con rebote, salida, tema detrás, panel. Devuelve null si no se ve.
+function streamFrame(ctx,W,H,t,c,alpha,w,h,beats){ kitClear(ctx,W,H,c,alpha);
+  const D=elDur(c); if(t>=D) return null; const T=themeFor(c,alpha), P=palOf(c), u=unitOf(W,H), k=u*(+c.scale||1);
+  const bw=w*k, bh=h*k, {x,y}=place(W,H,c,bw,bh,60), a=kitIn(t,0.5), o=c._persist?0:kitOut(t,D), op=clamp(t/0.2)*(1-o), sc=Math.max(0.01,a*(1-0.15*o));
+  const G=kitG(x,y,bw,bh,k,t,beats||[0.35],c,op), F=G.F;
+  ctx.save(); ctx.globalAlpha=op; if(T) themeBack(ctx,T,G);
+  ctx.translate(x+bw/2,y+bh/2); ctx.scale(sc,sc); ctx.translate(-x-bw/2,-y-bh/2);
+  const tp=kitPanel(ctx,c,G,T,P,Math.min(bh/2,26*k));
+  return {T,P,k,x,y,w:bw,h:bh,F,G,tp,D,op,done:()=>ctx.restore()}; }
+const hdr=(ctx,f,icon,title,col)=>{ const {k,x,y,F,P}=f; const r=20*k; ctx.save(); ctx.translate(x+30*k,y+34*k); ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fillStyle=P.acc; ctx.fill();
+  (KIT_ICONS[icon]||KIT_ICONS.chat)(ctx,r*0.58,lum(P.acc)>0.6?'#15121D':'#FFFFFF',f.G.t); ctx.restore();
+  const ft=fitText(ctx,title,f.w-80*k,24*k,800,F); ctx.font=`800 ${ft.size}px ${F}`; ctx.fillStyle=col||P.ink; ctx.textBaseline='middle'; ctx.textAlign='left'; ctx.fillText(ft.txt,x+60*k,y+35*k); };
+const PLAT_NAME = {tw:'Twitch', yt:'YouTube', kick:'Kick', tt:'TikTok', ig:'Instagram'};
+const platUrl = (p,u)=>{ const n=String(u||'').replace(/^@/,''); return p==='tw'?'twitch.tv/'+n.toLowerCase():p==='kick'?'kick.com/'+n.toLowerCase():p==='yt'?'youtube.com/@'+n:p==='tt'?'tiktok.com/@'+n.toLowerCase():n; };
+
+// 1) Comandos del chat
+ELEMENTS.comandos = { label:'Comandos', tab:'stream', hint:'Tarjeta con los comandos del chat (!discord, !redes…). Ideal para que salga cada 10–15 minutos.',
+  defaults:{title:'Comandos del chat', rows:[{cmd:'!discord',desc:'Únete al Discord'},{cmd:'!redes',desc:'Todas mis redes'},{cmd:'!horario',desc:'Cuándo hay directo'}], dur:10, pos:'mr'},
+  fields:[{k:'title',t:'text',label:'Título'},{k:'rows',t:'rows',label:'Comandos (máx. 6)',max:6,cols:[{k:'cmd',label:'Comando'},{k:'desc',label:'Qué hace'}]},{k:'dur',t:'range',label:'Tiempo en pantalla',min:4,max:30,step:1,unit:' s'}],
+  sounds:[['in','Entrada','in','whoosh'],['row','Cada comando','click','tick']],
+  dur:c=>Math.max(4,+c.dur||10), cues(c){ return [['in',0.02],...(c.rows||[]).slice(0,6).map((r,i)=>['row',0.45+i*0.14])]; },
+  draw(ctx,W,H,t,c,alpha){ const rows=(c.rows||[]).slice(0,6), f=streamFrame(ctx,W,H,t,c,alpha,440,74+Math.max(1,rows.length)*50,[0.35]); if(!f) return;
+    const {k,x,y,w,F,P}=f; hdr(ctx,f,'chat',c.title);
+    rows.forEach((r,i)=>{ const a=easeOutBack(clamp((t-0.45-i*0.14)/0.4)); if(a<=0) return; const ry=y+72*k+i*50*k, dx=(1-a)*40*k;
+      ctx.save(); ctx.globalAlpha*=clamp(a); ctx.font=`800 ${21*k}px ${F}`; const cw=Math.min(ctx.measureText(r.cmd||'').width+26*k,w*0.45);
+      rr(ctx,x+18*k+dx,ry,cw,36*k,18*k); ctx.fillStyle=P.acc; ctx.fill(); ctx.fillStyle=lum(P.acc)>0.6?'#15121D':'#FFFFFF'; ctx.textBaseline='middle';
+      const cf=fitText(ctx,r.cmd,cw-20*k,21*k,800,F); ctx.font=`800 ${cf.size}px ${F}`; ctx.fillText(cf.txt,x+31*k+dx,ry+18*k);
+      const df=fitText(ctx,r.desc,w-cw-48*k,19*k,600,F); ctx.font=`600 ${df.size}px ${F}`; ctx.fillStyle=P.ink; ctx.fillText(df.txt,x+30*k+cw+dx,ry+18*k); ctx.restore(); });
+    f.done(); },
+  still:c=>Math.min(3,elDur(c)-0.6), name:c=>'Comandos' };
+
+// 2) Pausa / hidratación
+ELEMENTS.pausa = { label:'Pausa / Hidratación', tab:'stream', hint:'Recordatorio amable: beber agua, estirarse, descansar.',
+  defaults:{icon:'water', title:'¡Hora de hidratarse!', text:'Bebe un poco de agua y estira la espalda', dur:8, pos:'tc'},
+  fields:[{k:'icon',t:'select',label:'Icono',opts:[['water','Gota de agua'],['stretch','Estirarse'],['coffee','Taza']]},{k:'title',t:'text',label:'Título'},{k:'text',t:'text',label:'Texto'},
+    {k:'dur',t:'range',label:'Tiempo en pantalla',min:4,max:30,step:1,unit:' s'}],
+  sounds:[['in','Entrada','in','whoosh'],['hit','Golpe','click','pop']],
+  dur:c=>Math.max(4,+c.dur||8), cues:()=>[['in',0.02],['hit',0.35]],
+  draw(ctx,W,H,t,c,alpha){ const f=streamFrame(ctx,W,H,t,c,alpha,560,124,[0.35]); if(!f) return; const {k,x,y,w,h,F,P}=f;
+    const R=40*k, b=Math.sin(t*3)*3*k; ctx.save(); ctx.translate(x+24*k+R,y+h/2+b); const pop=easeOutBack(clamp((t-0.3)/0.4)); ctx.scale(pop,pop);
+    ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.fillStyle=P.acc; ctx.fill(); (KIT_ICONS[c.icon]||KIT_ICONS.water)(ctx,R*0.6,lum(P.acc)>0.6?'#15121D':'#FFFFFF',t); ctx.restore();
+    const tx=x+40*k+2*R, tw=w-(tx-x)-24*k, ta=clamp((t-0.35)/0.3);
+    ctx.globalAlpha*=ta; const tf=fitText(ctx,c.title,tw,30*k,800,F); ctx.font=`800 ${tf.size}px ${F}`; ctx.fillStyle=P.ink; ctx.textBaseline='alphabetic'; ctx.textAlign='left'; ctx.fillText(tf.txt,tx,y+h*0.45);
+    ctx.font=`600 ${19*k}px ${F}`; ctx.fillStyle=P.mute; wrapLines(ctx,c.text,tw,2).forEach((l,i)=>ctx.fillText(l,tx,y+h*0.45+28*k+i*23*k)); f.done(); },
+  still:c=>2, name:c=>'Pausa' };
+
+// 3) Meta (barra de progreso). Manual o en vivo con Streamer.bot (follows, subs… o el número que mande tu acción)
+const goalOf = c=>{ const live=inObs()&&c.source!=='manual'&&LIVE.goal!=null; return {cur:live?+LIVE.goal:+c.current||0, target:(inObs()&&LIVE.goalTarget)||(+c.target||1), live}; };
+ELEMENTS.meta = { label:'Meta', tab:'stream', live:true, persistable:true, hint:'Barra de meta con relleno animado y celebración al llegar. En OBS puede contar sola los follows o subs que llegan por Streamer.bot.',
+  obsHint:'En vivo: necesita Streamer.bot (Ajustes). Empieza en "Actual" y suma cada evento; la acción choky_meta.cs puede mandar el total real.',
+  defaults:{title:'Meta de seguidores', current:120, target:150, unit:'seguidores', source:'follow', done:'¡Meta conseguida!', dur:10, pos:'tc'},
+  fields:[{k:'title',t:'text',label:'Título'},{k:'current',t:'number',label:'Actual',min:0},{k:'target',t:'number',label:'Objetivo',min:1},{k:'unit',t:'text',label:'Unidad (texto)'},
+    {k:'source',t:'select',label:'En OBS, contar sola',opts:[['manual','No (solo el número que pongo)'],['follow','Follows nuevos'],['sub','Subs / miembros nuevos'],['any','Follows y subs']]},
+    {k:'done',t:'text',label:'Texto al conseguirla'},{k:'dur',t:'range',label:'Tiempo en pantalla',min:4,max:30,step:1,unit:' s'}],
+  sounds:[['in','Entrada','in','whoosh'],['fill','Al llenarse','click','tick'],['win','Meta conseguida','bell','chime']],
+  dur:c=>c._persist?Infinity:Math.max(4,+c.dur||10),
+  cues(c){ const g=goalOf(c), ev=[['in',0.02],['fill',0.5]]; if(g.cur>=g.target) ev.push(['win',1.75]); return ev; },
+  onLive(c,ev,L){ const n=ev.kind==='goal'?null:(ev.kind==='giftbomb'||ev.kind==='giftmember')?(+ev.amount||1):1;
+    if(ev.kind==='goal'){ if(ev.current!==undefined) L.goal=+ev.current||0; if(ev.target!==undefined) L.goalTarget=+ev.target||0; L.goalAt=Date.now(); return; }
+    const want=c.source==='follow'?['follow']:c.source==='sub'?['sub','resub','gift','giftbomb','member','giftmember']:c.source==='any'?['follow','sub','resub','gift','giftbomb','member','giftmember']:[];
+    if(want.includes(ev.kind)){ L.goalPrev=L.goal??(+c.current||0); L.goal=(L.goal??(+c.current||0))+n; L.goalAt=Date.now(); } },
+  draw(ctx,W,H,t,c,alpha){ const f=streamFrame(ctx,W,H,t,c,alpha,600,118,[0.35,null]); if(!f) return; const {k,x,y,w,h,F,P,T}=f;
+    const g=goalOf(c); let shown;
+    if(g.live&&LIVE.goalAt){ const q=easeIO(clamp((Date.now()-LIVE.goalAt)/1200)); shown=lerp(+(LIVE.goalPrev??g.cur),g.cur,q); } else shown=g.cur*easeIO(clamp((t-0.5)/1.2));
+    const fr=clamp(shown/g.target), reached=g.cur>=g.target, win=reached?clamp((t-1.75)/0.4):0;
+    ctx.textBaseline='alphabetic'; ctx.textAlign='left'; const tf=fitText(ctx,reached&&win>0?c.done:c.title,w*0.6,26*k,800,F);
+    ctx.font=`800 ${tf.size}px ${F}`; ctx.fillStyle=reached&&win>0?P.acc:P.ink; ctx.fillText(tf.txt,x+26*k,y+44*k);
+    ctx.textAlign='right'; ctx.font=`800 ${26*k}px ${F}`; ctx.fillStyle=P.ink; const nums=`${Math.round(shown)} / ${g.target}`; ctx.fillText(nums,x+w-26*k,y+44*k);
+    ctx.font=`600 ${15*k}px ${F}`; ctx.fillStyle=P.mute; ctx.fillText(c.unit||'',x+w-26*k-ctx.measureText(nums).width*0+0,y+64*k);
+    const bx=x+26*k, by=y+h-40*k, bw=w-52*k, bh=20*k; rr(ctx,bx,by,bw,bh,bh/2); ctx.fillStyle=rgba(P.light?'#000000':'#FFFFFF',0.12); ctx.fill();
+    if(fr>0){ ctx.save(); rr(ctx,bx,by,Math.max(bh,bw*fr),bh,bh/2); ctx.clip(); const gr=ctx.createLinearGradient(bx,0,bx+bw,0); gr.addColorStop(0,P.acc2); gr.addColorStop(1,P.acc); ctx.fillStyle=gr; ctx.fillRect(bx,by,bw,bh);
+      const sx=bx+((t*0.6)%1.4-0.2)*bw, sg=ctx.createLinearGradient(sx-40*k,0,sx+40*k,0); sg.addColorStop(0,'rgba(255,255,255,0)'); sg.addColorStop(.5,'rgba(255,255,255,.35)'); sg.addColorStop(1,'rgba(255,255,255,0)'); ctx.fillStyle=sg; ctx.fillRect(bx,by,bw,bh); ctx.restore(); }
+    if(win>0){ const cols=T?((T.particles||[])[0]||{}).colors||[P.acc]:[P.acc,'#FFFFFF','#FFD54F','#40C4FF'];
+      for(let i=0;i<26;i++){ const q=clamp((t-1.75)/1.6), ang=-Math.PI/2+(hr(i,201)-0.5)*2.4, d=easeIO(q)*(80+hr(i,202)*120)*k; ctx.save(); ctx.globalAlpha*=1-q; ctx.translate(bx+bw*fr+Math.cos(ang)*d,by+Math.sin(ang)*d+q*q*60*k); ctx.rotate(q*8+i);
+        SHAPES.confetti(ctx,k,cols[i%cols.length],{age:q*2,u:j=>hr(i,j+300)}); ctx.restore(); } }
+    f.done(); },
+  still:c=>3.2, name:c=>'Meta' };
+
+// 4) Último evento (follow / sub / raid)
+const LAST_GROUP = {follow:'follow', sub:'sub', resub:'sub', gift:'sub', giftbomb:'sub', member:'sub', giftmember:'sub', raid:'raid', bits:'bits', superchat:'tip', tip:'tip', kicks:'tip'};
+ELEMENTS.ultimo = { label:'Último evento', tab:'stream', live:true, persistable:true, hint:'Último follow, sub y raid. En OBS se actualiza solo con Streamer.bot; si aún no hay ninguno, muestra el texto de reserva.',
+  defaults:{show:'all', fallback:'—', ej_follow:'Pepito', ej_sub:'Laurita', ej_raid:'AmigoStreamer', dur:10, pos:'bl'},
+  fields:[{k:'show',t:'select',label:'Qué mostrar',opts:[['all','Follow, sub y raid'],['follow','Solo el último follow'],['sub','Solo la última sub'],['raid','Solo el último raid']]},
+    {k:'fallback',t:'text',label:'Texto si aún no hay ninguno'},{k:'ej_follow',t:'text',label:'Ejemplo (vista previa): follow'},{k:'ej_sub',t:'text',label:'Ejemplo: sub'},{k:'ej_raid',t:'text',label:'Ejemplo: raid'},
+    {k:'dur',t:'range',label:'Tiempo en pantalla',min:4,max:30,step:1,unit:' s'}],
+  sounds:[['in','Entrada','in','whoosh']],
+  dur:c=>c._persist?Infinity:Math.max(4,+c.dur||10), cues:()=>[['in',0.02]],
+  onLive(c,ev,L){ const g=LAST_GROUP[ev.kind]; if(g){ L.last=L.last||{}; L.last[g]={user:ev.user,amount:ev.amount,at:Date.now()}; } },
+  draw(ctx,W,H,t,c,alpha){ const items=(c.show==='all'?['follow','sub','raid']:[c.show]), lab={follow:'Último follow',sub:'Última sub',raid:'Último raid'};
+    const f=streamFrame(ctx,W,H,t,c,alpha,380,24+items.length*46,[0.35]); if(!f) return; const {k,x,y,w,F,P}=f;
+    items.forEach((g,i)=>{ const a=clamp((t-0.3-i*0.1)/0.3), live=(LIVE.last||{})[g], v=live?live.user:(inObs()?c.fallback:c['ej_'+g]);
+      const recent=live&&Date.now()-live.at<4000, ry=y+12*k+i*46*k+23*k; ctx.globalAlpha=f.op*a; ctx.textBaseline='middle'; ctx.textAlign='left';
+      ctx.font=`700 ${16*k}px ${F}`; ctx.fillStyle=P.mute; ctx.fillText(lab[g].toUpperCase(),x+22*k,ry-9*k);
+      const vf=fitText(ctx,v,w-44*k,22*k,800,F); ctx.font=`800 ${vf.size}px ${F}`; ctx.fillStyle=recent&&Math.floor(Date.now()/250)%2?P.ink:P.acc; ctx.fillText(vf.txt,x+22*k,ry+12*k); });
+    f.done(); },
+  still:c=>2, name:c=>'UltimoEvento' };
+
+// 5) Shoutout (con !so NOMBRE desde Streamer.bot, y opcionalmente al recibir un raid)
+const SO_IMGS = {};
+function soAvatar(url){ if(!url) return null; if(SO_IMGS[url]!==undefined) return SO_IMGS[url]; SO_IMGS[url]=null;
+  try{ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ SO_IMGS[url]=im; }; im.src=url; }catch(e){} return null; }
+ELEMENTS.shoutout = { label:'Shoutout', tab:'stream', live:true, hint:'Tarjeta para recomendar a otro streamer. En OBS sale sola cuando usas !so NOMBRE (acción choky_shoutout.cs de Streamer.bot) y, si quieres, al recibir un raid.',
+  obsHint:'Sale con !so NOMBRE (acción choky_shoutout.cs) o con un raid si está marcado. Prueba con #test.',
+  sample:{kind:'shoutout', user:'StreamerAmigo', platform:'tw'},
+  defaults:{title:'¡SHOUTOUT!', text:'¡Vayan a seguirle!', user:'StreamerAmigo', platform:'tw', onRaid:true, dur:8, pos:'c'},
+  fields:[{k:'title',t:'text',label:'Título'},{k:'text',t:'text',label:'Texto'},{k:'user',t:'text',label:'Nombre (para la vista previa y los videos)'},
+    {k:'platform',t:'select',label:'Plataforma',opts:[['tw','Twitch'],['kick','Kick'],['yt','YouTube'],['tt','TikTok']]},{k:'onRaid',t:'check',label:'En OBS, salir también al recibir un raid'},
+    {k:'dur',t:'range',label:'Tiempo en pantalla',min:4,max:20,step:1,unit:' s'}],
+  sounds:[['in','Entrada','in','whoosh'],['hit','Golpe','bell','chime']],
+  dur:c=>Math.max(4,+c.dur||8), cues:()=>[['in',0.02],['hit',0.4]],
+  trigger:(c,ev)=>ev.kind==='shoutout'||(c.onRaid&&ev.kind==='raid'),
+  draw(ctx,W,H,t,c,alpha){ const ev=c._ev||{}, user=ev.user||c.user||'Streamer', plat=ev.platform&&PLAT_NAME[ev.platform]?ev.platform:c.platform;
+    const f=streamFrame(ctx,W,H,t,c,alpha,620,190,[0.4]); if(!f) return; const {k,x,y,w,h,F,P}=f;
+    const R=58*k, ax=x+30*k+R, ay=y+h/2, pop=easeOutBack(clamp((t-0.25)/0.45)), av=soAvatar(ev.avatar);
+    ctx.save(); ctx.translate(ax,ay); ctx.scale(pop,pop); ctx.rotate((1-clamp(pop))*-0.6);
+    ctx.beginPath(); ctx.arc(0,0,R+5*k,0,TAU); ctx.fillStyle=PLAT_ACC[plat]||P.acc; ctx.fill(); ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.clip();
+    if(av){ const s=Math.max(2*R/av.width,2*R/av.height); ctx.drawImage(av,-av.width*s/2,-av.height*s/2,av.width*s,av.height*s); }
+    else { const g=ctx.createLinearGradient(0,-R,0,R); g.addColorStop(0,P.acc); g.addColorStop(1,P.acc2); ctx.fillStyle=g; ctx.fillRect(-R,-R,2*R,2*R);
+      ctx.fillStyle='#FFFFFF'; ctx.font=`900 ${R*0.9}px ${F}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText([...String(user)].slice(0,2).join('').toUpperCase(),0,4*k); }
+    ctx.restore(); if(NET_TYPES[plat]) drawNetIcon(ctx,{type:plat},ax+R*0.72,ay+R*0.72,16*k*pop);
+    const tx=ax+R+28*k, tw=x+w-tx-24*k, ta=clamp((t-0.4)/0.3); ctx.globalAlpha*=ta; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+    ctx.font=`800 ${18*k}px ${F}`; ctx.fillStyle=P.acc; ctx.fillText(String(c.title||'').toUpperCase(),tx+(1-ta)*20*k,y+50*k);
+    const nf=fitText(ctx,shortName(user,24),tw,42*k,900,F); ctx.font=`900 ${nf.size}px ${F}`; ctx.fillStyle=P.ink; ctx.fillText(nf.txt,tx,y+98*k);
+    ctx.font=`600 ${18*k}px ${F}`; ctx.fillStyle=P.mute; ctx.fillText(fitText(ctx,platUrl(plat,user),tw,18*k,600,F).txt,tx,y+126*k);
+    ctx.font=`700 ${20*k}px ${F}`; ctx.fillStyle=P.ink; ctx.fillText(fitText(ctx,c.text,tw,20*k,700,F).txt,tx,y+158*k); f.done(); },
+  still:c=>2.5, name:c=>'Shoutout' };
+
+// 6) Pregunta al chat (solo para mostrar; el chat contesta con la letra)
+ELEMENTS.pregunta = { label:'Pregunta al chat', tab:'stream', hint:'Pregunta con 2 a 4 opciones para que el chat conteste con la letra.',
+  defaults:{question:'¿Qué juego jugamos mañana?', opts:[{t:'Vice City'},{t:'Minecraft'},{t:'Uno de terror'}], footer:'Contesta en el chat con la letra', dur:15, pos:'mr'},
+  fields:[{k:'question',t:'text',label:'Pregunta'},{k:'opts',t:'rows',label:'Opciones (2 a 4)',max:4,cols:[{k:'t',label:'Opción'}]},{k:'footer',t:'text',label:'Texto de abajo'},
+    {k:'dur',t:'range',label:'Tiempo en pantalla',min:5,max:60,step:1,unit:' s'}],
+  sounds:[['in','Entrada','in','whoosh'],['row','Cada opción','click','tick']],
+  dur:c=>Math.max(5,+c.dur||15), cues(c){ return [['in',0.02],...(c.opts||[]).slice(0,4).map((o,i)=>['row',0.6+i*0.15])]; },
+  draw(ctx,W,H,t,c,alpha){ const opts=(c.opts||[]).slice(0,4), k0=unitOf(W,H)*(+c.scale||1);
+    ctx.font=`800 ${26*k0}px "${c.font||'Rajdhani'}", Inter, sans-serif`; const qLines=wrapLines(ctx,c.question,370*k0,2);
+    const f=streamFrame(ctx,W,H,t,c,alpha,480,70+qLines.length*30+opts.length*52+34,[0.35]); if(!f) return; const {k,x,y,w,h,F,P}=f;
+    ctx.save(); ctx.translate(x+30*k,y+36*k); ctx.beginPath(); ctx.arc(0,0,20*k,0,TAU); ctx.fillStyle=P.acc; ctx.fill(); KIT_ICONS.question(ctx,12*k,lum(P.acc)>0.6?'#15121D':'#FFFFFF'); ctx.restore();
+    ctx.font=`800 ${26*k}px ${F}`; ctx.fillStyle=P.ink; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; qLines.forEach((l,i)=>ctx.fillText(l,x+62*k,y+45*k+i*30*k));
+    const oy=y+58*k+qLines.length*30*k, hl=Math.floor(t/1.2)%Math.max(1,opts.length);
+    opts.forEach((o,i)=>{ const a=easeOutBack(clamp((t-0.6-i*0.15)/0.4)); if(a<=0) return; const ry=oy+i*52*k; ctx.save(); ctx.globalAlpha*=clamp(a); ctx.translate((1-a)*30*k,0);
+      rr(ctx,x+20*k,ry,w-40*k,42*k,21*k); ctx.fillStyle=i===hl&&t>1.2?rgba(P.acc,0.28):rgba(P.light?'#000000':'#FFFFFF',0.08); ctx.fill();
+      ctx.beginPath(); ctx.arc(x+41*k,ry+21*k,15*k,0,TAU); ctx.fillStyle=P.acc; ctx.fill(); ctx.fillStyle=lum(P.acc)>0.6?'#15121D':'#FFFFFF'; ctx.font=`900 ${17*k}px ${F}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('ABCD'[i],x+41*k,ry+22*k);
+      ctx.textAlign='left'; const of=fitText(ctx,o.t,w-100*k,20*k,700,F); ctx.font=`700 ${of.size}px ${F}`; ctx.fillStyle=P.ink; ctx.fillText(of.txt,x+66*k,ry+22*k); ctx.restore(); });
+    ctx.font=`600 ${15*k}px ${F}`; ctx.fillStyle=P.mute; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.fillText(fitText(ctx,c.footer,w-40*k,15*k,600,F).txt,x+22*k,y+h-14*k); f.done(); },
+  still:c=>3, name:c=>'Pregunta' };
 // ---------- sonidos sintetizados (todos originales) ----------
 const sinw=x=>Math.sin(TAU*x), sqw=x=>(x-Math.floor(x))<.5?1:-1, triw=x=>{const f=x-Math.floor(x);return f<.5?4*f-1:3-4*f;}, saww=x=>2*(x-Math.floor(x+.5));
 const env=(t,a,d)=>t<0?0:Math.min(1,t/a)*Math.exp(-t*d);
@@ -3689,8 +3889,8 @@ function assetPut(url){ if(!url) return ''; const k2=hashStr(url);
 function assetGet(k2){ if(!k2) return ''; try{ const v=localStorage.getItem(AKEY+k2); if(v) return v; }catch(e){} return fileAssets[k2]||''; }
 function assetErr(m){ try{ say('pStatus',m); }catch(e){} console.error(m); }
 async function assetLoadFiles(){ if(!NEU_A) return; try{ for(const k of await Neutralino.storage.getKeys()) if(k.startsWith('a_')) fileAssets[k.slice(2)]=await Neutralino.storage.getData(k); }catch(e){} }
-function snapRefs(sn,set){ if(!sn) return; if(sn.photo) set.add(sn.photo); Object.values(sn.snd||{}).forEach(v=>v&&v.k&&set.add(v.k)); }
-function assetGC(){ const used=new Set(); profileRefs(used); alertRefs(used); Object.values(presets()).forEach(p=>snapRefs(p,used)); [...Object.values(lists()),list].forEach(l=>(l.rows||[]).forEach(r=>snapRefs(r.snap,used)));
+function snapRefs(sn,set){ if(!sn) return; if(sn.cfg) cfgRefs(sn.cfg,set); if(sn.photo) set.add(sn.photo); Object.values(sn.snd||{}).forEach(v=>v&&v.k&&set.add(v.k)); }
+function assetGC(){ const used=new Set(); profileRefs(used); alertRefs(used); Object.values(KIT).forEach(K=>K.refs(used)); Object.values(presets()).forEach(p=>snapRefs(p,used)); [...Object.values(lists()),list].forEach(l=>(l.rows||[]).forEach(r=>snapRefs(r.snap,used)));
   try{ Object.keys(localStorage).filter(k2=>k2.startsWith(AKEY)&&!used.has(k2.slice(AKEY.length))).forEach(k2=>localStorage.removeItem(k2)); }catch(e){}
   Object.keys(fileAssets).filter(k2=>!used.has(k2)).forEach(k2=>{ delete fileAssets[k2]; (Neutralino.storage.removeData?Neutralino.storage.removeData('a_'+k2):Neutralino.storage.setData('a_'+k2,null)).catch(()=>{}); }); }
 const cleanCfg = c=>{ const o=Object.assign({},c); delete o._photo; return JSON.parse(JSON.stringify(o)); };
@@ -3709,7 +3909,7 @@ const getAC = ()=>{ if(!ac){ try{ ac = new (window.AudioContext||window.webkitAu
 document.addEventListener('pointerdown',()=>{ const a=getAC(); if(a.state==='suspended') a.resume(); });
 function synthBuf(name){ if(!synthCache[name]){ const d=synth(name), b=getAC().createBuffer(1,d.length,SR); b.copyToChannel(d,0); synthCache[name]=b; } return synthCache[name]; }
 function bufFor(c,ub,e){ const name=c['s_'+e]; if(!name||name==='none') return null; if(name==='file') return ub[e]||null; return synthBuf(name); }
-const curJob = ()=> curTab==='alertas' ? alertJob() : ({cfg, ub:userBuf});
+const curJob = ()=> curTab==='alertas' ? alertJob() : (typeof KIT!=='undefined'&&KIT[curTab]) ? KIT[curTab].job() : ({cfg, ub:userBuf});
 function events(job){ const c=job.cfg, ev=elCues(c).map(([e,t])=>({e,t})); return ev.map(o=>({...o,buf:bufFor(c,job.ub,o.e),vol:+c['v_'+o.e]})).filter(o=>o.buf&&o.vol>0); }
 function playNow(buf,vol){ const a=getAC(); if(a.state!=='running') return; const s=a.createBufferSource(), g=a.createGain(); s.buffer=buf; g.gain.value=vol; s.connect(g).connect(a.destination); s.start(); }
 async function mixAudio(segs,total){ // segs = [{job, t0}] → AudioBuffer estéreo 48 kHz (o null si no hay sonidos)
@@ -3738,9 +3938,10 @@ $('wav').addEventListener('click',()=>{ if(!events(curJob()).length){ status('No
 // ---------- filas de lista / presets → trabajo listo para dibujar ----------
 const imgCache={}, audCache={};
 const loadImg = url=>new Promise(res=>{ if(!url) return res(null); const im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src=url; });
-async function jobFrom(sn){ sn=asSnap(sn); const c=Object.assign({},DEF,sn.cfg); if(!THEMES[c.tema]) c.tema='none'; if(!PLAT[c.plat]) c.plat='yt';
+async function jobFrom(sn){ sn=asSnap(sn); const kit=sn.cfg.kind&&sn.cfg.kind!=='sub'&&ELEMENTS[sn.cfg.kind];
+  let c=kit?kitResolve(Object.assign({},sn.cfg)):Object.assign({},DEF,sn.cfg); if(!THEMES[c.tema]) c.tema='none'; if(!kit&&!PLAT[c.plat]) c.plat='yt'; if(kit) await kitLoadImgs(c);
   if(sn.photo){ if(!(sn.photo in imgCache)) imgCache[sn.photo]=await loadImg(assetGet(sn.photo)); c._photo=imgCache[sn.photo]; } else c._photo=null;
-  const ub={}; for(const [e] of EVS){ const v=sn.snd&&sn.snd[e]; if(v&&v.k){ if(!audCache[v.k]){ try{ audCache[v.k]=await getAC().decodeAudioData(await (await fetch(assetGet(v.k))).arrayBuffer()); }catch(err){} } ub[e]=audCache[v.k]; } }
+  const ub={}; for(const [e] of elOf(c).sounds){ const v=sn.snd&&sn.snd[e]; if(v&&v.k){ if(!audCache[v.k]){ try{ audCache[v.k]=await getAC().decodeAudioData(await (await fetch(assetGet(v.k))).arrayBuffer()); }catch(err){} } ub[e]=audCache[v.k]; } }
   return {cfg:c, ub}; }
 
 // ---------- vista previa ----------
@@ -3791,14 +3992,14 @@ const lists=()=>{ try{ return JSON.parse(localStorage.getItem(LKEY)||'{}')||{}; 
 let list = newList(); try{ const s=JSON.parse(localStorage.getItem(LCUR)||'null'); if(s&&Array.isArray(s.rows)) list=Object.assign(newList(),s); }catch(e){}
 function saveCur(){ try{ localStorage.setItem(LCUR,JSON.stringify(list)); }catch(e){ say('lStatus','No se pudo guardar la lista: '+e.message); } }
 let rid=Date.now();
-const rowLabel = r=>{ const c=r.snap.cfg; return `${(PLAT[c.plat]||PLAT.yt).label} · ${(THEMES[c.tema]||THEMES.none).label}`; };
+const rowLabel = r=>{ const c=r.snap.cfg; return (c.kind&&c.kind!=='sub') ? `${elOf(c).label} · ${(THEMES[c.tema]||THEMES.none).label}` : `${(PLAT[c.plat]||PLAT.yt).label} · ${(THEMES[c.tema]||THEMES.none).label}`; };
 function renderList(){
   const tb=$('lrows');
-  tb.innerHTML = list.rows.length ? list.rows.map((r,i)=>{ const c=Object.assign({},DEF,r.snap.cfg), P=PLAT[c.plat]||PLAT.yt, T=THEMES[c.tema]||THEMES.none;
+  tb.innerHTML = list.rows.length ? list.rows.map((r,i)=>{ const c=(r.snap.cfg.kind&&r.snap.cfg.kind!=='sub')?kitResolve(r.snap.cfg):Object.assign({},DEF,r.snap.cfg), P=PLAT[c.plat]||PLAT.yt, T=THEMES[c.tema]||THEMES.none;
     return `<tr draggable="true" data-i="${i}" class="${r.on?'':'off'}"><td class="grab" title="Arrastra para mover" aria-hidden="true">⠿</td>
       <td><input type="checkbox" data-a="on" ${r.on?'checked':''} aria-label="Fila ${i+1} activa"></td><td>${i+1}</td>
       <td><input type="text" data-a="name" value="${esc(r.name)}" aria-label="Nombre de la fila ${i+1}"></td>
-      <td><span class="dot" style="background:${P.btn||c.accent}"></span>${P.label}</td>
+      <td>${(c.kind&&c.kind!=='sub')?esc(elOf(c).label):`<span class="dot" style="background:${P.btn||c.accent}"></span>${P.label}`}</td>
       <td><span class="sw sm" style="background:${swatchCss(T)}"></span>${esc(T.label)}</td>
       <td>${elDur(c).toFixed(1)} s</td>
       <td class="acts"><button data-a="prev" title="Ver en la vista previa" aria-label="Ver fila ${i+1}">▶</button><button data-a="dup" title="Duplicar" aria-label="Duplicar fila ${i+1}">⧉</button><button data-a="up" title="Subir" aria-label="Subir fila ${i+1}">↑</button><button data-a="down" title="Bajar" aria-label="Bajar fila ${i+1}">↓</button><button data-a="del" title="Quitar" aria-label="Quitar fila ${i+1}">✕</button></td></tr>`; }).join('')
@@ -3888,11 +4089,11 @@ $('cSimBtn').addEventListener('click',()=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.
   startPv([{cfg:Object.assign({},c2),ub:userBuf}],[h?`Simulación ${m[3]}/${m[2]}/${m[1]}: ${h.name}`:`Simulación ${m[3]}/${m[2]}/${m[1]}: día normal`],0); });
 
 // ---------- copia de seguridad (.json) ----------
-$('bkExport').addEventListener('click',()=>{ const used=new Set(), ps=presets(), ls=lists(); profileRefs(used); alertRefs(used);
+$('bkExport').addEventListener('click',()=>{ const used=new Set(), ps=presets(), ls=lists(); profileRefs(used); alertRefs(used); Object.values(KIT).forEach(K=>K.refs(used));
   Object.values(ps).forEach(p=>snapRefs(asSnap(p),used)); [...Object.values(ls),list].forEach(l=>(l.rows||[]).forEach(r=>snapRefs(r.snap,used)));
   const assets={}; used.forEach(k2=>{ const u=assetGet(k2); if(u) assets[k2]=u; });
   const d=new Date(), stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const data={app:'BotonesSuscripcion',version:VERSION,date:d.toISOString(),presets:ps,lists:ls,listCur:list,cal,profile,alerts:alCfg,sb:Object.assign({},sbCfg,{password:''}),assets};
+  const data={app:'BotonesSuscripcion',version:VERSION,date:d.toISOString(),presets:ps,lists:ls,listCur:list,cal,profile,alerts:alCfg,kits:Object.fromEntries(Object.entries(KIT).map(([t,K])=>[t,{state:K.state(),presets:K.presets()}])),sb:Object.assign({},sbCfg,{password:''}),assets};
   run(`botones_respaldo_${stamp}.json`, async n=>{ await deliver(n, new Blob([JSON.stringify(data)],{type:'application/json'})); }); });
 $('bkImport').addEventListener('click',()=>$('bkFile').click());
 $('bkFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
@@ -3903,62 +4104,89 @@ $('bkFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) ret
       if(Array.isArray(d.cal)){ cal=d.cal; saveCal(); renderCal(); }
       if(d.profile&&typeof d.profile==='object'){ profile=Object.assign(cloneJ(PROFILE_DEFAULT),d.profile); saveProfile(); fillProfile(); loadProfileImages(); }
       if(d.alerts&&typeof d.alerts==='object'){ alCfg=Object.assign(cloneJ(ALERT_DEF),d.alerts); saveAl(); alFill(); renderAlRows(); Object.keys(alCfg.types||{}).forEach(k2=>alLoadFile(k2)); }
+      if(d.kits&&typeof d.kits==='object') Object.entries(d.kits).forEach(([t,v])=>{ const K=KIT[t]; if(!K||!v) return; try{ localStorage.setItem('chokyPresets_'+t,JSON.stringify(Object.assign(K.presets(),v.presets||{}))); }catch(e){} if(v.state) K.setState(v.state); });
       if(d.sb&&typeof d.sb==='object'){ sbCfg=Object.assign({},SB_DEF,d.sb,{password:sbCfg.password}); saveSB(); sbFill(); }
       listPresets(); renderList();
       say('pStatus',`Importado: ${Object.keys(d.presets||{}).length} presets, ${Object.keys(d.lists||{}).length} listas${Array.isArray(d.cal)?', el calendario':''}${d.profile?' y tu perfil':''}.`); }
     catch(err){ say('pStatus','No se pudo importar: '+err.message); } e.target.value=''; };
   r.readAsText(f); });
 
-// ---------- modo OBS (un botón o una lista) ----------
-const PLAYER = `
-const cv=document.getElementById('c'), ctx=cv.getContext('2d'); let ac=null, busy=false; const synthC={}, fileC={}, imgs=[];
-function fit(){ const r=window.devicePixelRatio||1; cv.width=Math.round(innerWidth*r); cv.height=Math.round(innerHeight*r); ctx.clearRect(0,0,cv.width,cv.height); }
-addEventListener('resize',fit); fit();
-ROWS.forEach((r,i)=>{ if(r.photo){ const im=new Image(); im.onload=()=>{ imgs[i]=im; }; im.src=r.photo; } });
-function b64buf(u){ const b=atob(u.split(',')[1]), a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a.buffer; }
-function getAC(){ if(!ac){ try{ ac=new AudioContext({sampleRate:SR}); }catch(e){ try{ ac=new AudioContext(); }catch(e2){} } } return ac; }
-async function bufOf(r,i,e,name){ const a=getAC(); if(!a||!name||name==='none') return null;
-  if(name==='file'){ const u=r.snd&&r.snd[e]; if(!u) return null; if(!fileC[i+e]){ try{ fileC[i+e]=await a.decodeAudioData(b64buf(u)); }catch(err){ return null; } } return fileC[i+e]; }
-  if(!synthC[name]){ const d=synth(name), b=a.createBuffer(1,d.length,SR); b.copyToChannel(d,0); synthC[name]=b; } return synthC[name]; }
-let simDate=null;
-function hashCmds(){ const o={test:false,next:false}; decodeURIComponent(location.hash.slice(1)).split(/[&,;#]/).filter(Boolean).forEach(p=>{
-  const m=/^date-(\\d{4})-(\\d{1,2})-(\\d{1,2})$/.exec(p); if(m) simDate=new Date(+m[1],m[2]-1,+m[3]); if(p==='test') o.test=true; if(p==='next') o.next=true; }); return o; }
-const SKEY='botonesOBS_'+OBS.id; let st={pos:0,bag:[],last:-1}; const played=new Set();
-try{ Object.assign(st, JSON.parse(localStorage.getItem(SKEY)||'{}')); }catch(e){}
-const saveSt=()=>{ try{ localStorage.setItem(SKEY,JSON.stringify(st)); }catch(e){} };
-function pickNext(){ const n=ROWS.length; if(!n) return -1; if(OBS.once && played.size>=n) return -1; let i;
-  if(OBS.mode==='shuffle'){ st.bag=(st.bag||[]).filter(j=>j<n&&!(OBS.once&&played.has(j)));
-    if(!st.bag.length){ st.bag=[...Array(n).keys()].filter(j=>!(OBS.once&&played.has(j))); for(let j=st.bag.length-1;j>0;j--){ const r=Math.floor(Math.random()*(j+1)); [st.bag[j],st.bag[r]]=[st.bag[r],st.bag[j]]; }
-      if(st.bag.length>1&&st.bag[0]===st.last) st.bag.push(st.bag.shift()); } i=st.bag.shift(); }
-  else if(OBS.mode==='random'){ const c=[...Array(n).keys()].filter(j=>!(OBS.once&&played.has(j))); i=c[Math.floor(Math.random()*c.length)]; }
-  else { i=((st.pos%n)+n)%n; if(OBS.once){ let g=0; while(played.has(i)&&g++<n) i=(i+1)%n; } st.pos=(i+1)%n; }
-  st.last=i; played.add(i); saveSt(); return i; }
-async function play(){ if(busy) return; const i=pickNext(); if(i<0) return; busy=true; const r=ROWS[i]; let c=Object.assign({},r.cfg);
-  if(OBS.dyn){ const h=holidayFor(CAL, simDate||new Date()); if(h) c=applyHoliday(c,h); }
-  c._photo=imgs[i]||null; window.__ultimo={fila:i,tema:c.tema,plat:c.plat};
-  const a=getAC(); if(a&&a.state!=='running'){ try{ await a.resume(); }catch(e){} }
-  const D=elDur(c), ev=elCues(c);
-  const bufs=[]; for(const [e,t] of ev){ const b=await bufOf(r,i,e,c['s_'+e]), v=+c['v_'+e]; if(b&&v>0) bufs.push([b,v,t]); }
-  if(a){ const base=a.currentTime+0.05; bufs.forEach(([b,v,t])=>{ const s=a.createBufferSource(), g=a.createGain(); s.buffer=b; g.gain.value=v; s.connect(g).connect(a.destination); s.start(base+t); }); }
-  const t0=performance.now()+50;
-  const step=now=>{ const t=(now-t0)/1000; if(t>D){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); busy=false; return; }
-    elDraw(ctx,cv.width,cv.height,Math.max(0,t),c,true); requestAnimationFrame(step); };
-  requestAnimationFrame(step); }
-let timer=null;
-function schedule(min){ clearTimeout(timer); if(!(OBS.every>0)) return; timer=setTimeout(function tick(){ play(); timer=setTimeout(tick, OBS.every*60000); }, Math.max(0.05,min)*60000); }
-schedule(OBS.first);
-function onHash(){ const h=hashCmds(); if(h.next){ setTimeout(play,300); schedule(OBS.every); } else if(h.test) setTimeout(play,500); }
-onHash(); addEventListener('hashchange',onHash);
-if (OBS.onShow) addEventListener('obsSourceVisibleChanged', e=>{ if(e.detail && e.detail.visible) play(); });
-`;
+// ---------- modo OBS (un elemento o una lista) ----------
+// obsPlayer se copia tal cual dentro del .html (toString): solo usa el motor (core), ROWS, OBS, CAL, EXTRA y StreamerbotClient.
+// OBS = {id, mode, every, first, once, onShow, dyn, persist (siempre visible), live (Streamer.bot), sb}
+function obsPlayer(){
+  const cv=document.getElementById('c'), ctx=cv.getContext('2d'); let ac=null, busy=false; const synthC={}, fileC={}, imgs=[], waiting=[];
+  function fit(){ const r=window.devicePixelRatio||1; cv.width=Math.round(innerWidth*r); cv.height=Math.round(innerHeight*r); ctx.clearRect(0,0,cv.width,cv.height); }
+  addEventListener('resize',fit); fit();
+  ROWS.forEach((r,i)=>{ if(r.photo){ const im=new Image(); im.onload=()=>{ imgs[i]=im; }; im.src=r.photo; } });
+  Object.entries(EXTRA.imgs||{}).forEach(([k,u])=>{ const im=new Image(); im.onload=()=>{ ASSET_IMGS[k]=im; }; im.src=u; });
+  if(EXTRA.mascot){ const im=new Image(); im.onload=()=>{ mascotImg=im; }; im.src=EXTRA.mascot; }
+  function b64buf(u){ const b=atob(u.split(',')[1]), a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a.buffer; }
+  function getAC(){ if(!ac){ try{ ac=new AudioContext({sampleRate:SR}); }catch(e){ try{ ac=new AudioContext(); }catch(e2){} } } return ac; }
+  async function bufOf(r,i,e,name){ const a=getAC(); if(!a||!name||name==='none') return null;
+    if(name==='file'){ const u=r.snd&&r.snd[e]; if(!u) return null; if(!fileC[i+e]){ try{ fileC[i+e]=await a.decodeAudioData(b64buf(u)); }catch(err){ return null; } } return fileC[i+e]; }
+    if(!synthC[name]){ const d=synth(name), b=a.createBuffer(1,d.length,SR); b.copyToChannel(d,0); synthC[name]=b; } return synthC[name]; }
+  let simDate=null;
+  function hashCmds(){ const o={test:false,next:false}; decodeURIComponent(location.hash.slice(1)).split(/[&,;#]/).filter(Boolean).forEach(p=>{
+    const m=/^date-(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(p); if(m) simDate=new Date(+m[1],m[2]-1,+m[3]); if(p==='test') o.test=true; if(p==='next') o.next=true; }); return o; }
+  const SKEY='botonesOBS_'+OBS.id; let st={pos:0,bag:[],last:-1}; const played=new Set();
+  try{ Object.assign(st, JSON.parse(localStorage.getItem(SKEY)||'{}')); }catch(e){}
+  const saveSt=()=>{ try{ localStorage.setItem(SKEY,JSON.stringify(st)); }catch(e){} };
+  // datos en vivo (último follow, meta…) que sobreviven a recargar la fuente
+  const LKEY='chokyLIVE_'+OBS.id; try{ Object.assign(LIVE, JSON.parse(localStorage.getItem(LKEY)||'{}')); }catch(e){}
+  const saveLive=()=>{ try{ localStorage.setItem(LKEY,JSON.stringify(LIVE)); }catch(e){} };
+  function pickNext(){ const n=ROWS.length; if(!n) return -1; if(OBS.once && played.size>=n) return -1; let i;
+    if(OBS.mode==='shuffle'){ st.bag=(st.bag||[]).filter(j=>j<n&&!(OBS.once&&played.has(j)));
+      if(!st.bag.length){ st.bag=[...Array(n).keys()].filter(j=>!(OBS.once&&played.has(j))); for(let j=st.bag.length-1;j>0;j--){ const r=Math.floor(Math.random()*(j+1)); [st.bag[j],st.bag[r]]=[st.bag[r],st.bag[j]]; }
+        if(st.bag.length>1&&st.bag[0]===st.last) st.bag.push(st.bag.shift()); } i=st.bag.shift(); }
+    else if(OBS.mode==='random'){ const c=[...Array(n).keys()].filter(j=>!(OBS.once&&played.has(j))); i=c[Math.floor(Math.random()*c.length)]; }
+    else { i=((st.pos%n)+n)%n; if(OBS.once){ let g=0; while(played.has(i)&&g++<n) i=(i+1)%n; } st.pos=(i+1)%n; }
+    st.last=i; played.add(i); saveSt(); return i; }
+  async function playRow(i, ev){ if(busy){ waiting.push([i,ev]); return; } busy=true; const r=ROWS[i]; let c=Object.assign({},r.cfg);
+    if(OBS.dyn){ const h=holidayFor(CAL, simDate||new Date()); if(h) c=applyHoliday(c,h); }
+    c._photo=imgs[i]||null; if(ev) c._ev=ev; if(OBS.persist) c._persist=true;
+    window.__ultimo={fila:i,tema:c.tema,plat:c.plat,kind:c.kind||'sub',user:ev&&ev.user}; (window.__plays=window.__plays||[]).push(window.__ultimo);
+    const a=getAC(); if(a&&a.state!=='running'){ try{ await a.resume(); }catch(e){} }
+    const D=elDur(c), evs=elCues(c);
+    const bufs=[]; for(const [e,t] of evs){ const b=await bufOf(r,i,e,c['s_'+e]), v=+c['v_'+e]; if(b&&v>0) bufs.push([b,v,t]); }
+    if(a){ const base=a.currentTime+0.05; bufs.forEach(([b,v,t])=>{ const s=a.createBufferSource(), g=a.createGain(); s.buffer=b; g.gain.value=v; s.connect(g).connect(a.destination); s.start(base+t); }); }
+    const t0=performance.now()+50;
+    const step=now=>{ const t=(now-t0)/1000; if(t>D){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); busy=false;
+        if(waiting.length){ const [j,e2]=waiting.shift(); setTimeout(()=>playRow(j,e2),400); } return; }
+      elDraw(ctx,cv.width,cv.height,Math.max(0,t),c,true); requestAnimationFrame(step); };
+    requestAnimationFrame(step); }
+  function play(){ if(busy) return; const i=pickNext(); if(i>=0) playRow(i); }
+  let timer=null;
+  function schedule(min){ clearTimeout(timer); if(OBS.persist||!(OBS.every>0)) return; timer=setTimeout(function tick(){ play(); timer=setTimeout(tick, OBS.every*60000); }, Math.max(0.05,min)*60000); }
+  schedule(OBS.first);
+  function onHash(){ const h=hashCmds(); if(h.next){ setTimeout(play,300); schedule(OBS.every); } else if(h.test) setTimeout(()=>{ const i=ROWS.findIndex(r=>{ const el=elOf(r.cfg); return el.sample; });
+      if(i>=0 && !OBS.persist) playRow(i, elOf(ROWS[i].cfg).sample); else play(); },500); }
+  onHash(); addEventListener('hashchange',onHash);
+  if (OBS.onShow && !OBS.persist) addEventListener('obsSourceVisibleChanged', e=>{ if(e.detail && e.detail.visible) play(); });
+  if (OBS.persist) setTimeout(()=>playRow(0),300);
+  // Streamer.bot: actualiza los datos en vivo y dispara los elementos que reaccionan a eventos (shoutout…)
+  function live(ev){ ROWS.forEach((r,i)=>{ const el=elOf(r.cfg); if(el.onLive) el.onLive(r.cfg,ev,LIVE); if(el.trigger&&el.trigger(r.cfg,ev)) playRow(i,ev); }); saveLive(); }
+  window.__sb='off';
+  if (OBS.live && typeof StreamerbotClient!=='undefined') sbConnect(OBS.sb||{}, { onEvent:ev=>live(ev),
+    onCommand:cmd=>{ if(cmd.choky==='shoutout'||cmd.choky==='goal'||cmd.choky==='last'||cmd.choky==='question') live(Object.assign({},cmd,{kind:cmd.choky,user:sbText(cmd.user||'',60)})); },
+    onStatus:s=>{ window.__sb=s; } });
+}
 function obsHTML(rows, o){
-  const fonts=document.getElementById('fonts'), core=document.getElementById('core').textContent;
+  const fonts=document.getElementById('fonts'), core=document.getElementById('core').textContent, sbc=document.getElementById('sbclient');
   const js=x=>JSON.stringify(x).replace(/</g,'\\u003c');
   const head = fonts ? '<style>'+fonts.textContent+'</style>' : '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Rajdhani:wght@500;700&family=Roboto:wght@500;700&family=Orbitron:wght@500;700;800&family=Montserrat:wght@500;700;800&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">';
-  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Botón OBS</title>'+head+
+  // imágenes de los elementos (img_*, iconos de redes) y la mascota, solo si alguna fila es de las pestañas nuevas
+  const extra={imgs:{}, mascot:''}, keys=new Set(); rows.forEach(r=>{ cfgRefs(r.cfg,keys); ((r.cfg._prof||{}).nets||[]).forEach(n=>n.icon&&keys.add(n.icon)); });
+  keys.forEach(k=>{ if(!/^f_/.test(k)){ const u=assetGet(k); if(u&&/^data:image/.test(u)) extra.imgs[k]=u; } });
+  if(rows.some(r=>r.cfg.kind&&r.cfg.kind!=='sub') && profile.mascot) extra.mascot=assetGet(profile.mascot);
+  const live=!!o.live || rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).live);
+  const O=Object.assign({},o,{live, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}:undefined});
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Choky Studio · OBS</title>'+head+
     '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}</style></head><body><canvas id="c"></canvas>'+
-    '<script>'+core+'<\/script><script>const ROWS='+js(rows)+';const OBS='+js(o)+';const CAL='+js(o.dyn?cal:[])+';'+
-    '(async()=>{try{const fs=[...new Set(ROWS.map(r=>r.cfg.font))];await Promise.all(fs.flatMap(f=>[500,700,800].map(w=>document.fonts.load(w+" 30px \\""+f+"\\""))));}catch(e){}})();'+PLAYER+'<\/script></body></html>';
+    (live&&sbc?'<script>'+sbc.textContent+'<\/script>':'')+
+    '<script>'+core+'<\/script><script>const ROWS='+js(rows)+';const OBS='+js(O)+';const CAL='+js(o.dyn?cal:[])+';const EXTRA='+js(extra)+';'+
+    '(async()=>{try{const fs=[...new Set(ROWS.map(r=>r.cfg.font))];await Promise.all(fs.flatMap(f=>[500,700,800].map(w=>document.fonts.load(w+" 30px \\""+f+"\\""))));}catch(e){}})();'+
+    '('+obsPlayer.toString()+')();<\/script></body></html>';
 }
 $('obsBtn').addEventListener('click',()=>run(`${slug()}_OBS.html`, async n=>{
   const snd={}; EVS.forEach(([e])=>{ if(cfg['s_'+e]==='file' && userURL[e]) snd[e]=userURL[e]; });
@@ -3966,10 +4194,7 @@ $('obsBtn').addEventListener('click',()=>run(`${slug()}_OBS.html`, async n=>{
 $('lObs').addEventListener('click',()=>{ const rows=list.rows.filter(r=>r.on); if(!rows.length){ say('lStatus','La lista no tiene filas activas.'); return; }
   const lname=list.name||'lista';
   run(`${plain(lname)||'lista'}_OBS_lista.html`, async n=>{
-    const data=rows.map(r=>{ const sn=asSnap(r.snap), snd={}; Object.entries(sn.snd||{}).forEach(([e,v])=>{ const u=assetGet(v.k); if(u) snd[e]=u; });
-      return {cfg:Object.assign({},DEF,sn.cfg), photo:sn.photo?assetGet(sn.photo):'', snd}; });
-    await deliver(n, obsHTML(data, {id:'list_'+hashStr(lname+'|'+rows.map(r=>r.id).join(',')),mode:list.mode,every:+list.every||0,first:+list.first||0,once:!!list.once,onShow:!!cfg.obsShow,dyn:!!cfg.obsDyn})); }); });
-
+    await deliver(n, obsHTML(obsRows(rows.map(r=>r.snap)), {id:'list_'+hashStr(lname+'|'+rows.map(r=>r.id).join(',')),mode:list.mode,every:+list.every||0,first:+list.first||0,once:!!list.once,onShow:!!cfg.obsShow,dyn:!!cfg.obsDyn})); }); });
 // ---------- exportación ----------
 let dl=null;
 const status=(m)=>{ $('status').textContent=m; $('mMsg').textContent=m; };
@@ -4120,8 +4345,8 @@ async function run(name,job,opt={}){ if(busy) return; saved=null; saveTo=null; b
 
 // Renderiza uno o varios botones seguidos (segs) en MOV / ZIP / MP4.
 // segs = [{job:{cfg,ub}, t0, D}]; los huecos entre botones quedan transparentes (o del color de croma en MP4).
-async function renderVideo(name, segs, total, fmt, onProg){
-  const [W,H]=dims(), fps=+cfg.fps, N=Math.max(1,Math.round(total*fps));
+async function renderVideo(name, segs, total, fmt, onProg, o){
+  const [W,H]=(o&&o.dims)||dims(), fps=(o&&o.fps)||+cfg.fps, N=Math.max(1,Math.round(total*fps));
   const oc=new OffscreenCanvas(W,H);
   const segAt=t=>segs.find(s=>t>=s.t0-1e-9 && t<s.t0+s.D+1e-9);
   const frame=(c2,i,alpha)=>{ const t=i/fps, s=segAt(t), c=s?s.job.cfg:null;
@@ -4463,6 +4688,181 @@ $('alObs').addEventListener('click',()=>run('Alertas_OBS.html', async n=>{ await
 
 alFill(); renderAlRows(); Object.keys(alCfg.types).forEach(k2=>alLoadFile(k2));
 TAB_HOOKS.alertas=()=>{ setPreviewAspect(alCfg.preview); ensureFont([alCfg.font]); };
+
+// ---------- KIT DE PESTAÑAS: una pestaña = lista de tipos (elementos) + sus campos; el resto lo pone el kit ----------
+// Paneles que genera: Tipo, Contenido (campos del tipo), Tema y presets, Diseño y posición, Sonidos, Exportar (MOV/MP4/ZIP,
+// PNG, WAV, OBS, Añadir a la Lista). Estado en localStorage 'chokyTab_<pestaña>', presets en 'chokyPresets_<pestaña>'.
+// Campos: {k, t:'text'|'area'|'number'|'range'|'select'|'color'|'check'|'rows'|'image'|'nets', label, min, max, step, opts:[[v,txt]],
+//          cols:[{k,label,t,opts}], max (filas), hint, show:c=>bool, unit}
+const KIT = {};
+const KIT_COMMON = {tema:'none', aspect:'16:9', pos:'bc', offX:0, offY:0, scale:1, card:'dark', font:'Rajdhani'};
+const KIT_EXP = {res:'1920', fps:'60', bg:'alpha', bgc:'#00FF00', fmt:'mov', obsEvery:10, obsFirst:2, obsShow:true, obsDyn:false, persist:false};
+const KIT_FONTS = ['Rajdhani','Inter','Roboto','Orbitron','Montserrat','Poppins'];
+const profSnap = ()=>({name:profile.name||'Choky', colors:(profile.colors||[]).slice(0,2), nets:(profile.nets||[]).filter(n=>n.on!==false).map(n=>({type:n.type,handle:n.handle,url:n.url,bar:n.bar,text:n.text,icon:n.icon||''}))});
+// cfg guardada → cfg lista para dibujar: sonidos "auto" = los del tema (o los del elemento), colores y datos del perfil
+function kitResolve(c0){ const c=Object.assign({},c0), el=elOf(c), T=THEMES[c.tema]||{}, ts=T.sounds||{};
+  (el.sounds||[]).forEach(([e,,role,def])=>{ if(c['s_'+e]===undefined||c['s_'+e]==='auto') c['s_'+e]=ts[role||e]||def||'pop'; if(c['v_'+e]===undefined) c['v_'+e]=0.8; });
+  if(!c.brand) c.brand=(profile.colors&&profile.colors[1])||'#7B5EF8'; if(!c.brand2) c.brand2=(profile.colors&&profile.colors[0])||'#6B3FA0';
+  if(!c._prof) c._prof=profSnap(); return c; }
+// claves de archivos usadas por una cfg (imágenes img_*, sonidos propios f_*, iconos de redes del perfil)
+function cfgRefs(c,set){ Object.entries(c||{}).forEach(([k,v])=>{ if((/^img_/.test(k)||/^f_/.test(k))&&v) set.add(v); }); }
+async function kitLoadImgs(c){ for(const [k,v] of Object.entries(c)) if(/^img_/.test(k)&&v&&!ASSET_IMGS[v]){ const im=await loadImg(assetGet(v)); if(im) ASSET_IMGS[v]=im; }
+  for(const n of profile.nets||[]) if(n.icon&&!ASSET_IMGS[n.icon]&&netIconImgs[n.icon]) ASSET_IMGS[n.icon]=netIconImgs[n.icon]; }
+
+function makeKit(o){
+  const K={o, ub:{}}, KEY='chokyTab_'+o.tab, PKEY='chokyPresets_'+o.tab, root=document.querySelector(`[data-page="${o.tab}"]`);
+  let st={kind:o.kinds[0], cfgs:{}, exp:Object.assign({},KIT_EXP)};
+  try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.cfgs){ st.kind=s.kind; st.cfgs=s.cfgs; Object.assign(st.exp,s.exp||{}); } }catch(e){}
+  if(!o.kinds.includes(st.kind)) st.kind=o.kinds[0];
+  const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){ say(o.tab+'_st','No se pudo guardar: '+e.message); } K.dirty=true; };
+  const defOf=kind=>{ const el=ELEMENTS[kind], d=Object.assign({kind},KIT_COMMON,cloneJ(el.defaults||{}),cloneJ((o.defaults||{})[kind]||{}));
+    (el.sounds||[]).forEach(([e])=>{ if(d['s_'+e]===undefined) d['s_'+e]='auto'; if(d['v_'+e]===undefined) d['v_'+e]=0.8; }); return d; };
+  K.cfg=(kind=st.kind)=>Object.assign(defOf(kind), st.cfgs[kind]||{});
+  const setC=(k,v)=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},{[k]:v}); save(); };
+  K.state=()=>st; K.setState=s=>{ st=Object.assign({kind:o.kinds[0],cfgs:{},exp:Object.assign({},KIT_EXP)},s); save(); K.render(); };
+  const el=()=>ELEMENTS[st.kind], id=s=>`${o.tab}_${s}`, P=s=>`#${o.tab}_${s}`;
+  // ---------- HTML ----------
+  const fieldHTML=(f,c)=>{ const v=c[f.k], lab=esc(f.label||f.k), da=`data-f="${f.k}"`;
+    if(f.t==='check') return `<div class="checks"><label><input type="checkbox" ${da} ${v?'checked':''}>${lab}</label></div>`;
+    if(f.t==='select') return `<label>${lab}<select ${da}>${f.opts.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
+    if(f.t==='area') return `<label>${lab}<textarea ${da} rows="${f.rows||3}">${esc(v)}</textarea></label>`;
+    if(f.t==='range') return `<label>${lab}: <span data-rv="${f.k}">${esc(v)}${esc(f.unit||'')}</span><input type="range" ${da} min="${f.min}" max="${f.max}" step="${f.step||1}" value="${esc(v)}"></label>`;
+    if(f.t==='image') return `<div class="imgf"><span>${lab}</span>${v?`<img src="${esc(assetGet(v))}" alt="">`:'<em class="hint">ninguna</em>'}<button data-img="${f.k}">Elegir imagen…</button>${v?`<button data-noimg="${f.k}">Quitar</button>`:''}</div>`;
+    if(f.t==='rows'){ const rows=Array.isArray(v)?v:[];
+      return `<div class="kitrows"><span class="hint">${lab}</span><div class="scroll"><table class="tbl"><thead><tr>${f.cols.map(cl=>`<th>${esc(cl.label)}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr data-ri="${i}">${f.cols.map(cl=>`<td>${cl.t==='select'
+        ?`<select data-rows="${f.k}" data-c="${cl.k}">${cl.opts.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(r[cl.k])?'selected':''}>${esc(b)}</option>`).join('')}</select>`
+        :cl.t==='check'?`<input type="checkbox" data-rows="${f.k}" data-c="${cl.k}" ${r[cl.k]?'checked':''}>`
+        :`<input type="${cl.t==='number'?'number':'text'}" data-rows="${f.k}" data-c="${cl.k}" value="${esc(r[cl.k]??'')}">`}</td>`).join('')}<td class="acts"><button data-rowup="${f.k}" aria-label="Subir">↑</button><button data-rowdown="${f.k}" aria-label="Bajar">↓</button><button data-rowdel="${f.k}" aria-label="Quitar">✕</button></td></tr>`).join('')}</tbody></table></div>
+        ${rows.length<(f.max||6)?`<button data-rowadd="${f.k}">Añadir fila</button>`:''}</div>`; }
+    return `<label>${lab}<input type="${f.t==='number'?'number':f.t==='color'?'color':'text'}" ${da} value="${esc(v)}" ${f.min!==undefined?`min="${f.min}"`:''} ${f.max!==undefined?`max="${f.max}"`:''} ${f.step?`step="${f.step}"`:''}></label>`; };
+  const sndHTML=c=>(el().sounds||[]).map(([e,lab])=>`<div class="snd"><label>${esc(lab)}<select data-snd="${e}"><option value="auto">Del tema</option>${sndOpts}</select></label>
+      <label>Volumen<input type="range" data-vol="${e}" min="0" max="1.5" step="0.05" value="${+c['v_'+e]}"></label><button class="mini" data-ptest="${e}" aria-label="Probar ${esc(lab)}">▶</button>
+      <p class="fn">${c['s_'+e]==='file'?'Archivo: '+esc(c['n_'+e]||'propio'):''}</p></div>`).join('');
+  root.innerHTML=`<div class="grid">
+    ${o.kinds.length>1?`<fieldset class="wide"><legend>Tipo</legend><div class="chips" id="${id('kinds')}">${o.kinds.map(k2=>`<button class="chip" data-kind="${k2}">${esc(ELEMENTS[k2].label)}</button>`).join('')}</div><p class="hint" id="${id('khint')}"></p></fieldset>`:''}
+    <fieldset><legend>Contenido</legend><div class="kitform" id="${id('form')}"></div></fieldset>
+    <fieldset><legend>Tema</legend><div id="${id('temas')}"></div>
+      <h3>Presets de ${esc(TAB_INFO[o.tab][0])}</h3><label>Mis presets<select id="${id('psel')}"></select></label>
+      <div class="btnrow"><button id="${id('pload')}">Cargar</button><button id="${id('pdel')}">Borrar</button></div>
+      <div class="row"><label>Nombre<input type="text" id="${id('pname')}" placeholder="Ej.: Directo Halloween"></label><button id="${id('psave')}" style="align-self:end">Guardar preset</button></div></fieldset>
+    <fieldset><legend>Diseño y posición</legend><div id="${id('lay')}"></div></fieldset>
+    <fieldset><legend>Sonidos</legend><div id="${id('snds')}"></div><input type="file" id="${id('sfile')}" accept="audio/*" hidden></fieldset>
+    <fieldset class="wide"><legend>Exportar</legend>
+      <div class="row3"><label>Resolución<select data-x="res"><option value="1920">1080p</option><option value="2560">1440p</option><option value="3840">4K</option></select></label>
+        <label>FPS<select data-x="fps"><option>30</option><option>60</option></select></label>
+        <label>Fondo<select data-x="bg"><option value="alpha">Transparente</option><option value="#00FF00">Pantalla verde</option><option value="#FF00FF">Pantalla morada (magenta)</option><option value="#0000FF">Pantalla azul</option><option value="custom">Otro color</option></select></label></div>
+      <div class="row3"><label data-xs="bgc">Color de fondo<input type="color" data-x="bgc"></label>
+        <label data-xs="fmt">Formato transparente<select data-x="fmt"><option value="mov">MOV con transparencia (Premiere)</option><option value="zip">Secuencia PNG (.zip)</option></select></label></div>
+      <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button><button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button></div>
+      <h3>OBS</h3>
+      <div class="row3"><label>Repetir cada (min)<input type="number" data-x="obsEvery" min="0" max="180"></label><label>Primera vez a los (min)<input type="number" data-x="obsFirst" min="0" max="180" step="0.5"></label>
+        <div class="checks"><label><input type="checkbox" data-x="obsShow">Salir al hacer visible la fuente</label><label><input type="checkbox" data-x="obsDyn">Temas dinámicos</label><label data-xs="persist"><input type="checkbox" data-x="persist">Siempre visible</label></div></div>
+      <button class="go" id="${id('obs')}">Descargar para OBS (.html)</button>
+      <p class="hint" id="${id('xhint')}"></p><p class="status" id="${id('st')}" role="status"></p></fieldset></div>`;
+  $(id('temas')).innerHTML=`<div class="chips">${tChip('none')}</div>`+THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(t2=>THEMES[t2].group===g); return ts.length?`<p class="tgl">${l}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join('');
+  const LAY=[{k:'aspect',t:'select',label:'Formato del lienzo',opts:Object.entries(ASPECTS)},{k:'posV',t:'select',label:'Posición vertical',opts:Object.entries(POS_V)},{k:'posH',t:'select',label:'Posición horizontal',opts:Object.entries(POS_H)},
+    {k:'offX',t:'number',label:'Mover en X (px)',step:1},{k:'offY',t:'number',label:'Mover en Y (px)',step:1},{k:'scale',t:'range',label:'Tamaño',min:0.4,max:2.5,step:0.05},
+    {k:'card',t:'select',label:'Tarjeta',opts:[['dark','Oscura'],['light','Clara']]},{k:'font',t:'select',label:'Fuente',opts:KIT_FONTS.map(f=>[f,f])}];
+  // ---------- pintar / rellenar ----------
+  K.render=()=>{ const c=K.cfg(), E=el();
+    if(o.kinds.length>1){ document.querySelectorAll(P('kinds')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===st.kind)); say(id('khint'),E.hint||''); }
+    $(id('form')).innerHTML=(E.fields||[]).filter(f=>!f.show||f.show(c)).map(f=>fieldHTML(f,c)+(f.hint?`<p class="hint">${esc(f.hint)}</p>`:'')).join('');
+    const lc=Object.assign({},c,{posV:posV(c.pos),posH:posH(c.pos)}), lay=LAY.filter(f=>!(E.noLayout||[]).includes(f.k));
+    $(id('lay')).innerHTML=lay.map(f=>fieldHTML(Object.assign({},f,{k:'L_'+f.k}),Object.fromEntries(Object.entries(lc).map(([a,b])=>['L_'+a,b])))).join('')+'<p class="hint">X/Y en píxeles de 1080p (se escalan solos a 1440p y 4K). Tamaño 100 % = el normal.</p>';
+    $(id('snds')).innerHTML=sndHTML(c)||'<p class="hint">Este tipo no tiene sonidos.</p>';
+    $(id('snds')).querySelectorAll('select[data-snd]').forEach(s=>{ s.value=c['s_'+s.dataset.snd]||'auto'; });
+    document.querySelectorAll(P('temas')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===(c.tema||'none')));
+    root.querySelectorAll('[data-x]').forEach(x=>{ const v=st.exp[x.dataset.x]; if(x.type==='checkbox') x.checked=!!v; else x.value=v; });
+    root.querySelector('[data-xs=bgc]').hidden=st.exp.bg!=='custom'; root.querySelector('[data-xs=fmt]').hidden=st.exp.bg!=='alpha';
+    root.querySelector('[data-xs=persist]').hidden=!E.persistable;
+    $(id('exp')).textContent=st.exp.bg!=='alpha'?'Exportar MP4 con fondo de color':st.exp.fmt==='mov'?'Exportar MOV transparente':'Exportar secuencia PNG (.zip)';
+    say(id('xhint'),(E.obsHint?E.obsHint+' ':'')+'OBS: Fuente de navegador → Archivo local → ancho y alto de tu lienzo → "Controlar audio mediante OBS". Al final de la ruta, #test lo saca al instante.');
+    K.listPresets(); K.dirty=true; if(curTab===o.tab){ setPreviewAspect(c.aspect); } };
+  // ---------- trabajo para la vista previa y las exportaciones ----------
+  K.job=(bg)=>{ if(!K.dirty && K._job && bg===undefined) return K._job; const c=kitResolve(K.cfg()); c.bg=bg!==undefined?bg:st.exp.bg; c.bgc=st.exp.bgc;
+    const ub={}; (el().sounds||[]).forEach(([e])=>{ if(c['s_'+e]==='file'&&c['f_'+e]&&audCache[c['f_'+e]]) ub[e]=audCache[c['f_'+e]]; });
+    const j={cfg:c,ub}; if(bg===undefined){ K._job=j; K.dirty=false; } return j; };
+  K.loadAssets=async()=>{ const c=K.cfg(); await kitLoadImgs(c);
+    for(const [e] of el().sounds||[]){ const k2=c['f_'+e]; if(c['s_'+e]==='file'&&k2&&!audCache[k2]){ try{ audCache[k2]=await getAC().decodeAudioData(await (await fetch(assetGet(k2))).arrayBuffer()); }catch(err){} } } K.dirty=true; };
+  // ---------- eventos ----------
+  const num=(f,v)=>f&&['number','range'].includes(f.t)?(+v||0):v;
+  const fOf=k2=>(el().fields||[]).find(f=>f.k===k2);
+  root.addEventListener('input',e=>{ const t=e.target;
+    if(t.dataset.f){ const k2=t.dataset.f;
+      if(k2.startsWith('L_')){ const k3=k2.slice(2); if(k3==='posV'||k3==='posH'){ const c=K.cfg(); setC('pos',posOf(k3==='posV'?t.value:posV(c.pos),k3==='posH'?t.value:posH(c.pos))); }
+        else setC(k3, ['offX','offY','scale'].includes(k3)?(+t.value||0):t.value); if(k3==='aspect') setPreviewAspect(t.value); if(k3==='font') ensureFont([t.value]);
+        const rv=root.querySelector(`[data-rv="${k2}"]`); if(rv) rv.textContent=t.value; return; }
+      const f=fOf(k2); setC(k2, f&&f.t==='check'?t.checked:num(f,t.value)); const rv=root.querySelector(`[data-rv="${k2}"]`); if(rv) rv.textContent=t.value+(f&&f.unit||'');
+      if(f&&(f.rerender||f.t==='select'||f.t==='check')) K.render(); return; }
+    if(t.dataset.rows){ const k2=t.dataset.rows, i=+t.closest('tr').dataset.ri, rows=cloneJ(K.cfg()[k2]||[]); const cl=fOf(k2).cols.find(x=>x.k===t.dataset.c);
+      rows[i][t.dataset.c]=cl.t==='check'?t.checked:cl.t==='number'?(+t.value||0):t.value; setC(k2,rows); return; }
+    if(t.dataset.vol){ setC('v_'+t.dataset.vol,+t.value); return; }
+    if(t.dataset.x){ const x=t.dataset.x; st.exp[x]=t.type==='checkbox'?t.checked:(['obsEvery','obsFirst'].includes(x)?+t.value:t.value); save(); if(['bg','fmt'].includes(x)) K.render(); } });
+  root.addEventListener('change',e=>{ const t=e.target;
+    if(t.dataset.snd){ const ev=t.dataset.snd; if(t.value==='file'){ K.sndFor=ev; $(id('sfile')).click(); t.value=K.cfg()['s_'+ev]||'auto'; return; } setC('s_'+ev,t.value); K.render(); }
+    if(t.type==='checkbox'&&(t.dataset.f||t.dataset.x||t.dataset.rows)) t.dispatchEvent(new Event('input',{bubbles:true})); });
+  root.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.kind){ st.kind=b.dataset.kind; save(); K.render(); await K.loadAssets(); replay(); return; }
+    if(b.dataset.t){ setC('tema',b.dataset.t); const T=THEMES[b.dataset.t]; if(T&&T.font&&KIT_FONTS.includes(T.font)) setC('font',T.font); K.render(); replay(); return; }
+    const rk=b.dataset.rowadd||b.dataset.rowdel||b.dataset.rowup||b.dataset.rowdown;
+    if(rk){ const f=fOf(rk), rows=cloneJ(K.cfg()[rk]||[]), i=b.closest('tr')?+b.closest('tr').dataset.ri:-1;
+      if(b.dataset.rowadd) rows.push(Object.fromEntries(f.cols.map(cl=>[cl.k,cl.t==='check'?true:cl.t==='number'?0:cl.t==='select'?cl.opts[0][0]:'']))); else if(b.dataset.rowdel) rows.splice(i,1);
+      else if(b.dataset.rowup&&i>0) [rows[i-1],rows[i]]=[rows[i],rows[i-1]]; else if(b.dataset.rowdown&&i<rows.length-1) [rows[i+1],rows[i]]=[rows[i],rows[i+1]];
+      setC(rk,rows); K.render(); return; }
+    if(b.dataset.img){ K.imgFor=b.dataset.img; K.pickImage(); return; }
+    if(b.dataset.noimg){ setC(b.dataset.noimg,''); assetGC(); K.render(); return; }
+    if(b.dataset.ptest){ const j=K.job(), x=events(j).find(v=>v.e===b.dataset.ptest); getAC().resume().then(()=>{ if(x) playNow(x.buf,x.vol); }); return; } });
+  const ifile=document.createElement('input'); ifile.type='file'; ifile.accept='image/*'; ifile.hidden=true; root.appendChild(ifile);
+  K.pickImage=()=>ifile.click();
+  ifile.addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!K.imgFor) return;
+    try{ const im=await readImage(f), url=shrinkPNG(im,(fOf(K.imgFor)||{}).maxPx||1024), k2=assetPut(url); ASSET_IMGS[k2]=await loadImg(url); setC(K.imgFor,k2); assetGC(); K.render(); }
+    catch(err){ say(id('st'),'No se pudo usar esa imagen: '+err.message); } });
+  $(id('sfile')).addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!K.sndFor) return; const r=new FileReader();
+    r.onload=async()=>{ try{ const k2=assetPut(r.result); setC('f_'+K.sndFor,k2); setC('n_'+K.sndFor,f.name); setC('s_'+K.sndFor,'file'); assetGC(); await K.loadAssets(); K.render(); }
+      catch(err){ say(id('st'),'No se pudo guardar el sonido: '+err.message); } }; r.readAsDataURL(f); });
+  // ---------- presets ----------
+  const presetsK=()=>{ try{ return JSON.parse(localStorage.getItem(PKEY)||'{}')||{}; }catch(e){ return {}; } };
+  K.presets=presetsK;
+  K.listPresets=()=>{ const p=presetsK(), names=Object.keys(p).sort((a,b)=>a.localeCompare(b));
+    $(id('psel')).innerHTML=names.length?names.map(n=>`<option value="${esc(n)}">${esc(n)} · ${esc((ELEMENTS[p[n].kind]||{label:'?'}).label)}</option>`).join(''):'<option value="">(todavía no hay presets)</option>';
+    $(id('pload')).disabled=$(id('pdel')).disabled=!names.length; };
+  $(id('psave')).addEventListener('click',()=>{ const n=$(id('pname')).value.trim(); if(!n){ say(id('st'),'Escribe un nombre para el preset.'); return; }
+    const p=presetsK(); p[n]={kind:st.kind,cfg:cloneJ(st.cfgs[st.kind]||{})}; try{ localStorage.setItem(PKEY,JSON.stringify(p)); say(id('st'),`Preset "${n}" guardado.`); }catch(e){ say(id('st'),'No se pudo guardar: '+e.message); } K.listPresets(); });
+  $(id('pload')).addEventListener('click',async()=>{ const n=$(id('psel')).value, p=presetsK()[n]; if(!p) return; st.kind=p.kind; st.cfgs[p.kind]=cloneJ(p.cfg); save(); K.render(); await K.loadAssets(); replay(); say(id('st'),`Preset "${n}" cargado.`); });
+  $(id('pdel')).addEventListener('click',()=>{ const n=$(id('psel')).value; if(!n||!confirm(`¿Borrar el preset "${n}"?`)) return; const p=presetsK(); delete p[n]; try{ localStorage.setItem(PKEY,JSON.stringify(p)); }catch(e){} assetGC(); K.listPresets(); });
+  K.refs=set=>{ Object.values(st.cfgs).forEach(c=>cfgRefs(c,set)); Object.values(presetsK()).forEach(p=>cfgRefs(p.cfg,set)); };
+  // ---------- exportar ----------
+  const dimsK=c=>canvasDims(st.exp.res,c.aspect);
+  K.fname=c=>`${elOf(c).name(c).split('_').map(s=>plain(s)).filter(Boolean).join('_')||o.tab}`;
+  $(id('exp')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0), fps=+st.exp.fps, fmt=st.exp.bg!=='alpha'?'mp4':st.exp.fmt;
+    run(`${K.fname(c0)}_${W}x${H}_${fps}fps_${fmt==='mp4'?'croma.mp4':fmt==='mov'?'transparente.mov':'transparente.zip'}`, async name=>{
+      await K.loadAssets(); const j=K.job(fmt==='mp4'?st.exp.bg:'alpha'); await ensureFont([j.cfg.font]); const D=elDur(j.cfg);
+      const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps});
+      if(cancel||!blob) return; await deliver(name,blob); }); });
+  $(id('png')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0);
+    run(`${K.fname(c0)}_${W}x${H}.png`, async name=>{ await K.loadAssets(); const j=K.job(); await ensureFont([j.cfg.font]); const oc=new OffscreenCanvas(W,H);
+      elDraw(oc.getContext('2d'),W,H,elOf(j.cfg).still(j.cfg),j.cfg,j.cfg.bg==='alpha'); await deliver(name, await oc.convertToBlob({type:'image/png'})); }); });
+  $(id('wav')).addEventListener('click',()=>{ const j=K.job(); if(!events(j).length){ say(id('st'),'Este elemento no tiene sonidos activados.'); return; }
+    run(`${K.fname(j.cfg)}_audio.wav`, async n=>{ await deliver(n, toWav(await mixAudio([{job:j,t0:0}],elDur(j.cfg)))); }); });
+  K.snapshot=()=>{ const c=cloneJ(st.cfgs[st.kind]||{}); c.kind=st.kind; const full=Object.assign(defOf(st.kind),c), snd={};
+    (el().sounds||[]).forEach(([e])=>{ if(full['s_'+e]==='file'&&full['f_'+e]) snd[e]={k:full['f_'+e],n:full['n_'+e]||'propio'}; });
+    return {cfg:full, photo:null, snd}; };
+  $(id('list')).addEventListener('click',()=>{ try{ const sn=K.snapshot(); addRow(sn, `${TAB_INFO[o.tab][0]} · ${elOf(sn.cfg).label}`); say(id('st'),'Añadido a la Lista (pestaña Suscripción, panel Lista). Puedes mezclarlo con botones y otros elementos.'); }
+    catch(e){ say(id('st'),e.message); } });
+  $(id('obs')).addEventListener('click',()=>{ const sn=K.snapshot(), c=sn.cfg, E=elOf(c);
+    run(`${K.fname(c)}_OBS.html`, async n=>{ const rows=obsRows([sn]);
+      await deliver(n, obsHTML(rows,{id:'kit_'+o.tab+'_'+st.kind,mode:'order',every:+st.exp.obsEvery||0,first:+st.exp.obsFirst||0,once:false,onShow:!!st.exp.obsShow,dyn:!!st.exp.obsDyn,
+        persist:!!(E.persistable&&st.exp.persist), live:!!E.live})); }); });
+  K.hook=async()=>{ setPreviewAspect(K.cfg().aspect); await K.loadAssets(); ensureFont([K.cfg().font]); };
+  KIT[o.tab]=K; TAB_HOOKS[o.tab]=K.hook; TAB_READY.add(o.tab); TAB_PREVIEW.add(o.tab); TAB_LISTA.add(o.tab); TAB_CAL.add(o.tab);
+  K.render(); return K;
+}
+// filas (snapshots) → datos para el .html de OBS: cfg resuelta + sonidos propios como data URL
+function obsRows(snaps){ return snaps.map(sn0=>{ const sn=asSnap(sn0), snd={}; Object.entries(sn.snd||{}).forEach(([e,v])=>{ const u=assetGet(v.k); if(u) snd[e]=u; });
+  const c=Object.assign({},(sn.cfg.kind&&sn.cfg.kind!=='sub')?{}:DEF,sn.cfg); return {cfg:(c.kind&&c.kind!=='sub')?kitResolve(c):c, photo:sn.photo?assetGet(sn.photo):'', snd}; }); }
+
+// ---------- PESTAÑA STREAM ----------
+makeKit({tab:'stream', kinds:['comandos','pausa','meta','ultimo','shoutout','pregunta']});
 fill(); listPresets(); renderList(); renderCal(); setPhoto(photoURL); ensureFont(); requestAnimationFrame(loop);
 assetLoadFiles().then(loadProfileImages);
 try{ showTab(localStorage.getItem('chokyTab')||'sub'); }catch(e){ showTab('sub'); }

@@ -69,6 +69,8 @@ cambiar la esquina, saltar la alerta que está saliendo, sacar una alerta de pru
 | `choky_esquina.cs` | Cambia la esquina de las alertas. Con `!esquina derecha` / `!esquina izquierda`; sin nada, alterna. | Comando `!esquina` (solo moderadores) |
 | `choky_saltar.cs` | Corta la alerta que está saliendo y pasa a la siguiente. | Botón del Stream Deck |
 | `choky_probar.cs` | Saca una alerta de prueba: `!probar raid`, `!probar sub`… | Comando `!probar` (solo tú) |
+| `choky_shoutout.cs` | Pestaña **Stream → Shoutout**: `!so NOMBRE` saca la tarjeta en OBS con la foto de Twitch (si no hay foto, las iniciales). | Comando `!so` (moderadores) |
+| `choky_meta.cs` | Pestaña **Stream → Meta**: `!meta 135` pone el número actual; `!meta 135 200` también el objetivo. | Comando `!meta` (solo tú) |
 | `choky_alerta_propia.cs` | Saca una alerta con el nombre y la cantidad que le pases (por ejemplo desde otra acción). | Argumentos `user`, `type`, `amount` |
 
 > Estas acciones mandan un pequeño mensaje JSON por el WebSocket (`CPH.WebsocketBroadcastJson`). Las alertas de
@@ -76,7 +78,15 @@ cambiar la esquina, saltar la alerta que está saliendo, sacar una alerta de pru
 
 ---
 
-## 5. ¿Qué eventos se usan?
+## 5. Pestaña Stream en OBS
+- **Comandos, Pausa, Pregunta**: "Descargar para OBS" y salen cada X minutos (o al hacer visible la fuente).
+- **Meta** y **Último evento**: marca **Siempre visible** para que se queden fijos en pantalla. Se conectan solos a
+  Streamer.bot y se actualizan con cada follow / sub / raid (los datos se recuerdan aunque recargues la fuente).
+  La Meta empieza en el número "Actual" y suma sola; con `!meta` (acción de arriba) la pones al día cuando quieras.
+- **Shoutout**: una fuente aparte con el .html del Shoutout. Sale con `!so NOMBRE` y, si lo marcaste, al recibir un raid.
+- Todo esto también se puede meter en la **Lista** junto con los botones de suscripción.
+
+## 6. ¿Qué eventos se usan?
 - **Twitch**: Follow, Sub, ReSub, GiftSub, GiftBomb, Cheer (bits), Raid.
 - **YouTube**: NewSubscriber (suscriptor nuevo = follow), SuperChat, SuperSticker, NewSponsor y MemberMileStone (miembros), MembershipGift.
 - **Kick**: Follow, Subscription, Resubscription, GiftSubscription, MassGiftSubscription, KicksGifted y Tip (si tu versión los tiene).
@@ -84,7 +94,7 @@ cambiar la esquina, saltar la alerta que está saliendo, sacar una alerta de pru
   a los que existen. Los demás eventos (chat, etc.) se ignoran. Los nombres y mensajes se muestran como texto plano.
 - Los subs regalados de una "bomba" no salen uno por uno: sale una sola alerta "¡X regaló N subs!".
 
-## 6. Problemas típicos
+## 7. Problemas típicos
 - **No sale nada en OBS**: abre la fuente con `#debug` (ver arriba). Si pone *"sin conexión"*, revisa el paso 1.
 - **Sale pero sin sonido**: en OBS, *Controlar audio mediante OBS* y sube el volumen de la fuente en el mezclador.
 - **La contraseña**: si la pones en Streamer.bot, ponla también en Ajustes y vuelve a descargar el .html.

@@ -63,6 +63,22 @@ const G = {
       return __sheet(cells, 360, 4, 'Alertas (recortes de la esquina en 1080p; abajo vertical completo)');
     });
   },
+  // elementos de una pestaña del kit: kinds × momentos, con variantes (tema, tarjeta clara, vertical)
+  async kit(kinds, title, extra = []) {
+    return p.evaluate(async (kinds, title, extra) => {
+      for (const f of ['Rajdhani', 'Inter', 'Montserrat', 'Orbitron', 'Poppins']) for (const w of [500, 600, 700, 800, 900]) await document.fonts.load(`${w} 30px "${f}"`);
+      const mk = (kind, o) => Object.assign({ kind, tema: 'none', aspect: '16:9', pos: 'c', offX: 0, offY: 0, scale: 1, card: 'dark', font: 'Rajdhani', brand: '#7B5EF8', brand2: '#6B3FA0', bg: 'alpha',
+        _prof: { name: 'Choky', nets: PROFILE_DEFAULT.nets } }, JSON.parse(JSON.stringify(ELEMENTS[kind].defaults || {})), { pos: 'c' }, o || {});
+      const cells = [];
+      for (const kind of kinds) { const D = ELEMENTS[kind].dur(mk(kind)); const ts = [0.25, 0.8, Math.min(3, D * 0.4), Math.max(0.1, D - 0.25)];
+        ts.forEach(t => cells.push({ label: `${kind} t=${t.toFixed(2)}`, W: 1280, H: 720, fn: (x, W, H) => ELEMENTS[kind].draw(x, W, H, t, mk(kind), true) })); }
+      for (const [kind, o, t, asp] of extra) { const [W, H] = canvasDims('1280', asp || '16:9'); cells.push({ label: `${kind} ${JSON.stringify(o).slice(0, 40)} t=${t}`, W, H, fn: (x, W, H) => ELEMENTS[kind].draw(x, W, H, t, mk(kind, Object.assign({ aspect: asp || '16:9' }, o)), true) }); }
+      return __sheet(cells, 400, 4, title);
+    }, kinds, title, extra);
+  },
+  async stream() { return G.kit(['comandos', 'pausa', 'meta', 'ultimo', 'shoutout', 'pregunta'], 'Stream: elementos', [
+    ['comandos', { tema: 'vice' }, 3], ['pausa', { tema: 'lago', card: 'light' }, 2], ['meta', { tema: 'navidad', current: 150, target: 150 }, 2.2], ['meta', { tema: 'gamer' }, 2.5],
+    ['shoutout', { tema: 'manada' }, 2.5], ['pregunta', { tema: 'halloween' }, 3], ['ultimo', { card: 'light', tema: 'ciudad' }, 2], ['shoutout', {}, 2.5, '9:16'], ['comandos', { pos: 'bl' }, 3, '9:16'], ['meta', {}, 3, '1:1']]); },
   async perfil() {
     return p.evaluate(async () => {
       const cells = [];
@@ -74,5 +90,5 @@ const G = {
     });
   }
 };
-for (const g of groups.length ? groups : Object.keys(G)) { save('sheet_' + g, await G[g]()); }
+for (const g of groups.length ? groups : Object.keys(G).filter(k => k !== 'kit')) { save('sheet_' + g, await G[g]()); }
 console.log('hojas en', out, '| errores:', errs.length ? errs : 'ninguno'); await b.close();

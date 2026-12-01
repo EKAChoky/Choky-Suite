@@ -1,9 +1,9 @@
 // ---------- copia de seguridad (.json) ----------
-$('bkExport').addEventListener('click',()=>{ const used=new Set(), ps=presets(), ls=lists(); profileRefs(used); alertRefs(used);
+$('bkExport').addEventListener('click',()=>{ const used=new Set(), ps=presets(), ls=lists(); profileRefs(used); alertRefs(used); Object.values(KIT).forEach(K=>K.refs(used));
   Object.values(ps).forEach(p=>snapRefs(asSnap(p),used)); [...Object.values(ls),list].forEach(l=>(l.rows||[]).forEach(r=>snapRefs(r.snap,used)));
   const assets={}; used.forEach(k2=>{ const u=assetGet(k2); if(u) assets[k2]=u; });
   const d=new Date(), stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const data={app:'BotonesSuscripcion',version:VERSION,date:d.toISOString(),presets:ps,lists:ls,listCur:list,cal,profile,alerts:alCfg,sb:Object.assign({},sbCfg,{password:''}),assets};
+  const data={app:'BotonesSuscripcion',version:VERSION,date:d.toISOString(),presets:ps,lists:ls,listCur:list,cal,profile,alerts:alCfg,kits:Object.fromEntries(Object.entries(KIT).map(([t,K])=>[t,{state:K.state(),presets:K.presets()}])),sb:Object.assign({},sbCfg,{password:''}),assets};
   run(`botones_respaldo_${stamp}.json`, async n=>{ await deliver(n, new Blob([JSON.stringify(data)],{type:'application/json'})); }); });
 $('bkImport').addEventListener('click',()=>$('bkFile').click());
 $('bkFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
@@ -14,6 +14,7 @@ $('bkFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) ret
       if(Array.isArray(d.cal)){ cal=d.cal; saveCal(); renderCal(); }
       if(d.profile&&typeof d.profile==='object'){ profile=Object.assign(cloneJ(PROFILE_DEFAULT),d.profile); saveProfile(); fillProfile(); loadProfileImages(); }
       if(d.alerts&&typeof d.alerts==='object'){ alCfg=Object.assign(cloneJ(ALERT_DEF),d.alerts); saveAl(); alFill(); renderAlRows(); Object.keys(alCfg.types||{}).forEach(k2=>alLoadFile(k2)); }
+      if(d.kits&&typeof d.kits==='object') Object.entries(d.kits).forEach(([t,v])=>{ const K=KIT[t]; if(!K||!v) return; try{ localStorage.setItem('chokyPresets_'+t,JSON.stringify(Object.assign(K.presets(),v.presets||{}))); }catch(e){} if(v.state) K.setState(v.state); });
       if(d.sb&&typeof d.sb==='object'){ sbCfg=Object.assign({},SB_DEF,d.sb,{password:sbCfg.password}); saveSB(); sbFill(); }
       listPresets(); renderList();
       say('pStatus',`Importado: ${Object.keys(d.presets||{}).length} presets, ${Object.keys(d.lists||{}).length} listas${Array.isArray(d.cal)?', el calendario':''}${d.profile?' y tu perfil':''}.`); }
