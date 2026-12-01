@@ -5,12 +5,15 @@
   "scripts": {
     "build": "node build.mjs",
     "exe": "node build.mjs && cd app && neu update && cd .. && node tools/set-icon.mjs && cd app && neu build --release --embed-resources && cd .. && node tools/package-exe.mjs",
-    "test": "node build.mjs && node tools/test.mjs"
+    "test": "node build.mjs && node --test tools/calendar.test.mjs && node tools/test.mjs",
+    "test:unit": "node --test tools/calendar.test.mjs"
   },
   "devDependencies": {
     "@neutralinojs/neu": "11.8.0",
     "pe-library": "2.0.3",
     "puppeteer": "^25.19.0",
     "resedit": "2.0.3"
-  }
+  },
+  "version": "3.0.0",
+  "appVersion": "3.0"
 }

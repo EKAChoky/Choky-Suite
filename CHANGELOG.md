@@ -1,0 +1,30 @@
+# Changelog — Botones de suscripción
+
+## v3.0 — 2026-11-30
+**Temas nuevos** (todos dibujados en código, originales, sin logos ni personajes ni melodías copiadas; cada uno con sonidos propios de clic y campana)
+- Juegos: Verde Consola, Bloques, Terror, Espartano, Raiders, Arcade Retro (+ Vice City y Ocarina de la v2).
+- Festividades: Navidad, Año Nuevo (cuenta atrás 3-2-1 opcional), Día de Reyes, San Valentín, Día de la Mujer, San Patricio, Carnaval, Pascua, Día del Niño, Día de la Madre, Día del Padre, Día de Canadá, Día del Gamer, Fiestas Patrias, Halloween, Día de Muertos.
+- Marca: La Manada, Hito del canal (número grande editable, p. ej. "1K").
+- Selector de temas agrupado (Juegos / Festividades / Marca). Funcionan con tarjeta oscura o clara. En MP4 con croma, las partículas se apartan del color del croma.
+
+**Lista**
+- Panel "Lista": filas con todos los ajustes (foto y sonidos incluidos); añadir los ajustes actuales o un preset, duplicar, borrar, subir/bajar, arrastrar, activar/desactivar, ver una fila, "Probar lista"; listas guardadas con nombre.
+- Modos En orden / Aleatorio sin repetir / Aleatorio, intervalo, primera vez, "Solo una vez cada uno", separación entre botones.
+- OBS: un solo .html para toda la lista; recuerda por dónde iba; #test, #next y #date-AAAA-MM-DD.
+- Premiere: exporta cada fila numerada (01_YouTube_Navidad.mov…) en una carpeta con el nombre de la lista, o un solo video con toda la lista.
+
+**Temas dinámicos (solo OBS)**
+- Casilla "Temas dinámicos (festividades)": en las fechas del calendario, el botón de OBS usa el tema de la fiesta; el resto del año, tu tema.
+- Calendario editable (fechas fijas, relativas a Pascua y "n-ésimo domingo"), días antes/después, prioridad, fechas propias y "Simular fecha". Pascua, Carnaval, Día del Padre… se calculan solos cada año.
+
+**Mejoras**
+- Presets con foto y sonidos; exportar/importar presets, listas y calendario en .json.
+- Barra espaciadora = reproducir/pausar.
+- MOV a 4K y listas largas sin agotar la memoria (los fotogramas se agrupan en bloques).
+- La versión se ve en el título de la ventana y en la interfaz; los builds van a `releases/v3.0/`.
+
+## v2.0
+- Sistema de temas (Vice City, Ocarina), presets y botón "Probar". Copia en `versions/v2.0/`.
+
+## v1.0
+- Botón animado de suscripción con foto, 6 plataformas, sonidos, MOV/PNG/MP4/WAV y modo OBS.
