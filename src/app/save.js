@@ -32,6 +32,8 @@ async function pick(name){
 async function pickFolder(base){ // carpeta nueva para una exportación por lotes (nunca sobrescribe)
   if (!NEU) return true;
   const dir = await getDir(); if (!(await exists(dir))){ try{ await Neutralino.filesystem.createDirectory(dir); }catch(e){} }
+  // subcarpetas (por ejemplo Packs/Mi pack - fecha): se crean las de arriba si no existen
+  const segs=String(base).split(/[\/]/); for(let i=1;i<segs.length;i++){ const sub=join(dir,segs.slice(0,i).join('/')); if(!(await exists(sub))){ try{ await Neutralino.filesystem.createDirectory(sub); }catch(e){} } }
   let p = join(dir,base), k = 2; while (await exists(p)) p = join(dir, `${base} (${k++})`);
   await Neutralino.filesystem.createDirectory(p); batchDir = p; return true;
 }
