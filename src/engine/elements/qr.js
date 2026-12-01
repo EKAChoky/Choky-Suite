@@ -34,8 +34,8 @@ function drawQR(ctx,x,y,S,c,shown,cols){ const {n,m}=qrMatrix(qrLink(c),qrEC(c))
   const style=c.style||'rounded';
   for(let r=0;r<n;r++) for(let c2=0;c2<n;c2++){ if(!m[r][c2]||inEye(r,c2)||inImg(r,c2)) continue; const s=shown?shown(r,c2,n):1; if(s<=0) continue;
     const cx=ox+(c2+0.5)*cell, cy=oy+(r+0.5)*cell, z=cell*Math.min(1,s);
-    if(style==='dots'){ ctx.beginPath(); ctx.arc(cx,cy,z*0.46,0,TAU); ctx.fill(); }
-    else if(style==='rounded'){ rr(ctx,cx-z/2,cy-z/2,z,z,z*0.32); ctx.fill(); }
+    if(style==='dots'){ ctx.beginPath(); ctx.arc(cx,cy,z*0.52,0,TAU); ctx.fill(); }
+    else if(style==='rounded'){ rr(ctx,cx-z/2-0.3,cy-z/2-0.3,z+0.6,z+0.6,z*0.32); ctx.fill(); }
     else ctx.fillRect(cx-z/2-0.3,cy-z/2-0.3,z+0.6,z+0.6); }
   // ojos (siempre macizos para que se lea bien)
   const eyeA=shown?Math.min(1,shown(0,0,n)*3):1;
@@ -97,8 +97,10 @@ function qrSVG(c,imgURL){ const {n,m}=qrMatrix(qrLink(c),qrEC(c)), qz=4, N=n+qz*
   const inEye=(r,c2)=>(r<7&&c2<7)||(r<7&&c2>=n-7)||(r>=n-7&&c2<7), img=c.center&&c.center!=='none', isz=img?Math.round(n*(c.centerSize==='l'?0.3:c.centerSize==='s'?0.18:0.24)/2)*2+1:0, i0=(n-isz)/2;
   const inImg=(r,c2)=>img&&r>=i0-0.5&&r<i0+isz-0.5&&c2>=i0-0.5&&c2<i0+isz-0.5;
   for(let r=0;r<n;r++) for(let c2=0;c2<n;c2++){ if(!m[r][c2]||inEye(r,c2)||inImg(r,c2)) continue; const x=c2+qz, y=r+qz;
-    out.push(sq==='dots'?`<circle cx="${x+0.5}" cy="${y+0.5}" r="0.46"/>`:sq==='rounded'?`<rect x="${x}" y="${y}" width="1" height="1" rx="0.32"/>`:`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`); }
+    out.push(sq==='dots'?`<circle cx="${x+0.5}" cy="${y+0.5}" r="0.52"/>`:sq==='rounded'?`<rect x="${x-0.02}" y="${y-0.02}" width="1.04" height="1.04" rx="0.32"/>`:`<rect x="${x-0.02}" y="${y-0.02}" width="1.04" height="1.04"/>`); }
   const rad=c.eyes==='square'?0:c.eyes==='circle'?3.5:1.96, rad2=c.eyes==='square'?0:c.eyes==='circle'?1.5:0.98;
-  [[0,0],[0,n-7],[n-7,0]].forEach(([r,c2])=>{ const x=c2+qz, y=r+qz; out.push(`<path fill-rule="evenodd" d="M${x+rad},${y}h${7-2*rad}a${rad},${rad} 0 0 1 ${rad},${rad}v${7-2*rad}a${rad},${rad} 0 0 1 -${rad},${rad}h-${7-2*rad}a${rad},${rad} 0 0 1 -${rad},-${rad}v-${7-2*rad}a${rad},${rad} 0 0 1 ${rad},-${rad}zM${x+1},${y+1}v5h5v-5z"/><rect x="${x+2}" y="${y+2}" width="3" height="3" rx="${rad2}"/>`); });
+  // rectángulo redondeado como trazo (el hueco del ojo va redondeado igual que el borde, como en el lienzo: así se lee bien)
+  const rrp=(x,y,w,r)=>{ r=Math.max(0,Math.min(r,w/2)); return `M${x+r},${y}h${w-2*r}a${r},${r} 0 0 1 ${r},${r}v${w-2*r}a${r},${r} 0 0 1 -${r},${r}h-${w-2*r}a${r},${r} 0 0 1 -${r},-${r}v-${w-2*r}a${r},${r} 0 0 1 ${r},-${r}z`; };
+  [[0,0],[0,n-7],[n-7,0]].forEach(([r,c2])=>{ const x=c2+qz, y=r+qz; out.push(`<path fill-rule="evenodd" d="${rrp(x,y,7,rad)}${rrp(x+1,y+1,5,rad-1)}"/><rect x="${x+2}" y="${y+2}" width="3" height="3" rx="${rad2}"/>`); });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}" width="1024" height="1024" shape-rendering="geometricPrecision"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${cols.a}"/><stop offset="1" stop-color="${cols.b}"/></linearGradient></defs>`+
     `<rect width="${N}" height="${N}" rx="1.5" fill="${cols.bg}"/><g fill="url(#g)">${out.join('')}</g>`+(img?`<rect x="${qz+i0}" y="${qz+i0}" width="${isz}" height="${isz}" rx="${isz*0.22}" fill="${cols.bg}"/>`+(imgURL?`<clipPath id="ci"><rect x="${qz+i0+0.6}" y="${qz+i0+0.6}" width="${isz-1.2}" height="${isz-1.2}" rx="${isz*0.18}"/></clipPath><image href="${imgURL}" x="${qz+i0+0.6}" y="${qz+i0+0.6}" width="${isz-1.2}" height="${isz-1.2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#ci)"/>`:''):'')+`</svg>`; }

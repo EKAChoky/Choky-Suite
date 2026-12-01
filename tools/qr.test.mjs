@@ -39,13 +39,14 @@ try {
 
   console.log('\n2) Exportaciones de la pestaña QR');
   await page.click('[data-tab=qr]'); await sleep(500); await page.screenshot({ path: path.join(OUT, 'ui_qr.png') });
-  const decodeFile = async (f, svg) => page.evaluate(async (data, svg) => { const im = new Image(); im.src = data; await im.decode(); const cv = document.createElement('canvas'); cv.width = svg ? 1024 : im.width; cv.height = svg ? 1024 : im.height;
+  const decodeFile = async (f, svg, size) => page.evaluate(async (data, svg, size) => { const im = new Image(); im.src = data; await im.decode(); const cv = document.createElement('canvas'); cv.width = size || (svg ? 1024 : im.width); cv.height = size || (svg ? 1024 : im.height);
     const x = cv.getContext('2d'); x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height); const d = x.getImageData(0, 0, cv.width, cv.height); const r = jsQR(d.data, cv.width, cv.height); return r && r.data; },
-    (svg ? 'data:image/svg+xml;base64,' : 'data:image/png;base64,') + fs.readFileSync(f).toString('base64'), svg);
+    (svg ? 'data:image/svg+xml;base64,' : 'data:image/png;base64,') + fs.readFileSync(f).toString('base64'), svg, size);
   const [png] = await exportBtn(page, DL, '[data-page=qr] [data-extra="0"]', C, 'PNG del QR 2048');
   const pb = fs.readFileSync(png); C.check(pb.readUInt32BE(16) === 2048 && await decodeFile(png) === URL0, 'PNG 2048 px y se lee');
   const [pngT] = await exportBtn(page, DL, '[data-page=qr] [data-extra="1"]', C, 'PNG del QR transparente'); C.check(await decodeFile(pngT) === URL0, 'PNG transparente (sobre blanco) se lee');
   const [svg] = await exportBtn(page, DL, '[data-page=qr] [data-extra="2"]', C, 'SVG del QR'); C.check(/^<svg/.test(fs.readFileSync(svg, 'utf8')) && await decodeFile(svg, true) === URL0, 'SVG válido y se lee');
+  const sizes = [400, 600, 800, 1024, 1500, 2048], okS = []; for (const z of sizes) if (await decodeFile(svg, true, z) === URL0) okS.push(z); C.check(okS.length === sizes.length, 'SVG se lee a cualquier tamaño: ' + okS.join(', ') + ' px');
   await kitSet(page, 'qr', 'data-x', 'res', '1920'); await kitSet(page, 'qr', 'data-x', 'fps', '30'); await kitSet(page, 'qr', 'data-f', 'dur', 5);
   const [mov] = await exportBtn(page, DL, '#qr_exp', C, 'MOV del QR'); C.check(isMov(mov), 'MOV qtrle argb + audio: ' + probe(mov).replace(/\n/g, ' / '));
   // último fotograma del MOV real → jsQR en la página

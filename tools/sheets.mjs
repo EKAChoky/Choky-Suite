@@ -79,6 +79,8 @@ const G = {
   async stream() { return G.kit(['comandos', 'pausa', 'meta', 'ultimo', 'shoutout', 'pregunta'], 'Stream: elementos', [
     ['comandos', { tema: 'vice' }, 3], ['pausa', { tema: 'lago', card: 'light' }, 2], ['meta', { tema: 'navidad', current: 150, target: 150 }, 2.2], ['meta', { tema: 'gamer' }, 2.5],
     ['shoutout', { tema: 'manada' }, 2.5], ['pregunta', { tema: 'halloween' }, 3], ['ultimo', { card: 'light', tema: 'ciudad' }, 2], ['shoutout', {}, 2.5, '9:16'], ['comandos', { pos: 'bl' }, 3, '9:16'], ['meta', {}, 3, '1:1']]); },
+  async qr() { return G.kit(["qr"], "QR", [["qr",{tema:"vice",style:"dots"},3],["qr",{tema:"navidad",eyes:"circle",center:"none"},3],["qr",{tema:"lago",card:"light",style:"square"},3],["qr",{invert:true,tema:"ciudad"},3],
+    ["qr",{frame:false,tema:"halloween"},3],["qr",{tema:"manada",centerSize:"l"},3],["qr",{},3,"9:16"],["qr",{tema:"cueva",build:"random"},0.9]]); },
   async perfil() {
     return p.evaluate(async () => {
       const cells = [];
