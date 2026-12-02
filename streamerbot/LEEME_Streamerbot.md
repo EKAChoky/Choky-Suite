@@ -1,5 +1,7 @@
 # Choky Studio + Streamer.bot — guía paso a paso
 
+> v4.3: si ya tienes tus acciones «Ciri - …», lee primero `STREAMERBOT_INVENTARIO.md` (junto a la guía `GUIA_STREAM.md` del proyecto): qué mantener, qué cambiar y cómo evitar alertas dobles.
+
 Sirve para la pestaña **Alertas** (y más adelante **Stream**). Necesitas **Streamer.bot 1.0 o superior**
 (míralo en Streamer.bot → menú de arriba → *About*). Twitch, YouTube y Kick deben estar conectados dentro de
 Streamer.bot (pestaña *Platforms*).
@@ -69,7 +71,8 @@ cambiar la esquina, saltar la alerta que está saliendo, sacar una alerta de pru
 | `choky_esquina.cs` | Cambia la esquina de las alertas. Con `!esquina derecha` / `!esquina izquierda`; sin nada, alterna. | Comando `!esquina` (solo moderadores) |
 | `choky_saltar.cs` | Corta la alerta que está saliendo y pasa a la siguiente. | Botón del Stream Deck |
 | `choky_probar.cs` | Saca una alerta de prueba: `!probar raid`, `!probar sub`… | Comando `!probar` (solo tú) |
-| `choky_shoutout.cs` | Pestaña **Stream → Shoutout**: `!so NOMBRE` saca la tarjeta en OBS con la foto de Twitch (si no hay foto, las iniciales). | Comando `!so` (moderadores) |
+| `choky_shoutout.cs` | Pestaña **Stream → Shoutout**: `!so NOMBRE` saca la tarjeta en OBS con su foto. La plataforma sale del chat donde lo escribes; también `!so kick NOMBRE` / `!so yt NOMBRE`. Con el trigger **Raid** saca la tarjeta de quien te hace el raid. | Comando `!so` (tú y moderadores) |
+| `choky_retos.cs` | Pestaña **Stream → Contador de retos**: `!muerte` (+1), `!muerte -1`, `!muerte 7`, `!muerte reset`; `!reto` para «RETOS». Misma variable que los botones «Ciri - Contador». | Comandos `!muerte` y `!reto` (tú y moderadores) |
 | `choky_meta.cs` | Pestaña **Stream → Meta**: `!meta 135` pone el número actual; `!meta 135 200` también el objetivo. | Comando `!meta` (solo tú) |
 | `choky_alerta_propia.cs` | Saca una alerta con el nombre y la cantidad que le pases (por ejemplo desde otra acción). | Argumentos `user`, `type`, `amount` |
 

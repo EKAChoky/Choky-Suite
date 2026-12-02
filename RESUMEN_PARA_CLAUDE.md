@@ -1,0 +1,113 @@
+# Choky Studio 4.3: summary for the Claude chat assistant
+
+Paste this into a chat so Claude can help Choky (a Spanish-speaking streamer on Twitch, YouTube and Kick) configure OBS and Streamer.bot.
+The user's UI language is Spanish; answer in Spanish.
+
+## The app
+- **What it is:** Choky Studio («Botones y plantillas»), a Windows desktop app.
+- **Exe:** `D:\ChokyStream\Programas\botones-suscripcion-proyecto\botones-suscripcion\releases\v4.3\BotonesSuscripcion-v4.3.exe`, with the `streamerbot\` folder next to it (C# actions + guide).
+- **Exports:** animated overlays as MOV with alpha (Premiere), MP4, PNG, or a standalone `.html` for an OBS Browser Source.
+- **Live data:** the `.html` files connect to Streamer.bot's WebSocket Server on their own (127.0.0.1:8080, endpoint `/`) and reconnect forever. Live data (goal, last event, counters, top) is stored in the OBS browser's localStorage.
+- **Sidebar tabs:** Suscripción, QR, Redes, Alertas, Stream, Rótulos, Comentarios (new), Intros y escenas, Escenas, Pantallas finales, Contador, Packs, Ajustes.
+
+## What changed in 4.3 (released 2026-12-02; 4.2.1 is backed up in `versions/`)
+1. **Layout:** the preview is fixed at the top and the settings scroll below in 2–3 columns. There is a size toggle and a draggable splitter.
+2. **Save As:** every export opens the Windows «Guardar como» dialog and remembers the last folder per file type. If the dialog fails it falls back to the save folder. It can be turned off in Ajustes.
+3. **Redes:** «Largo de la barra» (Dinámico / Fijo / Dinámico con límites), text padding, text size, and shrink or ellipsis for long text. The rotator animates the bar length.
+4. **Escenas:** the app's ready-made screens (Empezando pronto, Vuelvo enseguida, Fin del directo, Intro, Stinger, End screen, Gracias) can be the background (with or without their texts) or resizable layers.
+5. **Streamer.bot bridge:**
+   - The `.html` files also understand the user's own «Ciri - …» actions (`overlay:'ciri-alertas'` broadcasts).
+   - Ajustes → Streamer.bot → source = Automático (both paths, deduplicated within 10 s), Solo Streamer.bot, or Solo «Ciri - Alertas».
+   - Último evento can show the last support (bits, Super Chat, Kicks) and amounts.
+   - Shoutout detects the platform and supports a Raid trigger.
+6. **Alertas → «Diseño propio por evento»:**
+   - Media: own PNG, GIF, WebM or the mascot.
+   - Motion: pop, bounce, slide left/right/bottom, spin, wobble, float, shake, zoom, drop.
+   - Times, text template `{name} {amount} {months} {message}`, font, colors, position, size, sound, theme particles.
+   - Bulk import guesses the event from each file name.
+7. **Contador «MrBeast Pro»:** 3D bevel, inner glow, sweep, motion blur, rolling digits, camera zoom, shockwave. Presets: MrBeast distance (0→1000 yd), 10 s countdown, money counter, record.
+8. **Stream tab, new elements:**
+   - **Créditos:** a canvas port of the user's own credits; it reads `D:\ChokyStream\creditos\creditos-data.js`.
+   - **Saludo:** first «hola» per viewer per stream.
+   - **Contador de retos**: `!muerte` / `!reto`.
+   - **Top del directo**: most messages, subs, support and raids; resets daily at 6:00.
+   - **Barra de hype**.
+9. **Comentarios tab:** the user's fake-comment generator (YouTube, TikTok, Instagram, X), now animated: likes count up and the like gets marked.
+
+## Streamer.bot 1.0.7: the user's 30 existing actions (read-only inventory; nothing was changed)
+| Group / action | Purpose | Triggers | Advice |
+|---|---|---|---|
+| Ciri / **Ciri - Alertas** | One C# action for all platforms. It broadcasts `{overlay:'ciri-alertas',type,platform,user,amount,months,message,…}` to the old overlay `D:\ChokyStream\03_Alertas\alertas.html`. «Voz: X» redeems run «Voz - X»; every alert runs «Ciri - Luces» (Govee). | 21: Twitch follow, cheer, sub, resub, gift, gift bomb, raid, rewards; YouTube sponsor, gift, milestone, Super Chat, Super Sticker, new subscriber; Kick follow, sub, resub, gift, mass gift, Kicks, rewards. | Keep. Choky Studio consumes its broadcasts, deduplicated. |
+| Ciri / **Ciri - Saludos** | First greeting per viewer per day (6:00 reset); ignores bots and `!`. Broadcasts `type:'saludo'`. | Twitch and Kick Chat Message, YouTube Message | Keep, or disable it if you switch the new Saludo to «Detectarlo aquí» (avoids double greetings with the old overlay). |
+| Ciri / **Ciri - QR**, **Ciri - Suscribete**, **Ciri - Clip** | Stream Deck buttons; they show cards in the old overlay (shared code `Ciri_Botones.cs`, chosen by action name). | none (Stream Deck) | Keep. |
+| Ciri / **Ciri - Contador +1 / -1 / Reset** | Death counter, global var `ciriContador_muertes` (persisted). Broadcasts `type:'contador'`. | none (Stream Deck) | Keep. The new «Contador de retos» listens to it and shares the same variable. |
+| Ciri / **Ciri - Pedir like**, **Ciri - Explosion de likes** | Old-overlay effects. | 1 Core trigger each | Keep. |
+| Ciri / **Ciri - Otros canales** | Polls the YouTube API every 60 s (global `ytApiKey`) for @ChokyPlay, @chokyvlogs and @CosasdeOtrosGames and fires alerts. | Timed Action (60 s) | Keep. It is the only timer. |
+| Ciri / **Ciri - Pistas de audio** | Sets OBS recording tracks: 1 general, 2 mic, 3 game. | On OBS connect | Keep. |
+| Ciri / **Ciri - Luces**, **Luces - Buscar / Normal / Apagar** | Govee lights: LAN for H6076/H615C, cloud for H6008 with `goveeApiKey`. Normal color is red. | Run by Ciri - Alertas / Stream Deck | Keep. |
+| Créditos / **Créditos - Registrar** (concurrent) | Logs chat and events to `D:\ChokyStream\creditos\sesion.txt` and rebuilds `creditos-data.js` (`window.CREDITOS={fecha,raids,subs,regalos,apoyos,seguidores,canjes,chat}`). | 26: chat on all 3 platforms + rewards + the same events as Ciri - Alertas | Keep unchanged. The new Créditos reads this file. |
+| Créditos / **Créditos - Reiniciar** | At stream start, archives an old session (more than 45 min idle) into `historial\` and resets the data. | Twitch and Kick Stream Online, YouTube Broadcast Started | Keep. |
+| Stream / **Clip 1 min, Marcador, Mute micro, Escena Juego, Escena Pausa** | OBS replay buffer, Twitch marker, mic mute, scene switches (shared `Stream_Botones.cs`). | Stream Deck | Keep. |
+| Voces / **Voz - Ciclo** + **Voz - Robot / Ardilla / Demonio / GigaChad / Payaso / Alien** | Voicemod voice for 30 s; mutes the normal mic only on track 1; the overlay shows «VOZ HACKEADA». | Run by Ciri - Alertas on «Voz: …» redeems | Keep. |
+
+- **Commands:** none exist yet. They must be created: `!so`, `!meta`, `!probar`, `!muerte`, `!reto`.
+- **Timers:** 1.
+- **Duplicates rule:** the old overlay (`03_Alertas\alertas.html`) and the new `Alertas_OBS.html` both react to the same events. Only ONE may be in OBS.
+- **Current recommendation:** keep the old overlay for alerts. It also handles channel-point redeem effects, bits combos 111/333/666, voice, QR, clip and like cards, which the new alerts do not.
+
+## Choky Studio C# actions (folder `streamerbot\` next to the exe)
+How to install one: **Actions → Add → Sub-Actions → Core → C# → Execute C# Code**, paste, **Compile**, **Save and Compile**. Then add a **Core → Commands → Command Triggered** trigger. The commands are created first in the **Commands** tab, with sources Twitch, YouTube and Kick.
+
+| File | Purpose | Trigger / command | Permission |
+|---|---|---|---|
+| `choky_shoutout.cs` (updated, re-paste) | Shoutout card with avatar. Platform comes from the chat source; `!so kick NAME` / `!so yt NAME` override it. Twitch avatar via `TwitchGetExtendedUserInfoByLogin`; Kick avatar via kick.com API (4 s timeout). Also works with a Raid trigger. | `!so` (+ optional Twitch Raid trigger) | Broadcaster and mods checked in code |
+| `choky_meta.cs` | `!meta 135` or `!meta 135 200` sets the goal. | `!meta` | Broadcaster and mods |
+| `choky_probar.cs` | Test alert, e.g. `!probar raid`. | `!probar` | Broadcaster and mods |
+| `choky_alerta_propia.cs` | Custom alert from args `user`, `type`, `amount`. | from another action | Broadcaster and mods if it is a command |
+| `choky_retos.cs` (new) | `!muerte` (+1), `!muerte -1`, `!muerte 7`, `!muerte reset`; `!reto` = «RETOS» counter. Uses the same global `ciriContador_<label>` as the Ciri buttons. Broadcasts `{choky:'reto',label,value}`. If the constant `AvisarOverlayViejo=true`, it also updates the old overlay. Stream Deck: arg `retoAccion` = +1 / -1 / reset. | `!muerte`, `!reto` | Broadcaster and mods |
+| `choky_esquina.cs`, `choky_saltar.cs` | Alert corner / skip the current alert. | `!esquina` / Stream Deck | No code check: restrict in Streamer.bot |
+
+Other broadcasts the .html files understand:
+- `{choky:'top-reset'}`
+- `{choky:'goal',current,target}`
+- `{choky:'shoutout',user,platform,avatar}`
+- `{choky:'test',type,platform}`
+- `{choky:'corner',side}`
+- `{choky:'skip'}`
+- `{choky:'clear'}`
+
+## OBS files (Browser Source)
+All sources: **Local file**, width/height = canvas (horizontal **2560×1440**, vertical **1080×1920** or 1440×2560), «Control audio via OBS» on, «Shutdown source when not visible» off, «Refresh browser when scene becomes active» off (except Créditos). Re-download after changing settings.
+
+| Export (tab → button) | File name | Notes |
+|---|---|---|
+| Alertas → Descargar alertas para OBS | `Alertas_OBS.html` | Only if replacing the old overlay. `#test-follow`, `#test-sub-kick`, `#debug`, `#left` / `#right` can be appended to the URL. |
+| Alertas → Descargar alertas verticales | `Alertas_OBS_vertical_1080x1920.html` | Vertical canvas |
+| Stream → Créditos | `Creditos_OBS.html` | Save it in `D:\ChokyStream\creditos\` next to `creditos-data.js`. Final scene. **Turn ON** «Refresh browser when scene becomes active». Starts by itself. |
+| Stream → Saludo | `Saludo_OBS.html` | Not together with the old overlay, unless «Ciri - Saludos» is disabled and the source is set to «Detectarlo aquí». |
+| Stream → Contador de retos («Siempre visible») | `Contador_MUERTES_OBS.html` | The label must match MUERTES / RETOS. |
+| Stream → Top del directo / Barra de hype («Siempre visible») | `TopDelDirecto_OBS.html`, `BarraDeHype_OBS.html` | Need chat events (the .html subscribes automatically) |
+| Stream → Meta / Último evento («Siempre visible») | `Meta_OBS.html`, `UltimoEvento_OBS.html` | |
+| Stream → Shoutout («Repetir cada (min)» = 0) | `Shoutout_OBS.html` | Untick «salir también al recibir un raid» if the .cs has a Raid trigger. |
+| Escenas → Descargar la escena para OBS | `Escena_<name>_OBS.html` | Use the scene's own size; `#vertical` for the vertical version. |
+| Other tabs → Descargar para OBS | `<name>_OBS.html` | «Repetir cada (min)» / «Salir al hacer visible la fuente» |
+
+The old files keep working:
+- `D:\ChokyStream\03_Alertas\alertas.html?obs` (or `?obs&v` for vertical)
+- `D:\ChokyStream\creditos\creditos.html?revelar=1&transparente=1`
+
+## Unfinished or simplified (see NOTES_v4.3.md)
+- New Alertas do not show channel-point redeem effects, bits combos or the voice overlay. That is why the old overlay stays.
+- Saludo shows one greeting at a time (the old overlay stacked up to 3).
+- WebM alerts are not frame-synced in MOV exports (fine in OBS).
+- «Pregunta al chat» only displays; it does not count votes.
+- YouTube shoutout avatar only when the event carries it.
+- Comentarios width may differ 1–3 % from the original exe because of the font files.
+- The Streamer.bot permission UI labels were not verifiable; the code-level checks are the real protection.
+
+## Key decisions
+- Default alert source: «Automático».
+- `choky_retos.cs` does not notify the old overlay by default.
+- Credits `.html` loads `creditos-data.js` from its own folder and from the configured absolute path.
+- Save As remembers folders per extension.
+- Redes rotator is now dynamic by default (choose «Fijo» for the old fixed width).

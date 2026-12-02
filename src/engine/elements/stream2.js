@@ -136,7 +136,7 @@ const SAL_BOTS = 'streamelements, nightbot, streamlabs, moobot, fossabot, botrix
 function salIsGreeting(msg){ let n=String(msg||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''), o=' ', last=' ', rep=0;
   for(const ch0 of n){ const ch=/\p{L}/u.test(ch0)?ch0:' '; if(ch===last){ rep++; if(rep>=2) continue; } else rep=0; if(ch===' '&&last===' ') continue; o+=ch; last=ch; }
   const t=o.trimEnd()+' '; return SAL_WORDS.some(w=>t.includes(' '+w+' ')); }
-ELEMENTS.saludo = { label:'Saludo', tab:'stream', live:true,
+ELEMENTS.saludo = { label:'Saludo', tab:'stream', live:true, chat:true,
   hint:'El primer «hola» de cada persona en el directo sale en pantalla. Usa tu acción «Ciri - Saludos» de Streamer.bot (o lo detecta solo con los mensajes del chat).',
   obsHint:'Una sola fuente de Navegador con este .html. Si tu overlay viejo (03_Alertas) también está en la escena, los saludos saldrán dos veces: usa uno de los dos.',
   sample:{kind:'saludo', user:'ElPibeRetro', platform:'tw', message:'¡holaaa Choky!'},
@@ -243,7 +243,7 @@ ELEMENTS.retos = { label:'Contador de retos', tab:'stream', live:true, persistab
 const TOP_CATS = [['chat','Más mensajes','msg'],['subs','Subs y regalos',''],['apoyos','Más apoyo',''],['raids','Raids','pers.']];
 const TOP_DEMO = {chat:{pato_lucas:84,'Mariana G':41,kenzo_mx:37,ManadaFiel_88:22},subs:{DonPixel:5,ManadaFiel_88:1,'Andrea Ruiz':1},apoyos:{nocturno_gg:500,FanKick:100,'Luis Toledo':5},raids:{LaCuevaDelGamer:32}};
 function topAdd(L,cat,user,n){ const day=streamDay(); if(!L.top||L.top.day!==day) L.top={day,chat:{},subs:{},apoyos:{},raids:{}}; const t=L.top[cat]; if(!t||!user) return; t[user]=(t[user]||0)+n; L.top.at=Date.now(); }
-ELEMENTS.top = { label:'Top del directo', tab:'stream', live:true, persistable:true,
+ELEMENTS.top = { label:'Top del directo', tab:'stream', live:true, chat:true, persistable:true,
   hint:'Mini clasificación que se actualiza sola: quién escribe más en el chat, quién regala más subs, quién apoya más (bits, Kicks, Super Chats) y los raids. Empieza de cero en cada directo.',
   obsHint:'Marca «Siempre visible». Se reinicia solo cada día a las 6:00 (o con la acción que mande {"choky":"top-reset"}).',
   defaults:{title:'TOP DEL DIRECTO', cats:'chat,subs,apoyos', n:3, page:6, pos:'tr', dur:12},
@@ -276,7 +276,7 @@ ELEMENTS.top = { label:'Top del directo', tab:'stream', live:true, persistable:t
 // Se llena con la actividad del chat y los eventos, se enfría con el tiempo y celebra al llegar arriba (efectos del tema).
 const HYPE_W = {chat:2, follow:6, sub:14, resub:14, member:14, gift:12, giftbomb:25, giftmember:25, raid:30, bits:0, kicks:0, superchat:18, supersticker:10, tip:16};
 function hypeNow(L,c,now){ const h=L.hype; if(!h) return 0; const dt=Math.max(0,(now-h.at)/1000); return Math.max(0,h.v-dt*(+c.cool||1.5)); }
-ELEMENTS.hype = { label:'Barra de hype', tab:'stream', live:true, persistable:true,
+ELEMENTS.hype = { label:'Barra de hype', tab:'stream', live:true, chat:true, persistable:true,
   hint:'Barra que se llena con los mensajes del chat y los eventos (follows, subs, bits, raids…), se va enfriando sola y celebra con los efectos del tema al llegar al 100 %.',
   obsHint:'Marca «Siempre visible». Funciona con Streamer.bot (mensajes del chat y eventos de Twitch, YouTube y Kick).',
   defaults:{title:'HYPE', top:'¡HYPE MÁXIMO!', cool:1.5, chatW:2, mult:100, demo:true, pos:'tc', dur:12},

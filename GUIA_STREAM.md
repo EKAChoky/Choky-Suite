@@ -1,4 +1,12 @@
-# Guía del directo: Alertas, Stream y Streamer.bot (Choky Studio v4.2.1)
+# Guía del directo: Alertas, Stream y Streamer.bot (Choky Studio v4.3)
+
+> **Novedades de la 4.3 para el directo**
+> - Pestaña Stream: Créditos (tu rollo de siempre, con tus datos), Saludo, Contador de retos (`!muerte`), Top del directo y Barra de hype.
+> - Alertas con diseño propio por evento.
+> - Los .html entienden tus acciones «Ciri - …» sin contar nada dos veces.
+> - Cada exportación abre «Guardar como».
+>
+> Qué hacer con cada acción de tu Streamer.bot, y cómo evitar alertas dobles: **`STREAMERBOT_INVENTARIO.md`**.
 
 Guía paso a paso para usar en directo las alertas y los elementos de la pestaña Stream: Shoutout, Pregunta al chat, Meta y Último evento.
 La guía técnica original de Streamer.bot está en la carpeta `streamerbot` que va junto al programa: `LEEME_Streamerbot.md` y los archivos `.cs`.
@@ -24,9 +32,10 @@ Choky Studio solo hace falta para **diseñar y volver a exportar**. Si cambias a
 ### 2.1 Elige la carpeta (una sola vez)
 
 1. Crea la carpeta `D:\ChokyStream\Overlays` (o el nombre que quieras dentro de `D:\ChokyStream`).
-2. Choky Studio → **Ajustes** → **Carpeta de guardado** → **Cambiar carpeta…** → elige `D:\ChokyStream\Overlays`.
-   Desde ese momento, todo lo que exportes se guarda ahí directamente.
-3. **No muevas ni renombres** los archivos después de ponerlos en OBS. Si exportas otra vez con el mismo nombre se sobrescriben y OBS los sigue encontrando.
+2. Desde la v4.3, **cada exportación abre la ventana «Guardar como» de Windows**. Elige `D:\ChokyStream\Overlays` la primera vez; las siguientes ya te la propone, porque se acuerda de la última carpeta de cada tipo de archivo.
+   Si prefieres que todo vaya directo a una carpeta sin preguntar: **Ajustes** → desmarca «Preguntar dónde guardar cada archivo» → **Cambiar carpeta…**.
+3. **Excepción: los Créditos.** Guarda su `.html` en `D:\ChokyStream\creditos`, junto a `creditos-data.js`.
+4. **No muevas ni renombres** los archivos después de ponerlos en OBS. Si exportas otra vez con el mismo nombre se sobrescriben y OBS los sigue encontrando.
 
 ### 2.2 Qué exportar
 
@@ -39,6 +48,11 @@ Choky Studio solo hace falta para **diseñar y volver a exportar**. Si cambias a
 | Último evento | Stream → **Último evento** → marca **Siempre visible** → Descargar para OBS | `UltimoEvento_OBS.html` |
 | Pregunta al chat | Stream → **Pregunta al chat** → Descargar para OBS | `…_OBS.html` (con el nombre de la pregunta) |
 | Una escena entera | Escenas → **Descargar la escena para OBS (.html)** | `Escena_<nombre>_OBS.html` |
+| **Créditos** (v4.3) | Stream → **Créditos** → Descargar para OBS → guárdalo en `D:\ChokyStream\creditos` | `Creditos_OBS.html` |
+| **Saludo** (v4.3) | Stream → **Saludo** → Descargar para OBS | `Saludo_OBS.html` |
+| **Contador de retos** (v4.3) | Stream → **Contador de retos** → marca **Siempre visible** → Descargar para OBS | `Contador_MUERTES_OBS.html` |
+| **Top del directo** (v4.3) | Stream → **Top del directo** → **Siempre visible** → Descargar para OBS | `TopDelDirecto_OBS.html` |
+| **Barra de hype** (v4.3) | Stream → **Barra de hype** → **Siempre visible** → Descargar para OBS | `BarraDeHype_OBS.html` |
 
 Ajustes importantes antes de exportar los de la pestaña Stream (sección **Exportar**):
 
@@ -59,6 +73,7 @@ Haz esto con cada archivo, en la escena donde lo quieras:
 4. Opcional, para que vaya más suave: marca **«Usar velocidad de fotogramas personalizada»** y pon **60**.
 5. Marca **«Controlar audio mediante OBS»**. Así el sonido de las alertas aparece en el **Mezclador de audio** y puedes subirlo o bajarlo.
 6. **Desmarca** «Apagar la fuente cuando no sea visible» y «Actualizar el navegador cuando la escena se active».
+   **Excepción, los Créditos:** ahí **marca** «Actualizar el navegador cuando la escena se active», para que lean los datos nuevos y empiecen desde el principio cada vez.
 7. **Aceptar.** La fuente ocupa todo el lienzo y es transparente: no la muevas ni la estires. La posición de cada cosa se elige en Choky Studio.
 
 Consejo: pon las Alertas y el Shoutout en una **escena aparte** (por ejemplo «Overlays») y añádela como **fuente de escena** en todas tus escenas. Así una sola copia está siempre conectada y no se repiten las alertas.
@@ -180,3 +195,18 @@ Sobre el botón **Test** de los disparadores de Streamer.bot: dispara **acciones
 - Lo que se está viendo **sigue en pantalla**: la Meta y el Último evento mantienen sus valores (se guardan en OBS). Una alerta que estaba saliendo termina normal.
 - Si **recargas una fuente en OBS**, las alertas que estaban esperando en la cola se pierden, pero la Meta y el Último evento conservan sus datos.
 - Para saber si está conectado: abre la fuente de alertas con `#debug` (mira 5.2). Pone «conectado», «conectando…» o «sin conexión (reintentando)».
+
+
+---
+
+## 7. Novedades de la v4.3 en el directo (resumen)
+
+- **Créditos:** el mismo rollo que `D:\ChokyStream\creditos\creditos.html`, pero personalizable: textos, secciones y su orden, colores, fuentes, velocidad, fondo y vertical. Usa los datos de «Créditos - Registrar» (no cambies nada en Streamer.bot). Va en la escena final; mira 2.2 y 2.3.
+- **Saludo:** el primer «hola» de cada persona. Puede usar tu «Ciri - Saludos» o detectarlo solo con el chat. **Tu overlay viejo también enseña saludos**: usa solo uno (`STREAMERBOT_INVENTARIO.md`, 4.2).
+- **Contador de retos:** `!muerte`, `!muerte -1`, `!muerte 7`, `!muerte reset` y `!reto`, solo tú y tus mods (acción `choky_retos.cs`). También tus botones «Ciri - Contador». Se guarda para el próximo directo.
+- **Top del directo** y **Barra de hype:** funcionan solos con el chat y los eventos. El Top se reinicia cada día a las 6:00.
+- **Alertas con diseño propio:** Alertas → «Diseño propio por evento». Tu imagen, GIF o vídeo, movimiento, texto, colores y sonido. Con «Importar mis alertas» subes muchos archivos de una vez.
+- **Sin duplicados con «Ciri - Alertas»:** Ajustes → Streamer.bot → «De dónde salen las alertas…» = **Automático**. Si un follow llega por Streamer.bot y por tu acción, cuenta una vez. Vuelve a descargar los .html de OBS después de cambiarlo.
+- **Shoutout:** `!so NOMBRE` usa la plataforma del chat donde lo escribes; también `!so kick NOMBRE` o `!so yt NOMBRE`. Se puede lanzar con el disparador de Raid. **Vuelve a pegar** `choky_shoutout.cs`.
+- **Último evento:** ahora también el último apoyo (bits, Super Chat, Kicks) y las cantidades.
+- **Si Streamer.bot está cerrado:** Meta, Último evento, Contador de retos y Top enseñan lo último que tenían guardado. Cuando Streamer.bot vuelve, se reconectan solos.

@@ -16,6 +16,7 @@ const SB_MAP = {
   'Twitch.ChatMessage':'chat','YouTube.Message':'chat','Kick.ChatMessage':'chat'   // v4.3: mensajes del chat (Saludo, Top del directo, Barra de hype)
 };
 const SB_PLAT = {Twitch:'tw', YouTube:'yt', Kick:'kick'};
+const SB_CHAT = ['ChatMessage','Message'];   // el chat solo se pide si algún elemento lo usa (o.chat): Saludo, Top del directo, Barra de hype
 // busca por orden de preferencia la primera clave (sin importar mayúsculas) con texto o número; nivel a nivel, hasta 3 de profundidad
 function sbPick(o, keys, depth=3){ if(!o||typeof o!=='object') return undefined; const low=keys.map(k=>k.toLowerCase()); let q=[[o,0]];
   const ok=v=>(typeof v==='string'&&v.trim()!=='')||typeof v==='number';
@@ -87,7 +88,7 @@ function sbConnect(o, h){
     try{ client=new StreamerbotClient({host:o.host||'127.0.0.1', port:+o.port||8080, endpoint:o.endpoint||'/', password:o.password||undefined,
         immediate:false, autoReconnect:false, subscribe:{}, logLevel:'none',
         onConnect: async info=>{ tries=0; let sup=null; try{ const r=await client.getEvents(); if(r&&r.events) sup=r.events; }catch(e){}
-          const subs={}; for(const [src,ts] of Object.entries(SB_EVENTS)){ const ok=sup ? ts.filter(t=>(sup[src]||[]).includes(t)) : ts; if(ok.length) subs[src]=ok; }
+          const subs={}; for(const [src,ts] of Object.entries(SB_EVENTS)){ const ok=(sup ? ts.filter(t=>(sup[src]||[]).includes(t)) : ts).filter(t=>o.chat||!SB_CHAT.includes(t)); if(ok.length) subs[src]=ok; }
           try{ await client.subscribe(subs); }catch(e){}
           const v=String(info&&info.version||''), major=parseInt(v,10);
           status('connected',{version:v, name:info&&info.name, old:!(major>=1), subs}); },

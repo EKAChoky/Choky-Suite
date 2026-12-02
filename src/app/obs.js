@@ -72,7 +72,7 @@ function obsHTML(rows, o){
   extra.mascotShape=mascotShapeNow(); extra.fonts={}; rows.forEach(r=>{ if(r.cfg.fontFile&&r.cfg.fontName){ const u=assetGet(r.cfg.fontFile); if(u) extra.fonts[r.cfg.fontName]=u; } });
   if(rows.some(r=>r.cfg.kind&&r.cfg.kind!=='sub') && profile.mascot) extra.mascot=assetGet(profile.mascot);
   const live=!!o.live || rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).live);
-  const O=Object.assign({},o,{live, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto'}:undefined});
+  const O=Object.assign({},o,{live, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto',chat:rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).chat)}:undefined});
   const extraHead=[...new Set(rows.map(r=>{ const E=ELEMENTS[r.cfg.kind]; try{ return E&&E.obsHead?E.obsHead(r.cfg):''; }catch(e){ return ''; } }))].join('');
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Choky Studio · OBS</title>'+head+extraHead+
     '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}</style></head><body><canvas id="c"></canvas>'+

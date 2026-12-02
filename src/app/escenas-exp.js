@@ -113,7 +113,7 @@ function sceneObsHTML(S0){ const S=seRuntimeScene(S0), fonts=document.getElement
   S.layers.forEach(L=>{ if(L._c&&L._c.kind==='sc_alertas'){ Object.values((L._c._A||{}).types||{}).forEach(ty=>{ if(ty&&ty.snd==='file'&&ty.file){ const u=assetGet(ty.file); if(u) snd[ty.file]=u; } }); } });
   const live=S.layers.some(L=>L._c&&((ELEMENTS[L._c.kind]||{}).live||(L.beh||{}).mode==='events'));
   const DATA={S, imgs, videos, snd, photo:photo?photo.src:'', mascot:profile.mascot?assetGet(profile.mascot):'', mascotShape:mascotShapeNow(),
-    fonts:{}, live, cal:S.dyn?cal:null, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto'}:null};
+    fonts:{}, live, cal:S.dyn?cal:null, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto',chat:S.layers.some(L=>L._c&&(ELEMENTS[L._c.kind]||{}).chat)}:null};
   S.layers.forEach(L=>{ const c=L._c; if(c&&c.fontFile&&c.fontName){ const u=assetGet(c.fontFile); if(u) DATA.fonts[c.fontName]=u; } });
   const usedF=[...new Set(S.layers.map(L=>L._c?L._c.font:(L.p||{}).font).filter(Boolean))];
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(S0.name)+' · Choky Studio</title>'+(fonts?'<style>'+fonts.textContent+'</style>':'')+

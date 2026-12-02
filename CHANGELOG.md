@@ -1,5 +1,25 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.3 — 2026-12-02
+Versión grande (hecha de noche en 9 etapas, con su prueba automática cada una). Copia completa de la v4.2.1 en `versions/v4.2.1/`. Decisiones y pendientes en `NOTES_v4.3.md`.
+- **Vista previa siempre visible**: arriba y centrada en todas las pestañas, lo más grande posible (16:9 o 9:16); solo los ajustes de abajo tienen scroll, en 2–3 columnas en pantallas anchas. Botón «Vista previa pequeña / grande» y tirador para cambiar el tamaño (se recuerda).
+- **Guardar como** en todas las exportaciones (PNG, MOV, MP4, ZIP, WAV, SVG, OBS .html, Packs, listas, copias .json, escenas): ventana de Windows con buen nombre y la última carpeta usada para ese tipo de archivo. Si falla, se guarda en tu carpeta de siempre y el aviso lo dice. Se puede desactivar en Ajustes.
+- **Redes: largo de la barra** (Dinámico, Fijo, Dinámico con límites), márgenes del texto, tamaño del texto y «encoger» o «…» si no cabe. El rotador estira y encoge la barra con suavidad al cambiar de red.
+- **Escenas**: las pantallas de la app (Empezando pronto, Vuelvo enseguida, Fin del directo, Intro, Transición, Pantalla final, Gracias) como fondo animado, con o sin sus textos, o como capas que puedes mover y redimensionar. También Saludo, Contador de retos, Top, Hype y Comentario como capas.
+- **Streamer.bot sin duplicados**: los .html entienden tus acciones «Ciri - Alertas / Saludos / Contador». Ajustes → Streamer.bot → origen Automático, Solo Streamer.bot o Solo «Ciri - Alertas».
+  - Último evento con apoyos (bits, Super Chat, Kicks) y cantidades.
+  - Shoutout por plataforma (`!so kick NOMBRE`), con foto de Kick y con el disparador de Raid.
+  - Nueva acción `choky_retos.cs`. Todas las de chat siguen siendo solo para ti y tus moderadores.
+- **Alertas con diseño propio por evento**: tu PNG, GIF animado, vídeo WebM o la mascota; 11 movimientos; tiempos; texto con {name} {amount} {months} {message}; fuente, colores, posición, tamaño, sonido y partículas. «Importar mis alertas» (varios archivos a la vez). Va en el .html de OBS horizontal y vertical.
+- **Contador «MrBeast Pro»**: 3D pro con luz y bisel, brillo interior, brillo que recorre los dígitos, desenfoque de movimiento, dígitos que ruedan, zoom de cámara y onda de choque.
+  - Ajustes rápidos: «MrBeast distancia (0 → 1000 yd)», «Cuenta atrás 10 s», «Contador de dinero $» y «Récord».
+  - Todo lo de antes sigue idéntico.
+- **Créditos** (Stream): tu rollo de fin de directo con los datos de «Créditos - Registrar», ahora personalizable (textos, secciones y su orden, colores, fuentes, velocidad, fondo, mascota, vertical) y con vista previa con tus datos reales.
+- **Saludo** (Stream): el primer «hola» de cada persona, con tu «Ciri - Saludos» o detectándolo en el chat (una vez por directo, sin bots, por plataforma, con espera mínima).
+- **Comentarios** (pestaña nueva): tu Generador de comentarios (YouTube, TikTok, Instagram, X), animado (entrada, likes que suben, like que se marca), con temas, presets, Lista, PNG transparente, MOV, MP4, OBS y «Copiar imagen».
+- **Contador de retos**, **Top del directo** y **Barra de hype** (Stream), en vivo con Streamer.bot.
+- Nuevas guías: `STREAMERBOT_INVENTARIO.md` (tus 30 acciones, qué mantener o cambiar y los pasos exactos) y `RESUMEN_PARA_CLAUDE.md`. `GUIA_STREAM.md` actualizada.
+
 ## v4.2.1 — 2026-12-01
 - Quick fix: la Meta y el Último evento dentro del .html de una escena usan los datos en vivo de Streamer.bot (como los .html de Stream); las acciones !probar, !falsofollow, !meta y !so solo funcionan para el broadcaster y los moderadores (GUIA_STREAM.md, apartado 3.3).
 

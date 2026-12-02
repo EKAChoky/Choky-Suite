@@ -36,10 +36,18 @@ Trabajo autónomo. Aquí apunto cada decisión que tomé sin preguntar, lo que q
 - A esas capas no les pongo la respiración ni el brillo del reposo (son pantallas enteras).
 
 ## Inventario de D:\ChokyStream (solo lectura)
-(se completa en M8)
+Está en el apartado M8 de abajo y, con todo detalle, en `STREAMERBOT_INVENTARIO.md`.
 
 ## Lo que quedó simple o sin terminar
-(se completa al final)
+- **Alertas nuevas:** no enseñan los efectos de canjes de puntos (Flashbang, Screamer…), los combos de bits 111/333/666 ni «VOZ HACKEADA». Por eso recomiendo seguir con tu overlay viejo para las alertas.
+- **Saludo:** sale de uno en uno en fila; tu overlay viejo apilaba hasta 3.
+- **Alertas con vídeo WebM:** en los MOV exportados el vídeo no va fotograma a fotograma (en OBS sí va bien).
+- **Pregunta al chat:** solo se muestra; no cuenta los votos.
+- **Shoutout de YouTube:** solo tiene foto si el evento la trae; si no, salen las iniciales.
+- **Comentarios:** el ancho puede variar 1–3 % respecto a tu exe original (archivos de fuente distintos).
+- **Permisos en Streamer.bot:** no pude ver cómo se llaman las opciones en tu versión, así que los pasos son aproximados. La protección de verdad es el código de cada .cs.
+- **Créditos en Escenas:** no se pueden poner como capa de una escena, porque necesitan su archivo de datos. Usa su propio .html en la escena final.
+- **Pruebas con Streamer.bot:** todo lo de Streamer.bot está probado con un servidor simulado y las acciones .cs con un Streamer.bot simulado en C#. No lo pude probar con tu Streamer.bot de verdad (no lo toqué).
 
 ### M6 — Editor de alertas con diseño propio
 - Nuevo bloque «Diseño propio por evento» en Alertas (debajo de la tabla). Cada evento puede usar: tu imagen PNG/WebP, un GIF animado (se reproduce fotograma a fotograma, también en OBS), un vídeo WebM/MP4 (en bucle y sin sonido; el sonido es el de la alerta) o la mascota.

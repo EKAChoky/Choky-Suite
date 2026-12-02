@@ -74,6 +74,54 @@ by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and a
   `renderVideo(...,{before})` awaits a per-frame hook (video background seeking). The editor loop pauses while `busy`. Test hooks: `window.__sc`.
 - Tests: `tools/scenes.test.mjs` (3 scenes, behaviors, guides, exports, seamless loop, crop, robustness, backup). Assets used by scenes are kept by `assetGC` (`sceneRefsAll`) and go into the backup (`scenes`, `sceneLayout`).
 
+### v4.3 systems (layout, Save As, alerts editor, Ciri bridge, new stream elements)
+- **Layout** (`app/layout-ui.js`): at start it rebuilds `main.wrap` into four parts:
+  - the header;
+  - `#pvTop`: holds `#monitor` and `#scTop` (the Escenas toolbar, stage and help, moved up);
+  - `#pvSplit`: drag handle + «Vista previa pequeña/grande»; the height is a fraction of the window, stored in localStorage `chokyPvH`;
+  - `#setArea`: all pages, with their own scroll.
+
+  `layFit()` sizes `#stage` to the biggest box with the canvas aspect; it wraps `setPreviewAspect` and `showTab`. Escenas uses `layScAvail()` in `seFitStage`. Test: `tools/layout.test.mjs`.
+- **Save As** (`app/save.js`):
+  - `pick(name)` → `Neutralino.os.showSaveDialog`. Default path = `chokyLastDirs[ext]` (or the save folder) + the name.
+  - `pickFolder(base)` → `showFolderDialog` (key `folder`); the batch folder is created inside.
+  - Cancel → `run()` closes the modal. Dialog error → `fellBack` message + the old automatic path.
+  - `chokySaveAs`='0' (Ajustes checkbox) = old behaviour. `run()` has no 10 s timeout while the dialog is on.
+  - Test: `tools/saveas.test.mjs` (mocked Neutralino that writes real files).
+- **Redes bar length** (`engine/elements/redes.js`):
+  - `REDES_BAR` fields: `barLen` dyn|fixed|lim, `barW`, `barMin`, `barMax`, `padL` (14), `padR` (34), `txtSize` (%), `overflow` shrink|ellipsis.
+  - `pillW` → `pillNat` + `barLenW`; the rotator lerps the width between nets.
+  - The defaults reproduce the v4.2 pixels.
+- **Screens in scenes** (`engine/scene.js`, `app/escenas-ed.js`):
+  - Full elements get a full-canvas bbox; `c.scBgOnly` draws only `sceneBg`.
+  - Background type `screen` = a locked bottom layer `L.bgScreen`, always full canvas in `scDrawLayer`, synced by `seSyncBgScreen()`.
+  - The list of screens is `SC_SCREENS`.
+- **Ciri bridge** (`engine/sb.js`):
+  - `ciriMsg()` turns `overlay:'ciri-alertas'` broadcasts (from the user's own «Ciri - …» actions) into events (follow/sub/resub/gift/giftbomb/bits/raid/superchat/kicks…) or commands (`saludo`, `reto`, `ciri`).
+  - `sbConnect(o)` takes `o.src` auto|native|ciri. `sbDedupe()` drops an event when the same group+platform+user came from the other origin within 10 s.
+  - Chat messages arrive as kind `chat` (Twitch/Kick ChatMessage, YouTube Message).
+  - The exported html carry `sb.src`. The OBS player forwards every command to `live()`.
+- **Alerts editor** (`engine/elements/alertx.js`, `app/alertas-ed.js`):
+  - `A.types[kind].cx` (ALX_DEF) → `alertFlat` returns kind `alertx` with `_cx`.
+  - Media: images in `ASSET_IMGS`, data URLs in `ALX_SRC`, GIF frames via `ImageDecoder` (`alxGif`), WebM via a hidden `<video>` (`alxVid`).
+  - `obsAlertHTML` adds `DATA.media`. Test hook `window.__alx`. Test: `tools/alertx.test.mjs`.
+- **Never-cut sampling**: an element may define `bboxT(c)` (rest-pose times), so entries and exits from off-canvas do not shrink it (saludo, alertx, comentario).
+- **Contador Pro** (`engine/elements/contador.js`, `app/tab-contador.js`):
+  - New options: `pro3d`, `innerGlow`/`igColor` (the face is drawn on an offscreen `cntFaceOff`), `sweepIdle`, `mblur` (`S.rate`), `roll` (`S.roll` = next string + eased fraction), `camZoom`, `fx_wave`.
+  - All off by default, so the pixel test against the reference still passes.
+  - Presets: `CNT_PRESETS`, shown as kit tools. Test: `tools/mrbeast.test.mjs`.
+- **Stream elements** (`engine/elements/stream2.js`):
+  - `creditos`: canvas port of `reference/creditos/creditos.html`. Data comes from `window.CREDITOS`, `CR_DATA` or the demo. `crParse` reads creditos-data.js without eval; `obsHead()` adds the data `<script>`s; `autoplay` plays on load; dur = Infinity in OBS.
+  - `saludo`: the onLive filter sets `ev._sal`; `LIVE.sal` resets each stream day (6:00).
+  - `retos`: `LIVE.retos[label]`.
+  - `top`: `LIVE.top`, reset per day or by `{choky:'top-reset'}`.
+  - `hype`: `LIVE.hype` decays over time; `LIVE.hypeMax` marks the celebration.
+  - Tests: `tools/stream2.test.mjs`, `tools/ciri.test.mjs`.
+- **Comentarios tab** (`engine/elements/comentario.js`, `app/tab-comentarios.js`): `comLayout` is the reference generator's `layout()`. Likes count up and keep their format (`comLikesAt`). Test: `tools/comentarios.test.mjs` (compares sizes with the original page).
+- **Streamer.bot inventory**: `STREAMERBOT_INVENTARIO.md` (Spanish, for the user) and `RESUMEN_PARA_CLAUDE.md` (English).
+  - The originals are copied read-only into `reference/` (creditos, saludo, generador-comentarios, streamerbot-original).
+  - Never touch `D:\ChokyStream\NO ACCEDAS AQUI CLAUDE`.
+
 ### Tab kit (`app/tabkit.js`) — every tab except Suscripción, Alertas, Packs and Ajustes
 `makeKit({tab, kinds:[…], extra:[{label, run(K,c)}], tools:[{label, run(K)}], warn(c), info(c)})` builds the whole page in
 `<section data-page="TAB">`: Tipo chips, Contenido (from `ELEMENTS[kind].fields`), Tema + presets of the tab
@@ -190,7 +238,7 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 - Calendar: `CAL_DEFAULT` in core, user copy in localStorage `subBtnCal`. Row `{name, tema, rule, before, after, on, prio}`. Rules: `fija` (m/d, optional m2/d2, crosses the year if the end is earlier), `pascua` (days from Easter Sunday, Computus), `nth` (n-th weekday of a month, -1 = last). Overlaps: higher `prio`, then the shorter window. Editor in "Calendario de festividades" (Editar / Añadir fecha propia / Restaurar); "Simular fecha" previews.
 - Unit tests: `tools/calendar.test.mjs` (`npm run test:unit`).
 
-**Versions** — `package.json` `appVersion` (window title + UI label). Current: 4.0 (in development, see PLAN.md). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
+**Versions** — `package.json` `appVersion` (window title + UI label). Current: 4.3 (see CHANGELOG.md and NOTES_v4.3.md). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
 
 ## Files
 - `src/index.html` — shell (markup + include list). `src/engine/*` = core (embedded in OBS files), `src/app/*` = app script, `src/styles.css`. **Edit these.**
@@ -205,6 +253,8 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 - `npm run build` → HTML only. `npm run exe` → full `dist/BotonesSuscripcion.exe` + `releases/v<ver>/`. `npm test` → everything above.
 
 ## Gotchas learned the hard way
+- v4.3: a function declared in the app block can be wrapped by reassigning it (`showTab`, `setPreviewAspect`, `renderAlRows`, `alertRefs`); `typeof X` on a `const` that is not initialised yet throws (TDZ): use try/catch.
+- v4.3: shell heredocs mangle backslashes and backticks: write edit scripts with the Write tool, then run them.
 - v4.2: element code clears its whole canvas (`kitClear`), so scene layers must each draw into their own offscreen, never straight onto the scene canvas.
 - v4.2: `elBBox` caches by the JSON of the cfg: never measure a cfg holding per-frame values (`_now`, `_ev`) — use `c._bbc`.
 - v4.1: a `//` comment inserted mid-line swallows the rest of the line ("missing ) after argument list"); check every file with `new Function(src)` after scripted edits.
@@ -224,7 +274,7 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 - Chroma magenta eats purple buttons — warn the user to use green with purple themes.
 
 ## Test checklist (do it after every change)
-`npm test` = build + unit (`calendar.test.mjs`) + identity (v3.0 pixels) + alerts (fake Streamer.bot) + stream + qr (jsQR) + redes +
+`npm test` = build + unit (`calendar.test.mjs`) + (v4.3) layout, saveas, redes-len, scene-screens, alertx, ciri, mrbeast, stream2, comentarios + identity (v3.0 pixels) + alerts (fake Streamer.bot) + stream + qr (jsQR) + redes +
 rotulos + contador (pixel diff vs reference, tick onsets) + escenas + packs + shapes + crop/vertical + scenes + redes-switch + edges (never cut, idle moves; `node tools/edges.test.mjs rapido` = 2 themes) + the v3 suite (`test.mjs`). `npm run test:full` also makes a
 4K60 MOV, every engine contact sheet (`test-out/sheets`) and UI screenshots of every tab (`test-out/ui`): look at them.
 Automatic: `npm test` (build + unit tests + headless test; needs Chrome or Edge; puppeteer is a dev dependency). Then look at `test-out/shots`. Gotcha: in puppeteer a background tab throttles requestAnimationFrame — bring the tab to the front before waiting on it.
