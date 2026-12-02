@@ -57,12 +57,21 @@ async function run(name,job,opt={}){ if(busy) return; saved=null; saveTo=null; b
 // Renderiza uno o varios botones seguidos (segs) en MOV / ZIP / MP4.
 // segs = [{job:{cfg,ub}, t0, D}]; los huecos entre botones quedan transparentes (o del color de croma en MP4).
 async function renderVideo(name, segs, total, fmt, onProg, o){
+  // v4.4: ProRes 4444 / WebM VP9 con alfa = el MOV de siempre convertido por ffmpeg (programa de PC)
+  if(fmt==='prores'||fmt==='webm'){ const mov=await renderVideo(name,segs,total,'mov',onProg,o); if(!mov||cancel) return null; return await ffConvert(mov,fmt); }
   const [W,H]=(o&&o.dims)||dims(), fps=(o&&o.fps)||+cfg.fps, N=Math.max(1,Math.round(total*fps));
   const oc=new OffscreenCanvas(W,H), BF=o&&o.before;   // before(t): para preparar cada fotograma (p. ej. buscar el fotograma de un vídeo de fondo)
   const segAt=t=>segs.find(s=>t>=s.t0-1e-9 && t<s.t0+s.D+1e-9);
-  const frame=(c2,i,alpha)=>{ const t=i/fps, s=segAt(t), c=s?s.job.cfg:null;
+  // v4.4: nitidez (sobremuestreo 1×/2×) y desenfoque de movimiento (muestras dentro del obturador), para todos los formatos
+  const SS=(o&&o.ss!==undefined?+o.ss:+QUAL.ss)>1?2:1, MBn=QUAL.mblur&&+QUAL.shutter>0&&!(o&&o.noBlur)?clamp(Math.round(+QUAL.samples||8),2,16):0;
+  const drawT=(c2,t,alpha)=>{ const s=segAt(t), c=s?s.job.cfg:null;
     if(!s){ c2.setTransform(1,0,0,1,0,0); c2.clearRect(0,0,W,H); if(!alpha){ const b=segs[0].job.cfg; c2.fillStyle=b.bg==='custom'?b.bgc:b.bg; c2.fillRect(0,0,W,H); } return; }
-    elDraw(c2,W,H,t-s.t0,c,alpha); };
+    c2.imageSmoothingEnabled=true; c2.imageSmoothingQuality='high'; ssDraw(c2,W,H,t-s.t0,c,alpha,SS); };
+  const MB=MBn?mbMaker(W,H):null, mbC=MBn?new OffscreenCanvas(W,H):null;
+  window.__lastRV={fmt,fps,SS,MBn,mb:MB&&MB.kind,shutter:+QUAL.shutter};   /* diagnóstico para las pruebas */
+  const frame=(c2,i,alpha)=>{ const t=i/fps; if(!MB) return drawT(c2,t,alpha);
+    const s0=segAt(t), ts=mbTimes(t,fps,MBn,+QUAL.shutter).map(x=>Math.min(x,total-1e-6)).filter(x=>segAt(x)===s0);   // no mezcla dos elementos distintos
+    if(ts.length<2) return drawT(c2,t,alpha); const mx=mbC.getContext('2d'); MB.begin(); for(const x of ts){ drawT(mx,x,alpha); MB.add(mbC,1/ts.length); } MB.end(c2); };
   const tick=()=>new Promise(r=>setTimeout(r,0)), CR=(o&&o.crop&&fmt!=='mp4')?o.crop:null, cx0=CR?CR.x:0, cy0=CR?CR.y:0, CW=CR?CR.w:W, CH=CR?CR.h:H;   // recortar al contenido
   if (fmt==='mov'){
     const c2=oc.getContext('2d',{willReadFrequently:true}), work=new Uint8Array(CW*CH*4+CH*(Math.ceil(CW/64)+4)+16), sizes=[], parts=[]; let pend=[], pendB=0;
@@ -85,7 +94,8 @@ async function renderVideo(name, segs, total, fmt, onProg, o){
   }
   if (!('VideoEncoder' in window)) throw new Error('este navegador no puede crear MP4. Usa Chrome o Edge.');
   const c2=oc.getContext('2d'), br = W>=3840?50e6:W>=2560?30e6:16e6; let conf=null;
-  for (const codec of ['avc1.640033','avc1.640034','avc1.4d0033','avc1.42003e']){
+  const mbps=Math.ceil(W/16)*Math.ceil(H/16)*fps, lv=mbps<=983040?['avc1.640033','avc1.640034']:mbps<=2073600?['avc1.640034','avc1.64003C']:['avc1.64003C','avc1.64003D','avc1.640034'];
+  for (const codec of [...lv,'avc1.4d0033','avc1.42003e']){
     const c={codec,width:W,height:H,bitrate:br,framerate:fps,avc:{format:'avc'}};
     try{ if((await VideoEncoder.isConfigSupported(c)).supported){ conf=c; break; } }catch(e){} }
   if (!conf) throw new Error('tu equipo no soporta H.264 a esta resolución; prueba 1080p.');

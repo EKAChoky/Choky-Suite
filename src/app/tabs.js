@@ -4,9 +4,9 @@ const TAB_INFO = {
   sub:['Suscripción','Animación de suscribirse / seguir con tu foto y nombre, lista para Premiere y OBS'],
   qr:['QR','Código QR animado para tus enlaces'], redes:['Redes','Tus redes sociales animadas'],
   alertas:['Alertas','Alertas en directo con Streamer.bot'], stream:['Stream','Elementos automáticos para el directo'],
-  rotulos:['Rótulos','Rótulos e información para tus videos'], comentarios:['Comentarios','Comentarios de YouTube, TikTok, Instagram y X para tus vídeos: PNG transparente, animados (MOV) y OBS'], intros:['Intros y escenas','Intros, transiciones y escenas del directo'], escenas:['Escenas','Creador de escenas: coloca lo que quieras donde quieras (OBS, MOV, PNG)'],
+  rotulos:['Rótulos','Rótulos e información para tus videos'], carteles:['Carteles','Llamadas de texto animadas para tus vídeos (consejo, capítulo, dato, noticia…), listas para Premiere'], comentarios:['Comentarios','Comentarios de YouTube, TikTok, Instagram y X para tus vídeos: PNG transparente, animados (MOV) y OBS'], intros:['Intros y escenas','Intros, transiciones y escenas del directo'], escenas:['Escenas','Creador de escenas: coloca lo que quieras donde quieras (OBS, MOV, PNG)'],
   finales:['Pantallas finales','Pantalla final de YouTube y despedidas'], contador:['Contador','Contadores animados de tiempo, distancia o números'],
-  packs:['Packs','Kits listos de un clic'], ajustes:['Ajustes','Tu perfil, carpeta de guardado, Streamer.bot y copia de seguridad']
+  temas:['Temas','Tus propios temas: colores, borde, fuente, partículas (también tus PNG), brillo, fondo animado, sonidos y entrada'], packs:['Packs','Kits listos de un clic'], ajustes:['Ajustes','Tu perfil, carpeta de guardado, Streamer.bot y copia de seguridad']
 };
 const TAB_READY = new Set(['sub','alertas','ajustes']);      // pestañas con contenido (las demás llegan por etapas)
 const TAB_PREVIEW = new Set(['sub','alertas']);    // pestañas que usan la vista previa

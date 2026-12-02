@@ -14,6 +14,8 @@ out = out.replace(/\/\*@vendor ([\w.-]+)\*\//g, (_, f) => fs.readFileSync('vendo
 out = out.replace('/*@vendorfonts*/', () => fs.readdirSync('vendor/fonts').filter(f => f.endsWith('.css')).map(f => fs.readFileSync('vendor/fonts/' + f, 'utf8')).join(''));
 if (out.includes('/*@vendor')) throw new Error('build: vendor file not inlined');
 if (!out.includes('<style id="fonts">') || out.includes('cdn.jsdelivr.net/npm/mp4-muxer')) throw new Error('build: could not inline fonts or mp4-muxer');
+// v4.4: «node build.mjs --solo RUTA» escribe solo ese .html (para probar mientras otras pruebas usan dist/)
+const soloI = process.argv.indexOf('--solo'); if (soloI > 0) { fs.writeFileSync(process.argv[soloI + 1], out); console.log('OK (solo) ' + process.argv[soloI + 1]); process.exit(0); }
 fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/BotonesSuscripcion.html', out);
 const exeHtml = out.replace('<script id="core">', () => '<script src="/js/neutralino.js"></script>\n<script id="core">');
@@ -28,5 +30,9 @@ fs.writeFileSync(`${rel}/BotonesSuscripcion-v${VER}.html`, out);
 // guía y acciones de Streamer.bot junto al programa
 for (const d of ['dist/streamerbot', `${rel}/streamerbot`]) { fs.mkdirSync(d, { recursive: true }); for (const f of fs.readdirSync('streamerbot')) fs.copyFileSync('streamerbot/' + f, d + '/' + f); }
 // v4.3: guías del directo junto al programa
-for (const f of ['GUIA_STREAM.md', 'STREAMERBOT_INVENTARIO.md', 'ESTADO_OBS.md', 'RESUMEN_PARA_CLAUDE.md']) if (fs.existsSync(f)) for (const d of ['dist', rel]) fs.copyFileSync(f, d + '/' + f);
+for (const f of ['GUIA_STREAM.md', 'STREAMERBOT_INVENTARIO.md', 'ESTADO_OBS.md', 'RESUMEN_PARA_CLAUDE.md', 'GUIA_CARTELES.md']) if (fs.existsSync(f)) for (const d of ['dist', rel]) fs.copyFileSync(f, d + '/' + f);
+// v4.4: script de After Effects (Carteles → .mogrt) y ffmpeg LGPL (ProRes 4444 / WebM con alfa) junto al programa
+for (const d of ['dist/after-effects', `${rel}/after-effects`]) { fs.mkdirSync(d, { recursive: true }); fs.copyFileSync('after-effects/ChokyCarteles.jsx', d + '/ChokyCarteles.jsx'); }
+if (fs.existsSync('vendor-bin/ffmpeg/ffmpeg.exe')) for (const d of ['dist/ffmpeg', `${rel}/ffmpeg`]) { fs.mkdirSync(d, { recursive: true });
+  for (const f of fs.readdirSync('vendor-bin/ffmpeg')) { const src = 'vendor-bin/ffmpeg/' + f, dst = d + '/' + f; if (!fs.existsSync(dst) || fs.statSync(dst).size !== fs.statSync(src).size) fs.copyFileSync(src, dst); } }
 console.log(`OK v${VER}: dist/BotonesSuscripcion.html (${out.length} bytes), ${rel}/BotonesSuscripcion-v${VER}.html, app/resources/index.html`);

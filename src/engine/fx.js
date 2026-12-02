@@ -2,7 +2,7 @@
 const FX_BACK = {
   glow(ctx,T,G,e){ const {cx,cy,cardW,cardH}=G; ctx.save(); ctx.translate(cx,cy); ctx.scale(cardW/cardH*0.5,1);
     const R=cardH*1.35, g=ctx.createRadialGradient(0,0,cardH*0.25,0,0,R);
-    g.addColorStop(0,rgba(T.glow[0],0.7*e)); g.addColorStop(0.45,rgba(T.glow[1],0.3*e)); g.addColorStop(1,rgba(T.glow[1],0));
+    g.addColorStop(0,rgba(T.glow[0],0.7*e*(T.glowK??1))); g.addColorStop(0.45,rgba(T.glow[1],0.3*e*(T.glowK??1))); g.addColorStop(1,rgba(T.glow[1],0));
     ctx.fillStyle=g; ctx.fillRect(-R,-R,2*R,2*R); ctx.restore(); },
   rays(ctx,T,G,e){ const {cx,cy,cardH,t}=G, n=16, L=cardH*1.75; ctx.save(); ctx.translate(cx,cy); ctx.scale(2.4,1); ctx.rotate(t*0.22);
     const g=ctx.createRadialGradient(0,0,cardH*0.3,0,0,L); g.addColorStop(0,rgba(T.flash,0.38*e)); g.addColorStop(1,rgba(T.flash,0));
@@ -132,9 +132,9 @@ function genPart(ctx,p){ // motor genérico: movimiento + forma
   if(sp.motion==='burst'){ const o=edgePoint(p,0.3), d=(1-(1-clamp(q))**3)*cardH*(0.8+p.u(4)*1.4), ax=(p.u(5)-0.5)*1.8;
     px=o.x+ax*d; py=o.y+o.dir*d+(sp.gravity||0)*p.age*p.age*cardH*0.5; rot=(p.u(6)-0.5)*2+(sp.spin||0)*p.age*(p.u(8)<0.5?-1:1); }
   else if(sp.motion==='rise'){ px=lerp(x+cardH*0.5+p.u(1)*(cardW-cardH),p.wx,0.3)+Math.sin(p.age*2.4+p.u(4)*6)*cardH*0.18;
-    py=y+cardH*0.4-p.age*cardH*(0.75+0.45*p.u(2)); sc=easeOutBack(clamp(p.age/0.35)); rot=Math.sin(p.age*2+p.u(6)*6)*0.25; }
+    py=y+cardH*0.4-p.age*(sp.speed||1)*cardH*(0.75+0.45*p.u(2)); sc=easeOutBack(clamp(p.age/0.35)); rot=Math.sin(p.age*2+p.u(6)*6)*0.25; }
   else if(sp.motion==='fall'){ px=x-cardH+p.u(1)*(cardW+cardH*2)+Math.sin(p.age*1.7+p.u(4)*6)*cardH*0.2;
-    py=y-cardH*(0.5+1.4*p.u(2))+p.age*cardH*(0.5+0.4*p.u(5)); rot=(sp.spin||0)*p.age+p.u(6)*6; a=clamp(p.age/0.3)*fade; }
+    py=y-cardH*(0.5+1.4*p.u(2))+p.age*(sp.speed||1)*cardH*(0.5+0.4*p.u(5)); rot=(sp.spin||0)*p.age+p.u(6)*6; a=clamp(p.age/0.3)*fade; }
   else { // pop: asoma por detrás del borde de arriba (o de los extremos con where:'ends' y en la campana)
     const e=easeOutBack(clamp(p.age/0.5)), ends=sp.where==='ends'||p.wave===1; let bx, by=y+cardH*0.3, dx=0;
     if(ends){ const left=p.i%2===0; bx=left?x+cardH*0.35:x+cardW-cardH*0.35; dx=(left?-1:1)*cardH*0.32*e*(1+Math.floor(p.i/2)*0.6); }

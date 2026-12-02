@@ -162,3 +162,10 @@ main.wrap.fixedlay{max-width:none;height:100vh;display:flex;flex-direction:colum
 .alxgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px}
 .alxgrid[data-off]{opacity:.55}
 #alx .sub h3{margin:0}
+.transport .gdl{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;flex:none}
+.transport .gdl input{flex:none;width:auto}
+.qrow{margin-top:6px}
+.tmprev{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tmprev figure{margin:0}
+.tmprev canvas{width:100%;height:auto;border-radius:8px;background:repeating-conic-gradient(#2c2838 0 25%,#221f2c 0 50%) 0 0/16px 16px}
+.tmprev figcaption{font-size:12px;opacity:.8;margin-top:2px}

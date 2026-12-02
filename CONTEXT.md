@@ -122,6 +122,55 @@ by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and a
   - The originals are copied read-only into `reference/` (creditos, saludo, generador-comentarios, streamerbot-original).
   - Never touch `D:\ChokyStream\NO ACCEDAS AQUI CLAUDE`.
 
+### v4.4 systems (never-cut everywhere, animation/quality engine, Carteles, .mogrt, theme editor)
+- **Never cut** (`engine/fit.js`):
+  - `fitPlan(c,W,H)` replaces the old 14-sample bbox. It samples the whole animation:
+    - 12/s up to 30 s (24/s for `bboxT` elements), t=0 and the last 3 s;
+    - `el.peakT(c)`;
+    - 8 times after each cue.
+  - It keeps a static fit (`s,dx,dy`) from the union inside `FIT_MARGIN` (default 5 % of the short side; Ajustes slider → `QUAL.margin`).
+  - Visible = alpha > 3/255.
+  - Elements that enter or leave from off-canvas (`bboxT`) keep their rest size and get `tr` / `exact` (per frame: shift, shrink and fade inside the margin).
+  - `elBBox`/`fitFor` remain as wrappers (scenes use `elBBox`).
+  - `NOFIT` is empty now: the Contador fits too. It caps its own camera zoom and punch with `cap()` (camera keeps ≥ 12 %), and confetti, sparks, flash and waves stop at the margin.
+  - `el.fullIf(c)` = full screen only with some options (Noticia «oscurecer»).
+  - OBS files get the margin through `coreSrc()` (app/quality.js), which appends `FIT_MARGIN=…` and the user themes to the core text.
+  - Test: `tools/nocut.test.mjs` (every kind, Contador presets plus extreme endings, Saludo motions, 2560×1440 + 1080×1920: no border pixel).
+- **Animation library** (`engine/anim.js`):
+  - Config: `aIn`/`aOut` (`ANIM_IN` keys, 'own' = element's own, 'theme' = `THEMES[tema].motion`), `aEase` smooth|snappy|bouncy|elastic, `aInt` %, `aDir`, `aLen` s.
+  - `animTime` freezes the element at its rest time r0 (`el.restT` | `bboxT` | default) during the library entry and at r1 during the exit, shifting its timeline. `animCues` shifts the cues the same way.
+  - `animComposite` draws the element's offscreen with the motion; `animPad` inflates the fit box.
+  - Elements with `nativeAnim` (Carteles) skip it.
+  - Kit layout panel fields: `L_aIn`… (`KIT_COMMON` includes `ANIM_DEF`).
+- **Quality** (`app/quality.js`, localStorage `chokyQuality` = `QUAL`):
+  - `renderVideo` draws each frame through `ssDraw` (supersampling 1×/2×) and, with `QUAL.mblur`, averages `QUAL.samples` sub-frame draws inside the shutter (`mbTimes`). The average uses `mbMaker`: WebGL2 RGBA16F accumulation, else a 'lighter' fallback.
+  - FPS options: `FPS_OPTS` (24/30/60/120). MP4 picks the H.264 level from macroblocks/s.
+  - `fmt` 'prores'|'webm' = render the qtrle MOV, then `ffConvert` (Neutralino):
+    1. writes a temp file;
+    2. runs `ffmpeg` (`ffFind`: `<NL_PATH>/ffmpeg/ffmpeg.exe`, then PATH; `FF_ARGS`);
+    3. returns `{__file,size}`, which `deliver`/`deliverInto` move to the destination.
+  - Browser = clear error.
+  - The build copies `vendor-bin/ffmpeg/*` (git-ignored, LGPL BtbN build) to `releases/v<ver>/ffmpeg/`.
+  - Preview guides: `#guides` / `QUAL.guides` → `drawSafeGuides`. Small-image warning: `imgSmall`.
+  - Test hooks: `window.__q`.
+- **Carteles** (`engine/elements/carteles.js`, `app/tab-carteles.js`):
+  - 9 kinds `cartel_*`.
+  - `crtRich` (`*accent*`), `crtLayout` (measure, wrap at `maxW`, shrink a long word), `crtText` (reveal modes: all|type|word|line|cascade, plus `under` callback for highlights), `crtFrame` (8 border styles).
+  - Each kind in `CRT_KINDS` draws its rest pose with reveal `R` and returns its canvas box. `crtDraw` does the native animation (text modes inside; block modes via `animComposite`).
+  - Palette: `crtPal` (theme or own colours; new theme `amarillo`). Warnings: `crtWarn`. Batch: `crtSerie` (field `serie`).
+- **After Effects / .mogrt:**
+  - `after-effects/ChokyCarteles.jsx` is ES3 ExtendScript. Panel, or headless with env `CHOKY_HEADLESS=1` + `AfterFX.exe -r`.
+  - Each comp has a CONTROLES null (expression controls exposed in Essential Graphics), a MAESTRO null (entry scale/position), hidden «EDITAR X» text layers (the editable text with asterisks) and visible text layers (asterisks removed, wrap by characters, accent via an Expressible Selector, size via `style.setFontSize`). Boxes use `sourceRectAtTime`.
+  - Test without AE: `tools/mogrt.test.mjs` (Proxy-mocked AE runs the script; every expression is parsed and the key ones are evaluated).
+- **User themes** (`engine/usertheme.js` core + `app/user-themes.js` + `app/tab-temas.js`):
+  - Storage: editor data in localStorage `chokyThemes` {id:'u_…' → u}.
+  - `utBuild(u)` → normal THEMES entry (group 'mios', `user:true`), with:
+    - `glowK`, `motion`, `borde`;
+    - particles from `UT_PARTS` or a PNG asset (`utImgShape` → `SHAPES['img:<key>']` drawing `ASSET_IMGS[key]`);
+    - backgrounds in `UT_BACKS` (new `FX_BACK` entries gradient/waves/bokeh/grid; new shapes bolt/smoke).
+  - `utRegister(list)` runs at app start before any theme selector is built. `refreshThemeUIs()` rebuilds every selector.
+  - Exports: `userThemesSrc()` embeds themes + images in OBS files. Backup keys `userThemes`, `quality`; `utRefs` for `assetGC`.
+
 ### Tab kit (`app/tabkit.js`) — every tab except Suscripción, Alertas, Packs and Ajustes
 `makeKit({tab, kinds:[…], extra:[{label, run(K,c)}], tools:[{label, run(K)}], warn(c), info(c)})` builds the whole page in
 `<section data-page="TAB">`: Tipo chips, Contenido (from `ELEMENTS[kind].fields`), Tema + presets of the tab
@@ -222,7 +271,8 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 - Themed MOVs are bigger (semi-transparent glows): 1080p30 5 s ≈ 150–180 MB; 4K60 ≈ 1.1 GB. MOV frames are packed into Blobs every ~48 MB so 4K and long lists don't run out of memory.
 
 ### How to add a theme
-1. Add one entry to `THEMES` in `src/index.html` (copy a similar one). Colors `#RRGGBB`. Required: `label` (Spanish UI name), `group` (`juegos`/`fiestas`/`marca`), `swatch`, `card0`, `grad`, `ink`, `mute`, `flash`, `done`, `doneTxt`. Optional: `grad2`, `gradDir`, `sweep`, `card0Light`, `outline`, `neon`, `rgb`, `outlineW`, `glow`, `sun`, `back`, `deco`, `over`, `fx`, `shake`, `countdown`, `particles`, `sounds` (`{in,click,bell}` = keys of `SND` or basic names), `font`.
+(v4.4: users can now make their own themes without code in the Temas tab; this section is for BUILT-IN themes.)
+1. Add one entry to `THEMES` in `src/engine/themes.js` (copy a similar one, e.g. `amarillo`). v4.4 optional keys: `motion` (an `ANIM_IN` key, used by «La del tema»), `glowK` (glow intensity 0–2), `borde` (Carteles border style), particle `speed`, backgrounds `gradient`/`waves`/`bokeh`/`grid`, shapes `bolt`/`smoke`. Colors `#RRGGBB`. Required: `label` (Spanish UI name), `group` (`juegos`/`fiestas`/`marca`), `swatch`, `card0`, `grad`, `ink`, `mute`, `flash`, `done`, `doneTxt`. Optional: `grad2`, `gradDir`, `sweep`, `card0Light`, `outline`, `neon`, `rgb`, `outlineW`, `glow`, `sun`, `back`, `deco`, `over`, `fx`, `shake`, `countdown`, `particles`, `sounds` (`{in,click,bell}` = keys of `SND` or basic names), `font`.
 2. That's all: the chip (in its group), preview, all exports, lists, OBS and the calendar theme menu pick it up.
 3. Optional: new shape = function in `SHAPES(ctx, s, color, p)`; new effect = function in `FX_BACK`/`FX_DECO`/`FX_OVER`; new sound = entry in `SND`.
 4. `npm test` (unit tests check every theme's effects/shapes/sounds exist; the headless test makes contact sheets in `test-out/shots`).
@@ -238,7 +288,7 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 - Calendar: `CAL_DEFAULT` in core, user copy in localStorage `subBtnCal`. Row `{name, tema, rule, before, after, on, prio}`. Rules: `fija` (m/d, optional m2/d2, crosses the year if the end is earlier), `pascua` (days from Easter Sunday, Computus), `nth` (n-th weekday of a month, -1 = last). Overlaps: higher `prio`, then the shorter window. Editor in "Calendario de festividades" (Editar / Añadir fecha propia / Restaurar); "Simular fecha" previews.
 - Unit tests: `tools/calendar.test.mjs` (`npm run test:unit`).
 
-**Versions** — `package.json` `appVersion` (window title + UI label). Current: 4.3 (see CHANGELOG.md and NOTES_v4.3.md). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
+**Versions** — `package.json` `appVersion` (window title + UI label). Current: 4.4 (see CHANGELOG.md and NOTES_v4.4.md). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
 
 ## Files
 - `src/index.html` — shell (markup + include list). `src/engine/*` = core (embedded in OBS files), `src/app/*` = app script, `src/styles.css`. **Edit these.**

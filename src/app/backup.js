@@ -1,9 +1,9 @@
 // ---------- copia de seguridad (.json) ----------
-$('bkExport').addEventListener('click',()=>{ const used=new Set(), ps=presets(), ls=lists(); profileRefs(used); alertRefs(used); Object.values(KIT).forEach(K=>K.refs(used)); sceneRefsAll(used);
+$('bkExport').addEventListener('click',()=>{ const used=new Set(), ps=presets(), ls=lists(); profileRefs(used); alertRefs(used); Object.values(KIT).forEach(K=>K.refs(used)); sceneRefsAll(used); utRefs(used);
   Object.values(ps).forEach(p=>snapRefs(asSnap(p),used)); [...Object.values(ls),list].forEach(l=>(l.rows||[]).forEach(r=>snapRefs(r.snap,used)));
   const assets={}; used.forEach(k2=>{ const u=assetGet(k2); if(u) assets[k2]=u; });
   const d=new Date(), stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const data={app:'BotonesSuscripcion',version:VERSION,date:d.toISOString(),presets:ps,lists:ls,listCur:list,cal,profile,alerts:alCfg,shapes,packs,packCur:pack,kits:Object.fromEntries(Object.entries(KIT).map(([t,K])=>[t,{state:K.state(),presets:K.presets()}])),sb:Object.assign({},sbCfg,{password:''}),scenes:JSON.parse(seJSON(scStore)),sceneLayout:seMyLayout(),assets};
+  const data={app:'BotonesSuscripcion',version:VERSION,date:d.toISOString(),presets:ps,lists:ls,listCur:list,cal,profile,alerts:alCfg,shapes,packs,packCur:pack,kits:Object.fromEntries(Object.entries(KIT).map(([t,K])=>[t,{state:K.state(),presets:K.presets()}])),sb:Object.assign({},sbCfg,{password:''}),scenes:JSON.parse(seJSON(scStore)),sceneLayout:seMyLayout(),userThemes,quality:QUAL,assets};
   run(`botones_respaldo_${stamp}.json`, async n=>{ await deliver(n, new Blob([JSON.stringify(data)],{type:'application/json'})); }); });
 $('bkImport').addEventListener('click',()=>$('bkFile').click());
 $('bkFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
@@ -19,6 +19,8 @@ $('bkFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) ret
       if(d.shapes&&typeof d.shapes==='object'){ shapes=Object.assign(shapes,d.shapes); saveShapes(); applyMascotShape(); SHAPE_ED.forEach(e=>e.render()); }
       if(d.scenes&&d.scenes.scenes&&typeof d.scenes.scenes==='object'){ Object.assign(scStore.scenes,d.scenes.scenes); seSave(); if(curTab==='escenas'){ SC.S=null; TAB_HOOKS.escenas(); } }
       if(d.sceneLayout&&typeof d.sceneLayout==='object'){ try{ localStorage.setItem(SCLK,JSON.stringify(Object.assign(seMyLayout(),d.sceneLayout))); }catch(e){} }
+      if(d.userThemes&&typeof d.userThemes==='object'){ try{ utImport({themes:d.userThemes}); utLoadImgs(); }catch(e){} }
+      if(d.quality&&typeof d.quality==='object'){ QUAL=Object.assign({},QDEF,d.quality); qualSave(); qualApply(); qualPanel($('qualMore'),true); }
       if(d.sb&&typeof d.sb==='object'){ sbCfg=Object.assign({},SB_DEF,d.sb,{password:sbCfg.password}); saveSB(); sbFill(); }
       listPresets(); renderList();
       say('pStatus',`Importado: ${Object.keys(d.presets||{}).length} presets, ${Object.keys(d.lists||{}).length} listas${Array.isArray(d.cal)?', el calendario':''}${d.profile?' y tu perfil':''}.`); }

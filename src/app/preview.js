@@ -12,7 +12,7 @@ function loop(now){
     $('scrub').max=D; $('scrub').value=Math.min(tt,D);
     if (cfg.prevSnd && ac && ac.state==='running' && !busy){ const a=tt>=lastT?lastT:-1; events(job).forEach(x=>{ if(x.t>a && x.t<=tt) playNow(x.buf,x.vol,x.rate); }); }
     lastT=tt; }
-  if(!busy){ try{ elDraw(ctx,cv.width,cv.height,Math.min(tt,D),job.cfg,false); }
+  if(!busy){ try{ elDraw(ctx,cv.width,cv.height,Math.min(tt,D),job.cfg,false); if(QUAL.guides) drawSafeGuides(ctx,cv.width,cv.height); }
     catch(e){ try{ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.fillStyle='rgba(20,16,30,.85)'; ctx.fillRect(0,cv.height-44,cv.width,44);
       ctx.fillStyle='#ffb4b4'; ctx.font='600 16px Inter, sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('No se pudo dibujar la vista previa: '+String(e&&e.message||e).slice(0,120),14,cv.height-22); }catch(_){}
       if(!loop._errLogged){ loop._errLogged=true; console.warn('Vista previa:',e); } } }

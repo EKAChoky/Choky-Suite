@@ -1,5 +1,34 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.4 — 2026-12-02
+Versión grande (5 etapas, con su prueba automática cada una). Copia completa de la v4.3.2 en `versions/v4.3.2/`. Decisiones y pendientes en `NOTES_v4.4.md`.
+- **Nada se corta nunca (todas las pestañas):** cada elemento se mide durante toda su animación (zoom, golpes, rebotes, temblor, brillos, sombras, partículas, giros) y, si en algún momento se saldría del **margen de seguridad** (5 %, deslizador en Ajustes), se encoge o se limita el zoom.
+  - Arreglado el Contador «MrBeast distancia», que al terminar se salía por los lados.
+  - Lo que entraba desde fuera de la pantalla (Saludo, alertas) ahora entra desde dentro, con un fundido.
+  - Arreglado «Dígitos que ruedan», que no se veía con números redondeados.
+- **Biblioteca de animaciones** en todas las pestañas (Diseño y posición → Animación): deslizar, escalar, pop con rebote, elástico, botar, giro 3D, desenfoque, barrido, máquina de escribir, palabra a palabra, línea a línea, cascada, glitch y partido en dos, con 4 curvas (suave, rápida, rebote, elástica), intensidad, dirección y duración. Nunca movimiento lineal.
+- **Vídeos más pro:**
+  - **24, 30, 60 o 120 fps** (120 para cámara lenta).
+  - **Desenfoque de movimiento** con obturador de 0–360° y 4–16 muestras.
+  - **Nitidez 2×** (sobremuestreo).
+  - Aviso si tu imagen es pequeña para el tamaño del vídeo.
+  - **Guías de zona segura** en la vista previa (90 % / 80 %).
+- **Nuevos formatos con transparencia** (programa de PC + ffmpeg, incluido junto al .exe):
+  - **ProRes 4444 con alfa (.mov)**, más ligero y fluido en Premiere;
+  - **WebM VP9 con alfa**, para OBS.
+  - Ajustes → «Comprobar ffmpeg».
+- **Pestaña Carteles** (nueva): Consejo, Capítulo, Dato grande, Noticia/Foco, Palabra clave, Paso/Lista, Antes/Después, Cita y Subtítulo destacado.
+  - Centrados y con tamaño dinámico: crecen con el texto y saltan de línea en el ancho máximo.
+  - `*asteriscos*` = palabras en color de acento.
+  - 8 estilos de borde, temas (nuevo tema **Amarillo**), Montserrat Black/ExtraBold y avisos de contraste y de tiempo de lectura.
+  - Animaciones por letra, palabra y línea.
+  - **Exportar serie numerada** (Pasos 1–10, Capítulos 1–7…) y pack de ejemplo.
+- **Plantillas .mogrt para Premiere:** `after-effects/ChokyCarteles.jsx` crea los 9 carteles en After Effects, con todos los controles en Gráficos esenciales, y los exporta como .mogrt. Guía: `GUIA_CARTELES.md`.
+- **Pestaña Temas** (nueva): crea, duplica, edita, borra, exporta e importa tus propios temas, con vista previa en directo en botón, QR, saludo, cartel y alerta.
+  - Paleta, borde, fuente, partículas (14 de la biblioteca o **tu PNG**), brillo, fondo animado (degradado, ondas, bokeh, rejilla, rayos…), sonidos y entrada.
+  - Salen en todos los selectores, en Temas dinámicos y en los .html de OBS.
+- Pruebas nuevas: `tools/nocut.test.mjs`, `tools/v44.test.mjs` y `tools/mogrt.test.mjs`.
+
 ## v4.3.2 — 2026-12-02
 - **Saludo con temas completos:** colores de la píldora (con el barrido del tema al aterrizar), borde, decoración, nombre, insignia, icono, chispas, partículas, sonidos y entrada/salida del tema (o la que elijas: cae, sube, rebote, desliza, glitch). También con «Temas dinámicos». Con «Ninguno» se ve como siempre. Siguen saliendo 3 a la vez, con los efectos detrás de todas las píldoras y su sonido en cada saludo.
 - **Créditos con temas completos:** fondo y luces, colores, estilo de los títulos de sección (línea, píldora, neón, caja), fuente del tema, partículas del tema de fondo y marco alrededor de la mascota o la foto. También con «Temas dinámicos». Con «Ninguno», tu rollo de siempre.

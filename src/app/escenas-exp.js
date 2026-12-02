@@ -12,9 +12,9 @@ function seExpPanel(){ const S=SC.S, e=SC.exp, vert=e.orient==='v'&&S.v, fmt=seF
     <div class="sub"><h3>Vídeo y PNG</h3>
       ${S.v?`<label>Versión<select data-sc="exp" data-k="orient"><option value="h" ${!vert?'selected':''}>Horizontal ${S.W} × ${S.H}</option><option value="v" ${vert?'selected':''}>Vertical ${S.v.W} × ${S.v.H}</option></select></label>`:''}
       <label>Vídeo<select data-sc="exp" data-k="vmode"><option value="loop" ${e.vmode==='loop'?'selected':''}>Bucle perfecto (${+S.loopL||12} s, se repite sin cortes)</option><option value="timeline" ${e.vmode==='timeline'?'selected':''}>Línea de tiempo (${+S.dur||15} s, desde el principio)</option></select></label>
-      <div class="two"><label>Formato<select data-sc="exp" data-k="fmt"><option value="auto" ${e.fmt==='auto'?'selected':''}>Automático (${seHasBg(S)?'MP4: la escena tiene fondo':'MOV: transparente'})</option><option value="mov" ${e.fmt==='mov'?'selected':''}>MOV transparente</option><option value="mp4" ${e.fmt==='mp4'?'selected':''}>MP4</option></select></label>
+      <div class="two"><label>Formato<select data-sc="exp" data-k="fmt"><option value="auto" ${e.fmt==='auto'?'selected':''}>Automático (${seHasBg(S)?'MP4: la escena tiene fondo':'MOV: transparente'})</option><option value="mov" ${e.fmt==='mov'?'selected':''}>MOV transparente</option><option value="prores" ${e.fmt==='prores'?'selected':''}>ProRes 4444 con alfa</option><option value="webm" ${e.fmt==='webm'?'selected':''}>WebM VP9 con alfa</option><option value="mp4" ${e.fmt==='mp4'?'selected':''}>MP4</option></select></label>
       <label>Tamaño<select data-sc="exp" data-k="size"><option value="full" ${e.size!=='half'?'selected':''}>Completo (${W} × ${H})</option><option value="half" ${e.size==='half'?'selected':''}>Mitad (${Math.round(W/4)*2} × ${Math.round(H/4)*2})</option></select></label></div>
-      <div class="two"><label>Fotogramas<select data-sc="exp" data-k="fps"><option value="30" ${e.fps==='30'?'selected':''}>30 fps</option><option value="60" ${e.fps!=='30'?'selected':''}>60 fps</option></select></label>
+      <div class="two"><label>Fotogramas<select data-sc="exp" data-k="fps">${['24','30','60','120'].map(f=>`<option value="${f}" ${String(e.fps||'60')===f?'selected':''}>${f} fps</option>`).join('')}</select></label>
       ${fmt==='mp4'&&!seHasBg(S)?`<label>Color de fondo del MP4<input type="color" data-sc="exp" data-k="bgc" value="${esc(e.bgc)}"></label>`:'<span></span>'}</div>
       ${!seHasBg(S)?`<div class="checks"><label><input type="checkbox" data-sc="exp" data-k="crop" ${e.crop?'checked':''}>Recortar al contenido (MOV / PNG): solo la zona de las capas</label></div>`:''}
       <div class="btnrow"><button class="go" id="scVid">Exportar vídeo (${fmt.toUpperCase()} ${ow} × ${oh})</button></div>
@@ -44,7 +44,7 @@ async function seBeforeFrame(S,t,T0){ const b=S.bg||{}; if(b.type!=='video') ret
   await new Promise(res=>{ const done=()=>{ v.removeEventListener('seeked',done); res(); }; v.addEventListener('seeked',done); v.currentTime=target; setTimeout(done,1500); }); }
 function seVideoNow(){ const S=SC.S, e=SC.exp, vert=!!(e.orient==='v'&&S.v), fmt=seFmt(S), [W,H]=scDims(S,{vert}), f=e.size==='half'?0.5:1, ow=Math.round(W*f/2)*2, oh=Math.round(H*f/2)*2, fps=+e.fps||60;
   const cropOn=e.crop&&!seHasBg(S)&&fmt!=='mp4';
-  const name=`Escena_${plain(S.name)||'escena'}${vert?'_vertical':''}${cropOn?'_recorte':''}_${e.vmode==='loop'?'bucle':'linea'}_${ow}x${oh}_${fps}fps.${fmt==='mp4'?'mp4':'mov'}`;
+  const name=`Escena_${plain(S.name)||'escena'}${vert?'_vertical':''}${cropOn?'_recorte':''}_${e.vmode==='loop'?'bucle':'linea'}_${ow}x${oh}_${fps}fps${fmt==='prores'?'_prores4444':''}.${fmtExt(fmt)}`;
   run(name, async n=>{ await seLoadAll(S); const {job,D,S:RS}=seVideoJob(S,{vmode:e.vmode,vert,fps,fill:seHasBg(S)?'#000000':e.bgc});
     let crop=null; if(cropOn){ const b=sceneContentBox(RS,{vert}); if(b){ const k=ow/W; crop={x:Math.floor(b.x*k/2)*2,y:Math.floor(b.y*k/2)*2,w:Math.max(2,Math.ceil(b.w*k/2)*2),h:Math.max(2,Math.ceil(b.h*k/2)*2)}; crop.w=Math.min(crop.w,ow-crop.x); crop.h=Math.min(crop.h,oh-crop.y); } }
     const T0=job.cfg._T0; const blob=await renderVideo(n,[{job,t0:0,D}],D,fmt,frameProg('Codificando '),{dims:[ow,oh],fps,crop,before:t=>seBeforeFrame(RS,t,T0)});
@@ -106,7 +106,7 @@ function scenePlayer(){
     lastT=t; window.__scene.t=t; requestAnimationFrame(frame); }
   requestAnimationFrame(frame);
 }
-function sceneObsHTML(S0){ const S=seRuntimeScene(S0), fonts=document.getElementById('fonts'), core=document.getElementById('core').textContent, sbc=document.getElementById('sbclient');
+function sceneObsHTML(S0){ const S=seRuntimeScene(S0), fonts=document.getElementById('fonts'), core=coreSrc(), sbc=document.getElementById('sbclient');
   const js=x=>JSON.stringify(x).replace(/</g,'\\u003c'); const refs=new Set(), imgs={}, videos={}, snd={};
   seSceneRefs(S0,refs); S.layers.forEach(L=>{ [L._c].concat(L._items||[]).forEach(c=>{ if(!c) return; cfgRefs(c,refs); ((c._prof||{}).nets||[]).forEach(n=>n.icon&&refs.add(n.icon)); }); });
   refs.forEach(k2=>{ const u=assetGet(k2); if(!u) return; if(/^data:image/.test(u)) imgs[k2]=u; else if(/^data:video/.test(u)) videos[k2]=u; else if(/^data:audio/.test(u)) snd[k2]=u; });

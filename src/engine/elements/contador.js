@@ -119,6 +119,17 @@ function cntRender(x,W,H,c,S){ const k=Math.min(W,H)/1080*(+c.scale||1), T=theme
   const fx=c.fx||{}, mrb=!!c.mrbeast, hitT=end>=0?end:-1;   // efectos al terminar
   // v4.3: zoom de cámara: se acerca poco a poco al final y da un golpe al terminar (todo lo demás se dibuja dentro)
   let camZ=1; if(c.camZoom){ camZ=1+0.07*Math.pow(clamp(S.t||0),4); if(hitT>=0) camZ=1.07+0.2*easeOutBack(clamp(hitT/220))*(1-0.6*clamp((hitT-500)/900)); }
+  let sc=1+(+c.pop||0)/100*S.decay; if(hitT>=0&&(fx.punch||mrb)){ const q=hitT/1000; sc*=1+0.35*Math.exp(-q*7)*Math.cos(q*18)*(q<1.2?1:0); }
+  if(S.ended&&c.fin&&mrb){ const q=clamp(hitT/260); sc*=lerp(2.2,1,easeOutBack(q)); }   // MrBeast: el texto final entra de golpe (escala grande → 1)
+  // v4.4: nunca cortado: el zoom de cámara y el golpe se limitan (con suavidad) para que el pico quepa dentro del margen de seguridad
+  const sm=Math.round(Math.min(W,H)*FIT_MARGIN)+(+c.shake||0)*k+(mrb?28*k:0), aw=Math.max(1,W/2-sm-Math.abs(cx-W/2)), ah=Math.max(1,H/2-sm-Math.abs(cy-H/2));
+  const icW=c.icon&&c.icon!=='none'?L0.size*1.15:0, padT=1.06+(c.glOn?0.04:0), shO=c.shOn?Math.hypot(+c.shX||0,+c.shY||0)*k+(+c.shBlur||0)*k:0, exO=c.exOn?(+c.exD||0)*k:0;
+  const trW=c.track?Math.min(W*.8,Math.max(L0.total*1.2,L0.size*4))/2:0, prW=c.progT==='bar'?Math.min(W*.8,Math.max(L0.total,L0.size*3))/2:c.progT&&c.progT!=='none'?Math.max(L0.total/2,L0.size*.55)+L0.size*.35:0;
+  const zCam=Math.min(aw/Math.max(1,trW,prW,bw/2*1.04+shO), ah/Math.max(1,bh/2*1.08+shO)), zTxt=Math.min(aw/Math.max(1,(L0.total/2+icW)*padT+shO+exO), ah/Math.max(1,(title?L0.size*0.62:L0.size*0.6)*padT+shO+exO));
+  const cap=(z,zm)=>{ zm=Math.max(zm,1); const kn=1+(zm-1)*0.6; return z<=kn?z:kn+(zm-kn)*Math.tanh((z-kn)/Math.max(1e-6,zm-kn)); };
+  camZ=cap(camZ,Math.max(zCam,1.12)); if(sc>1||camZ>1) sc=cap(camZ*sc,zTxt)/camZ;   // siempre queda algo de golpe en la cámara: si no cabe, el elemento entero se encoge un poco (fitPlan)
+  // distancia libre desde el centro hasta el margen (destello y ondas no pasan de ahí; confeti y chispas se desvanecen antes del borde)
+  const rFree=Math.max(20,Math.min(cx-sm,W-sm-cx,cy-sm,H-sm-cy)), edgeA=(px,py,pad)=>{ const X=cx+(px-cx)*camZ, Y=cy+(py-cy)*camZ, d=Math.min(X-sm,W-sm-X,Y-sm,H-sm-Y)-pad*camZ; return clamp(d/(Math.min(W,H)*0.05)); };
   x.save(); if(camZ!==1){ x.translate(cx,cy); x.scale(camZ,camZ); x.translate(-cx,-cy); }
   let shakeA=+c.shake||0; if(mrb&&hitT>=0) shakeA=Math.max(shakeA,28);
   if(end>=0&&shakeA>0){ const dec=Math.max(0,1-end/600),a=shakeA*k*dec; cx+=Math.sin(end*.09)*a; cy+=Math.cos(end*.13)*a*.6; }
@@ -131,9 +142,6 @@ function cntRender(x,W,H,c,S){ const k=Math.min(W,H)/1080*(+c.scale||1), T=theme
   if(c.icon&&c.icon!=='none'){ cx+=(c.iconSide==='r'?-1:1)*L.size*0.55; }
   if(c.icon&&c.icon!=='none'){ const s=L.size*0.42, ix=c.iconSide==='r'?cx+L.total/2+L.size*0.62:cx-L.total/2-L.size*0.62; cntIcon(x,c,ix,cy,s,T?T.flash:(c.iconColor||'#e8402a'),(S.e||0)/1000); }
   if(title){ const TL=cntLayout(x,W,title,base*.3,c); cntDrawText(x,W,cx,cy-base*.82,TL,1,c.c1,k,{alpha:1,decay:0,box:false,warn:false,glitch:0,sweep:0},c); }
-  let sc=1+(+c.pop||0)/100*S.decay; if(hitT>=0&&(fx.punch||mrb)){ const q=hitT/1000; sc*=1+0.35*Math.exp(-q*7)*Math.cos(q*18)*(q<1.2?1:0); }
-  // MrBeast: el texto final entra de golpe (escala grande → 1)
-  if(S.ended&&c.fin&&mrb){ const q=clamp(hitT/260); sc*=lerp(2.2,1,easeOutBack(q)); }
   const glitch=fx.glitch&&hitT>=0?Math.max(0,1-hitT/500)*(hr(Math.floor(hitT/40),7)>0.3?1:0.2):0;
   let sweep=fx.sweep&&hitT>=0?clamp(hitT/700):0;
   if(!sweep&&c.sweepIdle){ const ph=((S.e||0)/1000%2.6)/0.95; if(ph<1) sweep=ph; }     // v4.3: brillo que recorre los dígitos cada 2,6 s
@@ -153,17 +161,17 @@ function cntRender(x,W,H,c,S){ const k=Math.min(W,H)/1080*(+c.scale||1), T=theme
     x.font=`600 ${L.size*0.14}px ${cntF(c)}`; x.fillStyle=rgba(c.c1,0.8); x.textBaseline='top'; x.textAlign='left'; x.fillText(cntDisplay(c,S.a,S.down),x0,ty+L.size*0.12); x.textAlign='right'; x.fillText(cntDisplay(c,S.b,S.down),x0+tw,ty+L.size*0.12); x.restore(); }
   // final: destello, confeti, chispas
   if(hitT>=0){ const q=hitT/1000;
-    if(fx.flash||mrb){ const a=Math.max(0,1-q/0.35); if(a>0){ x.save(); x.globalCompositeOperation='lighter'; const g=x.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*0.6); g.addColorStop(0,rgba(T?T.flash:'#FFFFFF',0.85*a)); g.addColorStop(1,rgba(T?T.flash:'#FFFFFF',0)); x.fillStyle=g; x.fillRect(0,0,W,H); x.restore(); } }
+    if(fx.flash||mrb){ const a=Math.max(0,1-q/0.35); if(a>0){ x.save(); x.globalCompositeOperation='lighter'; const g=x.createRadialGradient(cx,cy,0,cx,cy,rFree/camZ); g.addColorStop(0,rgba(T?T.flash:'#FFFFFF',0.85*a)); g.addColorStop(1,rgba(T?T.flash:'#FFFFFF',0)); x.fillStyle=g; x.fillRect(0,0,W,H); x.restore(); } }
     const confCols=T?(((T.particles||[])[0]||{}).colors||[T.flash]):['#FFD23F','#FF4F7B','#40C4FF','#69F0AE','#FFFFFF','#B388FF'];
     if(fx.confetti||(mrb&&c.mrbConfetti!==false)){ for(let i=0;i<70;i++){ const life=2.2, a2=q/life; if(a2>=1) break; const ang=-Math.PI/2+(hr(i,401)-0.5)*2.6, v=(0.5+hr(i,402))*H*0.75;
-        const px=cx+Math.cos(ang)*v*a2*1.2, py=cy+Math.sin(ang)*v*a2+a2*a2*H*0.9; x.save(); x.globalAlpha=1-a2*a2; x.translate(px,py); x.rotate(q*(4+hr(i,403)*6));
+        const px=cx+Math.cos(ang)*v*a2*1.2, py=cy+Math.sin(ang)*v*a2+a2*a2*H*0.9; const ea=edgeA(px,py,22*k); if(ea<=0) continue; x.save(); x.globalAlpha=(1-a2*a2)*ea; x.translate(px,py); x.rotate(q*(4+hr(i,403)*6));
         SHAPES.confetti(x,k*1.6,confCols[i%confCols.length],{age:q,u:j=>hr(i,j+410)}); x.restore(); } }
     if(fx.sparks||mrb){ for(let i=0;i<28;i++){ const a2=q/0.9; if(a2>=1) break; const ang=hr(i,420)*TAU, d=(1-(1-a2)**3)*L.size*(0.8+hr(i,421)*1.4);
-        x.save(); x.globalAlpha=1-a2; x.fillStyle=i%3?(T?T.flash:'#FFE082'):'#FFFFFF'; star4(x,cx+Math.cos(ang)*d,cy+Math.sin(ang)*d*0.7,(10+hr(i,422)*14)*k*(1-a2*0.5)); x.restore(); } }
+        const spx=cx+Math.cos(ang)*d, spy=cy+Math.sin(ang)*d*0.7, ea=edgeA(spx,spy,26*k); if(ea<=0) continue; x.save(); x.globalAlpha=(1-a2)*ea; x.fillStyle=i%3?(T?T.flash:'#FFE082'):'#FFFFFF'; star4(x,spx,spy,(10+hr(i,422)*14)*k*(1-a2*0.5)); x.restore(); } }
     // v4.3: onda de choque (dos anillos que se expanden desde el número)
-    if(fx.wave){ [0,0.12].forEach((dl,j)=>{ const a2=(q-dl)/0.75; if(a2<=0||a2>=1) return; const r=(1-Math.pow(1-a2,3))*Math.max(W,H)*0.62;
-      x.save(); x.globalCompositeOperation='lighter'; x.globalAlpha=(1-a2)*(j?0.55:0.9); x.lineWidth=Math.max(2,L.size*0.16*(1-a2)); x.strokeStyle=T?T.flash:(c.endColor||'#FFFFFF');
-      x.beginPath(); x.ellipse(cx,cy,r,r*0.82,0,0,TAU); x.stroke(); x.restore(); }); } }
+    if(fx.wave){ [0,0.12].forEach((dl,j)=>{ const a2=(q-dl)/0.75; if(a2<=0||a2>=1) return; const lw0=Math.max(2,L.size*0.16*(1-a2)), gr=1-Math.pow(1-a2,3), rx=gr*Math.max(1,Math.min(cx-sm,W-sm-cx)/camZ-lw0), ry=gr*Math.max(1,Math.min(cy-sm,H-sm-cy)/camZ-lw0);
+      x.save(); x.globalCompositeOperation='lighter'; x.globalAlpha=(1-a2)*(j?0.55:0.9); x.lineWidth=lw0; x.strokeStyle=T?T.flash:(c.endColor||'#FFFFFF');
+      x.beginPath(); x.ellipse(cx,cy,rx,ry,0,0,TAU); x.stroke(); x.restore(); }); } }
   x.restore(); }
 // ---------- elemento ----------
 const CNT_HOLD = c=>Math.max(0,+c.hold||0);
@@ -184,10 +192,13 @@ ELEMENTS.contador = { label:'Contador', tab:'contador', persistable:true, noLayo
     const ex2={decay:S.ended?0:Math.max(0,1-(S.e-lc)/180)};
     if((c.mblur||c.roll)&&!S.ended&&!(c.clock&&c._live)){ const u=cntUnit(c), v=S.val/u;
       if(c.mblur){ const S2=cntState(c,S.e-40,false); ex2.rate=clamp((Math.abs(S.val-S2.val)/u/0.04-6)/60); }
-      if(c.roll){ const n=S.down?Math.ceil(v-1e-9):Math.floor(v+1e-9), f=S.down?n-v:v-n, nxt=cntDisplay(c,(S.down?n-1:n+1)*u,S.down);
+      if(c.roll){ const nf=S.down?Math.ceil(v-1e-9):Math.floor(v+1e-9), sg=S.down?-1:1, D_=x=>cntDisplay(c,x*u,S.down), nr=Math.round(v);   // v4.4: también si el número se redondea (cambia a mitad de unidad)
+        const useR=D_(nf+0.75*sg)===D_(nf+sg)&&D_(nf+0.25*sg)===D_(nf);
+        const n=useR?nr:nf, f=useR?(S.down?(n+0.5)-v:v-(n-0.5)):(S.down?n-v:v-n), nxt=cntDisplay(c,(S.down?n-1:n+1)*u,S.down);
         ex2.roll={next:[...nxt], g:easeIO(clamp((f-0.62)/0.38)), dir:S.down?-1:1}; } }
     cntRender(ctx,W,H,c,Object.assign(S,ex2)); },
   still(c){ return Math.min(cntPlan(c).total/1000, cntEndMs(c)/1000+0.9); },
+  peakT(c){ const e=cntEndMs(c)/1000, o=[e,e+0.004,e+0.0083,e+0.0167]; for(let d=-0.3;d<=2.2;d+=0.035) o.push(e+d); return o; },
   // sonidos elegidos en el formulario (listas de la referencia) → eventos de sonido del motor
   resolve(c){ const S=n=>n==='custom'?'file':n==='none'?'none':'cnt_'+n, v=(+c.vol||0)/100;
     c.s_tick=S(c.tick); c.s_tick2=c.tick==='tictac'?'cnt_tictac2':c.s_tick; const w=c.tickW==='same'?c.tick:c.tickW; c.s_tickW=S(w); c.s_tickW2=w==='tictac'?'cnt_tictac2':c.s_tickW;

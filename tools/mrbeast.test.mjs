@@ -26,12 +26,14 @@ for (const p of PRESETS) {
 await tool(PRESETS[0]); await sleep(500);
 const base = await at(2.0), e = (await at(0)).end;
 const noRoll = await at(2.0, { roll: false }), noBlur = await at(0.3, { mblur: false }), blur = await at(0.3);
-C.check(base.h !== noRoll.h, 'Dígitos que ruedan: el fotograma cambia con la opción');
+let rolled = base.h !== noRoll.h; for (const t of [0.9, 1.1, 1.3, 1.7, 2.3, 2.6]) if (!rolled) rolled = (await at(t)).h !== (await at(t, { roll: false })).h;   // el giro solo se ve en el último 38 % de cada unidad
+C.check(rolled, 'Dígitos que ruedan: el fotograma cambia con la opción');
 C.check(blur.h !== noBlur.h, 'Desenfoque de movimiento al correr deprisa: el fotograma cambia');
 const w1 = await at(e + 0.45, { mrbConfetti: false }), w0 = await at(e + 0.45, { fx_wave: false, mrbConfetti: false });
-C.check(w1.edge > w0.edge + 50, `Onda de choque llega a los bordes (${w0.edge} → ${w1.edge})`);
-const z1 = await at(e + 0.3), z0 = await at(e + 0.3, { camZoom: false });
-C.check(z1.n > z0.n * 1.05, `Zoom de cámara al terminar: el número ocupa más (${z0.n} → ${z1.n})`);
+C.check(w1.n > w0.n + 300 && w1.h !== w0.h, `Onda de choque: anillos que se abren hasta el margen de seguridad, sin tocar el borde (${w0.n} → ${w1.n} píxeles visibles)`);
+const z1 = await at(e + 0.3, { mrbConfetti: false, fx_wave: false }), z0 = await at(e - 0.4, { mrbConfetti: false, fx_wave: false }), zn = await at(e + 0.3, { camZoom: false, mrbConfetti: false, fx_wave: false });
+// v4.4: el zoom sigue (crece respecto a su propio reposo) pero el pico cabe dentro del margen (tools/nocut.test.mjs)
+C.check(z1.n > z0.n * 1.05 && z1.h !== zn.h, `Zoom de cámara al terminar: el número crece respecto a antes del final (${z0.n} → ${z1.n})`);
 const p1 = await at(1.5), p0 = await at(1.5, { pro3d: false, innerGlow: false });
 C.check(p1.h !== p0.h, '3D pro y brillo interior cambian el dibujo');
 const s0 = await at(0.2, { sweepIdle: false }), s1 = await at(0.2);

@@ -3,7 +3,7 @@
 makeKit({tab:'rotulos', kinds:['inferior','ubicacion','noticia','ficha','nota','comparativa','llamada','recordatorio','capitulo'], extra:[
   {label:'Capítulos (lote, uno por fila)', run:(K,c)=>{ const st=K.state(), base=Object.assign(K.cfg('capitulo'),{kind:'capitulo'}), list=(base.chapters||[]).filter(r=>String(r.t||r.n||'').trim());
     if(!list.length){ say('rotulos_st','Añade capítulos en la tabla del tipo "Título de capítulo".'); return; }
-    const [W,H]=K.dims(base), fps=+st.exp.fps, fmt=st.exp.bg!=='alpha'?'mp4':st.exp.fmt, ext=fmt==='mp4'?'mp4':fmt==='zip'?'zip':'mov';
+    const [W,H]=K.dims(base), fps=+st.exp.fps, fmt=st.exp.bg!=='alpha'?'mp4':st.exp.fmt, ext=fmtExt(fmt);
     run('Capitulos', async ()=>{ await ensureFont([base.font]);
       for(let i=0;i<list.length;i++){ if(cancel) return; const one=kitResolve(Object.assign({},base,{num:list[i].n,title:list[i].t,bg:fmt==='mp4'?st.exp.bg:'alpha',bgc:st.exp.bgc})), D=elDur(one);
         const fname=`${String(i+1).padStart(2,'0')}_Capitulo_${plain(String(list[i].n||i+1))}_${plain(list[i].t||'')}.${ext}`.replace('__','_');

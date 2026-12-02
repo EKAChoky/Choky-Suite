@@ -18,7 +18,8 @@ export async function openApp(OUT, ls = {}) {
   const browser = await puppeteer.launch({ headless: true, executablePath: exe, protocolTimeout: 900000, args: ['--autoplay-policy=no-user-gesture-required'] });
   const page = await browser.newPage(); await page.setViewport({ width: 1300, height: 1000 }); page.on('dialog', d => d.accept());
   const cdp = await page.createCDPSession(); await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: DL });
-  await page.goto(fileUrl('dist/BotonesSuscripcion.html')); await page.evaluate(ls => { localStorage.clear(); for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); }, ls);
+  // v4.4: APP_HTML = probar otra compilación
+  await page.goto(fileUrl(process.env.APP_HTML || 'dist/BotonesSuscripcion.html')); await page.evaluate(ls => { localStorage.clear(); for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); }, ls);
   await page.reload(); await sleep(900);
   return { browser, page, DL };
 }

@@ -1,4 +1,4 @@
-# Estado de los elementos para OBS (Choky Studio 4.3.2)
+# Estado de los elementos para OBS (Choky Studio 4.4)
 
 Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4.3.2. Las filas de Saludo y Créditos ya cuentan lo que añade la v4.3.2.
 
@@ -146,3 +146,20 @@ Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4
 - **En total, unas 4–6 fuentes de Navegador** en la escena del directo. Más de 8 con «siempre visible» a 1440p ya se nota en la GPU.
 - En las fuentes que no necesitan 60 fps (Redes, Top, Meta), puedes poner en OBS **«Usar velocidad de fotogramas personalizada» = 30**.
 - **No** marques «Apagar la fuente cuando no es visible» en Top, Hype ni Meta. **Sí** puedes marcarlo en Créditos y en las escenas de Pausa.
+
+---
+
+## 6. Novedades de la v4.4 para OBS
+
+- **Nada se corta.** Todos los .html que descargues desde la v4.4 dejan cada elemento dentro del **margen de seguridad**: el 5 % por defecto, que se cambia en Ajustes → «Calidad, márgenes y vídeo».
+  - El Saludo y las alertas ya no entran desde fuera de la pantalla: aparecen desde dentro, con un fundido.
+  - El final del Contador (zoom, golpe, ondas, confeti) se queda dentro.
+  - **Vuelve a descargar los .html** para tenerlo.
+- **WebM VP9 con alfa:** para clips fijos en OBS (Fuente multimedia → marca «Repetir»). Necesita el programa de PC con ffmpeg (Ajustes → «Comprobar ffmpeg»).
+  - Para lo que reacciona a Streamer.bot (alertas, saludos, contadores) sigue usando el **.html**.
+- **Carteles** (pestaña nueva): también se pueden descargar como .html para OBS. Salen centrados; los mueves y escalas en OBS.
+- **Tus temas** (pestaña Temas) viajan dentro del .html, con sus imágenes de partículas, y funcionan con «Temas dinámicos» si los pones en el calendario.
+- **Rendimiento:**
+  - Un tema propio con muchas partículas PNG (más de 40) o con fondo «bokeh» cuesta algo más en una fuente «Siempre visible». Si notas tirones a 2560 × 1440, baja la cantidad.
+  - El desenfoque de movimiento y la nitidez 2× **solo se aplican a los vídeos exportados**. En OBS no gastan nada.
+

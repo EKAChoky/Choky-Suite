@@ -1,4 +1,4 @@
-function expName(){ const [W,H]=dims(), fps=+cfg.fps; return cfg.bg!=='alpha' ? `${slug()}_${W}x${H}_${fps}fps_croma.mp4` : `${slug()}${cfg.crop?'_recorte':''}_${W}x${H}_${fps}fps_transparente.${cfg.fmt==='mov'?'mov':'zip'}`; }
+function expName(){ const [W,H]=dims(), fps=+cfg.fps; return cfg.bg!=='alpha' ? `${slug()}_${W}x${H}_${fps}fps_croma.mp4` : `${slug()}${cfg.crop?'_recorte':''}_${W}x${H}_${fps}fps_${fmtTail(cfg.fmt)}`; }
 $('export').addEventListener('click',()=>run(expName(), async name=>{
   const D=timeline(+cfg.dur,cfg.bell).D, fmt=cfg.bg!=='alpha'?'mp4':cfg.fmt;
   const [W,H]=dims(), crop=(cfg.crop&&fmt!=='mp4')?cropRect(Object.assign({},cfg,{_photo:photo}),W,H):null;
@@ -18,7 +18,7 @@ async function listJobs(rows){ const fmt=list.fmt, chroma=cfg.bg!=='alpha'?cfg.b
   for(const r of rows){ const j=await jobFrom(r.snap); j.cfg=Object.assign({},j.cfg,{bg:fmt==='mp4'?chroma:'alpha',bgc:cfg.bgc}); j.name=r.name; jobs.push(j); }
   await ensureFont(jobs.map(j=>j.cfg.font)); return jobs; }
 $('lExport').addEventListener('click',()=>{ const rows=list.rows.filter(r=>r.on); if(!rows.length){ say('lStatus','La lista no tiene filas activas.'); return; }
-  const lname=(list.name||'Lista').trim(), fmt=list.fmt, ext=fmt==='mp4'?'mp4':fmt==='zip'?'zip':'mov', [W,H]=dims(), fps=+cfg.fps;
+  const lname=(list.name||'Lista').trim(), fmt=list.fmt, ext=fmtExt(fmt), [W,H]=dims(), fps=+cfg.fps;
   if (list.single){
     run(`${plain(lname)||'Lista'}_completa_${W}x${H}_${fps}fps.${ext}`, async name=>{
       const jobs=await listJobs(rows), gap=Math.max(0,+list.gap||0); let t=0;

@@ -114,7 +114,7 @@ function alertPlayer(){
 function obsAlertHTML(vert){ const A=alA(), files={}, media={};
   Object.values(A.types).forEach(ty=>{ const cx=ty&&ty.cx; if(cx&&cx.on&&cx.media==='file'&&cx.file){ const u=assetGet(cx.file); if(u) media[cx.file]={url:u,type:cx.fileType||'image'}; } });
   Object.entries(A.types).forEach(([k2,ty])=>{ if(ty&&ty.snd==='file'&&ty.file){ const u=assetGet(ty.file); if(u) files[k2]=u; } });
-  const fonts=document.getElementById('fonts'), core=document.getElementById('core').textContent, sbc=document.getElementById('sbclient').textContent;
+  const fonts=document.getElementById('fonts'), core=coreSrc(), sbc=document.getElementById('sbclient').textContent;
   const js=x=>JSON.stringify(x).replace(/</g,'\\u003c');
   const DATA={A, sb:{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto'}, mascot:profile.mascot?assetGet(profile.mascot):'', mascotShape:mascotShapeNow(), files, media, dyn:!!A.dyn, cal:A.dyn?cal:[], vert:!!vert};
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Alertas · Choky Studio</title>'+(fonts?'<style>'+fonts.textContent+'</style>':'')+

@@ -38,12 +38,13 @@ function refresh(){
   const stage = $('stage'); stage.style.backgroundImage = cfg.bg==='alpha'?'':'none';
   const tl = timeline(+cfg.dur, cfg.bell); $('scrub').max = tl.D;
   $('fmtWrap').hidden = cfg.bg!=='alpha'; $('cropWrap').hidden = cfg.bg!=='alpha';
-  $('export').textContent = cfg.bg!=='alpha' ? 'Exportar video MP4 con fondo de color' : cfg.fmt==='mov' ? 'Exportar MOV transparente' : 'Exportar secuencia PNG (.zip)';
+  $('export').textContent = cfg.bg!=='alpha' ? 'Exportar video MP4 con fondo de color' : (FMT_BTN[cfg.fmt]||'Exportar MOV transparente');
   $('hint').textContent = cfg.bg==='alpha'
-    ? (cfg.fmt==='mov' ? 'MOV QuickTime Animation con canal alfa y sonido: arrástralo a Premiere y ya sale transparente. Si alguna vez saliera con fondo negro: clic derecho → Modificar → Interpretar material → Canal alfa.'
+    ? (cfg.fmt==='prores' ? 'ProRes 4444 con alfa (necesita el programa de PC y ffmpeg): más ligero y fluido en Premiere que QuickTime Animation, mismo canal alfa.' : cfg.fmt==='webm' ? 'WebM VP9 con alfa (programa de PC + ffmpeg): ideal como fuente multimedia en OBS (marca «Repetir»).' : cfg.fmt==='mov' ? 'MOV QuickTime Animation con canal alfa y sonido: arrástralo a Premiere y ya sale transparente. Si alguna vez saliera con fondo negro: clic derecho → Modificar → Interpretar material → Canal alfa.'
        : 'En Premiere: descomprime el .zip, Importar → elige el primer PNG → marca "Secuencia de imágenes". El .wav del sonido va incluido.')
     : (cfg.bg==='#FF00FF' && (cfg.plat==='tw'||cfg.plat==='custom') ? 'Ojo: tu botón es morado y el croma magenta puede comerse colores parecidos; usa pantalla verde. ' : '')
       + (chromaClash() ? 'Ojo: la tarjeta de este tema tiene colores parecidos al croma (las partículas ya se ajustan solas); mejor usa otro color de fondo. ' : '') + 'En Premiere: efecto Ultra Key y elige el color del fondo con el gotero. Para croma conviene quitar la sombra.';
+  try{ const sm=imgSmall({_photo:photo},...dims()); if(sm) $('hint').textContent+=' '+sm; }catch(e){}   /* v4.4: foto pequeña para el tamaño del vídeo */
   save();
 }
 ids.forEach(i=>$(i).addEventListener('input',()=>{ const v=$(i).value; cfg[keyOf[i]||i] = (i==='dur'||i==='scale'||i.startsWith('v_')||i.startsWith('obs')||i==='offX'||i==='offY'||i==='fxSize'||i==='fxGlow'||i==='cw'||i==='ch')?+v:v; refresh(); }));

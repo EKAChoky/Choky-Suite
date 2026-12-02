@@ -5,7 +5,8 @@ const PKS='chokyPacks', PKC='chokyPackCur';
 const PACK_TEXTS = {sub:['plat'], intro:['title','sub'], stinger:[], red:['net','text'], redes_seq:[], redes_barra:[], redes_rot:[], ubicacion:['place','region','extra'], inferior:['name','title'],
   noticia:['tag','head','source'], ficha:['game','platforms','date','price','genre'], nota:['score','verdict'], comparativa:['title','a','b'], llamada:['net','label'], recordatorio:['sub'],
   capitulo:['num','title'], endscreen:['title','title2'], gracias:['title','sub'], comandos:['title'], pausa:['title','text'], meta:['title','current','target'], pregunta:['question'],
-  qr:['title','sub'], contador:['desde','hasta','titulo','fin'], cuenta:['from','title'], empezando:['title','at'], vuelvo:['title','sub'], findirecto:['title','sub'], ultimo:[], shoutout:['user']};
+  qr:['title','sub'], contador:['desde','hasta','titulo','fin'], cuenta:['from','title'], empezando:['title','at'], vuelvo:['title','sub'], findirecto:['title','sub'], ultimo:[], shoutout:['user'],
+  cartel_consejo:['etiqueta','texto'], cartel_capitulo:['num','total','texto'], cartel_dato:['texto','texto2'], cartel_noticia:['fuenteTxt','pegTxt'], cartel_palabra:['texto'], cartel_paso:['num','texto'], cartel_antes:['texto1','texto2'], cartel_cita:['texto','autor'], cartel_sub:['texto']};
 const PACK_KINDS = ['sub',...Object.keys(ELEMENTS).filter(k=>k!=='sub'&&k!=='alert')];
 const pi = (kind,file,cfg)=>({on:true,kind,file,cfg:cfg||{}});
 const PACK_EXAMPLES = {
@@ -17,6 +18,8 @@ const PACK_EXAMPLES = {
     pi('capitulo','Capitulo_1',{num:'1',title:'El lago'}),pi('capitulo','Capitulo_2',{num:'2',title:'La cumbre'}),pi('sub','Suscribete_YouTube',{plat:'yt'}),pi('redes_seq','Redes'),pi('endscreen','PantallaFinal')]},
   'Vlog Cueva':{tema:'cueva', items:[pi('intro','Intro',{sub:'Explorando'}),pi('ubicacion','Ubicacion',{place:'Cueva del Viento',region:'Tenerife',extra:'17 km de galerías'}),pi('capitulo','Capitulo_1',{num:'1',title:'La entrada'}),
     pi('sub','Suscribete_YouTube',{plat:'yt'}),pi('gracias','GraciasPorVer')]},
+  'Carteles de vídeo (Amarillo)':{tema:'amarillo', items:[pi('cartel_capitulo','Capitulo_1',{num:1,total:3,texto:'INTRODUCCIÓN'}),pi('cartel_consejo','Consejo',{texto:'*No actualices* todavía'}),
+    pi('cartel_dato','Dato',{texto:'8 AÑOS',texto2:'ROCKSTAR NO QUIERE ESPERAR TANTO'}),pi('cartel_paso','Paso_1',{num:1,texto:'Abre los *ajustes*'}),pi('cartel_palabra','Ojo',{texto:'¡OJO!'}),pi('cartel_sub','Subtitulo',{texto:'Esto *lo cambia todo*'})]},
   'Noticias gaming':{tema:'arcade', items:[pi('intro','Intro',{sub:'Noticias de la semana'}),pi('noticia','Noticia_1'),pi('ficha','Ficha_juego'),pi('nota','Nota',{score:8.5}),pi('comparativa','Comparativa'),pi('sub','Suscribete_YouTube',{plat:'yt'}),pi('endscreen','PantallaFinal')]}
 };
 let packs={}; try{ packs=JSON.parse(localStorage.getItem(PKS)||'{}')||{}; }catch(e){}
@@ -36,8 +39,8 @@ document.querySelector('[data-page="packs"]').innerHTML=`<div class="grid">
   </fieldset>
   <fieldset class="wide"><legend>Exportar pack</legend>
     <div class="row3"><label>Resolución<select id="pkRes"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option></select></label>
-      <label>FPS<select id="pkFps"><option>30</option><option>60</option></select></label>
-      <label>Formato<select id="pkFmt"><option value="mov">MOV con transparencia (Premiere)</option><option value="mp4">MP4 con pantalla verde</option></select></label></div>
+      <label>FPS<select id="pkFps">${FPS_OPTS}</select></label>
+      <label>Formato<select id="pkFmt"><option value="mov">MOV con transparencia (Premiere)</option><option value="prores">ProRes 4444 con alfa</option><option value="webm">WebM VP9 con alfa</option><option value="mp4">MP4 con pantalla verde</option></select></label></div>
     <button class="go" id="pkExport">Exportar pack</button>
     <p class="hint">Las escenas con fondo propio (intro, pantalla final, gracias…) salen en MP4: no necesitan transparencia y así ocupan mucho menos. El stinger lleva en el nombre su fotograma de corte.</p>
     <p class="status" id="pkStatus" role="status"></p></fieldset></div>`;
@@ -83,13 +86,13 @@ $('pkExport').addEventListener('click',()=>{ const items=pack.items.filter(it=>i
   const P=cloneJ(pack), d=new Date(), stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, folder=`Packs/${(P.name||'Pack').replace(/[\\/:*?"<>|]+/g,'_')} - ${stamp}`;
   const [W,H]=canvasDims(P.res||'1920','16:9'), fps=+P.fps||30;
   run(folder, async ()=>{ const lines=[]; await assetLoadFiles();
-    for(let i=0;i<items.length;i++){ if(cancel) return; const it=items[i], c=packCfg(it,P), E=elOf(c), opq=!!(E.opaque&&E.opaque(c)), fmt=opq?'mp4':(P.fmt==='mp4'?'mp4':'mov');
+    for(let i=0;i<items.length;i++){ if(cancel) return; const it=items[i], c=packCfg(it,P), E=elOf(c), opq=!!(E.opaque&&E.opaque(c)), fmt=opq?'mp4':(['mp4','prores','webm'].includes(P.fmt)?P.fmt:'mov');
       c.bg=fmt==='mp4'&&!opq?'#00FF00':'alpha'; c.bgc='#00FF00'; if(c.kind&&c.kind!=='sub') await kitLoadImgs(c); await ensureFont([c.font,c.fuente].filter(Boolean));
-      const D=elDur(c), cut=E.cut?`_cut${Math.round(E.cut(c)*fps)}`:'', base=`${String(i+1).padStart(2,'0')}_${(it.file||plain(kindLabel(it.kind))||'Elemento').replace(/\s+/g,'_')}${cut}`, fname=`${base}.${fmt}`;
+      const D=elDur(c), cut=E.cut?`_cut${Math.round(E.cut(c)*fps)}`:'', base=`${String(i+1).padStart(2,'0')}_${(it.file||plain(kindLabel(it.kind))||'Elemento').replace(/\s+/g,'_')}${cut}`, fname=`${base}.${fmtExt(fmt)}`;
       const job={cfg:c,ub:it.kind==='sub'?userBuf:{}};
       let blob=await renderVideo(fname,[{job,t0:0,D}],D,fmt,(f,N)=>{ prog((i+f/N)/items.length); status(`Pack: ${i+1} de ${items.length} (${fname}) · fotograma ${f+1} de ${N}…`); },{dims:[W,H],fps});
       if(cancel||!blob) return; await deliverInto(fname,blob); blob=null;
-      const tx=itemTexts(it).split(' | ').filter(Boolean).join(' | '); lines.push(`${fname} — ${kindLabel(it.kind)}${tx?' ('+tx+')':''} · ${D.toFixed(1)} s${cut?` · corte en el fotograma ${cut.slice(4)}`:''}${opq?' · con fondo':fmt==='mov'?' · transparente':' · pantalla verde'}`);
+      const tx=itemTexts(it).split(' | ').filter(Boolean).join(' | '); lines.push(`${fname} — ${kindLabel(it.kind)}${tx?' ('+tx+')':''} · ${D.toFixed(1)} s${cut?` · corte en el fotograma ${cut.slice(4)}`:''}${opq?' · con fondo':fmt==='mp4'?' · pantalla verde':fmt==='prores'?' · ProRes 4444 con alfa':fmt==='webm'?' · WebM con alfa':' · transparente'}`);
       await new Promise(r=>setTimeout(r,30)); }
     await deliverInto('README.txt', new Blob([packReadme(P,lines,W,H,fps,stamp)],{type:'text/plain'})); },{folder:true}); });
 TAB_READY.add('packs'); renderPack();

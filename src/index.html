@@ -21,11 +21,13 @@
   <button class="tab" data-tab="alertas"><span class="ti" aria-hidden="true">✦</span>Alertas</button>
   <button class="tab" data-tab="stream"><span class="ti" aria-hidden="true">◉</span>Stream</button>
   <button class="tab" data-tab="rotulos"><span class="ti" aria-hidden="true">▭</span>Rótulos</button>
+  <button class="tab" data-tab="carteles"><span class="ti" aria-hidden="true">✎</span>Carteles</button>
   <button class="tab" data-tab="comentarios"><span class="ti" aria-hidden="true">❝</span>Comentarios</button>
   <button class="tab" data-tab="intros"><span class="ti" aria-hidden="true">✸</span>Intros y escenas</button>
   <button class="tab" data-tab="escenas"><span class="ti" aria-hidden="true">⧉</span>Escenas</button>
   <button class="tab" data-tab="finales"><span class="ti" aria-hidden="true">▣</span>Pantallas finales</button>
   <button class="tab" data-tab="contador"><span class="ti" aria-hidden="true">⏱</span>Contador</button>
+  <button class="tab" data-tab="temas"><span class="ti" aria-hidden="true">◐</span>Temas</button>
   <button class="tab" data-tab="packs"><span class="ti" aria-hidden="true">▤</span>Packs</button>
   <button class="tab" data-tab="ajustes"><span class="ti" aria-hidden="true">⚙</span>Ajustes</button>
   <p class="sidever">v__VERSION__</p>
@@ -43,6 +45,7 @@
   <input type="range" id="scrub" min="0" max="5" step="0.01" value="0" aria-label="Línea de tiempo">
   <span class="time" id="time">0.00 / 5.00 s</span>
   <button id="replay">Probar</button>
+  <label class="gdl" title="Guías de zona segura: 90 % acción y 80 % títulos (solo en la vista previa)"><input type="checkbox" id="guides">Guías</label>
 </div>
 <p class="pvinfo" id="pvinfo" aria-live="polite"></p>
 </div>
@@ -141,11 +144,13 @@
     <label id="bgcWrap" hidden>Color de fondo<input type="color" id="bgc" value="#00FF00"></label>
     <div class="row">
       <label>Resolución<select id="res"><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option><option value="v1080">Vertical 1080 × 1920</option><option value="v1440">Vertical 1440 × 2560</option><option value="custom">Personalizado</option></select></label>
-      <label>FPS<select id="fps"><option>30</option><option>60</option></select></label>
+      <label>FPS<select id="fps"><option>24</option><option>30</option><option>60</option><option value="120">120 (cámara lenta)</option></select></label>
     </div>
     <div class="row" id="customWrap" hidden><label>Ancho (px)<input type="number" id="cw" min="64" max="7680" step="2"></label><label>Alto (px)<input type="number" id="ch" min="64" max="7680" step="2"></label></div>
     <label id="fmtWrap">Formato transparente<select id="fmt">
       <option value="mov">MOV con transparencia (QuickTime Animation)</option>
+      <option value="prores">ProRes 4444 con alfa (.mov, más ligero en Premiere)</option>
+      <option value="webm">WebM VP9 con alfa (para OBS)</option>
       <option value="zip">Secuencia PNG (.zip)</option></select></label>
     <div id="dirWrap" hidden><label>Se guarda en<p class="path" id="dirShow"></p></label>
       <div class="row"><button id="dirChange">Cambiar carpeta…</button><button id="dirOpen">Abrir carpeta</button></div></div>
@@ -289,7 +294,7 @@
     <div class="sub">
       <h3>Premiere</h3>
       <div class="row3">
-        <label>Formato<select id="lFmt"><option value="mov">MOV con transparencia</option><option value="mp4">MP4 con fondo de color (croma)</option><option value="zip">Secuencia PNG (.zip)</option></select></label>
+        <label>Formato<select id="lFmt"><option value="mov">MOV con transparencia</option><option value="prores">ProRes 4444 con alfa</option><option value="webm">WebM VP9 con alfa</option><option value="mp4">MP4 con fondo de color (croma)</option><option value="zip">Secuencia PNG (.zip)</option></select></label>
         <div class="checks"><label><input type="checkbox" id="lSingle">Un solo video con toda la lista</label></div>
         <button class="go" id="lExport">Exportar lista para Premiere</button>
       </div>
@@ -338,6 +343,8 @@
     </div>
   </fieldset>
 </div>
+<section class="page" data-page="carteles" hidden></section>
+<section class="page" data-page="temas" hidden></section>
 <section class="page" data-page="ajustes" hidden>
 <div class="grid">
   <fieldset class="wide" id="perfil">
@@ -393,6 +400,13 @@
     <div class="checks"><label><input type="checkbox" id="setSaveAs" checked>Preguntar dónde guardar cada archivo («Guardar como»)</label></div>
     <p class="hint">Con esto activado, cada exportación abre la ventana «Guardar como» de Windows en la última carpeta que usaste para ese tipo de archivo. Si no, todo va directo a la carpeta de arriba.</p>
   </fieldset>
+  <fieldset class="wide" id="qualSet">
+    <legend>Calidad, márgenes y vídeo</legend>
+    <label>Margen de seguridad: <b id="qMarginV">5 %</b><input type="range" id="qMargin" min="0" max="15" step="0.5"></label>
+    <p class="hint">Nada se corta nunca: cada elemento se mide durante toda su animación (zoom, golpes, rebotes, brillos, sombras, partículas) y, si en algún momento se saldría de este margen, se encoge o se limita el zoom. Es el % del lado corto del lienzo (5 % = 72 px en 2560 × 1440). Afecta a la vista previa, a los vídeos y a los .html de OBS que descargues a partir de ahora.</p>
+    <div id="qualMore"></div>
+    <div class="btnrow"><button id="qFF">Comprobar ffmpeg (ProRes / WebM)</button></div><p class="status" id="qFFst" role="status"></p>
+  </fieldset>
   <fieldset>
     <legend>Copia de seguridad</legend>
     <p class="hint">Guarda en un solo archivo .json tus presets, listas, calendario, fotos y sonidos propios. Sirve para pasarlos a otro PC o para no perderlos.</p>
@@ -424,6 +438,7 @@
 //@include engine/elements/sub.js
 //@include engine/elements/alert.js
 //@include engine/kit.js
+//@include engine/usertheme.js
 //@include engine/elements/alertx.js
 //@include engine/elements/stream.js
 //@include engine/elements/stream2.js
@@ -434,17 +449,21 @@
 //@include engine/elements/contador.js
 //@include engine/elements/escenas.js
 //@include engine/elements/comentario.js
+//@include engine/elements/carteles.js
 //@include engine/sound.js
 //@include engine/vlog.js
 //@include engine/contador-snd.js
 //@include engine/calendar.js
 //@include engine/sb.js
 //@include engine/fit.js
+//@include engine/anim.js
 //@include engine/scene.js
 </script>
 <script>
 {
 //@include app/state.js
+//@include app/user-themes.js
+//@include app/quality.js
 //@include app/ui-sub.js
 //@include app/assets.js
 //@include app/sound-ui.js
@@ -471,10 +490,12 @@
 //@include app/tab-contador.js
 //@include app/tab-escenas.js
 //@include app/tab-comentarios.js
+//@include app/tab-carteles.js
 //@include app/escenas-ed.js
 //@include app/escenas-tpl.js
 //@include app/escenas-exp.js
 //@include app/packs.js
+//@include app/tab-temas.js
 //@include app/layout-ui.js
 //@include app/main.js
 }

@@ -12,4 +12,4 @@ const ELEMENTS = {};
 const elOf = c=>ELEMENTS[(c&&c.kind)||'sub'] || ELEMENTS.sub;
 const elDur = c=>elOf(c).dur(c);
 // elDraw está en engine/fit.js (v4.1: nunca cortado + bucle en reposo)
-const elCues = c=>elOf(c).cues(c);
+const elCues = c=>animCues(c,elOf(c).cues(c));   // v4.4: la biblioteca de animaciones desplaza los sonidos con el elemento

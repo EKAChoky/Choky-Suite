@@ -64,7 +64,7 @@ function obsPlayer(){
     onStatus:s=>{ window.__sb=s; } });
 }
 function obsHTML(rows, o){
-  const fonts=document.getElementById('fonts'), core=document.getElementById('core').textContent, sbc=document.getElementById('sbclient');
+  const fonts=document.getElementById('fonts'), core=coreSrc(), sbc=document.getElementById('sbclient');
   const js=x=>JSON.stringify(x).replace(/</g,'\\u003c');
   const cf=document.getElementById('cfonts'), used=new Set(rows.map(r=>r.cfg.fuente).filter(Boolean)), cfonts=cf?[...cf.textContent.matchAll(/\/\*@font ([^*]+)\*\/([\s\S]*?)\/\*@end\*\//g)].filter(m=>used.has(m[1])).map(m=>m[2]).join('\n'):'';
   const head = fonts ? '<style>'+fonts.textContent+cfonts+'</style>' : '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Rajdhani:wght@500;700&family=Roboto:wght@500;700&family=Orbitron:wght@500;700;800&family=Montserrat:wght@500;700;800&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">';

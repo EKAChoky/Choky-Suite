@@ -7,3 +7,4 @@ node_modules/
 releases/
 test-out/
 versions/
+vendor-bin/
