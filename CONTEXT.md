@@ -41,6 +41,15 @@ Suscripción photo (`subBtnPhoto`).
 when localStorage is full they go to Neutralino storage (`.storage/` next to the exe, key `a_<hash>`), loaded at start
 by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and alert sounds.
 
+### v4.1 systems (canvas, effects, never-cut, idle, crop, shapes)
+- **Canvas**: `canvasDims(res,aspect,cw,ch)`; res `'custom'` uses `cw/ch` (even, ≥ 64). Default res `'2560'` everywhere except Contador ('1920'). Default `pos:'c'` (forced by `defOf` except Contador).
+- **Effect size** (`engine/fx.js`): `themeBack` = wrapper over `themeBackRaw` driven by `c.fxSize` (0–100) and `c.fxGlow` (0–150). Undefined = legacy v4.0 look (keeps identity test). Draws into an OffscreenCanvas layer, scales it and applies a soft radial mask. Uses `ctx.__devSet` to reset the matrix inside a fit transform.
+- **Never cut** (`engine/fit.js`): `elDraw` measures the element bbox (`elBBox`: 14 low-res samples on a 2× area, cached by `fitKey`) and `fitFor` shrinks/shifts it inside a 2 % margin. `withMatrix` patches setTransform so element code that resets the matrix still gets the fit. Skipped for `NOFIT` (contador), `el.full` scenes and `c._nofit`.
+- **Idle loop**: `idleWin(c)` = `el.idle(c)` or [min(1.8,D), D-0.6]; inside it: breathing scale around the bbox centre, light sweep every 4.5 s (source-atop) and floating theme particles (destination-over). `c._idle=false` disables it (PNG stills). `tools/edges.test.mjs` checks no visible border pixel and that idle frames 2 s apart differ.
+- **Crop**: `cropRect(c,W,H)` = bbox + margin (even px). `renderVideo(...,{crop})` crops mov/zip; PNG crops after drawing.
+- **Vertical alerts**: `alertPlayer` reads `DATA.vert` or `#vertical`; `c._vert` forces the vertical layout; `corner:'c'` centres.
+- **Shapes** (`engine/shapes.js`): `SHAPE_DEF`, `shapePath`, `drawShaped(ctx,img,cx,cy,d,sh,fill)`, `shapeShadow` (outside-only). Photo shape is `c._photoShape` (set by curJob/jobFrom/kitResolve/packs/OBS export); only drawn when set, so old jobs look identical. Stored in localStorage `chokyShapes` keyed by the photo's asset hash (`hashStr(photoURL)`). Mascot shape = `profile.mascotShape` → core `MASCOT_SHAPE` (also sent as `mascotShape` in OBS/alert DATA); `drawMascot` wraps `drawMascotRaw`. Test hook `window.__shapes`.
+
 ### Tab kit (`app/tabkit.js`) — every tab except Suscripción, Alertas, Packs and Ajustes
 `makeKit({tab, kinds:[…], extra:[{label, run(K,c)}], tools:[{label, run(K)}], warn(c), info(c)})` builds the whole page in
 `<section data-page="TAB">`: Tipo chips, Contenido (from `ELEMENTS[kind].fields`), Tema + presets of the tab
@@ -172,6 +181,8 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 - `npm run build` → HTML only. `npm run exe` → full `dist/BotonesSuscripcion.exe` + `releases/v<ver>/`. `npm test` → everything above.
 
 ## Gotchas learned the hard way
+- v4.1: a `//` comment inserted mid-line swallows the rest of the line ("missing ) after argument list"); check every file with `new Function(src)` after scripted edits.
+- v4.1: element code calls `ctx.setTransform` itself; the fit transform survives only through `withMatrix` / `ctx.__devSet`.
 - v4: core (engine) code cannot see app-scope names (`plain`, `profile`, `cfg`…): the core is a separate script and is embedded in OBS files.
 - Full-screen opaque scenes as QuickTime Animation are huge (≈ 870 MB for 4.5 s 1080p30): they export as MP4 (`opaque`).
 - QR: a rounded finder ring with a square hole, or SVG modules without overlap, stop jsQR at some sizes — keep the hole rounded and
@@ -188,7 +199,7 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 
 ## Test checklist (do it after every change)
 `npm test` = build + unit (`calendar.test.mjs`) + identity (v3.0 pixels) + alerts (fake Streamer.bot) + stream + qr (jsQR) + redes +
-rotulos + contador (pixel diff vs reference, tick onsets) + escenas + packs + the v3 suite (`test.mjs`). `npm run test:full` also makes a
+rotulos + contador (pixel diff vs reference, tick onsets) + escenas + packs + shapes + crop/vertical + edges (never cut, idle moves; `node tools/edges.test.mjs rapido` = 2 themes) + the v3 suite (`test.mjs`). `npm run test:full` also makes a
 4K60 MOV, every engine contact sheet (`test-out/sheets`) and UI screenshots of every tab (`test-out/ui`): look at them.
 Automatic: `npm test` (build + unit tests + headless test; needs Chrome or Edge; puppeteer is a dev dependency). Then look at `test-out/shots`. Gotcha: in puppeteer a background tab throttles requestAnimationFrame — bring the tab to the front before waiting on it.
 

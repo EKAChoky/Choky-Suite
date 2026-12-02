@@ -908,7 +908,7 @@ textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border
       <option value="alpha">Transparente</option><option value="#00FF00">Pantalla verde</option><option value="#FF00FF">Pantalla morada (magenta)</option><option value="#0000FF">Pantalla azul</option><option value="custom">Otro color</option></select></label>
     <label id="bgcWrap" hidden>Color de fondo<input type="color" id="bgc" value="#00FF00"></label>
     <div class="row">
-      <label>Resolución<select id="res"><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option><option value="custom">Personalizado</option></select></label>
+      <label>Resolución<select id="res"><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option><option value="v1080">Vertical 1080 × 1920</option><option value="v1440">Vertical 1440 × 2560</option><option value="custom">Personalizado</option></select></label>
       <label>FPS<select id="fps"><option>30</option><option>60</option></select></label>
     </div>
     <div class="row" id="customWrap" hidden><label>Ancho (px)<input type="number" id="cw" min="64" max="7680" step="2"></label><label>Alto (px)<input type="number" id="ch" min="64" max="7680" step="2"></label></div>
@@ -3032,7 +3032,8 @@ const lum = h=>{const [r,g,b]=hex(h);return (0.299*r+0.587*g+0.114*b)/255;};
 // ---------- LIENZO Y POSICIÓN (común a todas las pestañas) ----------
 // Formatos: '16:9' (horizontal), '9:16' (vertical), '1:1' (cuadrado). res = ancho del 16:9: '1920' (1080p), '2560' (1440p), '3840' (4K).
 const ASPECTS = {'16:9':'Horizontal 16:9', '9:16':'Vertical 9:16', '1:1':'Cuadrado 1:1'};
-function canvasDims(res, aspect, cw, ch){ if(res==='custom'){ const ev=v=>Math.max(64,Math.round((+v||0)/2)*2); return [ev(cw||2560),ev(ch||1440)]; }   // Personalizado (ancho × alto)
+function canvasDims(res, aspect, cw, ch){ if(res==='v1080') return [1080,1920]; if(res==='v1440') return [1440,2560];   // v4.1: lienzos verticales
+  if(res==='custom'){ const ev=v=>Math.max(64,Math.round((+v||0)/2)*2); return [ev(cw||2560),ev(ch||1440)]; }   // Personalizado (ancho × alto)
   const L=+res||1920, S=Math.round(L*9/16);
   return aspect==='9:16' ? [S,L] : aspect==='1:1' ? [S,S] : [L,S]; }
 // Unidad de diseño: 1 = un píxel de un lienzo 1080p (1920×1080 horizontal, 1080×1920 vertical, 1080×1080 cuadrado).
@@ -7635,7 +7636,7 @@ function fill(){
 function chromaClash(){ const T=THEMES[cfg.tema]; if(!T||cfg.tema==='none'||cfg.bg==='alpha') return false; const key=cfg.bg==='custom'?cfg.bgc:cfg.bg;
   return [...(T.grad||[]).map(s=>s[1]),...(T.grad2||[]).map(s=>s[1]),T.done].some(c2=>c2 && safeCol(c2,key)!==c2); }
 function refresh(){
-  setPreviewAspect(cfg.aspect, cfg.res==='custom'?cfg.cw:0, cfg.res==='custom'?cfg.ch:0); $('customWrap').hidden=cfg.res!=='custom';
+  { const cu=cfg.res==='custom'||/^v/.test(cfg.res), d=cu?canvasDims(cfg.res,cfg.aspect,cfg.cw,cfg.ch):[0,0]; setPreviewAspect(cfg.aspect, d[0], d[1]); } $('customWrap').hidden=cfg.res!=='custom';
   $('fxSizeV').textContent=Math.round(cfg.fxSize)+' %'; $('fxGlowV').textContent=Math.round(cfg.fxGlow)+' %';
   $('durV').textContent = (+cfg.dur).toFixed(1)+' s'; $('scaleV').textContent = Math.round(cfg.scale*100)+'%';
   $('accWrap').hidden = cfg.plat!=='custom'; $('bgcWrap').hidden = cfg.bg!=='custom';
@@ -8225,7 +8226,7 @@ $('export').addEventListener('click',()=>run(expName(), async name=>{
   const blob=await renderVideo(name,[{job:curJob(),t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{crop});
   if(cancel||!blob) return; await deliver(name, blob);
 }));
-$('still').addEventListener('click',()=>run(`${slug()}_${dims()[0]}x${dims()[1]}.png`, async name=>{
+$('still').addEventListener('click',()=>run(`${slug()}${(cfg.crop&&cfg.bg==='alpha')?'_recorte':''}_${dims()[0]}x${dims()[1]}.png`, async name=>{
   const [W,H]=dims(), tl=timeline(+cfg.dur,cfg.bell), oc=new OffscreenCanvas(W,H);
   const t=Math.min((tl.bellT||tl.click)+0.9, tl.outA-0.05), keep=cfg.cursor; cfg.cursor=false;
   const c1=Object.assign({},cfg,{cursor:false,_photo:photo,_idle:false}); cfg.cursor=keep; elDraw(oc.getContext('2d'),W,H,t,c1,false);
@@ -8609,7 +8610,7 @@ function makeKit(o){
     <fieldset><legend>Diseño y posición</legend><div id="${id('lay')}"></div></fieldset>
     <fieldset><legend>Sonidos</legend><div id="${id('snds')}"></div><input type="file" id="${id('sfile')}" accept="audio/*" hidden></fieldset>
     <fieldset class="wide"><legend>Exportar</legend>
-      <div class="row3"><label>Resolución<select data-x="res"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option><option value="custom">Personalizado</option></select></label>
+      <div class="row3"><label>Resolución<select data-x="res"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option>${o.tab!=='contador'?'<option value="v1080">Vertical 1080 × 1920</option><option value="v1440">Vertical 1440 × 2560</option>':''}<option value="custom">Personalizado</option></select></label>
         <label>FPS<select data-x="fps"><option>30</option><option>60</option></select></label>
         <label>Fondo<select data-x="bg"><option value="alpha">Transparente</option><option value="#00FF00">Pantalla verde</option><option value="#FF00FF">Pantalla morada (magenta)</option><option value="#0000FF">Pantalla azul</option><option value="custom">Otro color</option></select></label></div>
       <div class="row3" data-xs="custom"><label>Ancho (px)<input type="number" data-x="cw" min="64" max="7680" step="2"></label><label>Alto (px)<input type="number" data-x="ch" min="64" max="7680" step="2"></label><p class="hint">Personalizado: este tamaño manda sobre el formato 16:9 / 9:16 / 1:1.</p></div>
@@ -8643,7 +8644,7 @@ function makeKit(o){
     $(id('exp')).textContent=(E.opaque&&E.opaque(kitResolve(c)))?'Exportar vídeo MP4 (con su fondo)':st.exp.bg!=='alpha'?'Exportar MP4 con fondo de color':st.exp.fmt==='mov'?'Exportar MOV transparente':'Exportar secuencia PNG (.zip)';
     say(id('xhint'),(E.obsHint?E.obsHint+' ':'')+'OBS: Fuente de navegador → Archivo local → ancho y alto de tu lienzo → "Controlar audio mediante OBS". Al final de la ruta, #test lo saca al instante.');
     K.listPresets(); K.dirty=true; if(curTab===o.tab){ K.prevAspect(); } };
-  K.prevAspect=()=>{ const c=K.cfg(); if(st.exp.res==='custom') setPreviewAspect(c.aspect,st.exp.cw,st.exp.ch); else setPreviewAspect(c.aspect); };
+  K.prevAspect=()=>{ const c=K.cfg(); if(st.exp.res==='custom'||/^v/.test(st.exp.res)){ const [w,h]=canvasDims(st.exp.res,c.aspect,st.exp.cw,st.exp.ch); setPreviewAspect(c.aspect,w,h); } else setPreviewAspect(c.aspect); };
   // ---------- trabajo para la vista previa y las exportaciones ----------
   K.job=(bg)=>{ if(!K.dirty && K._job && bg===undefined) return K._job; const c=kitResolve(K.cfg()); c.bg=bg!==undefined?bg:st.exp.bg; c.bgc=st.exp.bgc; c._photo=photo; if(bg===undefined) c._live=true;
     const ub={}; (el().sounds||[]).forEach(([e])=>{ if(c['s_'+e]==='file'&&c['f_'+e]&&audCache[c['f_'+e]]) ub[e]=audCache[c['f_'+e]]; });
@@ -8722,7 +8723,7 @@ function makeKit(o){
       const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps,crop});
       if(cancel||!blob) return; await deliver(name,blob); }); });
   $(id('png')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0);
-    run(`${K.fname(c0)}_${W}x${H}.png`, async name=>{ await K.loadAssets(); const j=K.job(); await ensureFont([j.cfg.font]); const oc=new OffscreenCanvas(W,H);
+    run(`${K.fname(c0)}${(st.exp.crop&&st.exp.bg==='alpha'&&o.tab!=='contador'&&!elOf(c0).full)?'_recorte':''}_${W}x${H}.png`, async name=>{ await K.loadAssets(); const j=K.job(); await ensureFont([j.cfg.font]); const oc=new OffscreenCanvas(W,H);
       elDraw(oc.getContext('2d'),W,H,elOf(j.cfg).still(j.cfg),j.cfg,j.cfg.bg==='alpha'); const cr=(st.exp.crop&&j.cfg.bg==='alpha'&&o.tab!=='contador')?cropRect(j.cfg,W,H):null;
       let out=oc; if(cr){ out=new OffscreenCanvas(cr.w,cr.h); out.getContext('2d').drawImage(oc,cr.x,cr.y,cr.w,cr.h,0,0,cr.w,cr.h); }
       await deliver(name, await out.convertToBlob({type:'image/png'})); }); });

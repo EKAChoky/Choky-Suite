@@ -66,7 +66,7 @@ function makeKit(o){
     <fieldset><legend>Diseño y posición</legend><div id="${id('lay')}"></div></fieldset>
     <fieldset><legend>Sonidos</legend><div id="${id('snds')}"></div><input type="file" id="${id('sfile')}" accept="audio/*" hidden></fieldset>
     <fieldset class="wide"><legend>Exportar</legend>
-      <div class="row3"><label>Resolución<select data-x="res"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option><option value="custom">Personalizado</option></select></label>
+      <div class="row3"><label>Resolución<select data-x="res"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option>${o.tab!=='contador'?'<option value="v1080">Vertical 1080 × 1920</option><option value="v1440">Vertical 1440 × 2560</option>':''}<option value="custom">Personalizado</option></select></label>
         <label>FPS<select data-x="fps"><option>30</option><option>60</option></select></label>
         <label>Fondo<select data-x="bg"><option value="alpha">Transparente</option><option value="#00FF00">Pantalla verde</option><option value="#FF00FF">Pantalla morada (magenta)</option><option value="#0000FF">Pantalla azul</option><option value="custom">Otro color</option></select></label></div>
       <div class="row3" data-xs="custom"><label>Ancho (px)<input type="number" data-x="cw" min="64" max="7680" step="2"></label><label>Alto (px)<input type="number" data-x="ch" min="64" max="7680" step="2"></label><p class="hint">Personalizado: este tamaño manda sobre el formato 16:9 / 9:16 / 1:1.</p></div>
@@ -100,7 +100,7 @@ function makeKit(o){
     $(id('exp')).textContent=(E.opaque&&E.opaque(kitResolve(c)))?'Exportar vídeo MP4 (con su fondo)':st.exp.bg!=='alpha'?'Exportar MP4 con fondo de color':st.exp.fmt==='mov'?'Exportar MOV transparente':'Exportar secuencia PNG (.zip)';
     say(id('xhint'),(E.obsHint?E.obsHint+' ':'')+'OBS: Fuente de navegador → Archivo local → ancho y alto de tu lienzo → "Controlar audio mediante OBS". Al final de la ruta, #test lo saca al instante.');
     K.listPresets(); K.dirty=true; if(curTab===o.tab){ K.prevAspect(); } };
-  K.prevAspect=()=>{ const c=K.cfg(); if(st.exp.res==='custom') setPreviewAspect(c.aspect,st.exp.cw,st.exp.ch); else setPreviewAspect(c.aspect); };
+  K.prevAspect=()=>{ const c=K.cfg(); if(st.exp.res==='custom'||/^v/.test(st.exp.res)){ const [w,h]=canvasDims(st.exp.res,c.aspect,st.exp.cw,st.exp.ch); setPreviewAspect(c.aspect,w,h); } else setPreviewAspect(c.aspect); };
   // ---------- trabajo para la vista previa y las exportaciones ----------
   K.job=(bg)=>{ if(!K.dirty && K._job && bg===undefined) return K._job; const c=kitResolve(K.cfg()); c.bg=bg!==undefined?bg:st.exp.bg; c.bgc=st.exp.bgc; c._photo=photo; if(bg===undefined) c._live=true;
     const ub={}; (el().sounds||[]).forEach(([e])=>{ if(c['s_'+e]==='file'&&c['f_'+e]&&audCache[c['f_'+e]]) ub[e]=audCache[c['f_'+e]]; });
@@ -179,7 +179,7 @@ function makeKit(o){
       const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps,crop});
       if(cancel||!blob) return; await deliver(name,blob); }); });
   $(id('png')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0);
-    run(`${K.fname(c0)}_${W}x${H}.png`, async name=>{ await K.loadAssets(); const j=K.job(); await ensureFont([j.cfg.font]); const oc=new OffscreenCanvas(W,H);
+    run(`${K.fname(c0)}${(st.exp.crop&&st.exp.bg==='alpha'&&o.tab!=='contador'&&!elOf(c0).full)?'_recorte':''}_${W}x${H}.png`, async name=>{ await K.loadAssets(); const j=K.job(); await ensureFont([j.cfg.font]); const oc=new OffscreenCanvas(W,H);
       elDraw(oc.getContext('2d'),W,H,elOf(j.cfg).still(j.cfg),j.cfg,j.cfg.bg==='alpha'); const cr=(st.exp.crop&&j.cfg.bg==='alpha'&&o.tab!=='contador')?cropRect(j.cfg,W,H):null;
       let out=oc; if(cr){ out=new OffscreenCanvas(cr.w,cr.h); out.getContext('2d').drawImage(oc,cr.x,cr.y,cr.w,cr.h,0,0,cr.w,cr.h); }
       await deliver(name, await out.convertToBlob({type:'image/png'})); }); });

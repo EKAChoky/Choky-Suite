@@ -2,7 +2,8 @@
 // ---------- LIENZO Y POSICIÓN (común a todas las pestañas) ----------
 // Formatos: '16:9' (horizontal), '9:16' (vertical), '1:1' (cuadrado). res = ancho del 16:9: '1920' (1080p), '2560' (1440p), '3840' (4K).
 const ASPECTS = {'16:9':'Horizontal 16:9', '9:16':'Vertical 9:16', '1:1':'Cuadrado 1:1'};
-function canvasDims(res, aspect, cw, ch){ if(res==='custom'){ const ev=v=>Math.max(64,Math.round((+v||0)/2)*2); return [ev(cw||2560),ev(ch||1440)]; }   // Personalizado (ancho × alto)
+function canvasDims(res, aspect, cw, ch){ if(res==='v1080') return [1080,1920]; if(res==='v1440') return [1440,2560];   // v4.1: lienzos verticales
+  if(res==='custom'){ const ev=v=>Math.max(64,Math.round((+v||0)/2)*2); return [ev(cw||2560),ev(ch||1440)]; }   // Personalizado (ancho × alto)
   const L=+res||1920, S=Math.round(L*9/16);
   return aspect==='9:16' ? [S,L] : aspect==='1:1' ? [S,S] : [L,S]; }
 // Unidad de diseño: 1 = un píxel de un lienzo 1080p (1920×1080 horizontal, 1080×1920 vertical, 1080×1080 cuadrado).

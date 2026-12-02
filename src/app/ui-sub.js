@@ -27,7 +27,7 @@ function fill(){
 function chromaClash(){ const T=THEMES[cfg.tema]; if(!T||cfg.tema==='none'||cfg.bg==='alpha') return false; const key=cfg.bg==='custom'?cfg.bgc:cfg.bg;
   return [...(T.grad||[]).map(s=>s[1]),...(T.grad2||[]).map(s=>s[1]),T.done].some(c2=>c2 && safeCol(c2,key)!==c2); }
 function refresh(){
-  setPreviewAspect(cfg.aspect, cfg.res==='custom'?cfg.cw:0, cfg.res==='custom'?cfg.ch:0); $('customWrap').hidden=cfg.res!=='custom';
+  { const cu=cfg.res==='custom'||/^v/.test(cfg.res), d=cu?canvasDims(cfg.res,cfg.aspect,cfg.cw,cfg.ch):[0,0]; setPreviewAspect(cfg.aspect, d[0], d[1]); } $('customWrap').hidden=cfg.res!=='custom';
   $('fxSizeV').textContent=Math.round(cfg.fxSize)+' %'; $('fxGlowV').textContent=Math.round(cfg.fxGlow)+' %';
   $('durV').textContent = (+cfg.dur).toFixed(1)+' s'; $('scaleV').textContent = Math.round(cfg.scale*100)+'%';
   $('accWrap').hidden = cfg.plat!=='custom'; $('bgcWrap').hidden = cfg.bg!=='custom';

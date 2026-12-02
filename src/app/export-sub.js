@@ -5,7 +5,7 @@ $('export').addEventListener('click',()=>run(expName(), async name=>{
   const blob=await renderVideo(name,[{job:curJob(),t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{crop});
   if(cancel||!blob) return; await deliver(name, blob);
 }));
-$('still').addEventListener('click',()=>run(`${slug()}_${dims()[0]}x${dims()[1]}.png`, async name=>{
+$('still').addEventListener('click',()=>run(`${slug()}${(cfg.crop&&cfg.bg==='alpha')?'_recorte':''}_${dims()[0]}x${dims()[1]}.png`, async name=>{
   const [W,H]=dims(), tl=timeline(+cfg.dur,cfg.bell), oc=new OffscreenCanvas(W,H);
   const t=Math.min((tl.bellT||tl.click)+0.9, tl.outA-0.05), keep=cfg.cursor; cfg.cursor=false;
   const c1=Object.assign({},cfg,{cursor:false,_photo:photo,_idle:false}); cfg.cursor=keep; elDraw(oc.getContext('2d'),W,H,t,c1,false);
