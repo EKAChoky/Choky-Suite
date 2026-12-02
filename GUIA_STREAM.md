@@ -1,4 +1,4 @@
-# Guía del directo: Alertas, Stream y Streamer.bot (Choky Studio v4.2)
+# Guía del directo: Alertas, Stream y Streamer.bot (Choky Studio v4.2.1)
 
 Guía paso a paso para usar en directo las alertas y los elementos de la pestaña Stream: Shoutout, Pregunta al chat, Meta y Último evento.
 La guía técnica original de Streamer.bot está en la carpeta `streamerbot` que va junto al programa: `LEEME_Streamerbot.md` y los archivos `.cs`.
@@ -87,7 +87,7 @@ Los archivos están en la carpeta `streamerbot` (junto al programa, por ejemplo 
 1. Streamer.bot → pestaña **Actions** → en la lista de la izquierda, **clic derecho → Add** → ponle nombre (por ejemplo `Choky · Shoutout`) → **OK**.
 2. Con la acción elegida, en **Sub-Actions** (derecha): **clic derecho → Add → Core → C# → Execute C# Code**.
 3. En el editor que se abre: **borra todo**, **pega** el contenido del archivo `.cs` correspondiente y pulsa **Compile**. Abajo tiene que poner *Compiled successfully*. Después pulsa **Save and Compile** / **OK**.
-4. Crea el comando: pestaña **Commands** → **clic derecho → Add** → *Command* `!so` (o el que toque) → en permisos, deja solo **Broadcaster** y **Moderators** → **OK**.
+4. Crea el comando: pestaña **Commands** → **clic derecho → Add** → en *Command* escribe `!so` (o el que toque) → **OK**. Los permisos están en el apartado 3.3.
 5. Vuelve a **Actions** → tu acción → panel **Triggers** → **clic derecho → Add → Core → Commands → Command Triggered** → elige el comando.
 
 | Archivo | Comando sugerido | Para qué sirve | ¿Imprescindible? |
@@ -96,8 +96,23 @@ Los archivos están en la carpeta `streamerbot` (junto al programa, por ejemplo 
 | `choky_meta.cs` | `!meta 135` o `!meta 135 200` | Pone el número actual (y el objetivo) de la **Meta** | No. La Meta cuenta sola; esto es para corregirla |
 | `choky_probar.cs` | `!probar sub` (también `!probar raid kick`…) | Saca una **alerta de prueba** | No (es para probar) |
 | `choky_alerta_propia.cs` | p. ej. `!falsofollow` | Manda un **evento falso** (follow por defecto, con tu nombre) | No (es la mejor forma de probar Meta y Último evento) |
-| `choky_esquina.cs` | `!esquina derecha` | Cambia la esquina de las alertas | No |
+| `choky_esquina.cs` | `!esquina derecha` | Cambia la esquina de las alertas (esta no comprueba permisos: limítala en Streamer.bot, mira 3.3) | No |
 | `choky_saltar.cs` | Stream Deck / atajo | Corta la alerta que está saliendo | No |
+
+### 3.3 Permisos: solo tú y tus moderadores
+
+Los comandos `!probar`, `!falsofollow`, `!meta` y `!so` solo pueden usarlos **tú (broadcaster) y tus moderadores**. Hay dos capas de protección:
+
+1. **Dentro de las propias acciones (ya hecho, versión 4.2.1).** Los archivos `choky_probar.cs`, `choky_alerta_propia.cs`, `choky_meta.cs` y `choky_shoutout.cs` comprueban quién escribió el comando, en Twitch, Kick y YouTube.
+   - Si es un espectador normal, **no hacen nada**. En el registro de Streamer.bot (pestaña *Log*) aparece «Choky Studio: NOMBRE no tiene permiso…».
+   - Si la acción no viene de un comando del chat (Stream Deck, un atajo de teclado u otra acción, por ejemplo una donación que usa `choky_alerta_propia.cs`), funciona siempre.
+   - **Si ya pegaste estas acciones antes, vuelve a pegarlas** con los archivos nuevos de la carpeta `streamerbot` de la v4.2.1. Abre la acción → doble clic en la sub-acción *Execute C# Code* → borra todo → pega → **Compile** → **Save and Compile**.
+2. **En Streamer.bot, opcional y recomendado.** Pestaña **Commands** → doble clic en el comando (`!probar`, `!falsofollow`, `!meta`, `!so`) → busca la parte de **permisos**. Según la versión de Streamer.bot se llama *Permissions*, *Permitted Users* / *Permitted Groups* o parecido.
+   - Si tu versión deja elegir roles, deja solo **Broadcaster** y **Moderators**.
+   - Si funciona con grupos, crea un grupo en *Settings → Groups* con tus moderadores y elígelo.
+   - Así Streamer.bot ni siquiera lanza la acción para los demás. Aunque no encuentres esa opción, la protección del punto 1 ya funciona.
+
+Para comprobarlo, pide a un amigo sin moderador que escriba `!probar follow` (no debe salir nada) y escríbelo tú (debe salir la alerta).
 
 Notas:
 
@@ -116,7 +131,7 @@ Notas:
 | **Shoutout** | **Sí** | Sale con `!so NOMBRE` (acción) y, si está marcado, **al recibir un raid** (con el nombre del que te raidea). |
 | **Pregunta al chat** | **No: solo se ve** | Enseña la pregunta y las opciones (A, B, C, D) cada X minutos o al activar la fuente. **No cuenta votos**: el chat contesta y tú lo lees. |
 | Comandos, Pausa / Hidratación | No: solo se ven | Salen cada X minutos o al activar la fuente. |
-| **Escenas** (pestaña nueva) | Las capas de alertas, shoutout y eventos sí; el resto se ve según su comportamiento | **Aviso:** dentro de una escena, la **Meta no usa la cuenta en directo** y el **Último evento enseña los nombres de ejemplo** hasta que llega un evento. Para Meta y Último evento usa de momento los `.html` de la pestaña **Stream**. Las alertas, el shoutout, los bucles y «cada X minutos» dentro de una escena sí funcionan. |
+| **Escenas** (pestaña nueva) | **Sí**: alertas, shoutout, Meta y Último evento | Una escena entera en un solo `.html`. Desde la v4.2.1, la **Meta** y el **Último evento** dentro de una escena usan los datos en vivo igual que los `.html` de Stream (suman solos, se recuerdan al recargar y responden a `!meta`). Los bucles y «cada X minutos» también funcionan. |
 
 ---
 

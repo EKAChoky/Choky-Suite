@@ -1,5 +1,8 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.2.1 — 2026-12-01
+- Quick fix: la Meta y el Último evento dentro del .html de una escena usan los datos en vivo de Streamer.bot (como los .html de Stream); las acciones !probar, !falsofollow, !meta y !so solo funcionan para el broadcaster y los moderadores (GUIA_STREAM.md, apartado 3.3).
+
 ## v4.2 — 2026-12-01
 **Creador de escenas** (nueva pestaña Escenas): un lienzo libre para montar tus escenas del directo colocando cualquier cosa de la app donde quieras.
 - Copia completa de la v4.1.1 en `versions/v4.1.1/`.

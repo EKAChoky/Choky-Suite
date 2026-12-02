@@ -59,6 +59,7 @@ function sePngNow(){ const S=SC.S, e=SC.exp, vert=!!(e.orient==='v'&&S.v), [W,H]
 // scenePlayer se copia tal cual dentro del .html (toString): solo usa el motor (core), DATA y StreamerbotClient.
 function scenePlayer(){
   const cv=document.getElementById('c'), ctx=cv.getContext('2d'), S=DATA.S; let ac=null; const synthC={}, fileC={};
+  window.__inObs=true;   // Meta y Último evento usan los datos en vivo (como en los .html de Stream)
   function fit(){ const r=window.devicePixelRatio||1; cv.width=Math.round(innerWidth*r); cv.height=Math.round(innerHeight*r); } addEventListener('resize',fit); fit();
   let simDate=null, vert=false, test=false, debug=false;
   function hashCmds(){ const ps=decodeURIComponent(location.hash.slice(1)).split(/[&,;#]/).filter(Boolean); test=false;
