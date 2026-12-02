@@ -57,7 +57,7 @@ ELEMENTS.redes_seq = { label:'Secuencia de redes', tab:'redes', persistable:true
   dur(c){ if(c._persist) return Infinity; const {tm,nets,step}=this._items(c); return Math.max(0.5,nets.length*step-(+c.gap||0)); },
   cues(c){ const {tm,nets,step}=this._items(c), ev=[]; nets.forEach((n,i)=>{ const b=i*step; ev.push(['in',b+0.02],['open',b+tm.pop],['close',b+tm.pop+tm.open+tm.hold]); }); return ev; },
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const {tm,nets,step}=this._items(c); if(!nets.length) return; const k=unitOf(W,H)*(+c.scale||1), R=38*k;
-    const cyc=nets.length*step, tt=c._persist?t%cyc:t, i=Math.floor(tt/step); if(i>=nets.length) return; const net=nets[i], w=pillW(ctx,c,net,R,k);
+    t=Math.max(0,t); const cyc=nets.length*step, tt=c._persist?t%cyc:t, i=Math.floor(tt/step); if(i<0||i>=nets.length) return; const net=nets[i], w=pillW(ctx,c,net,R,k);
     drawPill(ctx,c,net,tt-i*step,tm,k,pillGeo(ctx,W,H,c,w,R),alpha,themeFor(c,alpha)); },
   idle:()=>[0,0], still(c){ return redT(c,+c.sec||3).pop+1.2; }, name:c=>'Redes_secuencia' };
 
@@ -88,7 +88,7 @@ ELEMENTS.redes_rot = { label:'Rotador', tab:'redes', persistable:true, hint:'Un 
   sounds:[['in','Aparece','in','pop'],['tick','Cambia de red','click','tick']],
   dur:c=>c._persist?Infinity:Math.max(4,+c.dur||20),
   cues(c){ const D=elDur(c), s=+c.sec||3, ev=[['in',0.02]]; for(let t=s;t<Math.min(D,600)-0.6;t+=s) ev.push(['tick',t]); return ev; },
-  draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const nets=netsOf(c); if(!nets.length) return; const D=elDur(c), k=unitOf(W,H)*(+c.scale||1), R=38*k, s=+c.sec||3, F=`"${c.font||'Rajdhani'}", Inter, sans-serif`, dirL=c.dir!=='r';
+  draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const nets=netsOf(c); if(!nets.length) return; t=Math.max(0,t); const D=elDur(c), k=unitOf(W,H)*(+c.scale||1), R=38*k, s=+c.sec||3, F=`"${c.font||'Rajdhani'}", Inter, sans-serif`, dirL=c.dir!=='r';
     const w=Math.max(...nets.map(n=>pillW(ctx,c,n,R,k))), {x,y}=place(W,H,c,w,2*R,60), i=Math.floor(t/s)%nets.length, n=nets[i], prev=nets[(i-1+nets.length)%nets.length], lt=t%s, sw=t<s?1:clamp(lt/0.45);
     const a=easeOutBack(clamp(t/0.45)), o=c._persist?0:kitOut(t,D), cur=sw<0.5?prev:n, S2=netStyle(cur), T=themeFor(c,alpha), op=(1-o);
     if(a<=0.01||op<=0) return; ctx.save(); ctx.globalAlpha=op; if(T) themeBack(ctx,T,kitG(x,y,w,2*R,k,lt,[0.15,null],c,op));

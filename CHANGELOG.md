@@ -1,5 +1,8 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.1.1 — 2026-12-01
+- Quick fix: cambiar el Tipo de Redes (Una red ↔ Secuencia/Barra/Rotador) ya no deja la vista previa en blanco en todas las pestañas; si un fotograma falla, la vista previa muestra el error y sigue funcionando.
+
 ## v4.1 — 2026-12-01
 Ronda de arreglos y mejoras (la pestaña Contador no cambia).
 - Copia completa de la v4.0 en `versions/v4.0/`.

@@ -7,12 +7,15 @@ function pvLabel(){ if(pv) say('pvinfo', pv.labels[pv.i] + (pv.jobs.length>1?` (
 function loop(now){
   let job = pv ? pv.jobs[pv.i] : curJob(), D=elDur(job.cfg);
   if (playing){
-    if (pv){ tt=(now-t0)/1000; if(tt>D+(pv.i<pv.jobs.length-1?pv.gap:0.4)){ pv.i++; if(pv.i>=pv.jobs.length){ endPv(); job=curJob(); D=elDur(cfg); } else { t0=now; tt=0; lastT=0; job=pv.jobs[pv.i]; D=elDur(job.cfg); pvLabel(); } } }
-    else tt=((now-t0)/1000)%(D+0.4);
+    if (pv){ tt=Math.max(0,(now-t0)/1000); if(tt>D+(pv.i<pv.jobs.length-1?pv.gap:0.4)){ pv.i++; if(pv.i>=pv.jobs.length){ endPv(); job=curJob(); D=elDur(cfg); } else { t0=now; tt=0; lastT=0; job=pv.jobs[pv.i]; D=elDur(job.cfg); pvLabel(); } } }
+    else tt=Math.max(0,((now-t0)/1000)%(D+0.4));   // el reloj del fotograma puede ir un poco por detrás de t0 justo tras reiniciar
     $('scrub').max=D; $('scrub').value=Math.min(tt,D);
     if (cfg.prevSnd && ac && ac.state==='running' && !busy){ const a=tt>=lastT?lastT:-1; events(job).forEach(x=>{ if(x.t>a && x.t<=tt) playNow(x.buf,x.vol,x.rate); }); }
     lastT=tt; }
-  if(!busy) elDraw(ctx,cv.width,cv.height,Math.min(tt,D),job.cfg,false);
+  if(!busy){ try{ elDraw(ctx,cv.width,cv.height,Math.min(tt,D),job.cfg,false); }
+    catch(e){ try{ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.fillStyle='rgba(20,16,30,.85)'; ctx.fillRect(0,cv.height-44,cv.width,44);
+      ctx.fillStyle='#ffb4b4'; ctx.font='600 16px Inter, sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('No se pudo dibujar la vista previa: '+String(e&&e.message||e).slice(0,120),14,cv.height-22); }catch(_){}
+      if(!loop._errLogged){ loop._errLogged=true; console.warn('Vista previa:',e); } } }
   $('time').textContent=`${Math.min(tt,D).toFixed(2)} / ${D.toFixed(2)} s`; requestAnimationFrame(loop); }
 function togglePlay(){ playing=!playing; if(playing) t0=performance.now()-tt*1000; $('play').textContent=playing?'❚❚':'▶'; $('play').setAttribute('aria-label',playing?'Pausar':'Reproducir'); }
 $('play').addEventListener('click',togglePlay);

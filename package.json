@@ -19,6 +19,6 @@
     "puppeteer": "^25.19.0",
     "resedit": "2.0.3"
   },
-  "version": "4.1.0",
-  "appVersion": "4.1"
+  "version": "4.1.1",
+  "appVersion": "4.1.1"
 }

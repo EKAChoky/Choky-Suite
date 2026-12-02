@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
   "applicationId": "com.choky.botones",
-  "version": "4.1.0",
+  "version": "4.1.1",
   "defaultMode": "window",
   "port": 52733,
   "documentRoot": "/resources/",
@@ -23,7 +23,7 @@
   ],
   "modes": {
     "window": {
-      "title": "Choky Studio — Botones y plantillas v4.1",
+      "title": "Choky Studio — Botones y plantillas v4.1.1",
       "width": 1300,
       "height": 920,
       "minWidth": 820,
