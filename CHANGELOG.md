@@ -1,5 +1,9 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.2 — en desarrollo
+**Creador de escenas** (pestaña Escenas).
+- Copia completa de la v4.1.1 en `versions/v4.1.1/`.
+
 ## v4.1.1 — 2026-12-01
 - Quick fix: cambiar el Tipo de Redes (Una red ↔ Secuencia/Barra/Rotador) ya no deja la vista previa en blanco en todas las pestañas; si un fotograma falla, la vista previa muestra el error y sigue funcionando.
 

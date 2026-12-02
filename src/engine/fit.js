@@ -23,7 +23,7 @@ function elBBox(c,W,H){ const key=fitKey(c,W,H); if(_bb[key]!==undefined) return
   for(const t of ts){ x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,BW,BH); try{ withMatrix(x,base,()=>el.draw(x,W,H,t,c2,true)); }catch(e){ continue; }
     const d=x.getImageData(0,0,BW,BH).data; for(let yy=0;yy<BH;yy++){ const row=yy*BW*4; for(let xx=0;xx<BW;xx++){ if(d[row+xx*4+3]>10){ if(xx<x0)x0=xx; if(xx>x1)x1=xx; if(yy<y0)y0=yy; if(yy>y1)y1=yy; } } } }
   const r = x1<x0 ? null : {x0:x0*q-W/2, y0:y0*q-H/2, x1:(x1+1)*q-W/2, y1:(y1+1)*q-H/2};
-  if(++_bbN>60){ for(const k in _bb) delete _bb[k]; _bbN=0; } return _bb[key]=r; }
+  if(++_bbN>150){ for(const k in _bb) delete _bb[k]; _bbN=0; } return _bb[key]=r; }
 // transformación para que la caja quepa con margen (null = no hace falta)
 function fitFor(c,W,H){ const b=elBBox(c,W,H); if(!b) return null; const m=Math.round(Math.min(W,H)*0.02), bw=b.x1-b.x0, bh=b.y1-b.y0;
   if(b.x0>=m&&b.y0>=m&&b.x1<=W-m&&b.y1<=H-m) return {s:1,dx:0,dy:0,b};
