@@ -415,6 +415,15 @@
     <div class="btnrow"><button id="setBkExport">Exportar copia (.json)</button><button id="setBkImport">Importar copia…</button></div>
     <p class="status" id="setStatus" role="status"></p>
   </fieldset>
+  <fieldset class="wide" id="setupSet">
+    <legend>Copia de seguridad completa (Mi setup)</legend>
+    <p class="hint">Para reinstalar Windows: un solo .zip (o una carpeta) con TODO el programa (ajustes, presets, listas, escenas, temas con tus PNG y sonidos, Mi perfil) y, desde el programa de PC, tus escenas de OBS, las fuentes que instalaste, los .cs de Streamer.bot y los .html de OBS. Solo lee esos archivos: nunca cambia ni borra nada de OBS, Streamer.bot ni tus carpetas. Los pasos para reinstalarlo todo están en <b>D:\ChokyStream\RESTAURAR_TODO.md</b>.</p>
+    <div class="row3"><label>Carpeta del stream<input type="text" id="setupRoot" spellcheck="false"></label>
+      <div class="checks"><label><input type="checkbox" id="setup_obs">Escenas y perfiles de OBS (sin la clave de emisión)</label><label><input type="checkbox" id="setup_fonts">Fuentes instaladas por mí</label></div>
+      <div class="checks"><label><input type="checkbox" id="setup_sb">Streamer.bot (.cs y guías)</label><label><input type="checkbox" id="setup_html">Alertas, overlays, créditos y .html de OBS</label></div></div>
+    <div class="btnrow"><button class="go" id="setupZip">Crear copia completa (.zip)</button><button id="setupFolder">Crear copia en una carpeta</button><button id="setupRestore">Restaurar copia (.zip)…</button><button id="setupFromDir">Restaurar desde una carpeta…</button></div>
+    <p class="hint" id="setupHint"></p><p class="status" id="setupSt" role="status"></p>
+  </fieldset>
 </div>
 </section>
 </main>
@@ -500,6 +509,7 @@
 //@include app/escenas-exp.js
 //@include app/packs.js
 //@include app/tab-temas.js
+//@include app/setup-backup.js
 //@include app/layout-ui.js
 //@include app/main.js
 }

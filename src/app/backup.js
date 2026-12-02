@@ -1,9 +1,12 @@
 // ---------- copia de seguridad (.json) ----------
-$('bkExport').addEventListener('click',()=>{ const used=new Set(), ps=presets(), ls=lists(); profileRefs(used); alertRefs(used); Object.values(KIT).forEach(K=>K.refs(used)); sceneRefsAll(used); utRefs(used);
+// v4.5: bkData() = el contenido de la copia .json (también va dentro de la copia completa «Mi setup»)
+function bkData(){ const used=new Set(), ps=presets(), ls=lists(); profileRefs(used); alertRefs(used); Object.values(KIT).forEach(K=>K.refs(used)); sceneRefsAll(used); utRefs(used);
   Object.values(ps).forEach(p=>snapRefs(asSnap(p),used)); [...Object.values(ls),list].forEach(l=>(l.rows||[]).forEach(r=>snapRefs(r.snap,used)));
   const assets={}; used.forEach(k2=>{ const u=assetGet(k2); if(u) assets[k2]=u; });
   const d=new Date(), stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const data={app:'BotonesSuscripcion',version:VERSION,date:d.toISOString(),presets:ps,lists:ls,listCur:list,cal,profile,alerts:alCfg,shapes,packs,packCur:pack,kits:Object.fromEntries(Object.entries(KIT).map(([t,K])=>[t,{state:K.state(),presets:K.presets()}])),sb:Object.assign({},sbCfg,{password:''}),scenes:JSON.parse(seJSON(scStore)),sceneLayout:seMyLayout(),userThemes,quality:QUAL,assets};
+  return {data,stamp}; }
+$('bkExport').addEventListener('click',()=>{ const {data,stamp}=bkData();
   run(`botones_respaldo_${stamp}.json`, async n=>{ await deliver(n, new Blob([JSON.stringify(data)],{type:'application/json'})); }); });
 $('bkImport').addEventListener('click',()=>$('bkFile').click());
 $('bkFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();

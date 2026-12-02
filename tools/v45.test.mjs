@@ -9,10 +9,10 @@ import path from 'path';
 import { execFileSync, execSync } from 'child_process';
 import puppeteer from 'puppeteer';
 import { sleep, checker, openApp, exportBtn, kitSet, probe, fileUrl, exe } from './kit-helpers.mjs';
-const OUT = path.resolve('test-out/v45'), C = checker(), PART = process.argv[2] || 'todo';
+const OUT = path.resolve('test-out/v45'), C = checker(), PART = process.argv[2] || 'todo', TAR = 'C:/Windows/System32/tar.exe';
 fs.mkdirSync(OUT, { recursive: true });
 // app con un «programa de PC» simulado (Neutralino) que escribe de verdad en disco y ejecuta ffmpeg
-export async function openPC(dir, label) { const VIDEO = path.join(dir, 'Videos'), TMP = path.join(dir, 'tmp'); fs.rmSync(dir, { recursive: true, force: true }); [VIDEO, TMP].forEach(d => fs.mkdirSync(d, { recursive: true }));
+export async function openPC(dir, label, env = {}) { const VIDEO = path.join(dir, 'Videos'), TMP = path.join(dir, 'tmp'); fs.rmSync(dir, { recursive: true, force: true }); [VIDEO, TMP].forEach(d => fs.mkdirSync(d, { recursive: true }));
   const b2 = await puppeteer.launch({ headless: true, executablePath: exe, protocolTimeout: 1800000 }); const pg = await b2.newPage(); await pg.setViewport({ width: 1300, height: 1000 }); pg.on('dialog', d => d.accept()); pg.on('pageerror', e => C.errors.push(label + ': ' + e.message));
   await pg.exposeFunction('__fsStat', p => { try { const s = fs.statSync(p); return { size: s.size, isFile: s.isFile(), isDirectory: s.isDirectory() }; } catch (e) { return null; } });
   await pg.exposeFunction('__fsMkdir', p => { fs.mkdirSync(p, { recursive: true }); return true; });
@@ -22,18 +22,18 @@ export async function openPC(dir, label) { const VIDEO = path.join(dir, 'Videos'
   await pg.exposeFunction('__fsRm', p => { fs.rmSync(p, { force: true }); return true; });
   await pg.exposeFunction('__fsMove', (a, b) => { fs.renameSync(a, b); return true; });
   await pg.exposeFunction('__exec', cmd => { try { const o = execSync(cmd, { maxBuffer: 1 << 26 }).toString(); return { exitCode: 0, stdOut: o, stdErr: '' }; } catch (e) { return { exitCode: e.status || 1, stdOut: String(e.stdout || ''), stdErr: String(e.stderr || e.message) }; } });
-  await pg.evaluateOnNewDocument((VIDEO, TMP) => { window.NL_PORT = 1; window.NL_OS = 'Windows'; window.NL_PATH = VIDEO;
+  await pg.evaluateOnNewDocument((VIDEO, TMP, ENV) => { window.__picks = []; window.NL_PORT = 1; window.NL_OS = 'Windows'; window.NL_PATH = VIDEO;
     const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
     const unb = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
     window.Neutralino = { init() {}, events: { on() {} }, app: { exit() {} },
-      os: { getPath: async n => n === 'temp' ? TMP : VIDEO, showSaveDialog: async (t, o) => o.defaultPath, showFolderDialog: async (t, o) => o.defaultPath, showOpenDialog: async () => window.__openPick || [], open: async () => {}, execCommand: async cmd => window.__exec(cmd) },
+      os: { getPath: async n => n === 'temp' ? TMP : VIDEO, showSaveDialog: async (t, o) => o.defaultPath, showFolderDialog: async (t, o) => window.__picks.length ? window.__picks.shift() : o.defaultPath, getEnv: async n => ENV[n] || '', showOpenDialog: async () => window.__openPick || [], open: async () => {}, execCommand: async cmd => window.__exec(cmd) },
       storage: { getKeys: async () => [], getData: async () => { throw { code: 'NE_ST_NOSTKEX' }; }, setData: async () => {}, removeData: async () => {} },
       filesystem: { getStats: async p => { const r = await window.__fsStat(p); if (!r) throw { code: 'NE_FS_NOPATHE', message: 'no existe' }; return r; }, createDirectory: p => window.__fsMkdir(p),
         readBinaryFile: async p => unb(await window.__fsRead(p)), readFile: async p => new TextDecoder().decode(unb(await window.__fsRead(p))),
         readDirectory: async p => { const r = await window.__fsList(p); if (!r) throw { code: 'NE_FS_NOPATHE', message: 'no existe' }; return r; },
         writeFile: async (p, s) => window.__fsWrite(p, b64(new TextEncoder().encode(s)), false),
         writeBinaryFile: async (p, buf) => window.__fsWrite(p, b64(buf), false), appendBinaryFile: async (p, buf) => window.__fsWrite(p, b64(buf), true), remove: async p => window.__fsRm(p), move: async (a, b) => window.__fsMove(a, b), copy: async () => { throw new Error('no'); } } };
-  }, VIDEO, TMP);
+  }, VIDEO, TMP, env);
   await pg.goto(fileUrl(process.env.APP_HTML || 'dist/BotonesSuscripcion.html')); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await sleep(1200);
   return { b2, pg, VIDEO, TMP }; }
 export const waitModal = async (pg, sel) => { await pg.bringToFront(); await pg.click(sel);
@@ -118,5 +118,60 @@ if (PART === 'todo' || PART === 'stingers') {
     if (files.length === 4) { const a = ffprobe(path.join(dir, files[0])), m = ffprobe(path.join(dir, files[2]));
       C.check(/prores/.test(a) && /yuva444p/.test(a) && /prores/.test(ffprobe(path.join(dir, files[1]))) && /h264/.test(m) && !/aac/.test(m), `Premiere: clásico y color ProRes 4444 con alfa, máscara MP4 sin sonido (${m})`); }
   } finally { await b2.close(); }
+}
+if (PART === 'todo' || PART === 'backup') {
+  // ---------- navegador: crear el .zip y restaurarlo en una app vacía ----------
+  const SEED = { chokyThemes: { mio: { id: 'mio', name: 'Mi tema de prueba', c1: '#FF0000', c2: '#00FF00' } }, chokyQuality: { margin: 7, guides: false, ss: 1, mblur: false, shutter: 180, samples: 8 },
+    chokyPresets_carteles: { 'Mi preset': { kind: 'cartel_consejo', cfg: { texto: 'Hola *mundo*' } } }, subBtnAsset_prueba123: 'data:image/png;base64,iVBORw0KGgo=' };
+  const { browser, page, DL } = await openApp(path.join(OUT, 'bk'), SEED); page.on('pageerror', e => C.errors.push('bk: ' + e.message));
+  try { await page.click('.tab[data-tab="ajustes"]'); await sleep(300);
+    const z = await exportBtn(page, DL, '#setupZip', C, 'Copia completa (.zip) en el navegador');
+    const lst = execFileSync(TAR, ['-tf', z[0]]).toString().split(/\r?\n/).filter(Boolean);
+    C.check(['manifest.json', 'app/almacen.json', 'app/copia_presets.json', 'LEEME.txt'].every(n => lst.includes(n)), 'El .zip lleva manifest.json, app/almacen.json, app/copia_presets.json y LEEME.txt: ' + lst.join(', '));
+    const ux = path.join(OUT, 'bk', 'unz'); fs.mkdirSync(ux, { recursive: true }); execFileSync(TAR, ['-xf', z[0], '-C', ux]);
+    const alm = JSON.parse(fs.readFileSync(path.join(ux, 'app', 'almacen.json'), 'utf8')), man = JSON.parse(fs.readFileSync(path.join(ux, 'manifest.json'), 'utf8'));
+    C.check(Object.keys(SEED).every(k => alm.localStorage[k] !== undefined) && man.version === '4.5' && man.files.length === 2 && /navegador/.test(man.avisos.join(' ')), `Almacén completo (${Object.keys(alm.localStorage).length} datos: temas, calidad, presets, archivos) + manifiesto v${man.version} con aviso de «solo datos del programa»`);
+    await page.evaluate(() => { localStorage.clear(); }); await page.reload(); await sleep(900); await page.click('.tab[data-tab="ajustes"]'); await sleep(300);
+    const before = await page.evaluate(() => localStorage.getItem('chokyThemes'));
+    await page.click('#setupRestore'); const inp = await page.$('input[type=file][accept=".zip,application/zip"]'); await inp.uploadFile(z[0]);
+    await page.waitForFunction(() => document.getElementById('setupSt') && /restaurada/.test(document.getElementById('setupSt').textContent), { timeout: 30000 }).catch(() => {});
+    const after = await page.evaluate(() => ({ st: document.getElementById('setupSt').textContent, th: localStorage.getItem('chokyThemes'), q: JSON.parse(localStorage.getItem('chokyQuality') || '{}').margin, a: localStorage.getItem('subBtnAsset_prueba123'), sel: !!document.querySelector('[data-t="mio"]') }));
+    C.check(!before && /restaurada/.test(after.st) && /Mi tema de prueba/.test(after.th || '') && after.q === 7 && !!after.a && after.sel, `Restaurar en una app vacía: ${after.st} · tema propio de vuelta en los selectores (${after.sel}), margen ${after.q} %, archivos`);
+    fs.writeFileSync(path.join(OUT, 'bk', 'malo.zip'), 'no es un zip'); await page.click('#setupRestore'); await (await page.$('input[type=file][accept=".zip,application/zip"]')).uploadFile(path.join(OUT, 'bk', 'malo.zip')); await sleep(600);
+    const bad = await page.$eval('#setupSt', e => e.textContent); C.check(/No se pudo restaurar/.test(bad), 'Archivo que no es .zip: avisa (' + bad + ')');
+  } finally { await browser.close(); }
+  // ---------- programa de PC simulado: OBS, fuentes y Streamer.bot FALSOS (nunca tu D:\ChokyStream) ----------
+  const F = path.join(OUT, 'falso'); fs.rmSync(F, { recursive: true, force: true });
+  const mk = (p, s) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); };
+  const ROOT = path.join(F, 'ChokyStream'), APPD = path.join(F, 'AppData', 'Roaming'), LOCD = path.join(F, 'AppData', 'Local');
+  mk(path.join(ROOT, '05_StreamerBot', 'Ciri_Alertas.cs'), '// prueba cs'); mk(path.join(ROOT, '05_StreamerBot', 'CONFIGURAR.md'), '# guía'); mk(path.join(ROOT, '05_StreamerBot', 'Streamer.bot-x64', 'data', 'auth.db'), 'SECRETO');
+  mk(path.join(ROOT, '03_Alertas', 'alertas.html'), '<p>alertas</p>'); mk(path.join(ROOT, 'creditos', 'creditos.html'), '<p>c</p>'); mk(path.join(ROOT, 'creditos', 'historial', 'x.txt'), 'h');
+  mk(path.join(APPD, 'obs-studio', 'basic', 'scenes', 'Mis escenas.json'), '{"name":"Mis escenas"}'); mk(path.join(APPD, 'obs-studio', 'basic', 'profiles', 'Directo', 'basic.ini'), '[General]');
+  mk(path.join(APPD, 'obs-studio', 'basic', 'profiles', 'Directo', 'service.json'), '{"key":"CLAVE-SECRETA"}'); mk(path.join(APPD, 'obs-studio', 'basic', 'profiles', 'Directo', 'service.json.bak'), '{"key":"CLAVE-SECRETA"}'); mk(path.join(APPD, 'obs-studio', 'basic', 'profiles', 'Directo', 'streamEncoder.json'), '{}'); mk(path.join(LOCD, 'Microsoft', 'Windows', 'Fonts', 'MiFuente.ttf'), 'TTF');
+  const snap = d => { const o = {}; const w = (p, r) => { for (const e of fs.readdirSync(p, { withFileTypes: true })) { const q = path.join(p, e.name); if (e.isDirectory()) w(q, r + e.name + '/'); else o[r + e.name] = fs.statSync(q).mtimeMs + ':' + fs.statSync(q).size; } }; w(d, ''); return JSON.stringify(o); };
+  const before = snap(F);
+  const { b2, pg, VIDEO } = await openPC(path.join(OUT, 'bkpc'), 'bkpc', { APPDATA: APPD, LOCALAPPDATA: LOCD });
+  try { mk(path.join(VIDEO, 'Botones de suscripcion', 'Choky_OBS.html'), '<p>obs</p>'); await pg.evaluate(() => { localStorage.setItem('chokyThemes', JSON.stringify({ pc: { id: 'pc', name: 'Tema del PC' } })); });
+    await pg.reload(); await sleep(1000); await pg.click('.tab[data-tab="ajustes"]'); await sleep(300);
+    await pg.evaluate(r => { const R = document.getElementById('setupRoot'); R.value = r; R.dispatchEvent(new Event('change', { bubbles: true })); }, ROOT);
+    const w = await waitModal(pg, '#setupFolder'); const dir = w[1]; const has = n => fs.existsSync(path.join(dir, n));
+    const man = has('manifest.json') ? JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')) : { files: [] }, names = man.files.map(f => f.name);
+    C.check(w[0] === 'Guardado ✓' && ['Stream/05_StreamerBot/Ciri_Alertas.cs', 'Stream/05_StreamerBot/CONFIGURAR.md', 'Stream/03_Alertas/alertas.html', 'Stream/creditos/creditos.html', 'OBS/escenas/Mis escenas.json', 'OBS/perfiles/Directo/basic.ini', 'OBS/perfiles/Directo/streamEncoder.json', 'Fuentes/MiFuente.ttf', 'Exportados/Choky_OBS.html', 'app/almacen.json'].every(has),
+      `Copia en carpeta (PC): ${w[0]} · ${names.length} archivos: ${names.join(', ')}`);
+    C.check(!names.some(n => /service\.json|auth\.db|historial/.test(n)) && !fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8').includes('CLAVE-SECRETA'), 'Nunca copia la clave de emisión de OBS (service.json) ni los datos privados de Streamer.bot (auth.db)');
+    const z = await waitModal(pg, '#setupZip'); C.check(z[0] === 'Guardado ✓' && fs.existsSync(z[1]) && execFileSync(TAR, ['-tf', z[1]]).toString().includes('Fuentes/MiFuente.ttf'), `Copia .zip (PC): ${path.basename(z[1])}`);
+    const wz = path.join(OUT, 'bkpc', 'windows.zip'); execSync(`powershell -NoProfile -Command "Compress-Archive -Path '${dir}' -DestinationPath '${wz}' -Force"`);
+    const un = await pg.evaluate(async b64 => { const b = atob(b64), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const fs2 = await __setup.setupUnzip(u.buffer); const a = fs2.find(f => f.name === 'app/almacen.json'); return { n: fs2.length, ok: !!a && /Tema del PC/.test(new TextDecoder().decode(a.data)) }; }, fs.readFileSync(wz).toString('base64'));
+    C.check(un.ok && un.n === names.length + 2, `Lee un .zip comprimido por Windows (deflate, carpeta dentro): ${un.n} archivos`);
+    await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('chokyThemes', JSON.stringify({ otro: { id: 'otro', name: 'Otro' } })); }); await pg.reload(); await sleep(1000); await pg.click('.tab[data-tab="ajustes"]'); await sleep(300);
+    const rest = path.join(OUT, 'bkpc', 'restaurado'); fs.mkdirSync(rest, { recursive: true }); await pg.evaluate((a, b) => { window.__picks = [a, b]; }, dir, rest);
+    await pg.click('#setupFromDir');
+    await pg.waitForFunction(() => /restaurada/.test((document.getElementById('setupSt') || {}).textContent || ''), { timeout: 60000 }).catch(() => {});
+    const r = await pg.evaluate(() => ({ st: document.getElementById('setupSt').textContent, th: localStorage.getItem('chokyThemes') }));
+    const out = fs.readdirSync(rest).find(n => n.startsWith('ChokyStudio_restaurado_')), od = out ? path.join(rest, out) : '';
+    C.check(/restaurada/.test(r.st) && /Tema del PC/.test(r.th) && !!od && fs.existsSync(path.join(od, 'OBS', 'escenas', 'Mis escenas.json')) && fs.existsSync(path.join(od, 'Fuentes', 'MiFuente.ttf')) && /Otro/.test(fs.readFileSync(path.join(od, 'antes_de_restaurar', 'app', 'almacen.json'), 'utf8')),
+      `Restaurar desde carpeta (PC): ${r.st.slice(0, 160)} · archivos de fuera en ${out} + copia de «antes de restaurar»`);
+  } finally { await b2.close(); }
+  C.check(snap(F) === before, 'Los archivos «de fuera» (OBS, Streamer.bot, fuentes, carpeta del stream) no se han modificado: solo lectura');
 }
 process.exit(C.done('V4.5'));
