@@ -1,0 +1,167 @@
+# Guía del directo: Alertas, Stream y Streamer.bot (Choky Studio v4.2)
+
+Guía paso a paso para usar en directo las alertas y los elementos de la pestaña Stream: Shoutout, Pregunta al chat, Meta y Último evento.
+La guía técnica original de Streamer.bot está en la carpeta `streamerbot` que va junto al programa: `LEEME_Streamerbot.md` y los archivos `.cs`.
+
+---
+
+## 1. ¿Necesito Choky Studio abierto durante el directo?
+
+**No.** En directo solo necesitas:
+
+- **OBS**, con los archivos `.html` que exportaste.
+- **Streamer.bot**, abierto, con Twitch / YouTube / Kick conectados y su WebSocket Server encendido.
+
+Cada `.html` lleva todo dentro: dibujos, sonidos, tu mascota, tus redes y los datos para conectarse a Streamer.bot.
+Se conecta **directamente** a Streamer.bot, sin pasar por Choky Studio.
+
+Choky Studio solo hace falta para **diseñar y volver a exportar**. Si cambias algo (textos, tema, sonidos, la contraseña o el puerto de Streamer.bot…), vuelve a exportar el `.html`. Después, en OBS, abre las propiedades de la fuente y pulsa **«Actualizar la caché de la página actual»**.
+
+---
+
+## 2. Qué archivos exportar, dónde guardarlos y cómo ponerlos en OBS
+
+### 2.1 Elige la carpeta (una sola vez)
+
+1. Crea la carpeta `D:\ChokyStream\Overlays` (o el nombre que quieras dentro de `D:\ChokyStream`).
+2. Choky Studio → **Ajustes** → **Carpeta de guardado** → **Cambiar carpeta…** → elige `D:\ChokyStream\Overlays`.
+   Desde ese momento, todo lo que exportes se guarda ahí directamente.
+3. **No muevas ni renombres** los archivos después de ponerlos en OBS. Si exportas otra vez con el mismo nombre se sobrescriben y OBS los sigue encontrando.
+
+### 2.2 Qué exportar
+
+| Para qué | Dónde se exporta en Choky Studio | Archivo que sale |
+|---|---|---|
+| Alertas (horizontal) | Alertas → **Descargar alertas para OBS (.html)** | `Alertas_OBS.html` |
+| Alertas (vertical) | Alertas → elige el lienzo vertical → **Descargar alertas verticales (.html)** | `Alertas_OBS_vertical_1080x1920.html` (o 1440x2560) |
+| Shoutout | Stream → tipo **Shoutout** → **Descargar para OBS** | `Shoutout_OBS.html` |
+| Meta | Stream → **Meta** → marca **Siempre visible** → Descargar para OBS | `Meta_OBS.html` |
+| Último evento | Stream → **Último evento** → marca **Siempre visible** → Descargar para OBS | `UltimoEvento_OBS.html` |
+| Pregunta al chat | Stream → **Pregunta al chat** → Descargar para OBS | `…_OBS.html` (con el nombre de la pregunta) |
+| Una escena entera | Escenas → **Descargar la escena para OBS (.html)** | `Escena_<nombre>_OBS.html` |
+
+Ajustes importantes antes de exportar los de la pestaña Stream (sección **Exportar**):
+
+- **Shoutout:** pon **«Repetir cada (min)» = 0**. Así solo sale con `!so` o con un raid. Con 10 (el valor de serie) saldría también cada 10 minutos con el nombre de ejemplo.
+- **Meta y Último evento:** marca **«Siempre visible»** para que se queden fijos en pantalla. Si no lo marcas, salen cada X minutos.
+- **Pregunta al chat** (y Comandos, Pausa): «Repetir cada (min)» = cada cuánto sale. «Primera vez a los (min)» = cuándo sale la primera. «Salir al hacer visible la fuente» = sale también cuando activas la fuente o la escena en OBS.
+
+### 2.3 Añadir cada archivo en OBS
+
+Haz esto con cada archivo, en la escena donde lo quieras:
+
+1. En **Fuentes**, pulsa **+** → **Navegador** → ponle nombre (por ejemplo «Alertas Choky») → **Aceptar**.
+2. Marca **Archivo local** → **Examinar** → elige el `.html` de `D:\ChokyStream\Overlays`.
+3. **Ancho y Alto** = el tamaño de tu lienzo de OBS:
+   - Lienzo horizontal: **2560 × 1440**.
+   - Lienzo vertical: **1080 × 1920** (o **1440 × 2560** si exportaste ese).
+   - Para una escena de la pestaña Escenas: el tamaño de esa escena (aparece en el panel Exportar). En su versión vertical, ese tamaño vertical y `#vertical` (mira 5.2).
+4. Opcional, para que vaya más suave: marca **«Usar velocidad de fotogramas personalizada»** y pon **60**.
+5. Marca **«Controlar audio mediante OBS»**. Así el sonido de las alertas aparece en el **Mezclador de audio** y puedes subirlo o bajarlo.
+6. **Desmarca** «Apagar la fuente cuando no sea visible» y «Actualizar el navegador cuando la escena se active».
+7. **Aceptar.** La fuente ocupa todo el lienzo y es transparente: no la muevas ni la estires. La posición de cada cosa se elige en Choky Studio.
+
+Consejo: pon las Alertas y el Shoutout en una **escena aparte** (por ejemplo «Overlays») y añádela como **fuente de escena** en todas tus escenas. Así una sola copia está siempre conectada y no se repiten las alertas.
+
+---
+
+## 3. Qué configurar en Streamer.bot
+
+### 3.1 WebSocket Server (obligatorio, una sola vez)
+
+1. Abre Streamer.bot (versión **1.0 o superior**: lo ves en el menú *About*).
+2. Pestaña **Platforms**: conecta **Twitch**, **YouTube** y **Kick** (las que uses).
+3. Pestaña **Servers/Clients** → **WebSocket Server**:
+   - *Address* `127.0.0.1` · *Port* `8080` · *Endpoint* `/`
+   - Marca **Auto Start** y **Enabled** → pulsa **Start Server** (tiene que poner *Listening*).
+   - *Authentication* (contraseña): es opcional. Si la activas, escríbela también en Choky Studio → Ajustes → Streamer.bot → Contraseña, y **vuelve a exportar todos los .html**, porque la contraseña va guardada dentro de cada archivo.
+4. Comprueba la conexión: Choky Studio → **Ajustes** → **Streamer.bot** → **Probar conexión**.
+   Tiene que salir algo como «Conectado a Streamer.bot 1.0.x … Escuchando: Twitch (8), YouTube (6), Kick (6)».
+
+Con solo esto ya funcionan las **alertas**, la **Meta** (contando sola), el **Último evento** y el **Shoutout al recibir un raid**.
+
+### 3.2 Acciones para pegar (opcionales)
+
+Los archivos están en la carpeta `streamerbot` (junto al programa, por ejemplo `releases\v4.2\streamerbot\`). Para crear cada una:
+
+1. Streamer.bot → pestaña **Actions** → en la lista de la izquierda, **clic derecho → Add** → ponle nombre (por ejemplo `Choky · Shoutout`) → **OK**.
+2. Con la acción elegida, en **Sub-Actions** (derecha): **clic derecho → Add → Core → C# → Execute C# Code**.
+3. En el editor que se abre: **borra todo**, **pega** el contenido del archivo `.cs` correspondiente y pulsa **Compile**. Abajo tiene que poner *Compiled successfully*. Después pulsa **Save and Compile** / **OK**.
+4. Crea el comando: pestaña **Commands** → **clic derecho → Add** → *Command* `!so` (o el que toque) → en permisos, deja solo **Broadcaster** y **Moderators** → **OK**.
+5. Vuelve a **Actions** → tu acción → panel **Triggers** → **clic derecho → Add → Core → Commands → Command Triggered** → elige el comando.
+
+| Archivo | Comando sugerido | Para qué sirve | ¿Imprescindible? |
+|---|---|---|---|
+| `choky_shoutout.cs` | `!so NOMBRE` | Saca la tarjeta de **Shoutout** con la foto de Twitch | **Sí, para el Shoutout con comando.** El de raid funciona sin ella |
+| `choky_meta.cs` | `!meta 135` o `!meta 135 200` | Pone el número actual (y el objetivo) de la **Meta** | No. La Meta cuenta sola; esto es para corregirla |
+| `choky_probar.cs` | `!probar sub` (también `!probar raid kick`…) | Saca una **alerta de prueba** | No (es para probar) |
+| `choky_alerta_propia.cs` | p. ej. `!falsofollow` | Manda un **evento falso** (follow por defecto, con tu nombre) | No (es la mejor forma de probar Meta y Último evento) |
+| `choky_esquina.cs` | `!esquina derecha` | Cambia la esquina de las alertas | No |
+| `choky_saltar.cs` | Stream Deck / atajo | Corta la alerta que está saliendo | No |
+
+Notas:
+
+- El **`/shoutout` nativo de Twitch NO saca la tarjeta**. Solo la sacan tu comando `!so` (acción) o un raid (si en el Shoutout está marcado «salir también al recibir un raid»).
+- `choky_shoutout.cs` busca la foto **solo en Twitch**. Si haces shoutouts en Kick, cambia `"tw"` por `"kick"` en la línea `string plataforma = "tw";`. Sin foto, la tarjeta pone las iniciales.
+
+---
+
+## 4. Qué hace cada cosa en directo
+
+| Elemento | ¿Reacciona a eventos reales? | Qué hace |
+|---|---|---|
+| **Alertas** | **Sí** | Saca una alerta por cada evento real, **en cola** (nunca se pisan). Twitch: Follow, Sub, Resub, Sub regalada, Lluvia de subs, Bits, Raid. YouTube: suscriptor nuevo (sale como «follow»), Super Chat, Super Sticker, Miembro, Membresías regaladas. Kick: Follow, Sub, Resub, Sub regalada, Lluvia de subs, Kicks, Propina. Una lluvia de subs regalados sale como **una sola** alerta. |
+| **Meta** | **Sí** (con «Siempre visible») | Empieza en el número «Actual» y **suma sola** lo que elegiste en «En OBS, contar sola»: follows, subs/miembros o los dos. Con «No» solo enseña tu número. `!meta` la pone al número exacto. **La cuenta se guarda** en OBS aunque cierres OBS. El próximo directo sigue por donde iba: corrígela con `!meta`, porque volver a exportar con otro «Actual» no la reinicia. |
+| **Último evento** | **Sí** | Muestra el último follow, la última sub (incluye regalos y miembros) y el último raid. Se recuerda aunque recargues la fuente. Hasta el primer evento muestra el «texto si aún no hay ninguno». |
+| **Shoutout** | **Sí** | Sale con `!so NOMBRE` (acción) y, si está marcado, **al recibir un raid** (con el nombre del que te raidea). |
+| **Pregunta al chat** | **No: solo se ve** | Enseña la pregunta y las opciones (A, B, C, D) cada X minutos o al activar la fuente. **No cuenta votos**: el chat contesta y tú lo lees. |
+| Comandos, Pausa / Hidratación | No: solo se ven | Salen cada X minutos o al activar la fuente. |
+| **Escenas** (pestaña nueva) | Las capas de alertas, shoutout y eventos sí; el resto se ve según su comportamiento | **Aviso:** dentro de una escena, la **Meta no usa la cuenta en directo** y el **Último evento enseña los nombres de ejemplo** hasta que llega un evento. Para Meta y Último evento usa de momento los `.html` de la pestaña **Stream**. Las alertas, el shoutout, los bucles y «cada X minutos» dentro de una escena sí funcionan. |
+
+---
+
+## 5. Probar todo antes del directo (sin followers reales)
+
+### 5.1 Lista rápida
+
+1. ☐ Streamer.bot abierto, **WebSocket Server: Listening**, plataformas conectadas.
+2. ☐ Choky Studio → Ajustes → Streamer.bot → **Probar conexión** → «Conectado…».
+3. ☐ En OBS, cada fuente con su archivo de `D:\ChokyStream\Overlays`, el tamaño del lienzo y «Controlar audio mediante OBS».
+4. ☐ **Alertas:** escribe `!probar follow`, `!probar sub kick` y `!probar raid` en tu chat (acción `choky_probar.cs`), o usa los «hashes» de abajo. Tienen que salir una detrás de otra, con sonido en el mezclador.
+5. ☐ **Shoutout:** escribe `!so` y el nombre de un amigo en el chat → sale la tarjeta con su foto.
+6. ☐ **Meta:** `!meta 10 20` → la barra se pone en 10 / 20. Luego `!falsofollow` (acción `choky_alerta_propia.cs`) → la Meta sube a 11, el **Último evento** pone tu nombre y sale también una alerta de follow. Al terminar, vuelve a poner el número real con `!meta`.
+7. ☐ **Pregunta al chat:** activa y desactiva la fuente (el ojo de OBS) → tiene que salir.
+8. ☐ **Desconexión:** cierra Streamer.bot unos segundos, ábrelo otra vez y repite el paso 4 → tiene que seguir funcionando sin tocar OBS.
+
+### 5.2 Pruebas con «hashes» (sin Streamer.bot)
+
+Un hash es algo que se añade al final de la ruta del archivo. En OBS: propiedades de la fuente → **desmarca «Archivo local»** → en **URL** pon la ruta con `file:///`, barras normales y el hash al final.
+
+Ejemplo:
+
+```
+file:///D:/ChokyStream/Overlays/Alertas_OBS.html#test-follow
+```
+
+- **Alertas:**
+  - `#test-follow`, `#test-sub`, `#test-raid`, `#test-bits`, `#test-superchat`, `#test-giftbomb`… Para varias, únelas con `&`: `#test-follow&test-raid`.
+  - Con plataforma: `#test-sub-kick`, `#test-sub-yt`.
+  - Posición: `#left`, `#right`, `#center`. Vertical: `#vertical`.
+  - Diagnóstico: `#debug` muestra arriba a la izquierda si está conectado a Streamer.bot y qué eventos llegan.
+- **Stream** (Shoutout, Pregunta…): `#test` lo saca al momento (el Shoutout con el nombre de ejemplo). `#next` saca el siguiente.
+- **Escenas:** `#test` saca todo a la vez (lo de «cada X minutos», «al mostrar la escena» y una alerta y un shoutout de ejemplo). `#vertical` usa la versión vertical.
+- **Fiestas:** `#date-2026-12-25` simula una fecha (temas dinámicos).
+
+**Después de probar, quita el hash** (o vuelve a marcar «Archivo local»), para que no salga la prueba cada vez que OBS cargue la fuente.
+
+Sobre el botón **Test** de los disparadores de Streamer.bot: dispara **acciones** de Streamer.bot. No es seguro que mande el evento al WebSocket como uno real. Para probar Choky Studio usa `!probar` y `!falsofollow`, que van seguro.
+
+---
+
+## 6. ¿Qué pasa si Streamer.bot se cierra o se reinicia en pleno directo?
+
+- **OBS no se rompe** y no tienes que tocar nada. Cada `.html` intenta reconectarse **solo, cada 1–5 segundos, sin límite**. En cuanto Streamer.bot vuelve (con el WebSocket en Auto Start), todo sigue funcionando.
+- Los eventos que pasen **mientras Streamer.bot está cerrado se pierden**: Streamer.bot no los guarda para después. Esos follows o subs no tendrán alerta ni sumarán a la Meta. Puedes corregir la Meta con `!meta` y sacar alertas a mano con `!probar` o la alerta propia.
+- Lo que se está viendo **sigue en pantalla**: la Meta y el Último evento mantienen sus valores (se guardan en OBS). Una alerta que estaba saliendo termina normal.
+- Si **recargas una fuente en OBS**, las alertas que estaban esperando en la cola se pierden, pero la Meta y el Último evento conservan sus datos.
+- Para saber si está conectado: abre la fuente de alertas con `#debug` (mira 5.2). Pone «conectado», «conectando…» o «sin conexión (reintentando)».
