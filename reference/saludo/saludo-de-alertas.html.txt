@@ -1,0 +1,46 @@
+/* ===================== EXTRAS (saludos, QR, botones, contador, mensaje, voz) ===================== */
+.xcard{position:absolute;z-index:16;pointer-events:none;color:#fff;font-family:Rajdhani,sans-serif;
+  background:linear-gradient(110deg,rgba(107,63,160,.96),rgba(123,94,248,.96));
+  box-shadow:0 0 0 3px rgba(255,255,255,.2) inset,0 0 40px rgba(123,94,248,.7),0 16px 34px rgba(0,0,0,.45)}
+
+/* Saludos: caen desde arriba, a la izquierda, uno debajo de otro */
+.hi-wrap{position:absolute;left:40px;top:130px;z-index:16;display:flex;flex-direction:column;gap:14px;pointer-events:none}
+body.v .hi-wrap{left:50%;top:640px;transform:translateX(-50%) scale(1.3);transform-origin:50% 0;align-items:center}
+.hi{position:relative;display:flex;align-items:center;gap:14px;padding:10px 26px 10px 12px;border-radius:999px;border-left:8px solid var(--pc,#9146FF);
+  transform:translateY(-260px) rotate(-3deg);opacity:0;animation:hiDrop .9s cubic-bezier(.2,1.5,.4,1) forwards}
+.hi.out{animation:hiOut .45s ease-in forwards}
+@keyframes hiDrop{0%{transform:translateY(-260px) rotate(-3deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes hiOut{to{transform:translateX(-120%);opacity:0}}
+body.v .hi.out{animation:hiOutV .45s ease-in forwards}
+@keyframes hiOutV{to{transform:translateY(-40px) scale(.8);opacity:0}}
+.hi .hand{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:34px;flex:0 0 auto;
+  transform-origin:70% 80%}
+.hi .hand i{font-style:normal;display:block;animation:wave 1s ease-in-out .7s 3}
+@keyframes wave{0%,100%{transform:rotate(0)}20%{transform:rotate(22deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(18deg)}80%{transform:rotate(-6deg)}}
+.hi b{display:block;font:900 30px Orbitron,sans-serif;letter-spacing:1px;max-width:560px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 3px 0 rgba(40,14,80,.6)}
+.hi span{display:block;font-weight:700;font-size:22px;color:#E9E2FF;letter-spacing:1px}
+.hi .pf{font:900 12px Orbitron,sans-serif;letter-spacing:2px;color:var(--pc);background:#12081f;border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:middle}
+.hi .sp{position:absolute;width:10px;height:10px;border-radius:50%;background:#FFE7A3;box-shadow:0 0 10px #FFC93C;opacity:0}
+
+
+/* QR */
+/* ---- JS ---- */
+// ---------- SALUDOS (primer "hola" de cada persona en el directo) ----------
+const hiWrap = el('div','hi-wrap',stage);
+const hiQueue = []; let hiActive = 0;
+function saludo(d){
+  hiQueue.push(d); pumpHi();
+}
+function pumpHi(){
+  if (hiActive >= 3 || !hiQueue.length) return;
+  const d = hiQueue.shift(); hiActive++;
+  const plat = PLATFORMS[d.platform] || PLATFORMS.twitch;
+  const h = el('div','hi xcard',hiWrap,
+    `<div class="hand"><i>👋</i></div><div><b>${ESC(d.user||'Alguien')}<em class="pf">${plat.name}</em></b><span>${ESC(d.message ? 'dice: '+String(d.message).slice(0,60) : '¡ha llegado a saludar a la manada!')}</span></div>`);
+  h.querySelector('em').style.fontStyle='normal';
+  h.style.setProperty('--pc', plat.color);
+  later(()=>{ for (let i=0;i<8;i++){ const s=el('div','sp',h); s.style.left=R(10,95)+'%'; s.style.top=R(0,100)+'%';
+      s.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1.3)'},{opacity:0,transform:`translate(${R(-40,40)}px,${R(-50,-10)}px) scale(.3)`}],{duration:900,delay:R(0,300),easing:'ease-out'}); } }, 650);
+  snd('saludo', 250);
+  later(()=>{ h.classList.add('out'); later(()=>{ h.remove(); hiActive--; pumpHi(); }, 460); }, 6500);
+}

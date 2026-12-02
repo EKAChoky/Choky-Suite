@@ -137,3 +137,23 @@ textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border
 .scgrid h3{margin:6px 0 0}.scgrid .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scgrid .four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #scErr{color:#ffb4b4;margin:4px 0}
 .scbar .btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.scbar .btnrow>button{flex:0 0 auto}.scbar .btnrow .inl select{max-width:240px}
+
+/* ---------- v4.3: vista previa fija arriba, ajustes con su propio scroll, todo el ancho ---------- */
+main.wrap.fixedlay{max-width:none;height:100vh;display:flex;flex-direction:column;overflow:hidden;padding:10px clamp(10px,1.6vw,24px) 0}
+.fixedlay>header{flex:none;margin-bottom:6px}
+.fixedlay>header h1{font-size:clamp(24px,2.4vw,32px)}.fixedlay>header h1 small{font-size:13px;margin-top:2px}
+#pvTop{flex:none;height:var(--pvH,50vh);min-height:150px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+#pvTop>#monitor{width:100%;height:100%;display:flex;flex-direction:column;align-items:center}
+#pvTop .stage{flex:none;max-height:none;aspect-ratio:auto;margin-inline:auto}
+#pvTop .transport{width:min(100%,1100px);margin:8px 0 2px}
+#pvTop .pvinfo{margin:0 0 4px;min-height:0}
+#scTop{width:100%;height:100%;display:flex;flex-direction:column;align-items:stretch}
+#scTop .sctools{margin-bottom:6px}#scTop .hint,#scTop #scErr{margin:4px 0 0;font-size:12px}
+#pvSplit{flex:none;height:16px;display:flex;align-items:center;justify-content:center;gap:12px;cursor:row-resize;user-select:none;touch-action:none;border-top:1px solid var(--line);margin-top:4px}
+#pvSplit .grip{width:60px;height:5px;border-radius:9px;background:var(--line)}#pvSplit.drag .grip,#pvSplit:hover .grip,#pvSplit:focus-visible .grip{background:var(--acc)}
+#pvSplit button{min-height:22px;padding:1px 10px;font:600 12px Inter,sans-serif;border-radius:999px;cursor:pointer}
+#setArea{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:10px 2px 40px;scrollbar-gutter:stable}
+#setArea.full{padding-top:4px}
+#setArea .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}
+@media(min-width:1700px){#setArea .grid{grid-template-columns:repeat(auto-fill,minmax(480px,1fr))}}
+@media(max-width:900px){main.wrap.fixedlay{height:calc(100vh - 60px)}}

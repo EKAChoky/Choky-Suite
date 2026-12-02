@@ -200,9 +200,12 @@ function scPrepC(L,c){ c=Object.assign({},c,{bg:'alpha',pos:'c',offX:0,offY:0});
   const bb=Object.assign({},c); delete bb._now; delete bb._st; delete bb._ev; delete bb._photo; c._bbc=bb; return c; }
 
 // ---------- DIBUJAR UNA CAPA ----------
-function scLayerBBox(c,RW,RH){ const s=c._bbc||c; return elBBox(s,RW,RH)||{x0:-RW*0.1,y0:-RH*0.1,x1:RW*1.1,y1:RH*1.1}; }
-function scDrawElInto(x,ow,oh,c,te,RW,RH){ const el=elOf(c), b=scLayerBBox(c,RW,RH), bw=b.x1-b.x0, bh=b.y1-b.y0, s=Math.min(ow/bw,oh/bh), dx=(ow-bw*s)/2-b.x0*s, dy=(oh-bh*s)/2-b.y0*s;
-  x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,ow,oh); withMatrix(x,new DOMMatrix([s,0,0,s,dx,dy]),()=>el.draw(x,RW,RH,Math.max(0,te),c,true)); return s; }
+// v4.3: las pantallas a pantalla completa (Empezando, Pausa, Fin, Intro, Pantalla final…) ocupan su caja entera; con c.scBgOnly solo su fondo animado.
+function scLayerBBox(c,RW,RH){ if(elOf(c).full) return {x0:0,y0:0,x1:RW,y1:RH}; const s=c._bbc||c; return elBBox(s,RW,RH)||{x0:-RW*0.1,y0:-RH*0.1,x1:RW*1.1,y1:RH*1.1}; }
+function scScreenOnlyBg(x,W,H,t,c,alpha){ kitClear(x,W,H,c,alpha); const L=Math.max(4,+c.loopLen||12); sceneBg(x,W,H,c,((t%L)+L)%L,L,alpha); }
+function scDrawElInto(x,ow,oh,c,te,RW,RH){ const el=elOf(c), b=scLayerBBox(c,RW,RH), bw=b.x1-b.x0, bh=b.y1-b.y0, full=!!el.full, s=Math.min(ow/bw,oh/bh), sx=full?ow/bw:s, sy=full?oh/bh:s, dx=full?0:(ow-bw*s)/2-b.x0*s, dy=full?0:(oh-bh*s)/2-b.y0*s;
+  const fn=(full&&c.scBgOnly&&c.kind!=='scene')?scScreenOnlyBg:el.draw.bind(el);
+  x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,ow,oh); withMatrix(x,new DOMMatrix([sx,0,0,sy,dx,dy]),()=>fn(x,RW,RH,Math.max(0,te),c,true)); return s; }
 // brillo que recorre la capa y partículas que flotan detrás (capas "fijas" en reposo: nunca se ve congelada)
 function scIdleFx(x,ow,oh,hold,c,ram,o,S){ if(ram<=0) return; const P=scPer(4.5,o), ph=((hold%P)+P)%P/1.1;
   x.save(); x.setTransform(1,0,0,1,0,0);
@@ -214,7 +217,7 @@ function scIdleFx(x,ow,oh,hold,c,ram,o,S){ if(ram<=0) return; const P=scPer(4.5,
     if(a<=0.01) continue; x.save(); x.globalAlpha=a; x.translate(px,py); x.rotate(TAU*p*(hr(i,604)-0.5)); const sz=u*(0.8+0.6*hr(i,605));
     if(shape) shape(x,sz,cols[i%cols.length],{age:hold,u:j=>hr(i,j+610),G:{t:hold,F:'Inter'}}); else { x.fillStyle=cols[i%cols.length]; star4(x,0,0,7*sz); } x.restore(); }
   x.restore(); }
-function scDrawLayer(ctx,S,L,t,o,k,ox,oy){ if(L.vis===false||L.type==='guide') return null; const box=scBox(L,o); if(!box||box.w<2||box.h<2) return null;
+function scDrawLayer(ctx,S,L,t,o,k,ox,oy){ if(L.vis===false||L.type==='guide') return null; const box=L.bgScreen?(()=>{ const [W0,H0]=scDims(S,o); return {x:0,y:0,w:W0,h:H0,rot:0}; })():scBox(L,o);   // fondo = pantalla de la app: siempre a pantalla completa if(!box||box.w<2||box.h<2) return null;
   const inst=scInst(L,t,o); if(!inst||inst.a<=0) return null;
   const ow=box.w*k, oh=box.h*k; if(ow<1||oh<1) return null; const key=(L.id||'x')+(o&&o.vert?'v':'');
   const off=scOff(key,ow,oh), x=off.getContext('2d'), W2=off.width, H2=off.height; x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,W2,H2);

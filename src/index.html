@@ -381,6 +381,8 @@
     <p class="hint" id="setDirNote">En el programa de PC todo se guarda directamente en esta carpeta. En el navegador se usa la carpeta de Descargas.</p>
     <p class="path" id="setDirShow">—</p>
     <div class="row"><button id="setDirChange">Cambiar carpeta…</button><button id="setDirOpen">Abrir carpeta</button></div>
+    <div class="checks"><label><input type="checkbox" id="setSaveAs" checked>Preguntar dónde guardar cada archivo («Guardar como»)</label></div>
+    <p class="hint">Con esto activado, cada exportación abre la ventana «Guardar como» de Windows en la última carpeta que usaste para ese tipo de archivo. Si no, todo va directo a la carpeta de arriba.</p>
   </fieldset>
   <fieldset>
     <legend>Copia de seguridad</legend>
@@ -459,6 +461,7 @@
 //@include app/escenas-tpl.js
 //@include app/escenas-exp.js
 //@include app/packs.js
+//@include app/layout-ui.js
 //@include app/main.js
 }
 </script>

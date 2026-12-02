@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Créditos del directo</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Créditos de fin de directo — iChokyTV
+   Lee creditos-data.js (lo escribe Streamer.bot). Parámetros: ?vel=1 (velocidad), ?transparente=1, ?demo=1, ?revelar=1 (al final se desvanece y deja ver la escena) */
+:root{--morado:#6B3FA0;--azul:#7B5EF8;--txt:#f3f0ff;--mut:#b9b0d6;--u:1vmin}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:var(--txt);font-family:Rajdhani,"Segoe UI",sans-serif}
+.fuera .fondo,.fuera .franja,.fuera #rollo{opacity:0;transition:opacity 1.6s ease}
+@media(orientation:portrait){:root{--u:1.6vmin}}
+.fondo{position:fixed;inset:0;background:
+ radial-gradient(60% 50% at 15% 10%,rgba(107,63,160,.45),transparent 70%),
+ radial-gradient(50% 45% at 90% 95%,rgba(123,94,248,.35),transparent 70%),#07060c}
+body.trans .fondo{display:none}
+.franja{position:fixed;left:0;right:0;height:14vh;z-index:3;pointer-events:none}
+.franja.top{top:0;background:linear-gradient(#07060c,transparent)}
+.franja.bot{bottom:0;background:linear-gradient(transparent,#07060c)}
+body.trans .franja{display:none}
+/* modo transparente: contorno oscuro para que se lea sobre cualquier fondo */
+body.trans .nom,body.trans .fecha,body.trans .leyenda,body.trans .extra,body.trans .fin p,body.trans .eyebrow,body.trans .sec h2,body.trans .top1 small{text-shadow:calc(var(--u)*-.22) 0 0 #07040f,calc(var(--u)*.22) 0 0 #07040f,0 calc(var(--u)*-.22) 0 #07040f,0 calc(var(--u)*.22) 0 #07040f,calc(var(--u)*-.22) calc(var(--u)*-.22) 0 #07040f,calc(var(--u)*.22) calc(var(--u)*-.22) 0 #07040f,calc(var(--u)*-.22) calc(var(--u)*.22) 0 #07040f,calc(var(--u)*.22) calc(var(--u)*.22) 0 #07040f,0 calc(var(--u)*.5) calc(var(--u)*1.2) rgba(0,0,0,.85)}
+body.trans .titulo{text-shadow:calc(var(--u)*-.3) 0 0 #07040f,calc(var(--u)*.3) 0 0 #07040f,0 calc(var(--u)*-.3) 0 #07040f,0 calc(var(--u)*.3) 0 #07040f,calc(var(--u)*-.3) calc(var(--u)*-.3) 0 #07040f,calc(var(--u)*.3) calc(var(--u)*-.3) 0 #07040f,calc(var(--u)*-.3) calc(var(--u)*.3) 0 #07040f,calc(var(--u)*.3) calc(var(--u)*.3) 0 #07040f,0 calc(var(--u)*.6) calc(var(--u)*1.5) rgba(0,0,0,.8),0 0 calc(var(--u)*3) rgba(123,94,248,.9)}
+body.trans .sec h2,body.trans .eyebrow,body.trans .top1 small{color:#d6ccff}
+body.trans .extra,body.trans .fecha,body.trans .leyenda,body.trans .fin p{color:#ece6ff}
+body.trans .top1{background:rgba(7,4,15,.6)}
+body.trans .pl{outline:calc(var(--u)*.2) solid #07040f}
+body.trans .sec .linea{box-shadow:0 0 0 calc(var(--u)*.15) #07040f}
+#rollo{position:absolute;left:50%;top:0;width:min(92vw,150vh);transform:translate(-50%,100vh);text-align:center;will-change:transform;z-index:2}
+.cab{padding-bottom:calc(var(--u)*10)}
+.eyebrow{font:600 calc(var(--u)*3) Rajdhani,sans-serif;letter-spacing:.35em;color:var(--azul);text-transform:uppercase}
+.titulo{font:800 calc(var(--u)*9) Orbitron,sans-serif;line-height:1.05;margin:calc(var(--u)*1.5) 0;text-shadow:0 0 calc(var(--u)*3) rgba(123,94,248,.7)}
+.fecha{font:500 calc(var(--u)*3) Rajdhani,sans-serif;color:var(--mut)}
+.sec{margin:0 auto calc(var(--u)*9)}
+.sec h2{font:600 calc(var(--u)*3.6) Orbitron,sans-serif;color:var(--azul);letter-spacing:.06em;text-shadow:0 0 calc(var(--u)*2) rgba(123,94,248,.6);margin-bottom:calc(var(--u)*.6)}
+.sec .linea{width:calc(var(--u)*14);height:calc(var(--u)*.4);margin:0 auto calc(var(--u)*3);background:linear-gradient(90deg,transparent,var(--morado),var(--azul),var(--morado),transparent);border-radius:9px}
+.lista{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*1.6) calc(var(--u)*5)}
+.lista.col{display:block}
+.nom{display:inline-flex;align-items:center;gap:calc(var(--u)*1.2);font:700 calc(var(--u)*4.4) Rajdhani,sans-serif;line-height:1.25}
+.lista.col .nom{display:flex;justify-content:center;margin-bottom:calc(var(--u)*1.2)}
+.chat .nom{font-size:calc(var(--u)*3.6);font-weight:600}
+.extra{font:500 calc(var(--u)*2.8) Rajdhani,sans-serif;color:var(--mut)}
+.pl{width:calc(var(--u)*1.6);height:calc(var(--u)*1.6);border-radius:50%;flex:none;box-shadow:0 0 calc(var(--u)*1) currentColor}
+.pl.tw{background:#9146ff;color:#9146ff}.pl.yt{background:#ff2a2a;color:#ff2a2a}.pl.kk{background:#53fc18;color:#53fc18}
+.top1{display:inline-block;margin-bottom:calc(var(--u)*4);padding:calc(var(--u)*1.6) calc(var(--u)*4);border:2px solid rgba(123,94,248,.6);border-radius:calc(var(--u)*2);background:rgba(107,63,160,.18)}
+.top1 small{display:block;font:600 calc(var(--u)*2.4) Rajdhani,sans-serif;letter-spacing:.25em;color:var(--azul);text-transform:uppercase}
+.fin{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2)}
+.fin .titulo{font-size:calc(var(--u)*7)}
+.fin p{font:600 calc(var(--u)*3.4) Rajdhani,sans-serif;color:var(--mut)}
+.leyenda{display:flex;justify-content:center;gap:calc(var(--u)*4);font:600 calc(var(--u)*2.6) Rajdhani,sans-serif;color:var(--mut);margin-top:calc(var(--u)*2)}
+.leyenda span{display:inline-flex;align-items:center;gap:calc(var(--u)*1)}
+</style>
+</head>
+<body>
+<div class="fondo"></div><div class="franja top"></div><div class="franja bot"></div>
+<div id="rollo"></div>
+<script src="creditos-data.js"></script>
+<script>
+{
+const q=new URLSearchParams(location.search);
+if(q.get('transparente')==='1')document.body.classList.add('trans');
+const vel=parseFloat(q.get('vel')||'1')||1;
+const DEMO={fecha:'24 de noviembre de 2026',raids:[{n:'LaCuevaDelGamer',p:'tw',x:'32 espectadores'}],subs:[{n:'ManadaFiel_88',p:'tw',x:'3 meses'},{n:'Andrea Ruiz',p:'yt',x:'miembro'},{n:'kenzo_mx',p:'kk',x:''}],regalos:[{n:'DonPixel',p:'tw',x:'5 subs regaladas'}],apoyos:[{n:'Luis Toledo',p:'yt',x:'Super Chat $5.00'},{n:'nocturno_gg',p:'tw',x:'500 bits'}],seguidores:[{n:'pato_lucas',p:'tw'},{n:'Mariana G',p:'yt'},{n:'xDarkBrother',p:'kk'},{n:'sofii.plays',p:'tw'},{n:'ElPibeRetro',p:'yt'}],canjes:[{n:'kenzo_mx',p:'kk',x:'Tarjeta roja'},{n:'pato_lucas',p:'tw',x:'Flashbang'}],chat:[{n:'pato_lucas',p:'tw',c:84},{n:'Mariana G',p:'yt',c:41},{n:'kenzo_mx',p:'kk',c:37},{n:'ManadaFiel_88',p:'tw',c:22},{n:'Luis Toledo',p:'yt',c:15},{n:'xDarkBrother',p:'kk',c:9},{n:'sofii.plays',p:'tw',c:6},{n:'nocturno_gg',p:'tw',c:4},{n:'Andrea Ruiz',p:'yt',c:3}]};
+const D=(q.get('demo')==='1'||!window.CREDITOS)?(q.get('demo')==='1'?DEMO:{}):window.CREDITOS;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pl=p=>['tw','yt','kk'].includes(p)?`<i class="pl ${p}"></i>`:'';
+const nom=(o,cl)=>`<div class="nom">${pl(o.p)}<span>${esc(o.n)}</span>${o.x?`<span class="extra">· ${esc(o.x)}</span>`:''}</div>`;
+const secs=[['raids','Gracias por la raid'],['subs','Suscriptores y miembros'],['regalos','Regalaron subs'],['apoyos','Bits, Super Chats y Kicks'],['seguidores','Nuevos en la manada'],['canjes','Usaron sus puntos']];
+let h=`<div class="cab"><div class="eyebrow">Créditos del directo</div><div class="titulo">GRACIAS,<br>MANADA</div><div class="fecha">${esc(D.fecha||new Date().toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'}))}</div>
+<div class="leyenda"><span><i class="pl tw"></i>Twitch</span><span><i class="pl yt"></i>YouTube</span><span><i class="pl kk"></i>Kick</span></div></div>`;
+for(const [k,t] of secs){const a=D[k]||[];if(!a.length)continue;
+  h+=`<section class="sec"><h2>${t}</h2><div class="linea"></div><div class="lista ${a.some(o=>o.x)?'col':''}">${a.map(o=>nom(o)).join('')}</div></section>`}
+const chat=(D.chat||[]).slice().sort((a,b)=>(b.c||0)-(a.c||0));
+if(chat.length){const [t,...r]=chat;
+  h+=`<section class="sec chat"><h2>La manada en el chat</h2><div class="linea"></div>
+  <div class="top1"><small>Más activo del chat</small>${nom({n:t.n,p:t.p,x:t.c?t.c+' mensajes':''})}</div>
+  <div class="lista">${r.map(o=>nom({n:o.n,p:o.p})).join('')}</div></section>`}
+if(!secs.some(([k])=>(D[k]||[]).length)&&!chat.length)h+=`<section class="sec"><h2>Gracias a todos los que estuvieron hoy</h2><div class="linea"></div></section>`;
+h+=`<div class="fin"><div class="titulo">¡NOS VEMOS<br>EN EL PRÓXIMO!</div><p>@iChokyTV · Twitch · YouTube · Kick</p></div>`;
+const R=document.getElementById('rollo');R.innerHTML=h;
+const go=()=>{
+  const H=innerHeight,total=R.offsetHeight;      // termina con el cierre centrado
+  const dist=H+total-H, pxs=H*0.075*vel;          // ~7.5% de la pantalla por segundo
+  const dur=dist/pxs*1000;let t0=null;
+  const step=ts=>{if(t0===null)t0=ts;const k=Math.min(1,(ts-t0)/dur);R.style.transform=`translate(-50%,${H-k*dist}px)`;if(k<1)requestAnimationFrame(step);else if(q.get('revelar')==='1')setTimeout(()=>document.body.classList.add('fuera'),5000)};
+  requestAnimationFrame(step)};
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(go,600));
+}
+</script>
+</body>
+</html>

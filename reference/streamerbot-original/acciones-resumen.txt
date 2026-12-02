@@ -1,0 +1,179 @@
+
+## Ciri / Ciri - Alertas (queue 00000000-0000-0000-0000-000000000000, conc false)
+  T {"type":101,"enabled":true,"exclusions":[]}
+  T {"type":35011,"enabled":true,"exclusions":[]}
+  T {"min":-1,"max":-1,"type":102,"enabled":true,"exclusions":[]}
+  T {"tiers":16,"min":-1,"max":-1,"subType":0,"type":106,"enabled":true,"exclusions":[]}
+  T {"tiers":16,"type":103,"enabled":true,"exclusions":[]}
+  T {"tiers":16,"min":-1,"max":-1,"type":104,"enabled":true,"exclusions":[]}
+  T {"tiers":16,"min":-1,"max":-1,"subType":0,"monthsGifted":15,"type":105,"enabled":true,"exclusions":[]}
+  T {"min":-1,"max":-1,"type":107,"enabled":true,"exclusions":[]}
+  T {"min":-1,"max":-1,"type":4006,"enabled":true,"exclusions":[]}
+  T {"min":-1,"max":-1,"type":4007,"enabled":true,"exclusions":[]}
+  T {"type":4009,"enabled":true,"exclusions":[]}
+  T {"type":4014,"enabled":true,"exclusions":[]}
+  T {"type":4008,"enabled":true,"exclusions":[]}
+  T {"type":35016,"enabled":true,"exclusions":[]}
+  T {"min":-1,"max":-1,"type":35017,"enabled":true,"exclusions":[]}
+  T {"type":35015,"enabled":true,"exclusions":[]}
+  T {"type":35014,"enabled":true,"exclusions":[]}
+  T {"min":-1,"max":-1,"type":35025,"enabled":true,"exclusions":[]}
+  T {"type":4018,"enabled":true,"exclusions":[]}
+  T {"rewardId":"","type":35024,"enabled":true,"exclusions":[]}
+  T {"rewardId":"","type":112,"enabled":true,"exclusions":[]}
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // ===================================================================== | //  Ciri - Alertas  (Streamer.bot -> overlay alertas.html) | //  Una sola accion para Twitch, YouTube y Kick. | //  Pega este codigo en: Accion "Ciri - Alertas" -> Sub-Action -> Core -> C# -> Execute C# Code
+
+## Ciri / Ciri - Pedir like (queue 00000000-0000-0000-0000-000000000000, conc false)
+  T {"variables":{},"type":702,"enabled":true,"exclusions":[]}
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // Ciri - Pedir like: muestra la tarjeta "DALE LIKE" en el overlay. | // Opcional: anade un argumento "message" para cambiar el texto de abajo.
+
+## Ciri / Ciri - Explosion de likes (queue 00000000-0000-0000-0000-000000000000, conc false)
+  T {"variables":{},"type":702,"enabled":true,"exclusions":[]}
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // Ciri - Explosion de likes: manita gigante en el centro + explosion de likes. | // Opcional: argumento "message" para cambiar el texto.
+
+## Ciri / Ciri - Otros canales (queue 00000000-0000-0000-0000-000000000000, conc false)
+  T {"timerId":"bb00820a-0f42-40e0-bceb-3775bca74b65","type":701,"enabled":true,"exclusions":[]}
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll","C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVaria
+    code: // ===================================================================== | //  Ciri - Otros canales: vigila los suscriptores de @ChokyPlay, @chokyvlogs | //  y @CosasdeOtrosGames con la API de YouTube y lanza la alerta si suben. | //  Trigger: Core > Timed Actions (cada 60 s).
+
+## Ciri / Ciri - Saludos (queue 00000000-0000-0000-0000-000000000000, conc false)
+  T {"type":35010,"enabled":true,"exclusions":[]}
+  T {"type":133,"enabled":true,"exclusions":[]}
+  T {"type":4003,"enabled":true,"exclusions":[]}
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // ===================================================================== | //  Ciri - Saludos  (primer "hola" de cada persona en el directo) | //  Triggers: Twitch > Chat > Chat Message · YouTube > Chat > Message · Kick > Chat > Chat Message | //  Cada persona sale UNA sola vez por directo (se re
+
+## Ciri / Ciri - QR (queue 00000000-0000-0000-0000-000000000000, conc false)
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // ===================================================================== | //  Ciri - Botones  (un solo codigo para todos los botones del Stream Deck) | //  El boton se elige por el NOMBRE de la accion: | //    "Ciri - QR"              -> codigo QR (Linktree + Discord)
+
+## Ciri / Ciri - Suscribete (queue 00000000-0000-0000-0000-000000000000, conc false)
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // ===================================================================== | //  Ciri - Botones  (un solo codigo para todos los botones del Stream Deck) | //  El boton se elige por el NOMBRE de la accion: | //    "Ciri - QR"              -> codigo QR (Linktree + Discord)
+
+## Ciri / Ciri - Clip (queue 00000000-0000-0000-0000-000000000000, conc false)
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // ===================================================================== | //  Ciri - Botones  (un solo codigo para todos los botones del Stream Deck) | //  El boton se elige por el NOMBRE de la accion: | //    "Ciri - QR"              -> codigo QR (Linktree + Discord)
+
+## Ciri / Ciri - Contador +1 (queue 00000000-0000-0000-0000-000000000000, conc false)
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // ===================================================================== | //  Ciri - Botones  (un solo codigo para todos los botones del Stream Deck) | //  El boton se elige por el NOMBRE de la accion: | //    "Ciri - QR"              -> codigo QR (Linktree + Discord)
+
+## Ciri / Ciri - Contador -1 (queue 00000000-0000-0000-0000-000000000000, conc false)
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // ===================================================================== | //  Ciri - Botones  (un solo codigo para todos los botones del Stream Deck) | //  El boton se elige por el NOMBRE de la accion: | //    "Ciri - QR"              -> codigo QR (Linktree + Discord)
+
+## Ciri / Ciri - Contador Reset (queue 00000000-0000-0000-0000-000000000000, conc false)
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // ===================================================================== | //  Ciri - Botones  (un solo codigo para todos los botones del Stream Deck) | //  El boton se elige por el NOMBRE de la accion: | //    "Ciri - QR"              -> codigo QR (Linktree + Discord)
+
+## Voces / Voz - Ciclo (queue 00000000-0000-0000-0000-000000000000, conc false)
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // ===================================================================== | //  Voz - Ciclo  (cambio de voz de Voicemod durante X segundos) | //  Lo llaman las acciones "Voz - <nombre>" despues de elegir la voz. | //  Quita el micro normal de la pista 1 (stream) y abre "Voz Voicemod"; la pista 2 (
+
+## Voces / Voz - Robot (queue 2be29346-b6e9-4792-b572-71241f91b329, conc false)
+  S {"voiceName":"Bot","weight":0,"type":5012,"parentId":null,"enabled":true,"index":0}
+  S {"actionId":"02a571c6-16f7-4636-8ef8-bad81b1384c4","runImmedately":true,"weight":0,"type":4,"parentId":null,"enabled":true,"index":1}
+
+## Voces / Voz - Ardilla (queue 2be29346-b6e9-4792-b572-71241f91b329, conc false)
+  S {"voiceName":"Chipmunk","weight":0,"type":5012,"parentId":null,"enabled":true,"index":0}
+  S {"actionId":"02a571c6-16f7-4636-8ef8-bad81b1384c4","runImmedately":true,"weight":0,"type":4,"parentId":null,"enabled":true,"index":1}
+
+## Voces / Voz - Demonio (queue 2be29346-b6e9-4792-b572-71241f91b329, conc false)
+  S {"voiceName":"The Demon","weight":0,"type":5012,"parentId":null,"enabled":true,"index":0}
+  S {"actionId":"02a571c6-16f7-4636-8ef8-bad81b1384c4","runImmedately":true,"weight":0,"type":4,"parentId":null,"enabled":true,"index":1}
+
+## Voces / Voz - GigaChad (queue 2be29346-b6e9-4792-b572-71241f91b329, conc false)
+  S {"voiceName":"GigaChad","weight":0,"type":5012,"parentId":null,"enabled":true,"index":0}
+  S {"actionId":"02a571c6-16f7-4636-8ef8-bad81b1384c4","runImmedately":true,"weight":0,"type":4,"parentId":null,"enabled":true,"index":1}
+
+## Voces / Voz - Payaso (queue 2be29346-b6e9-4792-b572-71241f91b329, conc false)
+  S {"voiceName":"Crazy Clown","weight":0,"type":5012,"parentId":null,"enabled":true,"index":0}
+  S {"actionId":"02a571c6-16f7-4636-8ef8-bad81b1384c4","runImmedately":true,"weight":0,"type":4,"parentId":null,"enabled":true,"index":1}
+
+## Voces / Voz - Alien (queue 2be29346-b6e9-4792-b572-71241f91b329, conc false)
+  S {"voiceName":"Alien","weight":0,"type":5012,"parentId":null,"enabled":true,"index":0}
+  S {"actionId":"02a571c6-16f7-4636-8ef8-bad81b1384c4","runImmedately":true,"weight":0,"type":4,"parentId":null,"enabled":true,"index":1}
+
+## Ciri / Ciri - Pistas de audio (queue 00000000-0000-0000-0000-000000000000, conc false)
+  T {"obsId":null,"type":14001,"enabled":true,"exclusions":[]}
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // ===================================================================== | //  Ciri - Pistas de audio  (ordena las pistas de grabacion de OBS) | //    Pista 1 = GENERAL (todo, lo que va al stream) | //    Pista 2 = MICRO   (solo tu voz limpia)
+
+## Stream / Stream - Clip 1 min (queue 00000000-0000-0000-0000-000000000000, conc false)
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // ===================================================================== | //  Stream - Botones  (carpeta "Stream" del Stream Deck) | //  Un solo codigo; el boton se elige por el NOMBRE de la accion: | //    "Stream - Clip 1 min"     -> guarda el ultimo minuto (bufer de repeticion de OBS)
+
+## Stream / Stream - Marcador (queue 00000000-0000-0000-0000-000000000000, conc false)
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // ===================================================================== | //  Stream - Botones  (carpeta "Stream" del Stream Deck) | //  Un solo codigo; el boton se elige por el NOMBRE de la accion: | //    "Stream - Clip 1 min"     -> guarda el ultimo minuto (bufer de repeticion de OBS)
+
+## Stream / Stream - Mute micro (queue 00000000-0000-0000-0000-000000000000, conc false)
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // ===================================================================== | //  Stream - Botones  (carpeta "Stream" del Stream Deck) | //  Un solo codigo; el boton se elige por el NOMBRE de la accion: | //    "Stream - Clip 1 min"     -> guarda el ultimo minuto (bufer de repeticion de OBS)
+
+## Stream / Stream - Escena Juego (queue 00000000-0000-0000-0000-000000000000, conc false)
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // ===================================================================== | //  Stream - Botones  (carpeta "Stream" del Stream Deck) | //  Un solo codigo; el boton se elige por el NOMBRE de la accion: | //    "Stream - Clip 1 min"     -> guarda el ultimo minuto (bufer de repeticion de OBS)
+
+## Stream / Stream - Escena Pausa (queue 00000000-0000-0000-0000-000000000000, conc false)
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // ===================================================================== | //  Stream - Botones  (carpeta "Stream" del Stream Deck) | //  Un solo codigo; el boton se elige por el NOMBRE de la accion: | //    "Stream - Clip 1 min"     -> guarda el ultimo minuto (bufer de repeticion de OBS)
+
+## Ciri / Ciri - Luces (queue 46303ac2-36ca-4d30-b79e-49405da8662f, conc false)
+  T {"variables":{"ciriType":"raid"},"type":702,"enabled":true,"exclusions":[]}
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll","C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVaria
+    code: // ===================================================================== | //  Ciri - Luces  (luces Govee en las alertas) | //  Una sola copia del codigo para estas acciones (decide por el nombre): | //    "Ciri - Luces"    -> animacion segun la alerta y vuelta al color normal
+
+## Ciri / Luces - Buscar (queue 46303ac2-36ca-4d30-b79e-49405da8662f, conc false)
+  T {"variables":{},"type":702,"enabled":true,"exclusions":[]}
+  S {"name":"Ciri - Luces (Copy)","description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll","C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":f
+    code: // ===================================================================== | //  Ciri - Luces  (luces Govee en las alertas) | //  Una sola copia del codigo para estas acciones (decide por el nombre): | //    "Ciri - Luces"    -> animacion segun la alerta y vuelta al color normal
+
+## Ciri / Luces - Normal (queue 46303ac2-36ca-4d30-b79e-49405da8662f, conc false)
+  S {"name":"Ciri - Luces (Copy 2)","description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll","C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"],"precompile":false,"delayStart":false,"saveResultToVariable"
+    code: // ===================================================================== | //  Ciri - Luces  (luces Govee en las alertas) | //  Una sola copia del codigo para estas acciones (decide por el nombre): | //    "Ciri - Luces"    -> animacion segun la alerta y vuelta al color normal
+
+## Ciri / Luces - Apagar (queue 46303ac2-36ca-4d30-b79e-49405da8662f, conc false)
+  S {"name":"Ciri - Luces (Copy 3)","description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll","C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"],"precompile":false,"delayStart":false,"saveResultToVariable"
+    code: // ===================================================================== | //  Ciri - Luces  (luces Govee en las alertas) | //  Una sola copia del codigo para estas acciones (decide por el nombre): | //    "Ciri - Luces"    -> animacion segun la alerta y vuelta al color normal
+
+## Créditos / Créditos - Registrar (queue 00000000-0000-0000-0000-000000000000, conc true)
+  T {"type":35010,"enabled":true,"exclusions":[]}
+  T {"type":133,"enabled":true,"exclusions":[]}
+  T {"type":4003,"enabled":true,"exclusions":[]}
+  T {"type":101,"enabled":true,"exclusions":[]}
+  T {"type":35011,"enabled":true,"exclusions":[]}
+  T {"min":-1,"max":-1,"type":102,"enabled":true,"exclusions":[]}
+  T {"tiers":16,"min":-1,"max":-1,"subType":0,"type":106,"enabled":true,"exclusions":[]}
+  T {"tiers":16,"type":103,"enabled":true,"exclusions":[]}
+  T {"tiers":16,"min":-1,"max":-1,"type":104,"enabled":true,"exclusions":[]}
+  T {"tiers":16,"min":-1,"max":-1,"subType":0,"monthsGifted":15,"type":105,"enabled":true,"exclusions":[]}
+  T {"min":-1,"max":-1,"type":107,"enabled":true,"exclusions":[]}
+  T {"min":-1,"max":-1,"type":4006,"enabled":true,"exclusions":[]}
+  T {"min":-1,"max":-1,"type":4007,"enabled":true,"exclusions":[]}
+  T {"type":4009,"enabled":true,"exclusions":[]}
+  T {"type":4014,"enabled":true,"exclusions":[]}
+  T {"type":4008,"enabled":true,"exclusions":[]}
+  T {"type":35016,"enabled":true,"exclusions":[]}
+  T {"min":-1,"max":-1,"type":35017,"enabled":true,"exclusions":[]}
+  T {"type":35015,"enabled":true,"exclusions":[]}
+  T {"type":35014,"enabled":true,"exclusions":[]}
+  T {"min":-1,"max":-1,"type":35025,"enabled":true,"exclusions":[]}
+  T {"type":4018,"enabled":true,"exclusions":[]}
+  T {"rewardId":"","type":35024,"enabled":true,"exclusions":[]}
+  T {"rewardId":"","type":112,"enabled":true,"exclusions":[]}
+  T {"rewardId":"","type":35024,"enabled":true,"exclusions":[]}
+  T {"rewardId":"","type":112,"enabled":true,"exclusions":[]}
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // Créditos del directo — REGISTRAR | // Va en la acción "Créditos - Registrar". Guarda cada evento (chat, follows, subs, raids, apoyos, canjes) | // de Twitch, YouTube y Kick en sesion.txt y regenera creditos-data.js para el overlay. |     // Cuentas que NO salen en los créditos (tú y los bots).
+
+## Créditos / Créditos - Reiniciar (queue 00000000-0000-0000-0000-000000000000, conc true)
+  T {"type":35012,"enabled":true,"exclusions":[]}
+  T {"type":154,"enabled":true,"exclusions":[]}
+  T {"type":4001,"enabled":true,"exclusions":[]}
+  S {"name":null,"description":null,"references":["C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll"],"precompile":false,"delayStart":false,"saveResultToVariable":false,"saveToVariable":null,"weight":0,"type":99999,"parentId":null,"enabled":true,"
+    code: // Créditos del directo — REINICIAR | // Va en la acción "Créditos - Reiniciar" (triggers: inicio de directo en Twitch, YouTube y Kick). | // Si la sesión anterior lleva más de 45 minutos sin actividad (o está vacía), la guarda en "historial" y empieza de cero. | // Así, si las otras plataformas 

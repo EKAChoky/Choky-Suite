@@ -1,0 +1,7 @@
+Generador de comentarios
+
+1. Deja GeneradorComentarios.exe y resources.neu juntos en la misma carpeta.
+2. Abre GeneradorComentarios.exe.
+3. Si Windows muestra "Windows protegio tu PC", pulsa "Mas informacion" y luego "Ejecutar de todas formas" (la app no esta firmada).
+
+Necesita WebView2, que ya viene en Windows 10 y 11.

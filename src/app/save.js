@@ -20,8 +20,14 @@ async function getDir(){
   saveDir = fix(saveDir); $('dirShow').textContent = saveDir; return saveDir;
 }
 async function exists(p){ try{ await Neutralino.filesystem.getStats(p); return true; }catch(e){ return false; } }
-async function pick(name){
-  if (!NEU) return true;
+// v4.3: «Guardar como» nativo de Windows en cada exportación (recuerda la última carpeta por tipo de archivo).
+// Si el diálogo falla, se guarda solo en la carpeta de siempre y el aviso lo dice (nunca falla en silencio).
+let fellBack=null;
+const saveAsOn=()=>{ try{ return localStorage.getItem('chokySaveAs')!=='0'; }catch(e){ return true; } };
+const lastDirs=()=>{ try{ return JSON.parse(localStorage.getItem('chokyLastDirs'))||{}; }catch(e){ return {}; } };
+const setLastDir=(k,d)=>{ try{ const o=lastDirs(); o[k]=d; localStorage.setItem('chokyLastDirs',JSON.stringify(o)); }catch(e){} };
+const dirOf=p=>fix(p).replace(/[\\/][^\\/]*$/,'');
+async function autoPick(name){
   const dir = await getDir();
   if (!(await exists(dir))){ try{ await Neutralino.filesystem.createDirectory(dir); }catch(e){} }
   const dot = name.lastIndexOf('.'), base = name.slice(0,dot), ext = name.slice(dot);
@@ -29,13 +35,34 @@ async function pick(name){
   while (await exists(p)) p = join(dir, `${base} (${k++})${ext}`);
   saveTo = p; return true;
 }
-async function pickFolder(base){ // carpeta nueva para una exportación por lotes (nunca sobrescribe)
+async function pick(name){
   if (!NEU) return true;
-  const dir = await getDir(); if (!(await exists(dir))){ try{ await Neutralino.filesystem.createDirectory(dir); }catch(e){} }
+  if (saveAsOn()){ const ext=extOf(name);
+    try{ const d=lastDirs()[ext]||await getDir();
+      if(!(await exists(d))){ try{ await Neutralino.filesystem.createDirectory(d); }catch(e){} }
+      const p=await Neutralino.os.showSaveDialog('Guardar '+(KIND[ext]||'archivo').toLowerCase()+' como…',{defaultPath:join(d,name),filters:[{name:KIND[ext]||ext.toUpperCase(),extensions:[ext]},{name:'Todos los archivos',extensions:['*']}]});
+      if(!p) return false;                          // cancelado por el usuario
+      let q=fix(p); if(!q.toLowerCase().endsWith('.'+ext)) q+='.'+ext;
+      saveTo=q; setLastDir(ext,dirOf(q)); return true;
+    }catch(e){ fellBack='No se pudo abrir «Guardar como» ('+errTxt(e)+'), así que se guardó en tu carpeta de siempre.'; } }
+  return autoPick(name);
+}
+async function autoPickFolder(base, dir){ // carpeta nueva para una exportación por lotes (nunca sobrescribe)
+  dir = dir || await getDir(); if (!(await exists(dir))){ try{ await Neutralino.filesystem.createDirectory(dir); }catch(e){} }
   // subcarpetas (por ejemplo Packs/Mi pack - fecha): se crean las de arriba si no existen
-  const segs=String(base).split(/[\/]/); for(let i=1;i<segs.length;i++){ const sub=join(dir,segs.slice(0,i).join('/')); if(!(await exists(sub))){ try{ await Neutralino.filesystem.createDirectory(sub); }catch(e){} } }
+  const segs=String(base).split(/[\\/]/); for(let i=1;i<segs.length;i++){ const sub=join(dir,segs.slice(0,i).join('/')); if(!(await exists(sub))){ try{ await Neutralino.filesystem.createDirectory(sub); }catch(e){} } }
   let p = join(dir,base), k = 2; while (await exists(p)) p = join(dir, `${base} (${k++})`);
   await Neutralino.filesystem.createDirectory(p); batchDir = p; return true;
+}
+async function pickFolder(base){
+  if (!NEU) return true;
+  if (saveAsOn()){
+    try{ const d=lastDirs().folder||await getDir();
+      const p=await Neutralino.os.showFolderDialog('Elige dónde crear la carpeta «'+String(base).split(/[\\/]/).pop()+'»',{defaultPath:d});
+      if(!p) return false;
+      setLastDir('folder',fix(p)); return autoPickFolder(String(base).split(/[\\/]/).pop(), fix(p));
+    }catch(e){ fellBack='No se pudo abrir el selector de carpetas ('+errTxt(e)+'), así que se guardó en tu carpeta de siempre.'; } }
+  return autoPickFolder(base);
 }
 const errTxt = e => (e && (e.message || e.code)) ? [e.code,e.message].filter(Boolean).join(': ') : String(e);
 async function writeTo(path, blob, showProg){ const CH=8*1024*1024;

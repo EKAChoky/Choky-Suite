@@ -1,0 +1,44 @@
+{
+  "applicationId": "choky.generador.comentarios",
+  "version": "1.0.0",
+  "defaultMode": "window",
+  "port": 0,
+  "documentRoot": "/resources/",
+  "url": "/",
+  "enableServer": true,
+  "enableNativeAPI": true,
+  "tokenSecurity": "none",
+  "logging": {
+    "enabled": false,
+    "writeToLogFile": false
+  },
+  "nativeAllowList": [
+    "app.*",
+    "os.*",
+    "filesystem.*",
+    "events.*",
+    "window.*"
+  ],
+  "globalVariables": {},
+  "modes": {
+    "window": {
+      "title": "Generador de comentarios",
+      "width": 1180,
+      "height": 820,
+      "minWidth": 420,
+      "minHeight": 500,
+      "center": true,
+      "resizable": true,
+      "exitProcessOnClose": true,
+      "enableInspector": false
+    }
+  },
+  "cli": {
+    "binaryName": "GeneradorComentarios",
+    "resourcesPath": "/resources/",
+    "clientLibrary": "/resources/neutralino.js",
+    "binaryVersion": "6.4.0",
+    "clientVersion": "6.4.0"
+  },
+  "injectGlobals": true
+}

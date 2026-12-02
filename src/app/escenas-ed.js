@@ -10,15 +10,18 @@ const SC={S:null, sel:null, edV:false, live:false, snap:true, guides:true, snd:f
 function seSave(){ try{ localStorage.setItem(SCK,JSON.stringify(scStore,seClean)); }catch(e){ say('scSt','No se pudo guardar la escena: '+e.message+' (prueba con imágenes más pequeñas).'); } }
 
 // ---------- lo que se puede añadir ----------
+// v4.3: pantallas listas de la app (Intros y escenas, Pantallas finales) que se pueden usar de fondo o como capa
+const SC_SCREENS = ['empezando','vuelvo','findirecto','intro','stinger','endscreen','gracias'];
 const SC_ADD = [
   ['Básicos',[['text','Título / texto'],['image','Imagen / PNG'],['el:sc_mascot','Mi mascota'],['shape:rounded','Forma: rectángulo redondeado'],['shape:rect','Forma: rectángulo'],['shape:circle','Forma: círculo'],
     ['shape:line','Forma: línea'],['shape:glass','Forma: cristal (desenfoque)'],['shape:frame','Marco'],['shape:divider','Divisor']]],
   ['De tus pestañas',[['el:sub','Suscripción'],['el:qr','QR'],['el:red','Redes: una red'],['el:redes_seq','Redes: secuencia'],['el:redes_barra','Redes: barra'],['el:redes_rot','Redes: rotador'],
     ['el:sc_alertas','Zona de alertas'],['el:comandos','Comandos'],['el:pausa','Pausa / Hidratación'],['el:meta','Meta'],['el:ultimo','Último evento'],['el:shoutout','Zona de shoutout'],['el:pregunta','Pregunta al chat'],
     ['el:contador','Contador'],['el:cuenta','Cuenta regresiva (mm:ss)'],['el:sc_clock','Cuenta atrás hasta una hora']]],
-  ['Rótulos',['inferior','ubicacion','noticia','ficha','nota','comparativa','llamada','recordatorio','capitulo'].map(k=>['el:'+k,ELEMENTS[k]?ELEMENTS[k].label:k])]
+  ['Rótulos',['inferior','ubicacion','noticia','ficha','nota','comparativa','llamada','recordatorio','capitulo'].map(k=>['el:'+k,ELEMENTS[k]?ELEMENTS[k].label:k])],
+  ['Pantallas listas (animadas)',SC_SCREENS.map(k=>['el:'+k,ELEMENTS[k]?ELEMENTS[k].label:k])]
 ];
-const SC_DEFMODE = {redes_seq:'loop',redes_barra:'loop',redes_rot:'loop',sc_alertas:'events',shoutout:'events',pausa:'every'};
+const SC_DEFMODE = {redes_seq:'loop',redes_barra:'loop',redes_rot:'loop',sc_alertas:'events',shoutout:'events',pausa:'every',intro:'loop',stinger:'loop',endscreen:'loop',gracias:'loop'};
 const SUB_FIELDS = [{k:'plat',t:'select',label:'Plataforma',opts:Object.entries(PLAT).map(([k,v])=>[k,v.name||k])},{k:'name',t:'text',label:'Nombre'},{k:'sub',t:'text',label:'Texto pequeño'},
   {k:'b1',t:'text',label:'Texto del botón'},{k:'b2',t:'text',label:'Texto al pulsarlo'},{k:'verified',t:'check',label:'Verificado'},{k:'cursor',t:'check',label:'Cursor que hace clic'},
   {k:'confetti',t:'check',label:'Confeti'},{k:'dur',t:'range',label:'Duración',min:3,max:10,step:0.5,unit:' s'}];
@@ -50,7 +53,10 @@ const BEH_FIELDS = [{k:'mode',t:'select',label:'Comportamiento',opts:()=>Object.
   {k:'vdur',t:'number',label:'Se ve durante (segundos)',min:1,max:600,step:0.5,show:(b,L)=>L.type!=='el'&&['every','show','loop'].includes(b.mode)},
   {k:'delay',t:'number',label:'Retraso (segundos)',min:0,max:600,step:0.1}];
 const ANIM_FIELDS = [{k:'in',t:'select',label:'Animación de entrada',opts:()=>Object.entries(SC_ANIMS)},{k:'out',t:'select',label:'Animación de salida',opts:()=>Object.entries(SC_ANIMS)},{k:'d',t:'range',label:'Duración de la animación',min:0.1,max:2,step:0.05,unit:' s'}];
-const BG_FIELDS = [{k:'type',t:'select',label:'Tipo de fondo',opts:[['none','Transparente'],['color','Color'],['grad','Degradado'],['image','Mi imagen'],['video','Mi vídeo (en bucle)'],['theme','Animado del tema']]},
+const BG_FIELDS = [{k:'type',t:'select',label:'Tipo de fondo',opts:[['none','Transparente'],['color','Color'],['grad','Degradado'],['image','Mi imagen'],['video','Mi vídeo (en bucle)'],['theme','Animado del tema'],['screen','Una pantalla de la app (animada)']]},
+  {k:'screen',t:'select',label:'Pantalla',opts:()=>SC_SCREENS.map(k=>[k,ELEMENTS[k]?ELEMENTS[k].label:k]),show:b=>b.type==='screen'},
+  {k:'texts',t:'check',label:'Con sus textos (si no, solo el fondo animado)',show:b=>b.type==='screen'},
+  {k:'h_scr',t:'h',label:'Sus textos y su tema se cambian en la capa «Fondo: …» (abajo del todo en Capas).',show:b=>b.type==='screen'},
   {k:'color',t:'color',label:'Color',show:b=>b.type==='color'},{k:'gtype',t:'select',label:'Degradado',opts:[['linear','Lineal'],['radial','Radial']],show:b=>b.type==='grad'},
   {k:'c1',t:'color',label:'Color 1',show:b=>b.type==='grad'},{k:'c2',t:'color',label:'Color 2',show:b=>b.type==='grad'},{k:'angle',t:'range',label:'Ángulo',min:0,max:360,step:5,unit:'°',show:b=>b.type==='grad'&&b.gtype!=='radial'},
   {k:'anim',t:'check',label:'Animado (se mueve despacio)',show:b=>['grad','image'].includes(b.type)},
@@ -124,7 +130,8 @@ function seAdd(what){ const S=SC.S, [W,H]=seDims(), u=Math.min(W,H)/1440; seMark
   else { const kind=arg, el=ELEMENTS[kind]; if(!el) return; const c={kind}; if(kind==='sub') Object.assign(c,{plat:'yt',name:profile.name||'Choky'});
     if(kind!=='sub'&&S.tema&&S.tema!=='none') c.tema=S.tema;
     L={type:'el',name:el.label,c,beh:{mode:SC_DEFMODE[kind]||'fixed',every:10,first:5},anim:{in:'none',out:'none',d:0.45},snd:true};
-    L.id=seUid(); const rc=seResolveC(L), [RW,RH]=scRef(S,{vert:SC.edV}), b=scLayerBBox(rc,RW,RH), s=W/RW; L.box=seCenterBox((b.x1-b.x0)*s,(b.y1-b.y0)*s); }
+    if(el.full) L.idle=false;   // una pantalla entera como capa: sin respiración ni brillo encima
+    L.id=seUid(); const rc=seResolveC(L), [RW,RH]=scRef(S,{vert:SC.edV}), b=scLayerBBox(rc,RW,RH), s=W/RW; L.box=el.full?seCenterBox(W*0.5,H*0.5):seCenterBox((b.x1-b.x0)*s,(b.y1-b.y0)*s); }
   L.id=L.id||seUid(); L.vis=true; L.lock=false; L.op=1; L.beh=L.beh||{mode:'fixed',every:10,first:5}; L.anim=L.anim||{in:'fade',out:'fade',d:0.45}; if(L.snd===undefined) L.snd=true;
   if(SC.edV){ L.vbox=L.box; const s=S.W/S.v.W; L.box={x:S.W/2-L.box.w*s/2,y:S.H/2-L.box.h*s/2,w:L.box.w*s,h:L.box.h*s,rot:0}; }
   S.layers.push(L); L._dirty=true; SC.sel={kind:'layer',id:L.id}; seChanged(L); seAll(); return L; }
@@ -134,7 +141,7 @@ function seAddGuide(kind){ const [W,H]=seDims(), s=Math.min(W,H)/1440; seMark();
 
 // ---------- lienzo del editor: tamaño, dibujo y selección ----------
 const scCv=$('scCv'), scX=scCv.getContext('2d');
-function seFitStage(){ const st=$('scStage'), [W,H]=seDims(), avail=st.parentElement.clientWidth||1000, maxH=Math.max(260,innerHeight*0.7);
+function seFitStage(){ const st=$('scStage'), [W,H]=seDims(), avail=st.parentElement.clientWidth||1000, maxH=(typeof layScAvail==='function'&&layScAvail())||Math.max(260,innerHeight*0.7);
   let w=avail, h=w*H/W; if(h>maxH){ h=maxH; w=h*W/H; } st.style.width=Math.round(w)+'px'; st.style.height=Math.round(h)+'px';
   const dpr=Math.min(2,devicePixelRatio||1); scCv.width=Math.round(w*dpr); scCv.height=Math.round(h*dpr); SC.view.dpr=dpr; }
 addEventListener('resize',()=>{ if(curTab==='escenas') seFitStage(); });
@@ -274,7 +281,7 @@ function seProps(){ const L=seSelL(), g=seSelG(), P=$('scProps');
     h+=`<h3>${esc(el.label)}</h3>`+(el.hint?`<p class="hint">${esc(el.hint)}</p>`:'')+
       (pre.length?`<div class="btnrow"><label class="inl">Preset<select id="scPre">${pre.map(n=>`<option>${esc(n)}</option>`).join('')}</select></label><button id="scPreLoad">Cargar preset</button></div>`:'')+
       (c.kind==='sc_alertas'?'<p class="hint">Usa los textos, sonidos y tema de la pestaña Alertas.</p>':'')+
-      seForm('c',c.kind==='sub'?SUB_FIELDS:(el.fields||[]),c)+
+      seForm('c',c.kind==='sub'?SUB_FIELDS:((el.full&&c.kind!=='scene'?[{k:'scBgOnly',t:'check',label:'Solo el fondo animado (sin textos)'}]:[]).concat(el.fields||[])),c)+
       (c.kind==='sc_alertas'?'':seForm('c',[{k:'tema',t:'theme',label:'Tema'},{k:'card',t:'select',label:'Tarjeta',opts:[['dark','Oscura'],['light','Clara']]},{k:'font',t:'select',label:'Fuente',opts:KIT_FONTS.map(f=>[f,f])},
         {k:'fxSize',t:'range',label:'Tamaño de los efectos',min:0,max:100,step:5,unit:' %'},{k:'fxGlow',t:'range',label:'Intensidad del brillo/aura',min:0,max:150,step:5,unit:' %'}],c)); }
   if(L.type==='text') h+='<h3>Texto</h3>'+seForm('p',TEXT_FIELDS,Object.assign({},SC_TEXT_DEF,L.p));
@@ -312,8 +319,18 @@ function seSet(sc,k,v){ const L=seSelL(), o=seTarget(sc); if(!o) return; seMark(
   if(sc==='box'||sc==='g'&&'xywh'.includes(k)) seClampBox(o);
   if(L&&['c','beh','L'].includes(sc)) L._dirty=true; if(L&&sc==='c'&&k==='tema'){ const T=THEMES[v]; if(T&&T.font&&KIT_FONTS.includes(T.font)) L.c.font=T.font; }
   if(sc==='S'&&k==='dyn') SC.S.layers.forEach(x=>x._dirty=true);
-  if(sc==='bg') seLoadBg(SC.S).catch(()=>{});
+  if(sc==='bg'){ seLoadBg(SC.S).catch(()=>{}); if(['type','screen','texts'].includes(k)) seSyncBgScreen(); }
+  if(sc==='c'&&k==='scBgOnly'&&L&&L.bgScreen){ SC.S.bg.texts=!v; }
   seSave(); }
+// v4.3: fondo = una pantalla de la app → una capa «Fondo: …» abajo del todo, a pantalla completa y bloqueada (sus textos y tema se editan en ella)
+function seSyncBgScreen(){ const S=SC.S, bg=S.bg||{}; let L=S.layers.find(x=>x.bgScreen);
+  if(bg.type!=='screen'){ if(L){ S.layers=S.layers.filter(x=>x!==L); if(SC.sel&&SC.sel.id===L.id) SC.sel=null; } seAll(); return; }
+  const kind=SC_SCREENS.includes(bg.screen)?bg.screen:(bg.screen='empezando'); if(bg.texts===undefined) bg.texts=true;
+  if(L&&L.c.kind!==kind){ S.layers=S.layers.filter(x=>x!==L); L=null; }
+  if(!L){ const el=ELEMENTS[kind], c={kind}; if(S.tema&&S.tema!=='none') c.tema=S.tema;
+    L={id:seUid(),type:'el',name:'Fondo: '+el.label,c,bgScreen:true,vis:true,lock:true,op:1,idle:false,snd:false,beh:{mode:SC_DEFMODE[kind]||'fixed',every:10,first:5},anim:{in:'none',out:'none',d:0.45},
+      box:{x:0,y:0,w:S.W,h:S.H,rot:0}}; if(S.v) L.vbox={x:0,y:0,w:S.v.W,h:S.v.H,rot:0}; S.layers.unshift(L); }
+  L.c.scBgOnly=!bg.texts; L._dirty=true; seChanged(L); seAll(); }
 // cambia el tamaño del lienzo y recoloca las capas y guías en proporción
 function S_resize(S,W,H,res){ const sx=W/S.W, sy=H/S.H, s=Math.min(sx,sy); if(sx===1&&sy===1){ S.res=res; return; }
   const mv=b=>{ const cx=(b.x+b.w/2)*sx, cy=(b.y+b.h/2)*sy; b.w*=s; b.h*=s; b.x=cx-b.w/2; b.y=cy-b.h/2; };

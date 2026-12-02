@@ -21,7 +21,7 @@ function showTab(id){ if(!TAB_INFO[id]) id='sub'; curTab=id;
   try{ localStorage.setItem('chokyTab', id); }catch(e){}
   if (TAB_HOOKS[id]) TAB_HOOKS[id](); if (TAB_PREVIEW.has(id)) replay(); }
 TAB_HOOKS.sub = ()=>refresh();
-$('side').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b){ showTab(b.dataset.tab); scrollTo({top:0}); } });
+$('side').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b){ showTab(b.dataset.tab); scrollTo({top:0}); const sa=document.getElementById('setArea'); if(sa) sa.scrollTop=0; } });
 
 // Ajustes: carpeta y copia de seguridad (usan las mismas funciones que Suscripción)
 $('setDirChange').addEventListener('click',()=>$('dirChange').click());
@@ -31,3 +31,5 @@ $('setBkImport').addEventListener('click',()=>$('bkImport').click());
 const mirror=(from,to)=>{ const f=$(from), t=$(to); const upd=()=>{ t.textContent=f.textContent||t.textContent; }; new MutationObserver(upd).observe(f,{childList:true,characterData:true,subtree:true}); upd(); };
 mirror('dirShow','setDirShow'); mirror('pStatus','setStatus');
 if(!NEU){ $('setDirChange').hidden=$('setDirOpen').hidden=true; $('setDirShow').textContent='Carpeta de Descargas del navegador'; }
+
+{ const c=$('setSaveAs'); if(c){ c.checked=saveAsOn(); c.addEventListener('change',()=>{ try{ localStorage.setItem('chokySaveAs',c.checked?'1':'0'); }catch(e){} }); if(!NEU) c.closest('.checks').hidden=true; } }

@@ -45,11 +45,11 @@ const slug=()=>(cfg.name||'boton').replace(/[^a-z0-9]+/gi,'_')+'_'+cfg.plat;
 let cancel=false;
 async function run(name,job,opt={}){ if(busy) return; saved=null; saveTo=null; batchDir=null;
   modal('work',''); status('Preparando…');
-  try{ const ok=await Promise.race([opt.folder?pickFolder(name):pick(name), new Promise((_,rej)=>setTimeout(()=>rej(new Error('el programa no respondió al preparar la carpeta')),10000))]); if(!ok){ modal('off'); return; } }catch(e){ modal('err','No se pudo preparar la carpeta de guardado. '+errTxt(e)); return; }
+  fellBack=null; try{ const pr=opt.folder?pickFolder(name):pick(name), ok=(NEU&&saveAsOn())?await pr:await Promise.race([pr, new Promise((_,rej)=>setTimeout(()=>rej(new Error('el programa no respondió al preparar la carpeta')),10000))]); if(!ok){ modal('off'); return; } }catch(e){ modal('err','No se pudo preparar la carpeta de guardado. '+errTxt(e)); return; }
   busy=true; cancel=false; $('export').disabled=$('still').disabled=$('lExport').disabled=true; prog(0); modal('work',''); status('Preparando…');
   try{ await ensureFont(); await job(name);
     if(cancel){ modal('cancel', saved&&saved.count?`Se paró. Ya se habían guardado ${saved.count} archivos.`:'No se guardó nada.'); }
-    else if(saved){ modal('done', saved.dir ? `${saved.count} archivos (${mb(saved.size)} en total)`+(saved.path?' guardados en la carpeta:':'') : (KIND[extOf(name)]||'Archivo')+' de '+mb(saved.size)+(saved.path?' guardado en:':'')); }
+    else if(saved){ modal('done', saved.dir ? `${saved.count} archivos (${mb(saved.size)} en total)`+(saved.path?' guardados en la carpeta:':'') : (KIND[extOf(name)]||'Archivo')+' de '+mb(saved.size)+(saved.path?' guardado en:':'')); if(fellBack) $('mMsg').textContent=fellBack+' '+$('mMsg').textContent; }
     else modal('off');
   } catch(e){ modal('err', errTxt(e)); }
   busy=false; $('export').disabled=$('still').disabled=$('lExport').disabled=false; prog(null); }
