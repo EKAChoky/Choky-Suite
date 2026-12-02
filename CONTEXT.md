@@ -5,6 +5,15 @@ lower thirds, intros, counters… exported for Adobe Premiere Pro (MOV with alph
 UI language: **Spanish**. Target: **Windows 10/11**. The exe keeps the name `BotonesSuscripcion.exe` (same WebView2
 storage → presets/lists survive). Plan and milestone status: `PLAN.md` + `git log`.
 
+## Release modes (user rule — follow it)
+**QUICK FIX MODE** — when the user says "quick fix":
+- No full copy into `versions/`. Just a git commit + tag (e.g. `v4.1.1`) so we can go back anytime.
+- Run only the tests related to the change plus a short smoke test: `npm run smoke` (app opens, every tab preview renders, one export works). Skip the full screenshot/export suite.
+- Build the exe once at the end into `releases/v<new>/` (`npm run exe`; bump the version first), and add one line to CHANGELOG.md.
+
+**FULL PROCESS** (`versions/` snapshot + bump + all tests (`npm test`) + exe + CHANGELOG/CONTEXT) only for NEW FEATURES or when the user says "full release".
+Git commits use `-c user.name=Choky -c user.email=noreply@local` (no global identity on this machine).
+
 ## v4 architecture (read this first)
 
 **Source is split, the build joins it.** `src/index.html` is a shell with `//@include path` / `/*@include path*/`
