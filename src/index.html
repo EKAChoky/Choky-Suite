@@ -21,6 +21,7 @@
   <button class="tab" data-tab="alertas"><span class="ti" aria-hidden="true">✦</span>Alertas</button>
   <button class="tab" data-tab="stream"><span class="ti" aria-hidden="true">◉</span>Stream</button>
   <button class="tab" data-tab="rotulos"><span class="ti" aria-hidden="true">▭</span>Rótulos</button>
+  <button class="tab" data-tab="comentarios"><span class="ti" aria-hidden="true">❝</span>Comentarios</button>
   <button class="tab" data-tab="intros"><span class="ti" aria-hidden="true">✸</span>Intros y escenas</button>
   <button class="tab" data-tab="escenas"><span class="ti" aria-hidden="true">⧉</span>Escenas</button>
   <button class="tab" data-tab="finales"><span class="ti" aria-hidden="true">▣</span>Pantallas finales</button>
@@ -213,6 +214,7 @@
 </section>
 <section class="page" data-page="stream" hidden><div class="soon"><h2>Stream</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="rotulos" hidden><div class="soon"><h2>Rótulos</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
+<section class="page" data-page="comentarios" hidden><div class="soon"><h2>Comentarios</h2><p>Cargando…</p></div></section>
 <section class="page" data-page="intros" hidden><div class="soon"><h2>Intros y escenas</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="escenas" hidden>
 <div class="scbar">
@@ -424,12 +426,14 @@
 //@include engine/kit.js
 //@include engine/elements/alertx.js
 //@include engine/elements/stream.js
+//@include engine/elements/stream2.js
 /*@vendor qrcode.js*/
 //@include engine/elements/qr.js
 //@include engine/elements/redes.js
 //@include engine/elements/rotulos.js
 //@include engine/elements/contador.js
 //@include engine/elements/escenas.js
+//@include engine/elements/comentario.js
 //@include engine/sound.js
 //@include engine/vlog.js
 //@include engine/contador-snd.js
@@ -466,6 +470,7 @@
 //@include app/tab-rotulos.js
 //@include app/tab-contador.js
 //@include app/tab-escenas.js
+//@include app/tab-comentarios.js
 //@include app/escenas-ed.js
 //@include app/escenas-tpl.js
 //@include app/escenas-exp.js

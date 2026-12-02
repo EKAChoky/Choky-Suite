@@ -835,6 +835,7 @@ main.wrap.fixedlay{max-width:none;height:100vh;display:flex;flex-direction:colum
   <button class="tab" data-tab="alertas"><span class="ti" aria-hidden="true">✦</span>Alertas</button>
   <button class="tab" data-tab="stream"><span class="ti" aria-hidden="true">◉</span>Stream</button>
   <button class="tab" data-tab="rotulos"><span class="ti" aria-hidden="true">▭</span>Rótulos</button>
+  <button class="tab" data-tab="comentarios"><span class="ti" aria-hidden="true">❝</span>Comentarios</button>
   <button class="tab" data-tab="intros"><span class="ti" aria-hidden="true">✸</span>Intros y escenas</button>
   <button class="tab" data-tab="escenas"><span class="ti" aria-hidden="true">⧉</span>Escenas</button>
   <button class="tab" data-tab="finales"><span class="ti" aria-hidden="true">▣</span>Pantallas finales</button>
@@ -1027,6 +1028,7 @@ main.wrap.fixedlay{max-width:none;height:100vh;display:flex;flex-direction:colum
 </section>
 <section class="page" data-page="stream" hidden><div class="soon"><h2>Stream</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="rotulos" hidden><div class="soon"><h2>Rótulos</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
+<section class="page" data-page="comentarios" hidden><div class="soon"><h2>Comentarios</h2><p>Cargando…</p></div></section>
 <section class="page" data-page="intros" hidden><div class="soon"><h2>Intros y escenas</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="escenas" hidden>
 <div class="scbar">
@@ -4202,6 +4204,7 @@ ELEMENTS.alertx = { label:'Alerta con diseño propio', tab:'alertas',
   sounds:[['in','Entrada','in'],['hit','Golpe','click'],['big','Golpe extra','bell']],
   dur:c=>alxTimes(Object.assign({},ALX_DEF,c._cx||{})).D,
   cues(c){ const tm=alxTimes(Object.assign({},ALX_DEF,c._cx||{})); return [['in',0.02],['hit',Math.max(0.05,tm.in*0.8)],['big',tm.in+0.4]]; },
+  bboxT(c){ const tm=alxTimes(Object.assign({},ALX_DEF,c._cx||{})); return [0.3,0.6,0.9].map(f=>tm.in+tm.hold*f); },
   draw:drawAlertX, still:c=>{ const tm=alxTimes(Object.assign({},ALX_DEF,c._cx||{})); return tm.in+Math.min(1,tm.hold/2); },
   idle(c){ const tm=alxTimes(Object.assign({},ALX_DEF,c._cx||{})); return [tm.in+0.4, tm.in+tm.hold]; },
   name:c=>`Alerta_${(c._ev&&c._ev.kind)||'follow'}` };
@@ -4361,6 +4364,312 @@ ELEMENTS.pregunta = { label:'Pregunta al chat', tab:'stream', hint:'Pregunta con
       ctx.textAlign='left'; const of=fitText(ctx,o.t,w-100*k,20*k,700,F); ctx.font=`700 ${of.size}px ${F}`; ctx.fillStyle=P.ink; ctx.fillText(of.txt,x+66*k,ry+22*k); ctx.restore(); });
     ctx.font=`600 ${15*k}px ${F}`; ctx.fillStyle=P.mute; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.fillText(fitText(ctx,c.footer,w-40*k,15*k,600,F).txt,x+22*k,y+h-14*k); f.done(); },
   still:c=>3, name:c=>'Pregunta' };
+// ---------- v4.3: más elementos del directo (pestaña Stream) ----------
+// Créditos (tu rollo de fin de directo con los datos de «Créditos - Registrar»), Saludo (primer «hola» de cada persona),
+// Contador de retos / muertes, Top del directo y Barra de hype. Todos funcionan en OBS con Streamer.bot y tienen datos de
+// ejemplo en la vista previa. Lo que deben recordar (contadores, top, hype) va en LIVE, que el .html guarda en el navegador de OBS.
+const S2_PLAT = {tw:{n:'TWITCH',c:'#9146FF'}, yt:{n:'YOUTUBE',c:'#FF2A2A'}, kick:{n:'KICK',c:'#53FC18'}, kk:{n:'KICK',c:'#53FC18'}};
+// «día de directo»: cambia a las 6:00 (como tus acciones de Streamer.bot)
+const streamDay = d=>{ const x=new Date((d||new Date()).getTime()-6*3600e3); return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate(); };
+const s2Num = v=>{ const m=/[\d.,]+/.exec(String(v??'')); if(!m) return 0; let s=m[0]; if(/,\d{1,2}$/.test(s)) s=s.replace(/\./g,'').replace(',','.'); else s=s.replace(/[.,](?=\d{3}\b)/g,'').replace(',','.'); return parseFloat(s)||0; };
+const s2Now = c=>(c&&c._nowMs)||Date.now();
+const S2_FONTS = ['Orbitron','Rajdhani','Inter','Roboto','Montserrat','Poppins'].map(f=>[f,f]);   // las que van siempre dentro del .html de OBS
+
+// ======================= CRÉDITOS =======================
+// Port en canvas de D:\ChokyStream\creditos\creditos.html (reference/creditos): mismo orden, textos, tamaños (en vmin), colores y velocidad
+// (7,5 % de la pantalla por segundo), cierre centrado y «revelar» (a los 5 s se desvanece). Datos: window.CREDITOS (creditos-data.js).
+const CR_SECS = [['raids','Gracias por la raid'],['subs','Suscriptores y miembros'],['regalos','Regalaron subs'],['apoyos','Bits, Super Chats y Kicks'],['seguidores','Nuevos en la manada'],['canjes','Usaron sus puntos'],['chat','La manada en el chat']];
+const CR_DEMO = {fecha:'24 de noviembre de 2026',raids:[{n:'LaCuevaDelGamer',p:'tw',x:'32 espectadores'}],subs:[{n:'ManadaFiel_88',p:'tw',x:'3 meses'},{n:'Andrea Ruiz',p:'yt',x:'miembro'},{n:'kenzo_mx',p:'kk',x:''}],
+  regalos:[{n:'DonPixel',p:'tw',x:'5 subs regaladas'}],apoyos:[{n:'Luis Toledo',p:'yt',x:'Super Chat $5.00'},{n:'nocturno_gg',p:'tw',x:'500 bits'}],
+  seguidores:[{n:'pato_lucas',p:'tw'},{n:'Mariana G',p:'yt'},{n:'xDarkBrother',p:'kk'},{n:'sofii.plays',p:'tw'},{n:'ElPibeRetro',p:'yt'}],canjes:[{n:'kenzo_mx',p:'kk',x:'Tarjeta roja'},{n:'pato_lucas',p:'tw',x:'Flashbang'}],
+  chat:[{n:'pato_lucas',p:'tw',c:84},{n:'Mariana G',p:'yt',c:41},{n:'kenzo_mx',p:'kk',c:37},{n:'ManadaFiel_88',p:'tw',c:22},{n:'Luis Toledo',p:'yt',c:15},{n:'xDarkBrother',p:'kk',c:9},{n:'sofii.plays',p:'tw',c:6},{n:'nocturno_gg',p:'tw',c:4},{n:'Andrea Ruiz',p:'yt',c:3}]};
+var CR_DATA = null;   // la app pone aquí tus datos reales si los cargas para la vista previa
+// lee el texto de creditos-data.js («window.CREDITOS={…};») sin ejecutarlo: pone comillas a las claves y lo lee como JSON
+function crParse(txt){ const s=String(txt||''), i=s.indexOf('{'), j=s.lastIndexOf('}'); if(i<0||j<i) return null; const src=s.slice(i,j+1); let out='', inS=false, q='';
+  for(let p=0;p<src.length;p++){ const ch=src[p];
+    if(inS){ out+=ch; if(ch==='\\'){ out+=src[++p]||''; continue; } if(ch===q) inS=false; continue; }
+    if(ch==='"'||ch==="'"){ inS=true; q=ch; out+='"'; if(ch==="'"){ let t=''; p++; while(p<src.length&&src[p]!=="'"){ if(src[p]==='\\'){ t+=src[p]+src[p+1]; p+=2; continue; } t+=src[p]==='"'?'\\"':src[p]; p++; } out+=t+'"'; inS=false; } continue; }
+    const m=/^[A-Za-z_$][\w$]*(?=\s*:)/.exec(src.slice(p)); if(m&&/[{,\s]/.test(out.trim().slice(-1)||'{')){ out+='"'+m[0]+'"'; p+=m[0].length-1; continue; }
+    out+=ch; }
+  try{ return JSON.parse(out); }catch(e){ return null; } }
+function crData(c){ if(c._crData) return c._crData; if(typeof inObs==='function'&&inObs()) return (typeof window!=='undefined'&&window.CREDITOS)||{}; return CR_DATA||CR_DEMO; }
+function crCols(c){ if(c.colorMode==='tema'&&c.tema&&c.tema!=='none'&&THEMES[c.tema]){ const P=palOf(Object.assign({},c,{card:'dark'})); return {mor:P.acc2,azu:P.acc,txt:P.ink,mut:P.mute,bg:(THEMES[c.tema].grad||[[0,'#07060c']])[0][1]}; }
+  return {mor:c.cMor||'#6B3FA0', azu:c.cAzu||'#7B5EF8', txt:c.cTxt||'#f3f0ff', mut:c.cMut||'#b9b0d6', bg:'#07060c'}; }
+const CR_CACHE={};
+// maqueta del rollo: lista de «trozos» con su y y su función de dibujo; altura total
+function crLayout(ctx,W,H,c){ const D=crData(c), key=JSON.stringify([W,H,c.secs,c.size,c.gap,c.fT,c.fB,c.eyebrow,c.title,c.endTitle,c.endSub,c.legend,c.chatTop,c.who,c.colorMode,c.tema,c.cMor,c.cAzu,c.cTxt,c.cMut,c.bgMode,D]);
+  if(CR_CACHE[key]) return CR_CACHE[key];
+  const vert=H>W, u=Math.min(W,H)/100*(vert?1.6:1)*((+c.size||100)/100), gp=(+c.gap||100)/100, rw=Math.min(W*0.92,H*1.5), FT=`"${c.fT||'Orbitron'}", sans-serif`, FB=`"${c.fB||'Rajdhani'}", "Segoe UI", sans-serif`, C=crCols(c), trans=c.bgMode==='trans';
+  const ops=[]; let y=0;
+  const font=(w,s,f)=>`${w} ${s}px ${f}`;
+  const meas=(f,s,ls)=>{ ctx.font=f; if('letterSpacing' in ctx) ctx.letterSpacing=(ls||0)+'px'; const w=ctx.measureText(s).width; if('letterSpacing' in ctx) ctx.letterSpacing='0px'; return w; };
+  const T=(f,s,col,x,yy,ls,glow,olw)=>({f,s,col,x,y:yy,ls:ls||0,glow,olw});
+  const pl=p=>({tw:'#9146ff',yt:'#ff2a2a',kk:'#53fc18',kick:'#53fc18'})[p];
+  // una fila: puntito de la plataforma + nombre + «· extra»; devuelve {w, h, parts}
+  const nom=(o,big)=>{ const fs=(big?4.4:3.6)*u, fN=font(big?700:600,fs,FB), fx=font(500,2.8*u,FB), d=1.6*u, g=1.2*u;
+    const nw=meas(fN,o.n), xw=o.x?meas(fx,'· '+o.x):0, w=(pl(o.p)?d+g:0)+nw+(o.x?g+xw:0);
+    return {w,h:fs*1.25,draw:(x0,yc,out)=>{ let x=x0; if(pl(o.p)){ out.push({dot:pl(o.p),x:x+d/2,y:yc,r:d/2}); x+=d+g; } out.push(T(fN,o.n,C.txt,x,yc,0,null,trans)); x+=nw; if(o.x){ x+=g; out.push(T(fx,'· '+o.x,C.mut,x,yc,0,null,trans)); } }}; };
+  const push=(h,fn)=>{ ops.push({y,h,fn}); y+=h; };
+  // cabecera
+  if(c.who&&c.who!=='none'){ const s=18*u; push(s+2*u,(out,yy)=>out.push({who:c.who,x:W/2,y:yy+s,s})); }
+  { const fs=3*u, f=font(600,fs,FB); push(fs*1.5,(out,yy)=>out.push(Object.assign(T(f,String(c.eyebrow||'').toUpperCase(),C.azu,W/2,yy+fs*0.75,0.35*fs,null,trans),{center:true}))); }
+  { const fs=9*u, f=font(800,fs,FT), lines=String(c.title||'').split('\n'); y+=1.5*u;
+    lines.forEach(l=>push(fs*1.05,(out,yy)=>out.push(Object.assign(T(f,l,C.txt,W/2,yy+fs*0.525,0,C.azu,trans),{center:true,big:true})))); y+=1.5*u; }
+  { const fs=3*u, f=font(500,fs,FB), fe=D.fecha||new Date().toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'}); push(fs*1.5,(out,yy)=>out.push(Object.assign(T(f,fe,C.mut,W/2,yy+fs*0.75,0,null,trans),{center:true}))); }
+  if(c.legend!==false){ const fs=2.6*u, f=font(600,fs,FB), it=[['tw','Twitch'],['yt','YouTube'],['kk','Kick']], d=1.6*u, g=1*u, gap=4*u, ws=it.map(([,n])=>d+g+meas(f,n)), tot=ws.reduce((a,b)=>a+b,0)+gap*2; y+=2*u;
+    push(fs*1.4,(out,yy)=>{ let x=W/2-tot/2; it.forEach(([p,n],i)=>{ out.push({dot:pl(p),x:x+d/2,y:yy+fs*0.7,r:d/2}); out.push(T(f,n,C.mut,x+d+g,yy+fs*0.7,0,null,trans)); x+=ws[i]+gap; }); }); }
+  y+=10*u*gp;
+  // secciones (en tu orden)
+  const secs=(c.secs&&c.secs.length?c.secs:CR_SECS.map(([k,t])=>({on:true,key:k,title:t}))).filter(s=>s.on!==false&&CR_SECS.some(([k])=>k===s.key));
+  let any=false;
+  const head=(title)=>{ const fs=3.6*u, f=font(600,fs,FT); push(fs*1.2+0.6*u,(out,yy)=>out.push(Object.assign(T(f,title,C.azu,W/2,yy+fs*0.6,0.06*fs,C.azu,trans),{center:true})));
+    push(0.4*u+3*u,(out,yy)=>out.push({line:true,x:W/2,y:yy+0.2*u,w:14*u,h:0.4*u})); };
+  secs.forEach(s=>{ const k=s.key, title=s.title||(CR_SECS.find(x=>x[0]===k)||[])[1]||k;
+    if(k==='chat'){ const ch=(D.chat||[]).slice().sort((a,b)=>(b.c||0)-(a.c||0)); if(!ch.length) return; any=true; head(title);
+      let rest=ch; if(c.chatTop!==false){ const [t1,...r]=ch; rest=r; const n=nom({n:t1.n,p:t1.p,x:t1.c?t1.c+' mensajes':''},true), sfs=2.4*u, sf=font(600,sfs,FB), bw=Math.max(n.w,meas(sf,'MÁS ACTIVO DEL CHAT',0.25*sfs))+8*u, bh=3.2*u+sfs*1.3+n.h;
+        push(bh+4*u,(out,yy)=>{ out.push({box:true,x:W/2-bw/2,y:yy,w:bw,h:bh,r:2*u}); out.push(Object.assign(T(sf,'MÁS ACTIVO DEL CHAT',C.azu,W/2,yy+1.6*u+sfs*0.65,0.25*sfs,null,trans),{center:true})); n.draw(W/2-n.w/2,yy+1.6*u+sfs*1.3+n.h/2,out); }); }
+      rows(rest.map(o=>nom({n:o.n,p:o.p},false)),false); y+=9*u*gp; return; }
+    const a=D[k]||[]; if(!a.length) return; any=true; head(title);
+    rows(a.map(o=>nom(o,true)),a.some(o=>o.x)); y+=9*u*gp; });
+  function rows(ns,col){ const gx=5*u, gy=1.6*u;
+    if(col){ ns.forEach(n=>push(n.h+1.2*u,(out,yy)=>n.draw(W/2-n.w/2,yy+n.h/2,out))); return; }
+    let line=[], lw=0; const flush=()=>{ if(!line.length) return; const L=line, tw=lw, h=Math.max(...L.map(n=>n.h)); push(h+gy,(out,yy)=>{ let x=W/2-tw/2; L.forEach(n=>{ n.draw(x,yy+h/2,out); x+=n.w+gx; }); }); line=[]; lw=0; };
+    ns.forEach(n=>{ const add=(line.length?gx:0)+n.w; if(lw+add>rw&&line.length) flush(); lw+=(line.length?gx:0)+n.w; line.push(n); }); flush(); }
+  if(!any){ head('Gracias a todos los que estuvieron hoy'); y+=9*u*gp; }
+  // cierre: una pantalla entera con el texto centrado
+  { const fs=7*u, f=font(800,fs,FT), lines=String(c.endTitle||'').split('\n'), ps=3.4*u, pf=font(600,ps,FB), blockH=lines.length*fs*1.05+2*u+ps*1.2, y0=y;
+    ops.push({y:y0,h:H,fn:(out,yy)=>{ let q=yy+H/2-blockH/2; lines.forEach(l=>{ out.push(Object.assign(T(f,l,C.txt,W/2,q+fs*0.525,0,C.azu,trans),{center:true,big:true})); q+=fs*1.05; }); q+=2*u;
+      out.push(Object.assign(T(pf,c.endSub||'',C.mut,W/2,q+ps*0.6,0,null,trans),{center:true})); }}); y+=H; }
+  const L={ops,total:y,u,C}; const ks=Object.keys(CR_CACHE); if(ks.length>6) delete CR_CACHE[ks[0]]; return CR_CACHE[key]=L; }
+const crSpeed = (c,H)=>H*0.075*Math.max(0.2,+c.vel||1);
+function crTimes(c,W,H){ let L; try{ L=crLayout(crMeasureCtx(),W,H,c); }catch(e){ return {roll:20,D:30}; } const roll=0.6+L.total/crSpeed(c,H); return {roll, D:roll+(c.reveal?6.6:(+c.hold||4))}; }
+let CR_MCTX=null; const crMeasureCtx=()=>CR_MCTX||(CR_MCTX=new OffscreenCanvas(8,8).getContext('2d'));
+function drawCreditos(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha);
+  const L=crLayout(crMeasureCtx(),W,H,c), C=L.C, u=L.u, sp=crSpeed(c,H), scroll=Math.max(0,Math.min(L.total,(t-0.6)*sp)), y0=H-scroll, roll=0.6+L.total/sp;
+  const fade=c.reveal?1-clamp((t-roll-5)/1.6):1; if(fade<=0) return;
+  const mode=c.bgMode||'dark';
+  ctx.save(); ctx.globalAlpha=fade;
+  if(mode==='dark'){ ctx.fillStyle=C.bg; ctx.fillRect(0,0,W,H); [[0.15,0.10,0.6,0.5,rgba(C.mor,0.45)],[0.9,0.95,0.5,0.45,rgba(C.azu,0.35)]].forEach(([px,py,rx,ry,col])=>{ const R=Math.max(W*rx,H*ry), g=ctx.createRadialGradient(W*px,H*py,0,W*px,H*py,R); g.addColorStop(0,col); g.addColorStop(0.7,rgba(C.azu,0)); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }); }
+  else if(mode==='theme'&&typeof sceneBg==='function'){ sceneBg(ctx,W,H,Object.assign({},c,{bgMode:'theme'}),(t%12+12)%12,12,true); }
+  ctx.restore();
+  const out=[]; L.ops.forEach(op=>{ const yy=y0+op.y; if(yy>H+20||yy+op.h<-20) return; op.fn(out,yy); });
+  ctx.save(); ctx.globalAlpha=fade; ctx.textBaseline='middle';
+  out.forEach(o=>{
+    if(o.dot){ ctx.save(); ctx.shadowColor=o.dot; ctx.shadowBlur=u; if(mode==='trans'){ ctx.beginPath(); ctx.arc(o.x,o.y,o.r+0.2*u,0,TAU); ctx.fillStyle='#07040f'; ctx.fill(); } ctx.beginPath(); ctx.arc(o.x,o.y,o.r,0,TAU); ctx.fillStyle=o.dot; ctx.fill(); ctx.restore(); return; }
+    if(o.line){ const g=ctx.createLinearGradient(o.x-o.w/2,0,o.x+o.w/2,0); g.addColorStop(0,rgba(C.mor,0)); g.addColorStop(0.25,C.mor); g.addColorStop(0.5,C.azu); g.addColorStop(0.75,C.mor); g.addColorStop(1,rgba(C.mor,0)); rr(ctx,o.x-o.w/2,o.y-o.h/2,o.w,o.h,o.h/2); ctx.fillStyle=g; ctx.fill(); return; }
+    if(o.box){ rr(ctx,o.x,o.y,o.w,o.h,o.r); ctx.fillStyle=mode==='trans'?'rgba(7,4,15,.6)':rgba(C.mor,0.18); ctx.fill(); ctx.lineWidth=Math.max(2,0.2*u); ctx.strokeStyle=rgba(C.azu,0.6); ctx.stroke(); return; }
+    if(o.who){ ctx.save(); const s=o.s; if(o.who==='mascot') drawMascot(ctx,o.x,o.y,s,t,'peek'); else if(c._photo){ ctx.beginPath(); ctx.arc(o.x,o.y-s/2,s/2,0,TAU); ctx.clip(); const im=c._photo, r=Math.max(s/im.width,s/im.height); ctx.drawImage(im,o.x-im.width*r/2,o.y-s/2-im.height*r/2,im.width*r,im.height*r); } ctx.restore(); return; }
+    ctx.font=o.f; if('letterSpacing' in ctx) ctx.letterSpacing=o.ls+'px'; ctx.textAlign=o.center?'center':'left'; const x=o.x+(o.center&&o.ls?o.ls/2:0);
+    if(o.olw){ ctx.save(); ctx.lineJoin='round'; ctx.lineWidth=(o.big?0.6:0.44)*u; ctx.strokeStyle='#07040f'; ctx.shadowColor='rgba(0,0,0,.85)'; ctx.shadowBlur=1.2*u; ctx.shadowOffsetY=0.5*u; ctx.strokeText(o.s,x,o.y); ctx.restore(); }
+    if(o.glow){ ctx.save(); ctx.shadowColor=rgba(o.glow,0.7); ctx.shadowBlur=(o.big?3:2)*u; ctx.fillStyle=o.col; ctx.fillText(o.s,x,o.y); ctx.restore(); } else { ctx.fillStyle=o.col; ctx.fillText(o.s,x,o.y); }
+    if('letterSpacing' in ctx) ctx.letterSpacing='0px'; });
+  ctx.restore();
+  if(mode==='dark'||mode==='theme'){ ctx.save(); ctx.globalAlpha=fade; const fh=H*0.14, base=mode==='dark'?C.bg:'#07060c';
+    let g=ctx.createLinearGradient(0,0,0,fh); g.addColorStop(0,base); g.addColorStop(1,rgba(base,0)); ctx.fillStyle=g; ctx.fillRect(0,0,W,fh);
+    g=ctx.createLinearGradient(0,H-fh,0,H); g.addColorStop(0,rgba(base,0)); g.addColorStop(1,base); ctx.fillStyle=g; ctx.fillRect(0,H-fh,W,fh); ctx.restore(); } }
+ELEMENTS.creditos = { label:'Créditos', tab:'stream', live:true, autoplay:true, full:true, opaque:c=>c.bgMode!=='trans',
+  hint:'Tus créditos de fin de directo: el mismo rollo de siempre (raids, subs, regalos, apoyos, nuevos, canjes y el chat), con los datos que va guardando tu acción «Créditos - Registrar» de Streamer.bot.',
+  obsHint:'Guarda el .html en D:\\ChokyStream\\creditos (junto a creditos-data.js). En OBS: fuente de Navegador → Archivo local → este .html, y marca «Actualizar el navegador cuando la escena se active». Empieza solo al cargar.',
+  defaults:{eyebrow:'Créditos del directo', title:'GRACIAS,\nMANADA', endTitle:'¡NOS VEMOS\nEN EL PRÓXIMO!', endSub:'@iChokyTV · Twitch · YouTube · Kick',
+    secs:CR_SECS.map(([k,t])=>({on:true,key:k,title:t})), chatTop:true, legend:true, who:'none', bgMode:'dark', colorMode:'mine', cMor:'#6B3FA0', cAzu:'#7B5EF8', cTxt:'#f3f0ff', cMut:'#b9b0d6',
+    fT:'Orbitron', fB:'Rajdhani', size:100, gap:100, vel:1, reveal:true, hold:4, dataPath:'D:\\ChokyStream\\creditos\\creditos-data.js', tema:'none', pos:'c'},
+  fields:[{k:'_t',t:'h',label:'Textos'},{k:'eyebrow',t:'text',label:'Texto pequeño de arriba'},{k:'title',t:'area',label:'Título (una línea por renglón)'},{k:'endTitle',t:'area',label:'Cierre (una línea por renglón)'},{k:'endSub',t:'text',label:'Debajo del cierre'},
+    {k:'secs',t:'rows',label:'Secciones (en este orden; desmarca las que no quieras)',max:7,cols:[{k:'on',label:'Sí',t:'check'},{k:'key',label:'Sección',t:'select',opts:CR_SECS.map(([k,t])=>[k,t])},{k:'title',label:'Título'}]},
+    {k:'chatTop',t:'check',label:'Destacar «Más activo del chat»'},{k:'legend',t:'check',label:'Leyenda Twitch / YouTube / Kick'},
+    {k:'who',t:'select',label:'Imagen arriba',opts:[['none','Ninguna (como siempre)'],['mascot','Mi mascota'],['photo','Mi foto']]},
+    {k:'_a',t:'h',label:'Aspecto'},{k:'bgMode',t:'select',label:'Fondo',opts:[['dark','Oscuro con luces (como siempre)'],['trans','Transparente con contorno (encima de tu escena)'],['theme','Animado del tema']]},
+    {k:'colorMode',t:'select',label:'Colores',rerender:true,opts:[['mine','Los míos'],['tema','Los del tema']]},
+    {k:'cMor',t:'color',label:'Color 1 (morado)',show:c=>c.colorMode!=='tema'},{k:'cAzu',t:'color',label:'Color 2 (títulos)',show:c=>c.colorMode!=='tema'},{k:'cTxt',t:'color',label:'Color de los nombres',show:c=>c.colorMode!=='tema'},{k:'cMut',t:'color',label:'Color secundario',show:c=>c.colorMode!=='tema'},
+    {k:'fT',t:'select',label:'Fuente de los títulos',opts:S2_FONTS},{k:'fB',t:'select',label:'Fuente de los nombres',opts:S2_FONTS},
+    {k:'size',t:'range',label:'Tamaño',min:50,max:200,step:5,unit:' %'},{k:'gap',t:'range',label:'Espacio entre secciones',min:40,max:250,step:10,unit:' %'},
+    {k:'vel',t:'range',label:'Velocidad',min:0.3,max:3,step:0.1,unit:'×'},{k:'reveal',t:'check',label:'Al terminar, esperar 5 s y desvanecerse (deja ver la escena)'},{k:'hold',t:'range',label:'Sin desvanecer: segundos quieto al final (vídeos)',min:0,max:30,step:1,unit:' s',show:c=>!c.reveal},
+    {k:'_d',t:'h',label:'Datos'},{k:'dataPath',t:'text',label:'Archivo de datos (lo escribe «Créditos - Registrar»)'}],
+  sounds:[['in','Empieza','in','whoosh'],['end','Llega el cierre','bell','chime']],
+  // en OBS el rollo dura lo que mida en esa pantalla (no se corta nunca); en la app / vídeos, según el formato (16:9 o 9:16)
+  dur(c){ if(c._live&&typeof inObs==='function'&&inObs()) return Infinity; const [W,H]=c.aspect==='9:16'?[1080,1920]:[1920,1080]; return crTimes(c,W,H).D; },
+  cues(c){ const [W,H]=c.aspect==='9:16'?[1080,1920]:[1920,1080], tm=crTimes(c,W,H); return [['in',0.3],['end',Math.max(0.5,tm.roll-0.4)]]; },
+  usesPhoto:c=>c.who==='photo', noLayout:['card','posV','posH','offX','offY','font'],
+  draw(ctx,W,H,t,c,alpha){ drawCreditos(ctx,W,H,t,c,alpha); }, still:c=>3, idle:()=>[0,0], name:c=>'Creditos',
+  obsHead(c){ const p=String(c.dataPath||'').trim(), u=p?'file:///'+p.replace(/\\/g,'/').replace(/^\/+/,'').split('/').map(encodeURIComponent).join('/').replace(/^([A-Za-z])%3A/,'$1:'):'';
+    return '<script src="creditos-data.js"><\/script>'+(u?'<script src="'+u+'"><\/script>':''); } };
+
+// ======================= SALUDO =======================
+// Como tu «Ciri - Saludos»: el primer «hola» de cada persona en el directo sale en pantalla (cae desde arriba, mano que saluda, chispas).
+// Origen: tu acción «Ciri - Saludos» (recomendado) o detectarlo aquí con los mensajes del chat (mismas palabras, bots fuera, 1 vez por directo).
+const SAL_WORDS = ['hola','holaa','holaaa','holi','holis','ola','olaa','buenas','wenas','weenas','buenos dias','buenas tardes','buenas noches','saludos','saludo','que tal','q tal','que onda','q onda','klk','que lo que',
+  'como estas','como estan','como andas','como va','hey','hello','hi','hii','hallo','bienvenido','llegue','presente','ey','epa','eyy','buenass','good morning','good evening'];
+const SAL_BOTS = 'streamelements, nightbot, streamlabs, moobot, fossabot, botrix, botrixoficial, kickbot, sery_bot, wizebot, soundalerts';
+function salIsGreeting(msg){ let n=String(msg||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''), o=' ', last=' ', rep=0;
+  for(const ch0 of n){ const ch=/\p{L}/u.test(ch0)?ch0:' '; if(ch===last){ rep++; if(rep>=2) continue; } else rep=0; if(ch===' '&&last===' ') continue; o+=ch; last=ch; }
+  const t=o.trimEnd()+' '; return SAL_WORDS.some(w=>t.includes(' '+w+' ')); }
+ELEMENTS.saludo = { label:'Saludo', tab:'stream', live:true,
+  hint:'El primer «hola» de cada persona en el directo sale en pantalla. Usa tu acción «Ciri - Saludos» de Streamer.bot (o lo detecta solo con los mensajes del chat).',
+  obsHint:'Una sola fuente de Navegador con este .html. Si tu overlay viejo (03_Alertas) también está en la escena, los saludos saldrán dos veces: usa uno de los dos.',
+  sample:{kind:'saludo', user:'ElPibeRetro', platform:'tw', message:'¡holaaa Choky!'},
+  defaults:{src:'ciri', on_tw:true, on_yt:true, on_kick:true, bots:SAL_BOTS, cooldown:2, showMsg:true, line2:'¡ha llegado a saludar a la manada!', prefix:'dice:', icon:'hand',
+    user:'ElPibeRetro', platform:'tw', message:'¡holaaa Choky!', dur:6.5, colorMode:'mine', c1:'#6B3FA0', c2:'#7B5EF8', font:'Orbitron', pos:'tl', offY:90, scale:1.5},
+  fields:[{k:'src',t:'select',label:'De dónde salen',opts:[['ciri','Mi acción «Ciri - Saludos» de Streamer.bot'],['detect','Detectarlo aquí con el chat (sin acción)'],['both','Las dos (sin repetir a nadie)']]},
+    {k:'on_tw',t:'check',label:'Twitch'},{k:'on_yt',t:'check',label:'YouTube'},{k:'on_kick',t:'check',label:'Kick'},
+    {k:'bots',t:'area',label:'Ignorar (bots y cuentas, separadas por comas)'},{k:'cooldown',t:'range',label:'Espera mínima entre saludos',min:0,max:30,step:1,unit:' s'},
+    {k:'showMsg',t:'check',label:'Enseñar lo que escribió'},{k:'prefix',t:'text',label:'Antes del mensaje'},{k:'line2',t:'text',label:'Si no se enseña el mensaje'},
+    {k:'icon',t:'select',label:'Icono',opts:[['hand','Mano que saluda'],['mascot','Mi mascota'],['none','Ninguno']]},
+    {k:'colorMode',t:'select',label:'Colores',rerender:true,opts:[['mine','Los míos'],['tema','Los del tema']]},{k:'c1',t:'color',label:'Color 1',show:c=>c.colorMode!=='tema'},{k:'c2',t:'color',label:'Color 2',show:c=>c.colorMode!=='tema'},
+    {k:'user',t:'text',label:'Nombre (vista previa y vídeos)'},{k:'platform',t:'select',label:'Plataforma (vista previa)',opts:[['tw','Twitch'],['yt','YouTube'],['kick','Kick']]},{k:'message',t:'text',label:'Mensaje (vista previa)'},
+    {k:'dur',t:'range',label:'Tiempo en pantalla',min:3,max:15,step:0.5,unit:' s'}],
+  sounds:[['in','Cae','in','whoosh'],['hit','Aterriza','click','pop']],
+  dur:c=>Math.max(3,+c.dur||6.5), cues:()=>[['in',0.02],['hit',0.55]],
+  // filtro de cada mensaje: solo una vez por persona y directo, plataforma activa, sin bots, sin comandos, con espera mínima
+  onLive(c,ev,L){ if(ev.kind!=='saludo'&&ev.kind!=='chat') return; ev._sal=false;
+    const src=c.src||'ciri'; if(ev.kind==='saludo'&&src==='detect') return; if(ev.kind==='chat'&&src==='ciri') return;
+    const p=ev.platform==='kk'?'kick':ev.platform; if(c['on_'+p]===false) return;
+    const u=String(ev.user||'').trim().toLowerCase(); if(!u) return; if(String(c.bots||'').toLowerCase().split(/[\s,;]+/).filter(Boolean).includes(u)) return;
+    if(ev.kind==='chat'){ const m=String(ev.message||''); if(m.startsWith('!')||!salIsGreeting(m)) return; }
+    const day=streamDay(); if(!L.sal||L.sal.day!==day) L.sal={day,seen:[],last:0};
+    const key=p+':'+u; if(L.sal.seen.includes(key)) return; const now=Date.now(); if(now-(L.sal.last||0)<(+c.cooldown||0)*1000*0.999&&L.sal.last) { L.sal.skip=(L.sal.skip||0)+1; return; }
+    L.sal.seen.push(key); if(L.sal.seen.length>3000) L.sal.seen.splice(0,1000); L.sal.last=now; ev._sal=true; },
+  trigger:(c,ev)=>ev._sal===true, bboxT:c=>[1.0,1.6,2.4,Math.max(1.1,elDur(c)-0.6)],
+  draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const D=elDur(c); if(t>=D) return; const ev=c._ev||{user:c.user,platform:c.platform,message:c.message};
+    const u=unitOf(W,H)*(+c.scale||1)*(H>W?1.3:1), F=`"${c.font||'Orbitron'}", Inter, sans-serif`, FB=`"Rajdhani", Inter, sans-serif`, pl=S2_PLAT[ev.platform]||S2_PLAT.tw, P=palOf(c);
+    const c1=c.colorMode==='tema'&&P.T?P.acc2:(c.c1||'#6B3FA0'), c2=c.colorMode==='tema'&&P.T?P.acc:(c.c2||'#7B5EF8');
+    const name=shortName(ev.user||'Alguien',22), line=c.showMsg!==false&&ev.message?((c.prefix?c.prefix+' ':'')+String(ev.message).slice(0,60)):(c.line2||'');
+    ctx.font=`900 ${30*u}px ${F}`; const nw=ctx.measureText(name).width; ctx.font=`900 ${12*u}px ${F}`; const tw=ctx.measureText(pl.n).width+14*u; ctx.font=`700 ${22*u}px ${FB}`; const lw=Math.min(560*u,ctx.measureText(line).width);
+    const ic=c.icon==='none'?0:58*u, w=12*u+ic+(ic?14*u:12*u)+Math.max(Math.min(560*u,nw)+8*u+tw,lw)+26*u, h=78*u, {x,y}=place(W,H,c,w,h,60);
+    const pin=clamp(t/0.9), drop=easeOutBack(pin), out=clamp((t-(D-0.45))/0.45), vert=H>W;
+    let dx=0, dy=(1-drop)*-(y+h+60*u), rot=(1-easeIO(pin))*-0.052, op=clamp(pin/0.6);
+    if(out>0){ if(vert){ dy=-40*u*easeIO(out); op*=1-out; } else { dx=-(x+w)*1.2*easeIO(out); op*=1-out; } }
+    const T=themeFor(c,alpha); if(T&&op>0.02){ ctx.save(); ctx.globalAlpha=op*(1-out); themeBack(ctx,T,kitG(x+dx,y+dy,w,h,u,t,[0.6,null],c,1)); ctx.restore(); }
+    ctx.save(); ctx.globalAlpha=op; ctx.translate(x+dx+w/2,y+dy+h/2); ctx.rotate(rot); ctx.translate(-w/2,-h/2);
+    ctx.save(); ctx.shadowColor=rgba(c2,0.7); ctx.shadowBlur=40*u; ctx.shadowOffsetY=0; rr(ctx,0,0,w,h,h/2); const g=ctx.createLinearGradient(0,0,w,h*0.4); g.addColorStop(0,rgba(c1,0.96)); g.addColorStop(1,rgba(c2,0.96)); ctx.fillStyle=g; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=34*u; ctx.shadowOffsetY=16*u; rr(ctx,0,0,w,h,h/2); ctx.fillStyle='rgba(0,0,0,0.001)'; ctx.fill(); ctx.restore();
+    ctx.save(); rr(ctx,0,0,w,h,h/2); ctx.clip(); ctx.fillStyle=pl.c; ctx.fillRect(0,0,8*u,h); ctx.lineWidth=6*u; ctx.strokeStyle='rgba(255,255,255,.2)'; rr(ctx,0,0,w,h,h/2); ctx.stroke(); ctx.restore();
+    let tx=12*u+8*u;
+    if(ic){ const cx2=tx+ic/2, cy2=h/2; ctx.beginPath(); ctx.arc(cx2,cy2,ic/2,0,TAU); ctx.fillStyle='#FFFFFF'; ctx.fill();
+      if(c.icon==='mascot'){ ctx.save(); ctx.beginPath(); ctx.arc(cx2,cy2,ic/2,0,TAU); ctx.clip(); drawMascot(ctx,cx2,cy2+ic*0.55,ic*0.95,t,'peek'); ctx.restore(); }
+      else { const wv=t>0.7&&t<3.7?Math.sin((t-0.7)/1*TAU)*[22,-12,18,-6][Math.floor(((t-0.7)%1)*4)]/22:0; ctx.save(); ctx.translate(cx2+ic*0.08,cy2+ic*0.12); ctx.rotate(wv*0.38); ctx.font=`${ic*0.58}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('👋',-ic*0.08,-ic*0.12); ctx.restore(); }
+      tx+=ic+14*u; }
+    ctx.textAlign='left'; ctx.textBaseline='alphabetic'; const nf=fitText(ctx,name,560*u,30*u,900,F); ctx.font=`900 ${nf.size}px ${F}`; ctx.fillStyle='#FFFFFF'; ctx.shadowColor='rgba(40,14,80,.6)'; ctx.shadowOffsetY=3*u; ctx.fillText(nf.txt,tx,h*0.5); ctx.shadowColor='transparent';
+    const nW=ctx.measureText(nf.txt).width; ctx.font=`900 ${12*u}px ${F}`; rr(ctx,tx+nW+8*u,h*0.5-17*u,tw,18*u,6*u); ctx.fillStyle='#12081f'; ctx.fill(); ctx.fillStyle=pl.c; ctx.fillText(pl.n,tx+nW+15*u,h*0.5-3.5*u);
+    ctx.font=`700 ${22*u}px ${FB}`; ctx.fillStyle='#E9E2FF'; ctx.fillText(fitText(ctx,line,560*u,22*u,700,FB).txt,tx,h*0.5+26*u);
+    // chispas al aterrizar
+    if(t>0.65&&t<1.9){ for(let i=0;i<8;i++){ const q=clamp((t-0.65-hr(i,31)*0.3)/0.9); if(q<=0||q>=1) continue; const sx=w*(0.1+0.85*hr(i,32)), sy=h*hr(i,33)+(-10-hr(i,34)*40)*u*q;
+      ctx.save(); ctx.globalAlpha=op*Math.sin(Math.PI*q); ctx.fillStyle='#FFE7A3'; ctx.shadowColor='#FFC93C'; ctx.shadowBlur=10*u; ctx.beginPath(); ctx.arc(sx+(hr(i,35)-0.5)*80*u*q,sy,5*u*(1.3-q),0,TAU); ctx.fill(); ctx.restore(); } }
+    ctx.restore(); },
+  still:c=>2, name:c=>'Saludo' };
+
+// ======================= CONTADOR DE RETOS / MUERTES =======================
+// Siempre visible: icono + nombre + número. Cambia con !muerte / !reto (acción choky_retos.cs) o tus botones «Ciri - Contador +1/-1/Reset».
+// El número se guarda (en OBS y en Streamer.bot): sigue igual en el próximo directo.
+const RETO_ICONS = [['skull','Calavera'],['rage','Enfado'],['star','Estrella'],['trophy','Trofeo'],['number','#'],['none','Ninguno']];
+function retoIcon(ctx,kind,x,y,s,col){ ctx.save(); ctx.translate(x,y);
+  if(kind==='skull'){ ctx.fillStyle='#F4F1EA'; ctx.beginPath(); ctx.arc(0,-s*0.12,s*0.62,Math.PI*0.95,Math.PI*0.05,false); ctx.lineTo(s*0.42,s*0.38); ctx.lineTo(-s*0.42,s*0.38); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#14101C'; [[-0.24,-0.1],[0.24,-0.1]].forEach(([a,b])=>{ ctx.beginPath(); ctx.ellipse(a*s,b*s,s*0.16,s*0.19,0,0,TAU); ctx.fill(); }); ctx.beginPath(); ctx.moveTo(0,s*0.08); ctx.lineTo(-s*0.07,s*0.2); ctx.lineTo(s*0.07,s*0.2); ctx.fill();
+    ctx.fillRect(-s*0.2,s*0.34,s*0.06,s*0.12); ctx.fillRect(-s*0.03,s*0.34,s*0.06,s*0.12); ctx.fillRect(s*0.14,s*0.34,s*0.06,s*0.12); }
+  else if(kind==='rage'){ ctx.fillStyle='#FF5A3C'; ctx.beginPath(); ctx.arc(0,0,s*0.6,0,TAU); ctx.fill(); ctx.strokeStyle='#2A0B08'; ctx.lineWidth=s*0.09; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-s*0.34,-s*0.24); ctx.lineTo(-s*0.1,-s*0.12); ctx.moveTo(s*0.34,-s*0.24); ctx.lineTo(s*0.1,-s*0.12); ctx.moveTo(-s*0.22,s*0.3); ctx.quadraticCurveTo(0,s*0.12,s*0.22,s*0.3); ctx.stroke(); }
+  else if(kind==='star'){ ctx.fillStyle=col; ctx.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, r=i%2?s*0.28:s*0.62; ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r); } ctx.closePath(); ctx.fill(); }
+  else if(kind==='trophy'){ ctx.scale(s/12,s/12); SHAPES.trophy(ctx,1,col); }
+  else if(kind==='number'){ ctx.fillStyle=col; ctx.font=`900 ${s}px "Orbitron", sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('#',0,s*0.05); }
+  ctx.restore(); }
+ELEMENTS.retos = { label:'Contador de retos', tab:'stream', live:true, persistable:true,
+  hint:'Contador de muertes, retos, fails… siempre en pantalla. Se cambia con !muerte / !reto (acción choky_retos.cs, solo tú y tus mods) o con tus botones «Ciri - Contador» del Stream Deck. El número se guarda para el próximo directo.',
+  obsHint:'Marca «Siempre visible». El nombre tiene que ser el mismo que usa la acción (MUERTES o RETOS, o el «ciriText» de tus botones).',
+  defaults:{label:'MUERTES', value:0, icon:'skull', anyLabel:false, numColor:'#FFC93C', colorMode:'mine', c1:'#6B3FA0', c2:'#7B5EF8', font:'Orbitron', pos:'bl', dur:8, scale:1.3},
+  fields:[{k:'label',t:'text',label:'Nombre (MUERTES, RETOS, FAILS…)'},{k:'value',t:'number',label:'Número para empezar (y en la vista previa)',min:0},
+    {k:'anyLabel',t:'check',label:'Hacer caso a cualquier contador (no solo a este nombre)'},{k:'icon',t:'select',label:'Icono',opts:RETO_ICONS},
+    {k:'numColor',t:'color',label:'Color del número'},{k:'colorMode',t:'select',label:'Colores del fondo',rerender:true,opts:[['mine','Los míos'],['tema','Los del tema']]},
+    {k:'c1',t:'color',label:'Color 1',show:c=>c.colorMode!=='tema'},{k:'c2',t:'color',label:'Color 2',show:c=>c.colorMode!=='tema'},{k:'dur',t:'range',label:'Duración (vídeos)',min:3,max:30,step:1,unit:' s'}],
+  sounds:[['in','Aparece','in','whoosh'],['hit','Sube el número','click','pop']],
+  dur:c=>c._persist?Infinity:Math.max(3,+c.dur||8), cues:c=>[['in',0.02],['hit',1.2]],
+  onLive(c,ev,L){ if(ev.kind!=='reto'&&ev.kind!=='contador') return; const lab=String(ev.label||ev.message||'MUERTES').toUpperCase();
+    if(!c.anyLabel&&lab!==String(c.label||'MUERTES').toUpperCase()) return; L.retos=L.retos||{}; const key=String(c.label||'MUERTES').toUpperCase(), prev=L.retos[key]?L.retos[key].v:(+c.value||0);
+    let v=ev.value!==undefined?+ev.value:ev.amount!==undefined?+ev.amount:prev+1; if(ev.delta!==undefined) v=prev+(+ev.delta||0); v=Math.max(0,Math.round(v)||0);
+    L.retos[key]={v, prev, at:Date.now(), label:c.anyLabel?lab:key}; },
+  draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const D=elDur(c); if(t>=D) return;
+    const key=String(c.label||'MUERTES').toUpperCase(), live=(LIVE.retos||{})[key], inO=typeof inObs==='function'&&inObs();
+    let v=+c.value||0, prev=v, sinceHit=999; if(live&&inO){ v=live.v; prev=live.prev; sinceHit=(Date.now()-live.at)/1000; } else if(!inO){ prev=v; v=v+(t>=1.2?1:0); sinceHit=t-1.2; }
+    const lab=(live&&inO&&live.label)||key, u=unitOf(W,H)*(+c.scale||1)*(H>W?1.3:1), F=`"${c.font||'Orbitron'}", Inter, sans-serif`, P=palOf(c), T=themeFor(c,alpha);
+    const c1=c.colorMode==='tema'&&P.T?P.acc2:(c.c1||'#6B3FA0'), c2=c.colorMode==='tema'&&P.T?P.acc:(c.c2||'#7B5EF8');
+    ctx.font=`900 ${22*u}px ${F}`; const lw=ctx.measureText(lab).width+3*u*lab.length; ctx.font=`900 ${48*u}px ${F}`; const nw=Math.max(84*u,ctx.measureText(String(v)).width+24*u);
+    const ic=c.icon==='none'?0:44*u, w=20*u+(ic?ic+14*u:0)+lw+14*u+nw+14*u, h=78*u, {x,y}=place(W,H,c,w,h,40);
+    const a=kitIn(t,0.5), o=c._persist?0:kitOut(t,D), hit=sinceHit>=0&&sinceHit<0.6, shake=hit&&v>prev?Math.sin(sinceHit*60)*6*u*(1-sinceHit/0.6):0;
+    if(T&&sinceHit>=0&&sinceHit<1.6){ ctx.save(); ctx.globalAlpha=1-o; themeBack(ctx,T,kitG(x,y,w,h,u,Math.max(0,sinceHit),[0,null],c,1)); ctx.restore(); }
+    ctx.save(); ctx.globalAlpha=clamp(t/0.2)*(1-o); ctx.translate(x+w/2+shake,y+h/2+(1-a)*h*1.6); ctx.translate(-w/2,-h/2);
+    ctx.save(); ctx.shadowColor=hit&&v>prev?'#FF2E4D':rgba(c2,0.7); ctx.shadowBlur=(hit?60:40)*u; rr(ctx,0,0,w,h,18*u); const g=ctx.createLinearGradient(0,0,w,h*0.4); g.addColorStop(0,rgba(c1,0.96)); g.addColorStop(1,rgba(c2,0.96)); ctx.fillStyle=g; ctx.fill(); ctx.restore();
+    if(hit&&v>prev){ rr(ctx,0,0,w,h,18*u); ctx.lineWidth=4*u; ctx.strokeStyle=rgba('#FF2E4D',1-sinceHit/0.6); ctx.stroke(); }
+    let tx=20*u; if(ic){ retoIcon(ctx,c.icon,tx+ic/2,h/2,ic*0.8,c.numColor||'#FFC93C'); tx+=ic+14*u; }
+    ctx.fillStyle='#FFFFFF'; ctx.textBaseline='middle'; ctx.textAlign='left'; ctx.font=`900 ${22*u}px ${F}`; if('letterSpacing' in ctx) ctx.letterSpacing=(3*u)+'px'; ctx.fillText(lab,tx,h/2+1*u); if('letterSpacing' in ctx) ctx.letterSpacing='0px'; tx+=lw+14*u;
+    rr(ctx,tx,10*u,nw,h-20*u,12*u); ctx.fillStyle='#12081f'; ctx.fill();
+    const pop=sinceHit>=0&&sinceHit<0.5?lerp(1.8,1,easeOutBack(sinceHit/0.5)):1; ctx.save(); ctx.translate(tx+nw/2,h/2+2*u); ctx.scale(pop,pop); ctx.font=`900 ${48*u}px ${F}`; ctx.textAlign='center';
+    ctx.shadowColor=c.numColor||'#FF9D00'; ctx.shadowBlur=14*u; ctx.fillStyle=pop>1.05?'#FFFFFF':(c.numColor||'#FFC93C'); ctx.fillText(String(v),0,0); ctx.restore();
+    ctx.restore(); },
+  still:c=>0.9, idle:()=>[0,0], name:c=>'Contador_'+String(c.label||'retos').replace(/[^a-z0-9]+/gi,'') };
+
+// ======================= TOP DEL DIRECTO =======================
+// Mini clasificación en vivo: más mensajes, subs (y regalos), apoyos (bits, Kicks, Super Chats) y raids. Se reinicia en cada directo (6:00).
+const TOP_CATS = [['chat','Más mensajes','msg'],['subs','Subs y regalos',''],['apoyos','Más apoyo',''],['raids','Raids','pers.']];
+const TOP_DEMO = {chat:{pato_lucas:84,'Mariana G':41,kenzo_mx:37,ManadaFiel_88:22},subs:{DonPixel:5,ManadaFiel_88:1,'Andrea Ruiz':1},apoyos:{nocturno_gg:500,FanKick:100,'Luis Toledo':5},raids:{LaCuevaDelGamer:32}};
+function topAdd(L,cat,user,n){ const day=streamDay(); if(!L.top||L.top.day!==day) L.top={day,chat:{},subs:{},apoyos:{},raids:{}}; const t=L.top[cat]; if(!t||!user) return; t[user]=(t[user]||0)+n; L.top.at=Date.now(); }
+ELEMENTS.top = { label:'Top del directo', tab:'stream', live:true, persistable:true,
+  hint:'Mini clasificación que se actualiza sola: quién escribe más en el chat, quién regala más subs, quién apoya más (bits, Kicks, Super Chats) y los raids. Empieza de cero en cada directo.',
+  obsHint:'Marca «Siempre visible». Se reinicia solo cada día a las 6:00 (o con la acción que mande {"choky":"top-reset"}).',
+  defaults:{title:'TOP DEL DIRECTO', cats:'chat,subs,apoyos', n:3, page:6, pos:'tr', dur:12},
+  fields:[{k:'title',t:'text',label:'Título'},{k:'cats',t:'select',label:'Qué mostrar',opts:[['chat,subs,apoyos','Mensajes, subs y apoyos (van cambiando)'],['chat,subs,apoyos,raids','Todo (va cambiando)'],['chat','Solo mensajes'],['subs','Solo subs'],['apoyos','Solo apoyos'],['raids','Solo raids']]},
+    {k:'n',t:'range',label:'Cuántos por lista',min:1,max:5,step:1},{k:'page',t:'range',label:'Segundos por lista',min:3,max:20,step:1,unit:' s'},{k:'dur',t:'range',label:'Duración (vídeos)',min:4,max:60,step:1,unit:' s'}],
+  sounds:[['in','Aparece','in','whoosh']], dur:c=>c._persist?Infinity:Math.max(4,+c.dur||12), cues:()=>[['in',0.02]],
+  onLive(c,ev,L){ const n=s2Num(ev.amount), u=ev.user;
+    if(ev.kind==='top-reset'){ L.top={day:streamDay(),chat:{},subs:{},apoyos:{},raids:{}}; return; }
+    if(ev.kind==='chat') topAdd(L,'chat',u,1);
+    else if(['sub','resub','member'].includes(ev.kind)) topAdd(L,'subs',u,1); else if(['gift','giftbomb','giftmember'].includes(ev.kind)) topAdd(L,'subs',u,Math.max(1,n));
+    else if(['bits','kicks','superchat','supersticker','tip'].includes(ev.kind)) topAdd(L,'apoyos',u,Math.max(1,n));
+    else if(ev.kind==='raid') topAdd(L,'raids',u,Math.max(1,n)); },
+  draw(ctx,W,H,t,c,alpha){ const cats=String(c.cats||'chat').split(',').filter(k=>TOP_CATS.some(x=>x[0]===k)), inO=typeof inObs==='function'&&inObs(), data=inO?(LIVE.top&&LIVE.top.day===streamDay()?LIVE.top:{}):TOP_DEMO;
+    const N=Math.max(1,Math.min(5,+c.n||3)), pg=Math.max(3,+c.page||6), ci=Math.floor(Math.max(0,t)/pg)%cats.length, cat=TOP_CATS.find(x=>x[0]===cats[ci]), lt=Math.max(0,t)%pg;
+    const list=Object.entries(data[cat[0]]||{}).sort((a,b)=>b[1]-a[1]).slice(0,N);
+    const f=streamFrame(ctx,W,H,t,c,alpha,380,96+N*44,[0.35]); if(!f) return; const {k,x,y,w,F,P}=f;
+    const sw=cats.length>1?clamp(lt/0.35)*clamp((pg-lt)/0.35):1;
+    ctx.textBaseline='middle'; ctx.textAlign='left'; ctx.font=`900 ${16*k}px ${F}`; ctx.fillStyle=P.acc; ctx.fillText(fitText(ctx,String(c.title||'').toUpperCase(),w-40*k,16*k,900,F).txt,x+22*k,y+28*k);
+    ctx.save(); ctx.globalAlpha*=sw; ctx.font=`800 ${22*k}px ${F}`; ctx.fillStyle=P.ink; ctx.fillText(cat[1],x+22*k,y+58*k);
+    if(!list.length){ ctx.font=`600 ${18*k}px ${F}`; ctx.fillStyle=P.mute; ctx.fillText('Aún nadie… ¡sé el primero!',x+22*k,y+100*k); }
+    const medal=['#FFD54F','#CFD8DC','#D7A06A','#9E9AB0','#9E9AB0'];
+    list.forEach(([name,v],i)=>{ const ry=y+92*k+i*44*k, a=easeOutBack(clamp((lt-0.15-i*0.08)/0.35)); ctx.save(); ctx.globalAlpha*=clamp(a); ctx.translate((1-a)*24*k,0);
+      ctx.beginPath(); ctx.arc(x+36*k,ry,15*k,0,TAU); ctx.fillStyle=medal[i]; ctx.fill(); ctx.fillStyle='#15121D'; ctx.font=`900 ${16*k}px ${F}`; ctx.textAlign='center'; ctx.fillText(String(i+1),x+36*k,ry+1*k);
+      ctx.textAlign='left'; const vv=Math.round(v).toLocaleString('es')+(cat[2]?' '+cat[2]:''); ctx.font=`800 ${19*k}px ${F}`; const vw=ctx.measureText(vv).width;
+      ctx.fillStyle=P.ink; ctx.fillText(fitText(ctx,name,w-90*k-vw,19*k,800,F).txt,x+62*k,ry+1*k); ctx.textAlign='right'; ctx.fillStyle=P.acc; ctx.fillText(vv,x+w-22*k,ry+1*k); ctx.restore(); });
+    ctx.restore(); f.done(); },
+  still:c=>2, idle:()=>[0,0], name:c=>'TopDelDirecto' };
+
+// ======================= BARRA DE HYPE =======================
+// Se llena con la actividad del chat y los eventos, se enfría con el tiempo y celebra al llegar arriba (efectos del tema).
+const HYPE_W = {chat:2, follow:6, sub:14, resub:14, member:14, gift:12, giftbomb:25, giftmember:25, raid:30, bits:0, kicks:0, superchat:18, supersticker:10, tip:16};
+function hypeNow(L,c,now){ const h=L.hype; if(!h) return 0; const dt=Math.max(0,(now-h.at)/1000); return Math.max(0,h.v-dt*(+c.cool||1.5)); }
+ELEMENTS.hype = { label:'Barra de hype', tab:'stream', live:true, persistable:true,
+  hint:'Barra que se llena con los mensajes del chat y los eventos (follows, subs, bits, raids…), se va enfriando sola y celebra con los efectos del tema al llegar al 100 %.',
+  obsHint:'Marca «Siempre visible». Funciona con Streamer.bot (mensajes del chat y eventos de Twitch, YouTube y Kick).',
+  defaults:{title:'HYPE', top:'¡HYPE MÁXIMO!', cool:1.5, chatW:2, mult:100, demo:true, pos:'tc', dur:12},
+  fields:[{k:'title',t:'text',label:'Título'},{k:'top',t:'text',label:'Texto al llegar arriba'},{k:'cool',t:'range',label:'Se enfría (puntos por segundo)',min:0.2,max:6,step:0.1},
+    {k:'chatW',t:'range',label:'Puntos por mensaje del chat',min:0,max:10,step:0.5},{k:'mult',t:'range',label:'Fuerza de los eventos',min:20,max:300,step:10,unit:' %'},{k:'dur',t:'range',label:'Duración (vídeos)',min:4,max:60,step:1,unit:' s'}],
+  sounds:[['in','Aparece','in','whoosh'],['win','Llega arriba','bell','chime']], dur:c=>c._persist?Infinity:Math.max(4,+c.dur||12), cues:c=>[['in',0.02],['win',Math.min(elDur(c)-0.5,6.4)]],
+  onLive(c,ev,L){ const now=Date.now(); let w=ev.kind==='chat'?(+c.chatW||0):(HYPE_W[ev.kind]||0)*(+c.mult||100)/100;
+    if(ev.kind==='bits') w=Math.min(40,s2Num(ev.amount)/25)*(+c.mult||100)/100; if(ev.kind==='kicks') w=Math.min(40,s2Num(ev.amount)/10)*(+c.mult||100)/100; if(!w) return;
+    let v=hypeNow(L,c,now)+w; if(v>=100&&!(L.hypeMax&&now-L.hypeMax<6000)){ L.hypeMax=now; v=100; } L.hype={v:Math.min(100,v),at:now}; },
+  draw(ctx,W,H,t,c,alpha){ const inO=typeof inObs==='function'&&inObs(), now=Date.now();
+    let v, since=99; if(inO){ v=hypeNow(LIVE,c,now); if(LIVE.hypeMax) since=(now-LIVE.hypeMax)/1000; }
+    else { v=t<6.4?Math.min(100,8+t*14.5+Math.sin(t*5)*3):Math.max(55,100-(t-6.4)*6); since=t>=6.4?t-6.4:99; }
+    const f=streamFrame(ctx,W,H,t,c,alpha,620,104,[0.35,since<99?Math.max(0,t-since):null]); if(!f) return; const {k,x,y,w,h,F,P,T}=f;
+    const lvl=clamp(v/100), cele=since<4, bx=x+24*k, by=y+56*k, bw=w-48*k, bh=26*k, hot=lvl>0.75;
+    ctx.textBaseline='alphabetic'; ctx.textAlign='left'; ctx.font=`900 ${24*k}px ${F}`; ctx.fillStyle=cele?P.acc:P.ink; ctx.fillText(fitText(ctx,cele?c.top:c.title,bw*0.7,24*k,900,F).txt,bx,y+40*k);
+    ctx.textAlign='right'; ctx.font=`800 ${22*k}px ${F}`; ctx.fillStyle=P.ink; ctx.fillText(Math.round(lvl*100)+' %',bx+bw,y+40*k);
+    rr(ctx,bx,by,bw,bh,bh/2); ctx.fillStyle=rgba(P.light?'#000000':'#FFFFFF',0.12); ctx.fill();
+    if(lvl>0){ ctx.save(); rr(ctx,bx,by,Math.max(bh,bw*lvl),bh,bh/2); ctx.clip(); const g=ctx.createLinearGradient(bx,0,bx+bw,0); g.addColorStop(0,'#FFD54F'); g.addColorStop(0.55,'#FF8A00'); g.addColorStop(1,'#FF2E4D'); ctx.fillStyle=g; ctx.fillRect(bx,by,bw,bh);
+      const sx=bx+((t*0.8)%1.4-0.2)*bw, sg=ctx.createLinearGradient(sx-50*k,0,sx+50*k,0); sg.addColorStop(0,'rgba(255,255,255,0)'); sg.addColorStop(.5,'rgba(255,255,255,.4)'); sg.addColorStop(1,'rgba(255,255,255,0)'); ctx.fillStyle=sg; ctx.fillRect(bx,by,bw,bh); ctx.restore();
+      // llamitas en la punta: más grandes cuanto más caliente
+      const nfl=hot?10:4; for(let i=0;i<nfl;i++){ const q=((t*1.6+hr(i,61))%1), fx=bx+bw*lvl-6*k-hr(i,62)*30*k, fy=by+bh*0.4-q*(hot?44:22)*k; ctx.save(); ctx.globalAlpha=f.op*(1-q)*0.9; ctx.fillStyle=q<0.4?'#FFE082':'#FF6D00';
+        ctx.beginPath(); ctx.ellipse(fx,fy,(5+hr(i,63)*5)*k*(1-q*0.5),(8+hr(i,64)*8)*k*(1-q*0.4),0,0,TAU); ctx.fill(); ctx.restore(); } }
+    if(cele){ const q=clamp(since/1.6); for(let i=0;i<30;i++){ const a2=clamp((since-hr(i,71)*0.4)/1.4); if(a2<=0||a2>=1) continue; const ang=-Math.PI/2+(hr(i,72)-0.5)*2.6, d=easeIO(a2)*(60+hr(i,73)*140)*k;
+      ctx.save(); ctx.globalAlpha=f.op*(1-a2); ctx.translate(bx+bw*lvl+Math.cos(ang)*d,by+Math.sin(ang)*d+a2*a2*50*k); ctx.rotate(a2*8+i); SHAPES.confetti(ctx,k,[P.acc,'#FFD54F','#FFFFFF','#40C4FF'][i%4],{age:a2*2,u:j=>hr(i,j+80)}); ctx.restore(); }
+      if(q<0.35){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=f.op*(1-q/0.35)*0.6; rr(ctx,bx,by,bw,bh,bh/2); ctx.fillStyle='#FFFFFF'; ctx.fill(); ctx.restore(); } }
+    f.done(); },
+  still:c=>3, idle:()=>[0,0], name:c=>'BarraDeHype' };
 //---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
@@ -7400,6 +7709,111 @@ ELEMENTS.gracias = { full:true, label:'Gracias por ver', tab:'finales', hint:'De
     if(c.sub) bigText(ctx,c.sub,cx,(vert?H*0.56:H*0.64),40*u,c,'#FFFFFF',W*0.85,700);
     socialsRow(ctx,c,cx,vert?H*0.66:H*0.76,W*0.9,u,clamp((t-0.8)/1.2)); ctx.restore(); },
   still:c=>elDur(c)-0.8, name:c=>'GraciasPorVer', opaque:c=>c.bgMode!=='none' };
+// ---------- v4.3: PESTAÑA COMENTARIOS (port de tu «Generador de comentarios», reference/generador-comentarios) ----------
+// Mismo dibujo que el original (YouTube, TikTok, Instagram y X; oscuro / claro; ancho, ajustar al texto, sombra, like marcado,
+// verificado, foto de perfil) + animación: el comentario entra (pop, deslizar, fundido), los likes cuentan hacia arriba y el like se marca.
+const COM_P={
+  yt:{font:'Roboto',time:'hace 2 horas',bgD:'#0f0f0f',bgL:'#ffffff',inkD:'#f1f1f1',inkL:'#0f0f0f',mutD:'#aaaaaa',mutL:'#606060',av:40},
+  tt:{font:'Inter',time:'2h',bgD:'#121212',bgL:'#ffffff',inkD:'#ffffff',inkL:'#161823',mutD:'#a8a8ad',mutL:'#8a8b91',av:40},
+  ig:{font:'Inter',time:'2 h',bgD:'#000000',bgL:'#ffffff',inkD:'#f5f5f5',inkL:'#0c1014',mutD:'#a8a8a8',mutL:'#737373',av:34},
+  x:{font:'Inter',time:'2h',bgD:'#000000',bgL:'#ffffff',inkD:'#e7e9ea',inkL:'#0f1419',mutD:'#71767b',mutL:'#536471',av:40}};
+const COM_IC={
+  up:'M9 21h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.58 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2zM9 9l4.34-4.34L12 10h9v2l-3 7H9V9zM1 9h4v12H1z',
+  upF:'M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z',
+  heart:'M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.56 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z',
+  heartF:'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
+  bubble:'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z',
+  rt:'M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z',
+  bars:'M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z',
+  check:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.4 14.2L6.4 12l1.4-1.4 2.8 2.8 5.6-5.6 1.4 1.4-7 7z'
+}
+const COM_PATHS={};
+function comIcon(c,d,x,y,size,color,flip,pop){ c.save(); c.translate(x,y); if(pop&&pop!==1){ c.translate(size/2,size/2); c.scale(pop,pop); c.translate(-size/2,-size/2); }
+  if(flip){ c.translate(size,size); c.rotate(Math.PI); } c.scale(size/24,size/24); c.fillStyle=color; c.fill(COM_PATHS[d]||(COM_PATHS[d]=new Path2D(d))); c.restore(); }
+function comHue(s){ let h=0; for(const ch of String(s)) h=(h*31+ch.codePointAt(0))%360; return h; }
+function comWrap(c,text,maxW){ const out=[];
+  for(const para of String(text).split('\n')){ if(!para.trim()){ out.push(''); continue; } const words=para.split(/(\s+)/); let line='';
+    for(const w of words){ const t=line+w;
+      if(c.measureText(t).width<=maxW||!line.trim()){ if(c.measureText(t).width>maxW){ let part=line; for(const ch of Array.from(w)){ if(c.measureText(part+ch).width>maxW&&part){ out.push(part); part=ch; } else part+=ch; } line=part; } else line=t; }
+      else { out.push(line.trimEnd()); line=w.trimStart(); } }
+    out.push(line.trimEnd()); }
+  return out; }
+function comAvatar(c,x,y,s,name,img){ c.save(); c.beginPath(); c.arc(x+s/2,y+s/2,s/2,0,TAU); c.clip();
+  if(img){ const r=Math.max(s/img.width,s/img.height), w=img.width*r, h=img.height*r; c.drawImage(img,x+(s-w)/2,y+(s-h)/2,w,h); }
+  else { const h=comHue(name||'?'); c.fillStyle=`hsl(${h} 55% 45%)`; c.fillRect(x,y,s,s); c.fillStyle='#fff'; c.font=`600 ${s*.45}px Inter,sans-serif`; c.textAlign='center'; c.textBaseline='middle';
+    c.fillText(Array.from((name||'?').replace(/^@/,''))[0].toUpperCase(),x+s/2,y+s/2+1); c.textAlign='left'; }
+  c.restore(); }
+function comRR(c,x,y,w,h,r){ c.beginPath(); if(c.roundRect) c.roundRect(x,y,w,h,r); else c.rect(x,y,w,h); }
+// likes: «1,2 K» → {v:1.2, dec:1, comma:true, suf:' K'}; para contar hacia arriba con el mismo formato
+function comLikesParse(s){ const m=/^\s*([\d.,]+)\s*(.*)$/.exec(String(s||'')); if(!m) return null; const raw=m[1], comma=/,\d+$/.test(raw)&&!/\.\d{3}/.test(raw);
+  const num=comma?parseFloat(raw.replace(/\./g,'').replace(',','.')):parseFloat(raw.replace(/,(?=\d{3}\b)/g,'').replace(/\.(?=\d{3}\b)/g,'')); if(isNaN(num)) return null;
+  const dec=(/[.,](\d+)$/.exec(raw)&&!/[.,]\d{3}$/.test(raw))?/[.,](\d+)$/.exec(raw)[1].length:0; return {v:num,dec,comma,suf:(m[2]?(/^\s/.test(String(s).slice(String(s).indexOf(m[2])-1))?' ':'')+m[2]:'')}; }
+function comLikesAt(s,q){ const p=comLikesParse(s); if(!p) return s; const v=p.v*q; let t=v.toFixed(p.dec); if(p.comma) t=t.replace('.',',');
+  const th=/\d([.,])\d{3}(?![\d])/.exec(String(s)); if(th&&!p.dec){ t=t.replace(/\B(?=(\d{3})+(?!\d))/g,th[1]); }   // 12.400 → 6.200 (mismo separador de miles)
+  return t+p.suf; }
+// maqueta (idéntica al original): medidas + función que dibuja
+function comLayout(c,o,plat,img){ const p=COM_P[plat]||COM_P.yt, dark=o.theme!=='light', ink=dark?p.inkD:p.inkL, mut=dark?p.mutD:p.mutL, F=p.font;
+  const pad=plat==='ig'?16:18, av=p.av, gap=12, rightCol=(plat==='tt'||plat==='ig')?34:0;
+  let nameTxt=String(o.name||'').trim()||'Usuario'; if(plat==='yt'&&!nameTxt.startsWith('@')) nameTxt='@'+nameTxt.replace(/\s+/g,'');
+  const handle='@'+(String(o.name||'').trim()||'usuario').replace(/^@/,'').replace(/\s+/g,'').toLowerCase();
+  const S={ yt:{nf:`500 13px ${F}`,tf:`400 14px ${F}`,lh:20,bf:`500 12px ${F}`}, tt:{nf:`600 13px ${F}`,tf:`400 15px ${F}`,lh:21,bf:`600 12px ${F}`},
+    ig:{nf:`600 13px ${F}`,tf:`400 14px ${F}`,lh:19,bf:`600 12px ${F}`}, x:{nf:`700 15px ${F}`,tf:`400 15px ${F}`,lh:20,bf:`400 13px ${F}`} }[plat];
+  const maxInner=o.width-pad*2-av-gap-rightCol; c.font=S.tf; const lines=comWrap(c,o.text||' ',maxInner); const textW=Math.max(...lines.map(l=>c.measureText(l).width));
+  c.font=S.nf; const nW=c.measureText(nameTxt).width; c.font=`400 12px ${F}`;
+  let headW=nW+8+c.measureText(o.time).width+(o.verified?18:0); if(plat==='x'){ c.font=`400 15px ${F}`; headW=nW+(o.verified?22:6)+c.measureText(`${handle} · ${o.time}`).width; }
+  const minActions={yt:170,tt:150,ig:150,x:300}[plat], inner=o.fit?Math.min(maxInner,Math.max(textW,headW,minActions)):maxInner;
+  const W=Math.ceil(pad*2+av+gap+inner+rightCol), headH=plat==='x'?22:20, bodyTop=pad+headH+2, bodyH=lines.length*S.lh, footH=plat==='x'?34:30;
+  const H=Math.ceil(Math.max(bodyTop+bodyH+footH+pad-6,pad*2+av));
+  const draw=(c,ox,oy,likes,liked,pop)=>{ const tx=ox+pad+av+gap; comAvatar(c,ox+pad,oy+pad,av,o.name,img); c.textBaseline='alphabetic'; c.textAlign='left';
+    let hx=tx, hy=oy+pad+15; c.font=S.nf; c.fillStyle=plat==='tt'?mut:ink; c.fillText(nameTxt,hx,hy); hx+=nW; const blue='#1d9bf0';
+    if(o.verified){ comIcon(c,COM_IC.check,hx+4,hy-(plat==='x'?15:12),plat==='x'?17:13,plat==='x'?blue:mut); hx+=plat==='x'?22:18; } else hx+=plat==='x'?6:0;
+    if(plat==='x'){ c.font=`400 15px ${F}`; c.fillStyle=mut; c.fillText(`${handle} · ${o.time}`,hx,hy); } else if(plat!=='tt'){ c.font=`400 12px ${F}`; c.fillStyle=mut; c.fillText(o.time,hx+(o.verified?0:8),hy); }
+    c.font=S.tf; c.fillStyle=ink; lines.forEach((l,i)=>c.fillText(l,tx,oy+bodyTop+(i+1)*S.lh-5));
+    const fy=oy+bodyTop+bodyH+6; c.font=S.bf; c.fillStyle=mut;
+    if(plat==='yt'){ comIcon(c,liked?COM_IC.upF:COM_IC.up,tx-2,fy+2,18,ink,false,pop); c.font=`400 12px ${F}`; c.fillStyle=mut; c.fillText(likes,tx+22,fy+16); const lw=c.measureText(likes).width;
+      comIcon(c,COM_IC.up,tx+34+lw,fy+2,18,ink,true); c.font=`500 12px ${F}`; c.fillStyle=ink; c.fillText('Responder',tx+70+lw,fy+16); }
+    else if(plat==='tt'){ c.font=`400 12px ${F}`; c.fillStyle=mut; c.fillText(o.time,tx,fy+15); const tw=c.measureText(o.time).width; c.font=S.bf; c.fillText('Responder',tx+tw+18,fy+15);
+      const rx=ox+W-pad-rightCol/2; comIcon(c,liked?COM_IC.heartF:COM_IC.heart,rx-10,oy+pad+16,20,liked?'#fe2c55':mut,false,pop); c.font=`400 12px ${F}`; c.fillStyle=mut; c.textAlign='center'; c.fillText(likes,rx,oy+pad+52); c.textAlign='left'; }
+    else if(plat==='ig'){ c.font=S.bf; c.fillStyle=mut; const lk=likes?`${likes} Me gusta`:''; c.fillText(lk,tx,fy+15); c.fillText('Responder',tx+(lk?c.measureText(lk).width+16:0),fy+15);
+      comIcon(c,liked?COM_IC.heartF:COM_IC.heart,ox+W-pad-20,oy+pad+12,14,liked?'#ff3040':mut,false,pop); }
+    else { const col=inner/4, items=[[COM_IC.bubble,'12'],[COM_IC.rt,'48'],[liked?COM_IC.heartF:COM_IC.heart,likes],[COM_IC.bars,'25 K']];
+      items.forEach(([d,n],i)=>{ const x=tx+i*col, lc=i===2&&liked?'#f91880':mut; comIcon(c,d,x,fy+6,18,lc,false,i===2?pop:1); c.font=`400 13px ${F}`; c.fillStyle=lc; c.fillText(n,x+24,fy+20); }); } };
+  return {W,H,draw,bg:dark?p.bgD:p.bgL,dark}; }
+const COM_K = c=>1.8*(+c.scale||1);
+function comTimes(c){ const D=Math.max(2,+c.dur||6); return {inD:c.anim==='none'?0.01:0.45, D, outT:D-0.4}; }
+let COM_MCTX=null;
+function drawComentario(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const tm=comTimes(c); if(t>=tm.D) return;
+  const plat=COM_P[c.plat]?c.plat:'yt', o={name:c.name,text:c.text,time:c.time||COM_P[plat].time,theme:c.theme,width:clamp(+c.width||520,300,760),fit:c.fit!==false,verified:!!c.verified};
+  const img=c.img_avatar?imgOf(c.img_avatar):null, L=comLayout(ctx,o,plat,img), m=c.shadow!==false?28:0, u=unitOf(W,H)*COM_K(c), bw=(L.W+2*m)*u, bh=(L.H+2*m)*u, {x,y}=place(W,H,c,bw,bh,40);
+  const pi=clamp(t/tm.inD), po=c._persist?0:clamp((t-tm.outT)/0.4); let sc=1, dx=0, dy=0, a=1;
+  if(c.anim==='pop'||!c.anim){ sc=easeOutBack(pi); a=clamp(pi*3); } else if(c.anim==='slide-l'){ dx=-(x+bw)*(1-easeOutBack(pi)); } else if(c.anim==='slide-r'){ dx=(W-x)*(1-easeOutBack(pi)); }
+  else if(c.anim==='slide-b'){ dy=(H-y)*(1-easeOutBack(pi)); } else if(c.anim==='fade'){ a=easeIO(pi); dy=(1-easeIO(pi))*20*u; }
+  if(po>0){ a*=1-po; sc*=1-0.1*easeIO(po); }
+  // likes que suben y like que se marca
+  const lq=c.likesAnim!==false?easeIO(clamp((t-0.55)/1.4)):1, likes=c.likesAnim!==false?comLikesAt(c.likes,lq):(c.likes||''), lt=1.3, likeOn=c.liked||(c.likeHit&&t>=lt);
+  const pop=c.likeHit&&t>=lt&&t<lt+0.45?1+0.6*Math.sin(Math.PI*clamp((t-lt)/0.45)):1;
+  const T=themeFor(c,alpha); if(T&&a>0.02){ ctx.save(); ctx.globalAlpha=a; themeBack(ctx,T,kitG(x+dx+m*u,y+dy+m*u,L.W*u,L.H*u,u*0.8,t,[0.4,c.likeHit?lt:null],c,1)); ctx.restore(); }
+  ctx.save(); ctx.globalAlpha=a; ctx.translate(x+dx+bw/2,y+dy+bh/2); ctx.scale(sc*u,sc*u); ctx.translate(-(L.W+2*m)/2,-(L.H+2*m)/2);
+  ctx.save(); if(c.shadow!==false){ ctx.shadowColor=L.dark?'rgba(0,0,0,.55)':'rgba(0,0,0,.28)'; ctx.shadowBlur=24*u*sc; ctx.shadowOffsetY=8*u*sc; }
+  comRR(ctx,m,m,L.W,L.H,16); ctx.fillStyle=L.bg; ctx.fill(); ctx.restore();
+  if(L.dark){ comRR(ctx,m+.5,m+.5,L.W-1,L.H-1,16); ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.lineWidth=1; ctx.stroke(); }
+  L.draw(ctx,m,m,likes,likeOn,pop); ctx.restore(); }
+ELEMENTS.comentario = { label:'Comentario', tab:'comentarios', persistable:true,
+  hint:'Comentario de YouTube, TikTok, Instagram o X para tus vídeos (como tu Generador de comentarios). PNG transparente, MOV con alfa, OBS o la Lista.',
+  defaults:{plat:'yt', name:'ElGamerDeLaEsquina', text:'Choky, ¿cuándo sale el video de GTA VI? Ya vi todos los de tu canal y quiero más 🔥', time:'', likes:'1,2 K',
+    theme:'dark', width:520, fit:true, liked:false, verified:false, shadow:true, img_avatar:'', anim:'pop', likesAnim:true, likeHit:true, dur:6, tema:'none'},
+  fields:[{k:'plat',t:'select',label:'Red social',opts:[['yt','YouTube'],['tt','TikTok'],['ig','Instagram'],['x','X']],rerender:true},
+    {k:'name',t:'text',label:'Nombre de quien comenta'},{k:'text',t:'area',label:'Comentario'},{k:'time',t:'text',label:'Tiempo (vacío = el típico de la red)'},{k:'likes',t:'text',label:'Likes (ej. 1,2 K)'},
+    {k:'theme',t:'select',label:'Aspecto',opts:[['dark','Oscuro'],['light','Claro']]},{k:'width',t:'range',label:'Ancho máximo de la burbuja',min:300,max:760,step:10,unit:' px'},
+    {k:'img_avatar',t:'image',label:'Foto de perfil (opcional)',maxPx:256},
+    {k:'shadow',t:'check',label:'Sombra'},{k:'fit',t:'check',label:'Ajustar ancho al texto'},{k:'liked',t:'check',label:'Like marcado desde el principio'},{k:'verified',t:'check',label:'Verificado'},
+    {k:'_a',t:'h',label:'Animación'},{k:'anim',t:'select',label:'Entrada',opts:[['pop','Pop'],['slide-l','Desde la izquierda'],['slide-r','Desde la derecha'],['slide-b','Desde abajo'],['fade','Fundido'],['none','Sin animación']]},
+    {k:'likesAnim',t:'check',label:'Los likes cuentan hacia arriba'},{k:'likeHit',t:'check',label:'El like se marca con un pequeño salto'},{k:'dur',t:'range',label:'Duración',min:2,max:30,step:0.5,unit:' s'}],
+  sounds:[['in','Aparece','in','pop'],['like','Like','click','tick']],
+  dur:c=>c._persist?Infinity:Math.max(2,+c.dur||6), cues:c=>[['in',0.02],...(c.likeHit?[['like',1.3]]:[])],
+  bboxT:c=>[1.2,2,Math.max(1.3,(+c.dur||6)-0.6)],
+  draw:drawComentario, still:c=>Math.min(2.5,Math.max(0.5,(+c.dur||6)-0.6)), idle:c=>[2.2,Math.max(2.3,(+c.dur||6)-0.5)],
+  name:c=>`comentario-${c.plat||'yt'}-${String(c.name||'usuario').replace(/[^\w-]+/g,'').slice(0,30)||'usuario'}` };
 // ---------- sonidos sintetizados (todos originales) ----------
 const sinw=x=>Math.sin(TAU*x), sqw=x=>(x-Math.floor(x))<.5?1:-1, triw=x=>{const f=x-Math.floor(x);return f<.5?4*f-1:3-4*f;}, saww=x=>2*(x-Math.floor(x+.5));
 const env=(t,a,d)=>t<0?0:Math.min(1,t/a)*Math.exp(-t*d);
@@ -7705,15 +8119,16 @@ function applyHoliday(c,h){ // mismo botón (plataforma, foto, textos, tamaño�
 // (cada 1–5 s), lee la versión con GetInfo, se suscribe SOLO a los eventos que esa versión tiene (GetEvents) y convierte
 // los eventos de Twitch / YouTube / Kick a un formato común: {kind, platform, user, amount, months, message, avatar}.
 const SB_EVENTS = {
-  Twitch:['Follow','Sub','ReSub','GiftSub','GiftBomb','Cheer','Raid','ShoutoutCreated'],
-  YouTube:['NewSubscriber','SuperChat','SuperSticker','NewSponsor','MemberMileStone','MembershipGift'],
-  Kick:['Follow','Subscription','Resubscription','GiftSubscription','MassGiftSubscription','KicksGifted','Tip'],
+  Twitch:['Follow','Sub','ReSub','GiftSub','GiftBomb','Cheer','Raid','ShoutoutCreated','ChatMessage'],
+  YouTube:['NewSubscriber','SuperChat','SuperSticker','NewSponsor','MemberMileStone','MembershipGift','Message'],
+  Kick:['Follow','Subscription','Resubscription','GiftSubscription','MassGiftSubscription','KicksGifted','Tip','ChatMessage'],
   General:['Custom']
 };
 const SB_MAP = {
   'Twitch.Follow':'follow','Twitch.Sub':'sub','Twitch.ReSub':'resub','Twitch.GiftSub':'gift','Twitch.GiftBomb':'giftbomb','Twitch.Cheer':'bits','Twitch.Raid':'raid',
   'YouTube.NewSubscriber':'follow','YouTube.SuperChat':'superchat','YouTube.SuperSticker':'supersticker','YouTube.NewSponsor':'member','YouTube.MemberMileStone':'member','YouTube.MembershipGift':'giftmember',
-  'Kick.Follow':'follow','Kick.Subscription':'sub','Kick.Resubscription':'resub','Kick.GiftSubscription':'gift','Kick.MassGiftSubscription':'giftbomb','Kick.KicksGifted':'kicks','Kick.Tip':'tip'
+  'Kick.Follow':'follow','Kick.Subscription':'sub','Kick.Resubscription':'resub','Kick.GiftSubscription':'gift','Kick.MassGiftSubscription':'giftbomb','Kick.KicksGifted':'kicks','Kick.Tip':'tip',
+  'Twitch.ChatMessage':'chat','YouTube.Message':'chat','Kick.ChatMessage':'chat'   // v4.3: mensajes del chat (Saludo, Top del directo, Barra de hype)
 };
 const SB_PLAT = {Twitch:'tw', YouTube:'yt', Kick:'kick'};
 // busca por orden de preferencia la primera clave (sin importar mayúsculas) con texto o número; nivel a nivel, hasta 3 de profundidad
@@ -7819,7 +8234,7 @@ function elBBox(c,W,H){ const key=fitKey(c,W,H); if(_bb[key]!==undefined) return
   const el=elOf(c); let D=el.dur(c); if(!isFinite(D)) D=Math.max(6,+c.loopLen||12);
   const q=Math.max(2,Math.ceil(Math.max(W,H)/640)), BW=Math.ceil(2*W/q), BH=Math.ceil(2*H/q), cv=new OffscreenCanvas(BW,BH), x=cv.getContext('2d',{willReadFrequently:true});
   const base=new DOMMatrix([1/q,0,0,1/q,W/(2*q),H/(2*q)]), c2=Object.assign({},c,{bg:'alpha'}); let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  const N=14, ts=[]; for(let i=0;i<N;i++) ts.push(Math.min(D-0.02,0.05+(Math.min(D,24)-0.1)*i/(N-1)));
+  const N=14, ts=el.bboxT?el.bboxT(c).filter(t=>t>=0&&t<D):[]; if(!ts.length) for(let i=0;i<N;i++) ts.push(Math.min(D-0.02,0.05+(Math.min(D,24)-0.1)*i/(N-1)));   // v4.3: bboxT = solo los instantes en reposo (entra/sale desde fuera)
   for(const t of ts){ x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,BW,BH); try{ withMatrix(x,base,()=>el.draw(x,W,H,t,c2,true)); }catch(e){ continue; }
     const d=x.getImageData(0,0,BW,BH).data; for(let yy=0;yy<BH;yy++){ const row=yy*BW*4; for(let xx=0;xx<BW;xx++){ if(d[row+xx*4+3]>10){ if(xx<x0)x0=xx; if(xx>x1)x1=xx; if(yy<y0)y0=yy; if(yy>y1)y1=yy; } } } }
   const r = x1<x0 ? null : {x0:x0*q-W/2, y0:y0*q-H/2, x1:(x1+1)*q-W/2, y1:(y1+1)*q-H/2};
@@ -8564,6 +8979,7 @@ function obsPlayer(){
   onHash(); addEventListener('hashchange',onHash);
   if (OBS.onShow && !OBS.persist) addEventListener('obsSourceVisibleChanged', e=>{ if(e.detail && e.detail.visible) play(); });
   if (OBS.persist) setTimeout(()=>playRow(0),300);
+  else if (ROWS.length && elOf(ROWS[0].cfg).autoplay) setTimeout(()=>playRow(0),900);   // v4.3: Créditos: empiezan al cargar la fuente
   // Streamer.bot: actualiza los datos en vivo y dispara los elementos que reaccionan a eventos (shoutout…)
   function live(ev){ ROWS.forEach((r,i)=>{ const el=elOf(r.cfg); if(el.onLive) el.onLive(r.cfg,ev,LIVE); if(el.trigger&&el.trigger(r.cfg,ev)) playRow(i,ev); }); saveLive(); }
   window.__sb='off';
@@ -8583,7 +8999,8 @@ function obsHTML(rows, o){
   if(rows.some(r=>r.cfg.kind&&r.cfg.kind!=='sub') && profile.mascot) extra.mascot=assetGet(profile.mascot);
   const live=!!o.live || rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).live);
   const O=Object.assign({},o,{live, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto'}:undefined});
-  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Choky Studio · OBS</title>'+head+
+  const extraHead=[...new Set(rows.map(r=>{ const E=ELEMENTS[r.cfg.kind]; try{ return E&&E.obsHead?E.obsHead(r.cfg):''; }catch(e){ return ''; } }))].join('');
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Choky Studio · OBS</title>'+head+extraHead+
     '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}</style></head><body><canvas id="c"></canvas>'+
     (live&&sbc?'<script>'+sbc.textContent+'<\/script>':'')+
     '<script>'+core+'<\/script><script>const ROWS='+js(rows)+';const OBS='+js(O)+';const CAL='+js(o.dyn?cal:[])+';const EXTRA='+js(extra)+';'+
@@ -8876,7 +9293,7 @@ const TAB_INFO = {
   sub:['Suscripción','Animación de suscribirse / seguir con tu foto y nombre, lista para Premiere y OBS'],
   qr:['QR','Código QR animado para tus enlaces'], redes:['Redes','Tus redes sociales animadas'],
   alertas:['Alertas','Alertas en directo con Streamer.bot'], stream:['Stream','Elementos automáticos para el directo'],
-  rotulos:['Rótulos','Rótulos e información para tus videos'], intros:['Intros y escenas','Intros, transiciones y escenas del directo'], escenas:['Escenas','Creador de escenas: coloca lo que quieras donde quieras (OBS, MOV, PNG)'],
+  rotulos:['Rótulos','Rótulos e información para tus videos'], comentarios:['Comentarios','Comentarios de YouTube, TikTok, Instagram y X para tus vídeos: PNG transparente, animados (MOV) y OBS'], intros:['Intros y escenas','Intros, transiciones y escenas del directo'], escenas:['Escenas','Creador de escenas: coloca lo que quieras donde quieras (OBS, MOV, PNG)'],
   finales:['Pantallas finales','Pantalla final de YouTube y despedidas'], contador:['Contador','Contadores animados de tiempo, distancia o números'],
   packs:['Packs','Kits listos de un clic'], ajustes:['Ajustes','Tu perfil, carpeta de guardado, Streamer.bot y copia de seguridad']
 };
@@ -9460,7 +9877,14 @@ function obsRows(snaps){ return snaps.map(sn0=>{ const sn=asSnap(sn0), snd={}; O
 window.__kit=KIT; window.__kitResolve=kitResolve;   // para las pruebas automáticas
 
 // ---------- PESTAÑA STREAM ----------
-makeKit({tab:'stream', kinds:['comandos','pausa','meta','ultimo','shoutout','pregunta']});
+makeKit({tab:'stream', kinds:['comandos','pausa','meta','ultimo','shoutout','pregunta','creditos','saludo','retos','top','hype'],
+  extra:[{label:'Créditos: ver mis datos reales en la vista previa', run:(K,c)=>crLoadReal(K,c)}]});
+// v4.3: Créditos → lee tu creditos-data.js (lo escribe «Créditos - Registrar») para verlo en la vista previa y en los vídeos
+async function crLoadReal(K,c){ if(c.kind!=='creditos'){ say('stream_st','Elige primero el tipo «Créditos».'); return; }
+  const use=txt=>{ const d=crParse(txt); if(!d){ say('stream_st','No entiendo ese archivo: tiene que ser el creditos-data.js que escribe «Créditos - Registrar».'); return; }
+    CR_DATA=d; replay(); const n=Object.values(d).filter(Array.isArray).reduce((a,b)=>a+b.length,0); say('stream_st',`Datos reales cargados (${n} nombres${d.fecha?', '+d.fecha:''}). Para volver al ejemplo, recarga la app.`); };
+  if(NEU){ try{ use(await Neutralino.filesystem.readFile(c.dataPath)); return; }catch(e){ say('stream_st','No pude leer '+c.dataPath+' ('+errTxt(e)+'). Elige el archivo a mano.'); } }
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='.js,text/javascript'; inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>use(r.result); r.readAsText(f); }; inp.click(); }
 
 // ---------- PESTAÑA QR ----------
 function qrCenterURL(c){ if(c.center==='upload') return assetGet(c.img_center)||'';
@@ -9599,6 +10023,14 @@ makeKit({tab:'intros', kinds:['intro','stinger','empezando','vuelvo','findirecto
     ['empezando','vuelvo','findirecto'].includes(c.kind)?'Bucle sin cortes: el último fotograma enlaza con el primero. En OBS marca "Siempre visible"; para Premiere exporta un bucle y repítelo.':''});
 makeKit({tab:'finales', kinds:['endscreen','gracias'],
   info:c=>c.kind==='endscreen'?'En YouTube Studio → Pantalla final → plantilla "2 vídeos y 1 suscribirse": coloca los elementos sobre los huecos (las guías azules de la vista previa no salen en el vídeo).':''});
+// ---------- v4.3: PESTAÑA COMENTARIOS (tu Generador de comentarios, ahora animado) ----------
+// PNG transparente (con «Recortar al contenido» sale del tamaño del comentario + su sombra), MOV con alfa, MP4, OBS, presets y Lista.
+makeKit({tab:'comentarios', kinds:['comentario'],
+  tools:[{label:'Copiar imagen (PNG)', run:async K=>{ try{ const c=Object.assign(kitResolve(Object.assign(K.cfg(),{_photo:photo})),{bg:'alpha',_idle:false}); await K.loadAssets();
+      const [W,H]=canvasDims('1920',c.aspect||'16:9'), cv=new OffscreenCanvas(W,H), x=cv.getContext('2d'), t=elOf(c).still(c); elDraw(x,W,H,t,c,true);
+      const r=cropRect(c,W,H)||{x:0,y:0,w:W,h:H}, o=new OffscreenCanvas(r.w,r.h); o.getContext('2d').drawImage(cv,-r.x,-r.y);
+      const b=await o.convertToBlob({type:'image/png'}); await navigator.clipboard.write([new ClipboardItem({'image/png':b})]); say('comentarios_st','Imagen copiada: pégala en OBS, Premiere o donde quieras.'); }
+    catch(e){ say('comentarios_st','No se pudo copiar la imagen ('+errTxt(e)+'). Usa «PNG fijo».'); } }}]});
 // ---------- PESTAÑA ESCENAS: editor (lienzo libre con capas, guías, deshacer…) ----------
 // Escenas en localStorage 'chokyScenes' = {scenes:{id:S}, cur:id}; «Mi distribución» de guías en 'chokySceneLayout' = {h:{W,H,guides}, v:{…}}.
 // Todo lo que empieza por "_" (cfg resuelta, imágenes cargadas…) es de trabajo y no se guarda.

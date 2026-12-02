@@ -72,3 +72,41 @@ Trabajo autónomo. Aquí apunto cada decisión que tomé sin preguntar, lo que q
 - 4 ajustes rápidos (botones ★ arriba del formulario): «MrBeast distancia (0 → 1000 yd)», «Cuenta atrás 10 s», «Contador de dinero $», «Récord». Cambian valores, letra, colores y efectos; luego puedes tocar lo que quieras.
 - Decisión: el ajuste «MrBeast distancia» suena un tic cada 10 yardas (con el automático salían muy pocos).
 - Ojo: igual que en tu contador original, en español «10000» no lleva punto de miles hasta 5 cifras (10.000 sí). Es como lo hace el navegador.
+
+### M8 — Tus herramientas integradas
+**Inventario de D:\ChokyStream** (todo leído sin tocar; copias en `reference/`):
+- `creditos\` → `creditos.html` (rollo en HTML/CSS), `creditos-data.js` (lo escribe «Créditos - Registrar»), `sesion.txt`, `historial\`. Copiados `creditos.html`, `creditos-data.js` y los dos `.cs` en `reference/creditos/` (no copié `sesion.txt` ni `historial`).
+- `03_Alertas\alertas.html` → tu overlay de alertas «Ciri»: alertas, saludos, QR, botones, contador, mensajes, voz, canjes y combos. El trozo del saludo (CSS + JS) está en `reference/saludo/saludo-de-alertas.html.txt` y la acción en `reference/saludo/Ciri_Saludos.cs`.
+- `05_StreamerBot\` → tus 14 `.cs` y las guías (`CONFIGURAR*.md`), copiados en `reference/streamerbot-original/`, más `acciones-resumen.txt` (las 30 acciones con sus disparadores, sacado de `actions.json`). No hay claves ni contraseñas en ellos: las claves de Govee y YouTube están en variables de Streamer.bot que no leí.
+- `Programas\GeneradorComentarios\` → solo el exe y `resources.neu`. Saqué su código de `resources.neu` (`reference/generador-comentarios/extraido/`).
+- No entré en la carpeta «NO ACCEDAS AQUI CLAUDE». Tampoco abrí «NO BORRAR (Seguidores)» (no hacía falta).
+
+**Créditos (pestaña Stream):**
+- Es el mismo rollo hecho en canvas: mismos textos, orden, tamaños en vmin (1,6 vmin en vertical), colores, contorno en modo transparente, velocidad (7,5 % de la pantalla por segundo), cierre centrado y «revelar».
+- Lee el mismo `creditos-data.js`, así que «Créditos - Registrar» no cambia. El .html para OBS carga `creditos-data.js` de su carpeta y también de la ruta completa del campo «Archivo de datos». Decisión: lo mejor es guardarlo en `D:\ChokyStream\creditos`.
+- Empieza solo al cargar la fuente.
+- Se puede cambiar: textos, secciones (orden, títulos, quitar), «Más activo del chat», leyenda, mascota o foto, fondo (oscuro, transparente o del tema), colores propios o del tema, fuentes, tamaño, espacio, velocidad, desvanecer o quedarse quieto. Tiene vista previa con datos de ejemplo o los tuyos (botón), y horizontal / vertical.
+- Para que nada se corte nunca, en OBS dura lo que mida el rollo en esa pantalla.
+
+**Saludo (pestaña Stream):** el diseño de tu overlay (cápsula morada, mano que saluda, nombre en Orbitron con su plataforma, cae con rebote, chispas, se va a la izquierda).
+- Origen: tu «Ciri - Saludos», detectarlo aquí con el chat (mismas palabras, normalización y bots, una vez por directo con reinicio a las 6:00) o las dos.
+- Ajustes: plataformas sí/no, lista de bots, espera mínima, mensaje sí/no, icono (mano, mascota o nada), colores.
+- Simplificación: sale de uno en uno (en fila), no 3 a la vez como en tu overlay.
+
+**Comentarios (pestaña nueva):**
+- Tu generador con el mismo dibujo (las mismas funciones de maqueta): las 4 redes, oscuro/claro, ancho, ajustar, like, verificado, foto y sombra.
+- Más: animación de entrada, likes que cuentan hacia arriba con el mismo formato («1,2 K», «12.400»), like que se marca con un salto, temas, presets, Lista, PNG transparente (con «Recortar al contenido» sale del tamaño del comentario), MOV con alfa, MP4, OBS y «Copiar imagen».
+- Diferencia: el ancho puede variar 1–3 % respecto a tu exe porque las fuentes Roboto/Inter de la app son otros archivos. El alto es idéntico.
+
+**Streamer.bot:** el inventario completo y los pasos están en `STREAMERBOT_INVENTARIO.md`.
+- Decisión: recomiendo **mantener tu overlay de alertas viejo** de momento, porque hace cosas que las alertas de Choky Studio no hacen (canjes con efecto, combos de bits, voz hackeada, QR, clip, dale like). Explico cómo pasarse sin duplicados.
+
+### M9 — Nuevos elementos del directo (pestaña Stream)
+- **Contador de retos:** siempre visible (calavera, enfado, estrella, trofeo o #) con salto, temblor y partículas del tema al subir.
+  - Lo cambian `choky_retos.cs` (`!muerte`, `!muerte -1`, `!muerte 7`, `!muerte reset`, `!reto`; solo tú y tus mods) y tus botones «Ciri - Contador» (misma variable de Streamer.bot).
+  - El número se guarda en el .html de OBS y en Streamer.bot.
+  - Decisión: `choky_retos.cs` no avisa al overlay viejo (`AvisarOverlayViejo = false`) para que no salga dos veces.
+- **Top del directo:** más mensajes, subs y regalos, apoyos (bits, Kicks, Super Chats, propinas) y raids. Va pasando de lista cada X s, con 1–5 por lista. Se reinicia a las 6:00 o con `{"choky":"top-reset"}`.
+- **Barra de hype:** se llena con el chat (puntos por mensaje) y los eventos (fuerza ajustable), se enfría sola, tiene llamitas cuando está caliente y al llegar al 100 % celebra (confeti, destello y partículas del tema).
+- Para todo esto, los .html escuchan también los mensajes del chat de Twitch, YouTube y Kick (las alertas no les hacen caso).
+- Decisión: en el editor, Saludo, Retos, Top y Hype enseñan datos de ejemplo; en OBS, los de verdad.

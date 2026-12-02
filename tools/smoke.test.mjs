@@ -6,7 +6,7 @@ import { sleep, checker, openApp, exportBtn } from './kit-helpers.mjs';
 const C = checker(), { browser, page, DL } = await openApp(path.resolve('test-out/smoke'));
 page.on('pageerror', e => C.errors.push(e.message));
 const tabs = await page.$$eval('[data-tab]', b => [...new Set(b.map(x => x.dataset.tab))]);
-C.check(tabs.length === 12, 'La app abre con ' + tabs.length + ' pestañas');
+C.check(tabs.length === 13, 'La app abre con ' + tabs.length + ' pestañas');
 for (const t of tabs) {
   await page.click(`[data-tab=${t}]`); await sleep(900);
   const r = await page.evaluate(() => { const cv = document.getElementById('cv'), stg = document.getElementById('stage');

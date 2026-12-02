@@ -19,7 +19,7 @@ function elBBox(c,W,H){ const key=fitKey(c,W,H); if(_bb[key]!==undefined) return
   const el=elOf(c); let D=el.dur(c); if(!isFinite(D)) D=Math.max(6,+c.loopLen||12);
   const q=Math.max(2,Math.ceil(Math.max(W,H)/640)), BW=Math.ceil(2*W/q), BH=Math.ceil(2*H/q), cv=new OffscreenCanvas(BW,BH), x=cv.getContext('2d',{willReadFrequently:true});
   const base=new DOMMatrix([1/q,0,0,1/q,W/(2*q),H/(2*q)]), c2=Object.assign({},c,{bg:'alpha'}); let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  const N=14, ts=[]; for(let i=0;i<N;i++) ts.push(Math.min(D-0.02,0.05+(Math.min(D,24)-0.1)*i/(N-1)));
+  const N=14, ts=el.bboxT?el.bboxT(c).filter(t=>t>=0&&t<D):[]; if(!ts.length) for(let i=0;i<N;i++) ts.push(Math.min(D-0.02,0.05+(Math.min(D,24)-0.1)*i/(N-1)));   // v4.3: bboxT = solo los instantes en reposo (entra/sale desde fuera)
   for(const t of ts){ x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,BW,BH); try{ withMatrix(x,base,()=>el.draw(x,W,H,t,c2,true)); }catch(e){ continue; }
     const d=x.getImageData(0,0,BW,BH).data; for(let yy=0;yy<BH;yy++){ const row=yy*BW*4; for(let xx=0;xx<BW;xx++){ if(d[row+xx*4+3]>10){ if(xx<x0)x0=xx; if(xx>x1)x1=xx; if(yy<y0)y0=yy; if(yy>y1)y1=yy; } } } }
   const r = x1<x0 ? null : {x0:x0*q-W/2, y0:y0*q-H/2, x1:(x1+1)*q-W/2, y1:(y1+1)*q-H/2};

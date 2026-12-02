@@ -53,6 +53,7 @@ function obsPlayer(){
   onHash(); addEventListener('hashchange',onHash);
   if (OBS.onShow && !OBS.persist) addEventListener('obsSourceVisibleChanged', e=>{ if(e.detail && e.detail.visible) play(); });
   if (OBS.persist) setTimeout(()=>playRow(0),300);
+  else if (ROWS.length && elOf(ROWS[0].cfg).autoplay) setTimeout(()=>playRow(0),900);   // v4.3: Créditos: empiezan al cargar la fuente
   // Streamer.bot: actualiza los datos en vivo y dispara los elementos que reaccionan a eventos (shoutout…)
   function live(ev){ ROWS.forEach((r,i)=>{ const el=elOf(r.cfg); if(el.onLive) el.onLive(r.cfg,ev,LIVE); if(el.trigger&&el.trigger(r.cfg,ev)) playRow(i,ev); }); saveLive(); }
   window.__sb='off';
@@ -72,7 +73,8 @@ function obsHTML(rows, o){
   if(rows.some(r=>r.cfg.kind&&r.cfg.kind!=='sub') && profile.mascot) extra.mascot=assetGet(profile.mascot);
   const live=!!o.live || rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).live);
   const O=Object.assign({},o,{live, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto'}:undefined});
-  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Choky Studio · OBS</title>'+head+
+  const extraHead=[...new Set(rows.map(r=>{ const E=ELEMENTS[r.cfg.kind]; try{ return E&&E.obsHead?E.obsHead(r.cfg):''; }catch(e){ return ''; } }))].join('');
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Choky Studio · OBS</title>'+head+extraHead+
     '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}</style></head><body><canvas id="c"></canvas>'+
     (live&&sbc?'<script>'+sbc.textContent+'<\/script>':'')+
     '<script>'+core+'<\/script><script>const ROWS='+js(rows)+';const OBS='+js(O)+';const CAL='+js(o.dyn?cal:[])+';const EXTRA='+js(extra)+';'+

@@ -93,6 +93,7 @@ ELEMENTS.alertx = { label:'Alerta con diseño propio', tab:'alertas',
   sounds:[['in','Entrada','in'],['hit','Golpe','click'],['big','Golpe extra','bell']],
   dur:c=>alxTimes(Object.assign({},ALX_DEF,c._cx||{})).D,
   cues(c){ const tm=alxTimes(Object.assign({},ALX_DEF,c._cx||{})); return [['in',0.02],['hit',Math.max(0.05,tm.in*0.8)],['big',tm.in+0.4]]; },
+  bboxT(c){ const tm=alxTimes(Object.assign({},ALX_DEF,c._cx||{})); return [0.3,0.6,0.9].map(f=>tm.in+tm.hold*f); },
   draw:drawAlertX, still:c=>{ const tm=alxTimes(Object.assign({},ALX_DEF,c._cx||{})); return tm.in+Math.min(1,tm.hold/2); },
   idle(c){ const tm=alxTimes(Object.assign({},ALX_DEF,c._cx||{})); return [tm.in+0.4, tm.in+tm.hold]; },
   name:c=>`Alerta_${(c._ev&&c._ev.kind)||'follow'}` };

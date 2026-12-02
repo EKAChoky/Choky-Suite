@@ -4,15 +4,16 @@
 // (cada 1–5 s), lee la versión con GetInfo, se suscribe SOLO a los eventos que esa versión tiene (GetEvents) y convierte
 // los eventos de Twitch / YouTube / Kick a un formato común: {kind, platform, user, amount, months, message, avatar}.
 const SB_EVENTS = {
-  Twitch:['Follow','Sub','ReSub','GiftSub','GiftBomb','Cheer','Raid','ShoutoutCreated'],
-  YouTube:['NewSubscriber','SuperChat','SuperSticker','NewSponsor','MemberMileStone','MembershipGift'],
-  Kick:['Follow','Subscription','Resubscription','GiftSubscription','MassGiftSubscription','KicksGifted','Tip'],
+  Twitch:['Follow','Sub','ReSub','GiftSub','GiftBomb','Cheer','Raid','ShoutoutCreated','ChatMessage'],
+  YouTube:['NewSubscriber','SuperChat','SuperSticker','NewSponsor','MemberMileStone','MembershipGift','Message'],
+  Kick:['Follow','Subscription','Resubscription','GiftSubscription','MassGiftSubscription','KicksGifted','Tip','ChatMessage'],
   General:['Custom']
 };
 const SB_MAP = {
   'Twitch.Follow':'follow','Twitch.Sub':'sub','Twitch.ReSub':'resub','Twitch.GiftSub':'gift','Twitch.GiftBomb':'giftbomb','Twitch.Cheer':'bits','Twitch.Raid':'raid',
   'YouTube.NewSubscriber':'follow','YouTube.SuperChat':'superchat','YouTube.SuperSticker':'supersticker','YouTube.NewSponsor':'member','YouTube.MemberMileStone':'member','YouTube.MembershipGift':'giftmember',
-  'Kick.Follow':'follow','Kick.Subscription':'sub','Kick.Resubscription':'resub','Kick.GiftSubscription':'gift','Kick.MassGiftSubscription':'giftbomb','Kick.KicksGifted':'kicks','Kick.Tip':'tip'
+  'Kick.Follow':'follow','Kick.Subscription':'sub','Kick.Resubscription':'resub','Kick.GiftSubscription':'gift','Kick.MassGiftSubscription':'giftbomb','Kick.KicksGifted':'kicks','Kick.Tip':'tip',
+  'Twitch.ChatMessage':'chat','YouTube.Message':'chat','Kick.ChatMessage':'chat'   // v4.3: mensajes del chat (Saludo, Top del directo, Barra de hype)
 };
 const SB_PLAT = {Twitch:'tw', YouTube:'yt', Kick:'kick'};
 // busca por orden de preferencia la primera clave (sin importar mayúsculas) con texto o número; nivel a nivel, hasta 3 de profundidad

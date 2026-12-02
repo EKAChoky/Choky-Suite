@@ -6,10 +6,14 @@ using System.Text;
 //                                     !reto    → lo mismo con el contador «RETOS»
 // Stream Deck / otra acción: argumento "retoAccion" = +1, -1, reset o un número; "ciriText" = nombre del contador (por defecto MUERTES).
 // Usa la MISMA variable que tus acciones «Ciri - Contador +1 / -1 / Reset» (ciriContador_muertes), así que los botones viejos,
-// este comando, tu overlay de 03_Alertas y el «Contador de retos» de Choky Studio siempre marcan lo mismo.
+// este comando y el «Contador de retos» de Choky Studio siempre marcan el mismo número.
 // El número se guarda en Streamer.bot (variable persistente): sigue igual en el próximo directo.
 public class CPHInline
 {
+    // true  = también lo ve tu overlay viejo (D:/ChokyStream/03_Alertas/alertas.html), que enseña su contador 6 s abajo a la izquierda.
+    // false = solo el «Contador de retos» de Choky Studio (así no sale dos veces). Tus botones «Ciri - Contador» siguen avisando al viejo.
+    const bool AvisarOverlayViejo = false;
+
     public bool Execute()
     {
         if (!Permitido()) return false;
@@ -26,8 +30,8 @@ public class CPHInline
         else n = n + 1;
         CPH.SetGlobalVar(key, n, true);
         var sb = new StringBuilder("{");
-        P(sb, "overlay", "ciri-alertas"); P(sb, "type", "contador"); P(sb, "platform", "twitch"); P(sb, "message", label);
-        sb.Append("\"amount\":").Append(n).Append("}");
+        if (AvisarOverlayViejo) { P(sb, "overlay", "ciri-alertas"); P(sb, "type", "contador"); P(sb, "platform", "twitch"); P(sb, "message", label); sb.Append("\"amount\":").Append(n).Append("}"); }
+        else { P(sb, "choky", "reto"); P(sb, "label", label); sb.Append("\"value\":").Append(n).Append("}"); }
         CPH.WebsocketBroadcastJson(sb.ToString());
         CPH.LogInfo("Choky Studio: contador " + label + " = " + n);
         return true;
