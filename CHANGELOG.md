@@ -1,8 +1,16 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
-## v4.2 — en desarrollo
-**Creador de escenas** (pestaña Escenas).
+## v4.2 — 2026-12-01
+**Creador de escenas** (nueva pestaña Escenas): un lienzo libre para montar tus escenas del directo colocando cualquier cosa de la app donde quieras.
 - Copia completa de la v4.1.1 en `versions/v4.1.1/`.
+- **Editor**: lienzo 2560 × 1440 (también 1920 × 1080, 1080 × 1920, 1440 × 2560 y personalizado) y versión vertical opcional de la misma escena. Capas con arrastrar para ordenar, ojo, candado, duplicar, borrar y renombrar; mover, cambiar el tamaño por las esquinas (Mayús = proporción) y girar; imán al centro, a los bordes y a las otras capas; botones de alinear; flechas (Mayús = 10 px); Ctrl+Z / Ctrl+Y, Ctrl+C / Ctrl+V, Ctrl+D.
+- **Añadir**: Suscripción, QR, Redes (una, secuencia, barra, rotador), zona de alertas, Comandos, Pausa, Meta, Último evento, zona de shoutout, Pregunta, todos los Rótulos, Contador, cuenta regresiva y **cuenta atrás hasta una hora**, Título/texto (cualquier fuente, sombra, brillo, contorno, degradado), Imagen/PNG (con la herramienta de forma), tu mascota, formas (rectángulo, redondeado, círculo, línea; color, degradado o **cristal** con desenfoque), marcos y divisores. Cada elemento con los mismos ajustes que su pestaña y tus presets.
+- **Fondos**: transparente, color, degradado (lineal/radial, animado), tu imagen o tu vídeo en bucle, y **fondos animados de cada tema** (atardecer con palmeras de Vice City, nieve de Navidad, niebla de Terror, La Manada con huellas, Lago y Montaña…) con velocidad, intensidad, desenfoque, oscurecer y viñeta.
+- **Comportamiento por capa**: Fijo (con su bucle en reposo, nunca congelado), Loop (p. ej. tus redes en tu orden y con tus segundos), Cada X minutos (también con una Lista, en orden o aleatoria), Al mostrar la escena, En línea de tiempo (inicio + duración) y Con eventos de Streamer.bot. Animación de entrada y salida (fundido, pop, deslizar desde cada lado, crecer, desenfoque), retraso y sonidos sí/no. Respeta los temas dinámicos.
+- **Guías** (Webcam, Chat, Juego, Donaciones… tantas como quieras): solo en el editor, nunca se exportan; se mueven, cambian de tamaño, color y nombre, con proporción fija opcional (16:9, 4:3, 1:1, 9:16). Empiezan con tu distribución habitual (webcam arriba a la derecha a ~30 px del borde y el chat debajo con el mismo ancho) y puedes guardar la tuya como **«Mi distribución»**.
+- **Biblioteca**: guardar, cargar, duplicar, renombrar y borrar escenas; exportar/importar .json (también van en la copia de seguridad). **Plantillas** editables hechas con el editor: Empezando pronto (con cuenta atrás a una hora), Pausa / Vuelvo enseguida, Fin del directo, Just Chatting y Overlay base (QR fijo + redes en bucle + zona de alertas), en horizontal y en vertical. Botón **«Aplicar tema a toda la escena»**.
+- **Exportar**: un .html por escena para OBS (sin internet, transparente donde no hay fondo, todo en directo: bucles, cada X minutos, al mostrar, Streamer.bot; #test y #vertical), vídeo **MOV transparente o MP4 en bucle perfecto** (el final se funde con el principio) o en línea de tiempo, PNG, y «Recortar al contenido».
+- La vista previa del editor es robusta: un error en una capa se avisa y el resto sigue funcionando en todas las pestañas.
 
 ## v4.1.1 — 2026-12-01
 - Quick fix: cambiar el Tipo de Redes (Una red ↔ Secuencia/Barra/Rotador) ya no deja la vista previa en blanco en todas las pestañas; si un fotograma falla, la vista previa muestra el error y sigue funcionando.

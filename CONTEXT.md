@@ -59,6 +59,21 @@ by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and a
 - **Vertical alerts**: `alertPlayer` reads `DATA.vert` or `#vertical`; `c._vert` forces the vertical layout; `corner:'c'` centres.
 - **Shapes** (`engine/shapes.js`): `SHAPE_DEF`, `shapePath`, `drawShaped(ctx,img,cx,cy,d,sh,fill)`, `shapeShadow` (outside-only). Photo shape is `c._photoShape` (set by curJob/jobFrom/kitResolve/packs/OBS export); only drawn when set, so old jobs look identical. Stored in localStorage `chokyShapes` keyed by the photo's asset hash (`hashStr(photoURL)`). Mascot shape = `profile.mascotShape` → core `MASCOT_SHAPE` (also sent as `mascotShape` in OBS/alert DATA); `drawMascot` wraps `drawMascotRaw`. Test hook `window.__shapes`.
 
+### v4.2 Scene Builder (tab "Escenas")
+- **Engine** `engine/scene.js` (core, embedded in OBS files). Scene `S={id,name,W,H,res,tema,dyn,dur,loopL,bg,layers,guides,v}`; layer `L={id,name,type:'el'|'text'|'image'|'shape',vis,lock,op,snd,idle,box:{x,y,w,h,rot},vbox,c|p,beh,anim}`.
+  Keys starting with "_" are runtime only (`L._c` resolved cfg, `L._items` Lista cfgs, `L._img`) and are stripped by `seJSON` when saving.
+- **Element layers**: any `ELEMENTS[kind]` is drawn at its design canvas (1920×1080, or 1080×1920 in vertical scenes) into an offscreen the size of its box, mapped by its measured bbox
+  (`scLayerBBox` → `elBBox` on `c._bbc`, a stable copy without `_now/_ev` so the cache hits). `scPrepC(L,c)` sets `bg:'alpha'`, `pos:'c'` and `_persist` (persistable kinds in Loop, or Fijo without idle window).
+  Scene-only kinds: `sc_mascot`, `sc_clock` (countdown to HH:MM, uses `c._now` = real clock in editor/OBS, `sample` minutes minus scene time in exports), `sc_alertas` (uses the Alertas tab config `c._A` via `alertFlat`), and `scene` (the whole scene as one element, used by `renderVideo`/`mixAudio`).
+- **Behaviors** (`scInst`): fixed (intro then `scHoldTime`: loops the idle window with a 0.4 s crossfade), loop (persist kinds cycle themselves; others repeat D+gap), every (first+k·every min; Lista via `beh.list`, `scPick`), show (`o.showT0`),
+  timeline (start/dur, hold stretched), events (`o.trig[L.id]=[{t0,ev}]`; editor shows demos). Editor "Editar (todo visible)" = `o.allVisible`. Fixed layers get `scIdleFx` (sweep + particles + breathing). Periods use `scPer` so they fit `o.loopL`.
+- **Backgrounds** `scBackdrop`: none/color/grad/image/video (`SC_VIDEOS[key]`)/theme (`scThemeBack`: theme gradient + light blobs + `themeBackRaw` around a big virtual card + deco + endlessly respawned theme particles), plus speed/intensity/blur/dark/vignette.
+- **Guides** live in `S.guides` (and `S.v.guides`), drawn only when `o.editor`. «Mi distribución» = localStorage `chokySceneLayout` {h,v}; new scenes use it (`seGuidesFor`).
+- **App**: `app/escenas-ed.js` (store `chokyScenes`, undo = JSON snapshots, canvas interactions, forms with `data-sc` scopes S|bg|L|box|beh|anim|c|p|sh|g|exp), `app/escenas-tpl.js` (templates made with the editor data), `app/escenas-exp.js`
+  (OBS: `sceneObsHTML` + `scenePlayer` toString'd; video: `seVideoJob` → kind 'scene' job; loop mode renders from T0=60 s and crossfades the last `_cf` seconds into F(T0−dt) so frame N = frame 0; PNG; crop = `sceneContentBox`).
+  `renderVideo(...,{before})` awaits a per-frame hook (video background seeking). The editor loop pauses while `busy`. Test hooks: `window.__sc`.
+- Tests: `tools/scenes.test.mjs` (3 scenes, behaviors, guides, exports, seamless loop, crop, robustness, backup). Assets used by scenes are kept by `assetGC` (`sceneRefsAll`) and go into the backup (`scenes`, `sceneLayout`).
+
 ### Tab kit (`app/tabkit.js`) — every tab except Suscripción, Alertas, Packs and Ajustes
 `makeKit({tab, kinds:[…], extra:[{label, run(K,c)}], tools:[{label, run(K)}], warn(c), info(c)})` builds the whole page in
 `<section data-page="TAB">`: Tipo chips, Contenido (from `ELEMENTS[kind].fields`), Tema + presets of the tab
@@ -190,6 +205,8 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 - `npm run build` → HTML only. `npm run exe` → full `dist/BotonesSuscripcion.exe` + `releases/v<ver>/`. `npm test` → everything above.
 
 ## Gotchas learned the hard way
+- v4.2: element code clears its whole canvas (`kitClear`), so scene layers must each draw into their own offscreen, never straight onto the scene canvas.
+- v4.2: `elBBox` caches by the JSON of the cfg: never measure a cfg holding per-frame values (`_now`, `_ev`) — use `c._bbc`.
 - v4.1: a `//` comment inserted mid-line swallows the rest of the line ("missing ) after argument list"); check every file with `new Function(src)` after scripted edits.
 - v4.1: element code calls `ctx.setTransform` itself; the fit transform survives only through `withMatrix` / `ctx.__devSet`.
 - v4: core (engine) code cannot see app-scope names (`plain`, `profile`, `cfg`…): the core is a separate script and is embedded in OBS files.
@@ -208,7 +225,7 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 
 ## Test checklist (do it after every change)
 `npm test` = build + unit (`calendar.test.mjs`) + identity (v3.0 pixels) + alerts (fake Streamer.bot) + stream + qr (jsQR) + redes +
-rotulos + contador (pixel diff vs reference, tick onsets) + escenas + packs + shapes + crop/vertical + edges (never cut, idle moves; `node tools/edges.test.mjs rapido` = 2 themes) + the v3 suite (`test.mjs`). `npm run test:full` also makes a
+rotulos + contador (pixel diff vs reference, tick onsets) + escenas + packs + shapes + crop/vertical + scenes + redes-switch + edges (never cut, idle moves; `node tools/edges.test.mjs rapido` = 2 themes) + the v3 suite (`test.mjs`). `npm run test:full` also makes a
 4K60 MOV, every engine contact sheet (`test-out/sheets`) and UI screenshots of every tab (`test-out/ui`): look at them.
 Automatic: `npm test` (build + unit tests + headless test; needs Chrome or Edge; puppeteer is a dev dependency). Then look at `test-out/shots`. Gotcha: in puppeteer a background tab throttles requestAnimationFrame — bring the tab to the front before waiting on it.
 

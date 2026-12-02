@@ -118,6 +118,10 @@ try {
     C.check(N === 90 && w === SW / 2 && h === SH / 2, `${label}: 3 s a 30 fps a mitad de tamaño`);
     const f0 = raw(vid, 0, w, h), f1 = raw(vid, 1, w, h), fl = raw(vid, N - 1, w, h), dStep = mad(f0, f1), dSeam = mad(fl, f0);
     C.check(dSeam <= Math.max(2 * dStep, 0.6), `${label}: bucle sin corte (último → primero ${dSeam.toFixed(3)}, un paso normal ${dStep.toFixed(3)})`);
+    if (vert) { // tampoco en el vídeo: la zona de la guía «Webcam» es transparente en el MOV
+      const gb = await page.evaluate(() => { const g = __sc.SC.S.guides.find(x => x.kind === 'webcam'); return [g.x, g.y, g.w, g.h].map(v => Math.round(v / 2)); });
+      let n = 0; for (let y = gb[1] + 10; y < gb[1] + gb[3] - 10; y++) for (let x = gb[0] + 10; x < gb[0] + gb[2] - 10; x++) if (f0[(y * w + x) * 4 + 3]) n++;
+      C.check(n === 0, `MOV: la guía «Webcam» no sale (zona transparente: ${n} píxeles)`); }
     fs.rmSync(vid);
     const [png] = await exportBtn(page, DL, '#scPng', C, `PNG ${label}`); const b = fs.readFileSync(png); C.check(b.readUInt32BE(16) === SW && b.readUInt32BE(20) === SH, `${label}: PNG ${SW} × ${SH}`);
   }
