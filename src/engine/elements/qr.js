@@ -55,7 +55,7 @@ function drawQR(ctx,x,y,S,c,shown,cols){ const {n,m}=qrMatrix(qrLink(c),qrEC(c))
 const qrTimes = c=>{ const D=Math.max(5,+c.dur||10); return {D, frame:0.45, b0:0.35, b1:1.35, scan:1.45, done:2.15}; };
 ELEMENTS.qr = { label:'QR', tab:'qr', hint:'Código QR animado y escaneable. Primero se piensa en que se lea bien: oscuro sobre claro, con margen y con corrección de errores alta si lleva imagen.',
   defaults:{src:'linktree', link:'https://linktr.ee/ELChoky', title:'Todas mis redes', sub:'Escanéame con el móvil', frame:true, style:'rounded', eyes:'rounded', colMode:'theme', col1:'#1A1033', col2:'#5A2DA0',
-    invert:false, center:'mascot', centerSize:'m', ec:'auto', build:'wave', dur:10, pos:'mr', glow:true},
+    invert:false, center:'mascot', centerSize:'m', ec:'auto', build:'wave', dur:10, pos:'c', glow:true, qrPx:480},
   fields:[{k:'src',t:'select',label:'Enlace',opts:[['linktree','Linktree (de Mi perfil)'],['discord','Discord (de Mi perfil)'],['yt','YouTube (de Mi perfil)'],['tw','Twitch (de Mi perfil)'],['kick','Kick (de Mi perfil)'],['tt','TikTok (de Mi perfil)'],['ig','Instagram (de Mi perfil)'],['custom','Otro enlace…']],rerender:true},
     {k:'link',t:'text',label:'Enlace propio',show:c=>c.src==='custom'},
     {k:'title',t:'text',label:'Título (ej.: "Únete al Discord")'},{k:'sub',t:'text',label:'Subtítulo'},{k:'frame',t:'check',label:'Marco con título (con los colores del tema)'},
@@ -68,12 +68,13 @@ ELEMENTS.qr = { label:'QR', tab:'qr', hint:'Código QR animado y escaneable. Pri
     {k:'centerSize',t:'select',label:'Tamaño de la imagen',opts:[['s','Pequeña (más fácil de leer)'],['m','Mediana'],['l','Grande (máximo seguro)']],show:c=>c.center!=='none'},
     {k:'ec',t:'select',label:'Corrección de errores',opts:[['auto','Automática (H con imagen, Q sin imagen)'],['M','M (QR más pequeño, sin imagen)']],show:c=>c.center==='none'},
     {k:'build',t:'select',label:'Aparición de los módulos',opts:[['wave','Onda desde el centro'],['random','Al azar']]},{k:'glow',t:'check',label:'Brillo que late'},
+    {k:'qrPx',t:'range',label:'Tamaño del QR (px de ancho en un lienzo 2560 × 1440)',min:240,max:1200,step:10,unit:' px'},
     {k:'dur',t:'range',label:'Tiempo en pantalla',min:5,max:30,step:1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh'],['scan','Escaneo','click','swoosh'],['done','Final','bell','chime']],
   dur:c=>qrTimes(c).D, cues(c){ const tm=qrTimes(c); return [['in',0.02],['scan',tm.scan],['done',tm.done]]; },
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const tm=qrTimes(c); if(t>=tm.D) return;
     const T=themeFor(c,alpha), P=palOf(c), u=unitOf(W,H), k=u*(+c.scale||1), F=`"${c.font||'Rajdhani'}", Inter, sans-serif`, cols=qrColors(c);
-    const S=360*k, pad=c.frame?24*k:0, th=c.frame&&c.title?56*k:0, sh=c.frame&&c.sub?40*k:0, bw=S+pad*2, bh=S+pad*2+th+sh;
+    const pad=c.frame?24*k:0, S=Math.max(120,(+c.qrPx||480)*0.75-(c.frame?48:0))*k, th=c.frame&&c.title?56*k:0, sh=c.frame&&c.sub?40*k:0, bw=S+pad*2, bh=S+pad*2+th+sh;
     const {x,y}=place(W,H,c,bw,bh,60), a=kitIn(t,tm.frame), o=kitOut(t,tm.D), op=clamp(t/0.2)*(1-o), sc=Math.max(0.01,a*(1-0.15*o));
     const G=kitG(x,y,bw,bh,k,t,[tm.done,null],c,op); ctx.save(); ctx.globalAlpha=op; if(T) themeBack(ctx,T,G);
     ctx.translate(x+bw/2,y+bh/2); ctx.scale(sc,sc); ctx.translate(-x-bw/2,-y-bh/2);
@@ -85,10 +86,12 @@ ELEMENTS.qr = { label:'QR', tab:'qr', hint:'Código QR animado y escaneable. Pri
     const prog=clamp((t-tm.b0)/(tm.b1-tm.b0)), shown=prog>=1?null:(r,c2,n)=>{ const d=c.build==='random'?hr(r*131+c2,77):Math.hypot(r-n/2,c2-n/2)/(n*0.72); return clamp((prog*1.25-d*0.95)/0.25); };
     const info=drawQR(ctx,qx,qy,S,c,shown,cols);
     // línea de escaneo
-    const sp=clamp((t-tm.scan)/0.7); if(sp>0&&sp<1){ const ly=qy+info.cell*4+sp*info.n*info.cell; ctx.save(); rr(ctx,qx,qy,S,S,info.cell*1.5); ctx.clip();
+    let sp=clamp((t-tm.scan)/0.7); if(sp>=1&&t>tm.done+1.5&&t<tm.D-1.2){ const q=((t-tm.done-1.5)%6)/0.9; if(q<1) sp=q; }
+    if(sp>0&&sp<1){ const ly=qy+info.cell*4+sp*info.n*info.cell; ctx.save(); rr(ctx,qx,qy,S,S,info.cell*1.5); ctx.clip();
       const g=ctx.createLinearGradient(0,ly-30*k,0,ly+6*k); g.addColorStop(0,rgba(P.acc,0)); g.addColorStop(1,rgba(P.acc,0.55)); ctx.fillStyle=g; ctx.fillRect(qx,ly-30*k,S,36*k);
       ctx.fillStyle=rgba(P.acc,0.95); ctx.fillRect(qx,ly,S,3*k); ctx.restore(); }
     ctx.restore(); },
+  idle(c){ const tm=qrTimes(c); return [tm.done+0.8, tm.D-0.5]; },
   usesPhoto:c=>c.center==='photo', still:c=>qrTimes(c).done+0.8, name:c=>`QR_${(String(c.title||'QR').replace(/\s+/g,'')||'QR').slice(0,24)}` };
 // QR suelto en alta resolución (sin animación): para la exportación "PNG del QR" y para las pruebas de lectura
 function qrStill(ctx,S,c,transparent){ const cols=Object.assign({},qrColors(c)); if(transparent) cols.bg='rgba(0,0,0,0)'; ctx.clearRect(0,0,S,S); if(!transparent){ ctx.fillStyle=cols.bg; ctx.fillRect(0,0,S,S); } drawQR(ctx,0,0,S,c,null,cols); }

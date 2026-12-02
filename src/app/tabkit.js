@@ -5,8 +5,8 @@
 // Campos: {k, t:'text'|'area'|'number'|'range'|'select'|'color'|'check'|'rows'|'image'|'nets', label, min, max, step, opts:[[v,txt]],
 //          cols:[{k,label,t,opts}], max (filas), hint, show:c=>bool, unit}
 const KIT = {};
-const KIT_COMMON = {tema:'none', aspect:'16:9', pos:'bc', offX:0, offY:0, scale:1, card:'dark', font:'Rajdhani'};
-const KIT_EXP = {res:'1920', fps:'60', bg:'alpha', bgc:'#00FF00', fmt:'mov', obsEvery:10, obsFirst:2, obsShow:true, obsDyn:false, persist:false};
+const KIT_COMMON = {fxSize:30, fxGlow:100, tema:'none', aspect:'16:9', pos:'c', offX:0, offY:0, scale:1, card:'dark', font:'Rajdhani'};
+const KIT_EXP = {cw:2560, ch:1440, res:'2560', fps:'60', bg:'alpha', bgc:'#00FF00', fmt:'mov', obsEvery:10, obsFirst:2, obsShow:true, obsDyn:false, persist:false};
 const KIT_FONTS = ['Rajdhani','Inter','Roboto','Orbitron','Montserrat','Poppins'];
 const profSnap = ()=>({name:profile.name||'Choky', colors:(profile.colors||[]).slice(0,2), nets:(profile.nets||[]).filter(n=>n.on!==false).map(n=>({type:n.type,handle:n.handle,url:n.url,bar:n.bar,text:n.text,icon:n.icon||''}))});
 // cfg guardada → cfg lista para dibujar: sonidos "auto" = los del tema (o los del elemento), colores y datos del perfil
@@ -23,12 +23,14 @@ async function kitLoadImgs(c){ if(c.fontFile&&c.fontName){ try{ await registerFo
 
 function makeKit(o){
   const K={o, ub:{}}, KEY='chokyTab_'+o.tab, PKEY='chokyPresets_'+o.tab, root=document.querySelector(`[data-page="${o.tab}"]`);
-  let st={kind:o.kinds[0], cfgs:{}, exp:Object.assign({},KIT_EXP)};
+  let st={kind:o.kinds[0], cfgs:{}, exp:Object.assign({},KIT_EXP,o.tab==='contador'?{res:'1920'}:{})};   // el Contador se queda como estaba
   try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.cfgs){ st.kind=s.kind; st.cfgs=s.cfgs; Object.assign(st.exp,s.exp||{}); } }catch(e){}
   if(!o.kinds.includes(st.kind)) st.kind=o.kinds[0];
   const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){ say(o.tab+'_st','No se pudo guardar: '+e.message); } K.dirty=true; };
   const defOf=kind=>{ const el=ELEMENTS[kind], d=Object.assign({kind},KIT_COMMON,cloneJ(el.defaults||{}),cloneJ((o.defaults||{})[kind]||{}));
-    (el.sounds||[]).forEach(([e])=>{ if(d['s_'+e]===undefined) d['s_'+e]='auto'; if(d['v_'+e]===undefined) d['v_'+e]=0.8; }); return d; };
+    (el.sounds||[]).forEach(([e])=>{ if(d['s_'+e]===undefined) d['s_'+e]='auto'; if(d['v_'+e]===undefined) d['v_'+e]=0.8; });
+    if(o.tab!=='contador') d.pos='c';   // v4.1: todo empieza centrado (lo mueves/escalas tú en OBS)
+    return d; };
   K.cfg=(kind=st.kind)=>Object.assign(defOf(kind), st.cfgs[kind]||{});
   K.setFields=o2=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},o2); save(); K.render(); };
   const setC=(k,v)=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},{[k]:v}); save(); };
@@ -64,9 +66,10 @@ function makeKit(o){
     <fieldset><legend>Diseño y posición</legend><div id="${id('lay')}"></div></fieldset>
     <fieldset><legend>Sonidos</legend><div id="${id('snds')}"></div><input type="file" id="${id('sfile')}" accept="audio/*" hidden></fieldset>
     <fieldset class="wide"><legend>Exportar</legend>
-      <div class="row3"><label>Resolución<select data-x="res"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p</option><option value="3840">4K</option></select></label>
+      <div class="row3"><label>Resolución<select data-x="res"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option><option value="custom">Personalizado</option></select></label>
         <label>FPS<select data-x="fps"><option>30</option><option>60</option></select></label>
         <label>Fondo<select data-x="bg"><option value="alpha">Transparente</option><option value="#00FF00">Pantalla verde</option><option value="#FF00FF">Pantalla morada (magenta)</option><option value="#0000FF">Pantalla azul</option><option value="custom">Otro color</option></select></label></div>
+      <div class="row3" data-xs="custom"><label>Ancho (px)<input type="number" data-x="cw" min="64" max="7680" step="2"></label><label>Alto (px)<input type="number" data-x="ch" min="64" max="7680" step="2"></label><p class="hint">Personalizado: este tamaño manda sobre el formato 16:9 / 9:16 / 1:1.</p></div>
       <div class="row3"><label data-xs="bgc">Color de fondo<input type="color" data-x="bgc"></label>
         <label data-xs="fmt">Formato transparente<select data-x="fmt"><option value="mov">MOV con transparencia (Premiere)</option><option value="zip">Secuencia PNG (.zip)</option></select></label></div>
       <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button><button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${(o.extra||[]).map((x,i)=>`<button data-extra="${i}">${esc(x.label)}</button>`).join('')}</div>
@@ -78,24 +81,26 @@ function makeKit(o){
   $(id('temas')).innerHTML=`<div class="chips">${tChip('none')}</div>`+THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(t2=>THEMES[t2].group===g); return ts.length?`<p class="tgl">${l}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join('');
   const LAY=[{k:'aspect',t:'select',label:'Formato del lienzo',opts:Object.entries(ASPECTS)},{k:'posV',t:'select',label:'Posición vertical',opts:Object.entries(POS_V)},{k:'posH',t:'select',label:'Posición horizontal',opts:Object.entries(POS_H)},
     {k:'offX',t:'number',label:'Mover en X (px)',step:1},{k:'offY',t:'number',label:'Mover en Y (px)',step:1},{k:'scale',t:'range',label:'Tamaño',min:0.4,max:2.5,step:0.05},
+    {k:'fxSize',t:'range',label:'Tamaño de los efectos',min:0,max:100,step:5,unit:' %'},{k:'fxGlow',t:'range',label:'Intensidad del brillo/aura',min:0,max:150,step:5,unit:' %'},
     {k:'card',t:'select',label:'Tarjeta',opts:[['dark','Oscura'],['light','Clara']]},{k:'font',t:'select',label:'Fuente',opts:KIT_FONTS.map(f=>[f,f])}];
   // ---------- pintar / rellenar ----------
   K.render=()=>{ const c=K.cfg(), E=el();
     if(o.kinds.length>1){ document.querySelectorAll(P('kinds')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===st.kind)); say(id('khint'),E.hint||''); }
     say(id('warn'), o.warn?o.warn(kitResolve(c)):''); say(id('info'), o.info?o.info(kitResolve(c)):'');
     $(id('form')).innerHTML=(E.fields||[]).filter(f=>!f.show||f.show(c)).map(f=>fieldHTML(f,c)+(f.hint?`<p class="hint">${esc(f.hint)}</p>`:'')).join('');
-    const lc=Object.assign({},c,{posV:posV(c.pos),posH:posH(c.pos)}), lay=LAY.filter(f=>!(E.noLayout||[]).includes(f.k));
+    const lc=Object.assign({},c,{posV:posV(c.pos),posH:posH(c.pos)}), lay=LAY.filter(f=>!(E.noLayout||[]).includes(f.k)&&!(o.tab==='contador'&&/^fx/.test(f.k)));
     $(id('lay')).innerHTML=lay.map(f=>fieldHTML(Object.assign({},f,{k:'L_'+f.k}),Object.fromEntries(Object.entries(lc).map(([a,b])=>['L_'+a,b])))).join('')+'<p class="hint">X/Y en píxeles de 1080p (se escalan solos a 1440p y 4K). Tamaño 100 % = el normal.</p>';
     $(id('snds')).closest('fieldset').hidden=!!E.noSoundPanel;
     $(id('snds')).innerHTML=sndHTML(c)||'<p class="hint">Este tipo no tiene sonidos.</p>';
     $(id('snds')).querySelectorAll('select[data-snd]').forEach(s=>{ s.value=c['s_'+s.dataset.snd]||'auto'; });
     document.querySelectorAll(P('temas')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===(c.tema||'none')));
     root.querySelectorAll('[data-x]').forEach(x=>{ const v=st.exp[x.dataset.x]; if(x.type==='checkbox') x.checked=!!v; else x.value=v; });
-    root.querySelector('[data-xs=bgc]').hidden=st.exp.bg!=='custom'; root.querySelector('[data-xs=fmt]').hidden=st.exp.bg!=='alpha';
+    root.querySelector('[data-xs=bgc]').hidden=st.exp.bg!=='custom'; root.querySelector('[data-xs=custom]').hidden=st.exp.res!=='custom'; root.querySelector('[data-xs=fmt]').hidden=st.exp.bg!=='alpha';
     root.querySelector('[data-xs=persist]').hidden=!E.persistable;
     $(id('exp')).textContent=(E.opaque&&E.opaque(kitResolve(c)))?'Exportar vídeo MP4 (con su fondo)':st.exp.bg!=='alpha'?'Exportar MP4 con fondo de color':st.exp.fmt==='mov'?'Exportar MOV transparente':'Exportar secuencia PNG (.zip)';
     say(id('xhint'),(E.obsHint?E.obsHint+' ':'')+'OBS: Fuente de navegador → Archivo local → ancho y alto de tu lienzo → "Controlar audio mediante OBS". Al final de la ruta, #test lo saca al instante.');
-    K.listPresets(); K.dirty=true; if(curTab===o.tab){ setPreviewAspect(c.aspect); } };
+    K.listPresets(); K.dirty=true; if(curTab===o.tab){ K.prevAspect(); } };
+  K.prevAspect=()=>{ const c=K.cfg(); if(st.exp.res==='custom') setPreviewAspect(c.aspect,st.exp.cw,st.exp.ch); else setPreviewAspect(c.aspect); };
   // ---------- trabajo para la vista previa y las exportaciones ----------
   K.job=(bg)=>{ if(!K.dirty && K._job && bg===undefined) return K._job; const c=kitResolve(K.cfg()); c.bg=bg!==undefined?bg:st.exp.bg; c.bgc=st.exp.bgc; c._photo=photo; if(bg===undefined) c._live=true;
     const ub={}; (el().sounds||[]).forEach(([e])=>{ if(c['s_'+e]==='file'&&c['f_'+e]&&audCache[c['f_'+e]]) ub[e]=audCache[c['f_'+e]]; });
@@ -108,14 +113,14 @@ function makeKit(o){
   root.addEventListener('input',e=>{ const t=e.target;
     if(t.dataset.f){ const k2=t.dataset.f;
       if(k2.startsWith('L_')){ const k3=k2.slice(2); if(k3==='posV'||k3==='posH'){ const c=K.cfg(); setC('pos',posOf(k3==='posV'?t.value:posV(c.pos),k3==='posH'?t.value:posH(c.pos))); }
-        else setC(k3, ['offX','offY','scale'].includes(k3)?(+t.value||0):t.value); if(k3==='aspect') setPreviewAspect(t.value); if(k3==='font') ensureFont([t.value]);
+        else setC(k3, ['offX','offY','scale','fxSize','fxGlow'].includes(k3)?(+t.value||0):t.value); if(k3==='aspect') K.prevAspect(); if(k3==='font') ensureFont([t.value]);
         const rv=root.querySelector(`[data-rv="${k2}"]`); if(rv) rv.textContent=t.value; return; }
       const f=fOf(k2); setC(k2, f&&f.t==='check'?t.checked:num(f,t.value)); if(o.warn) say(id('warn'),o.warn(kitResolve(K.cfg()))); if(o.info) say(id('info'),o.info(kitResolve(K.cfg()))); const rv=root.querySelector(`[data-rv="${k2}"]`); if(rv) rv.textContent=t.value+(f&&f.unit||'');
       if(f&&(f.rerender||f.t==='select'||f.t==='check')) K.render(); return; }
     if(t.dataset.rows){ const k2=t.dataset.rows, i=+t.closest('tr').dataset.ri, rows=cloneJ(K.cfg()[k2]||[]); const cl=fOf(k2).cols.find(x=>x.k===t.dataset.c);
       rows[i][t.dataset.c]=cl.t==='check'?t.checked:cl.t==='number'?(+t.value||0):t.value; setC(k2,rows); return; }
     if(t.dataset.vol){ setC('v_'+t.dataset.vol,+t.value); return; }
-    if(t.dataset.x){ const x=t.dataset.x; st.exp[x]=t.type==='checkbox'?t.checked:(['obsEvery','obsFirst'].includes(x)?+t.value:t.value); save(); if(['bg','fmt'].includes(x)) K.render(); } });
+    if(t.dataset.x){ const x=t.dataset.x; st.exp[x]=t.type==='checkbox'?t.checked:(['obsEvery','obsFirst','cw','ch'].includes(x)?+t.value:t.value); save(); if(['bg','fmt','res','cw','ch'].includes(x)) K.render(); } });
   root.addEventListener('change',e=>{ const t=e.target;
     if(t.dataset.snd){ const ev=t.dataset.snd; if(t.value==='file'){ K.sndFor=ev; $(id('sfile')).click(); t.value=K.cfg()['s_'+ev]||'auto'; return; } setC('s_'+ev,t.value); K.render(); }
     if(t.type==='checkbox'&&(t.dataset.f||t.dataset.x||t.dataset.rows)) t.dispatchEvent(new Event('input',{bubbles:true})); });
@@ -162,7 +167,7 @@ function makeKit(o){
   $(id('pdel')).addEventListener('click',()=>{ const n=$(id('psel')).value; if(!n||!confirm(`¿Borrar el preset "${n}"?`)) return; const p=presetsK(); delete p[n]; try{ localStorage.setItem(PKEY,JSON.stringify(p)); }catch(e){} assetGC(); K.listPresets(); });
   K.refs=set=>{ Object.values(st.cfgs).forEach(c=>cfgRefs(c,set)); Object.values(presetsK()).forEach(p=>cfgRefs(p.cfg,set)); };
   // ---------- exportar ----------
-  const dimsK=c=>canvasDims(st.exp.res,c.aspect);
+  const dimsK=c=>canvasDims(st.exp.res,c.aspect,st.exp.cw,st.exp.ch); K.dims=dimsK;
   K.fname=c=>`${elOf(c).name(c).split('_').map(s=>plain(s)).filter(Boolean).join('_')||o.tab}`;
   // las escenas con fondo propio no necesitan transparencia: van en MP4 (un MOV a pantalla completa ocuparía cientos de MB)
   $(id('exp')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0), fps=+st.exp.fps, opq=!!(elOf(c0).opaque&&elOf(c0).opaque(kitResolve(c0))), fmt=(opq||st.exp.bg!=='alpha')?'mp4':st.exp.fmt;
@@ -185,7 +190,7 @@ function makeKit(o){
     run(`${K.fname(c)}_OBS.html`, async n=>{ const rows=obsRows([sn]);
       await deliver(n, obsHTML(rows,{id:'kit_'+o.tab+'_'+st.kind,mode:'order',every:+st.exp.obsEvery||0,first:+st.exp.obsFirst||0,once:false,onShow:!!st.exp.obsShow,dyn:!!st.exp.obsDyn,
         persist:!!(E.persistable&&st.exp.persist), live:!!E.live})); }); });
-  K.hook=async()=>{ setPreviewAspect(K.cfg().aspect); await K.loadAssets(); ensureFont([K.cfg().font]); };
+  K.hook=async()=>{ K.prevAspect(); await K.loadAssets(); ensureFont([K.cfg().font]); };
   KIT[o.tab]=K; TAB_HOOKS[o.tab]=K.hook; TAB_READY.add(o.tab); TAB_PREVIEW.add(o.tab); TAB_LISTA.add(o.tab); TAB_CAL.add(o.tab);
   K.render(); return K;
 }

@@ -65,6 +65,7 @@
     <label id="hitoWrap" hidden>Número del hito<input type="text" id="hito" maxlength="12" placeholder="1K"></label>
     <div class="checks" id="cdWrap" hidden><label><input type="checkbox" id="countdown">Cuenta atrás 3-2-1 antes del clic</label></div>
     <p class="hint" id="temaHint"></p>
+    <div class="row"><label>Tamaño de los efectos: <span id="fxSizeV"></span><input type="range" id="fxSize" min="0" max="100" step="5"></label><label>Intensidad del brillo/aura: <span id="fxGlowV"></span><input type="range" id="fxGlow" min="0" max="150" step="5"></label></div>
     <h3>Presets</h3>
     <label>Mis presets<select id="presetSel"></select></label>
     <div class="btnrow"><button id="presetLoad">Cargar preset</button><button id="presetDel">Borrar preset</button></div>
@@ -137,9 +138,10 @@
       <option value="alpha">Transparente</option><option value="#00FF00">Pantalla verde</option><option value="#FF00FF">Pantalla morada (magenta)</option><option value="#0000FF">Pantalla azul</option><option value="custom">Otro color</option></select></label>
     <label id="bgcWrap" hidden>Color de fondo<input type="color" id="bgc" value="#00FF00"></label>
     <div class="row">
-      <label>Resolución<select id="res"><option value="1920">1080p</option><option value="2560">1440p</option><option value="3840">4K</option></select></label>
+      <label>Resolución<select id="res"><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option><option value="custom">Personalizado</option></select></label>
       <label>FPS<select id="fps"><option>30</option><option>60</option></select></label>
     </div>
+    <div class="row" id="customWrap" hidden><label>Ancho (px)<input type="number" id="cw" min="64" max="7680" step="2"></label><label>Alto (px)<input type="number" id="ch" min="64" max="7680" step="2"></label></div>
     <label id="fmtWrap">Formato transparente<select id="fmt">
       <option value="mov">MOV con transparencia (QuickTime Animation)</option>
       <option value="zip">Secuencia PNG (.zip)</option></select></label>
@@ -161,7 +163,7 @@
     <legend>Aspecto</legend>
     <div id="alTemas" role="group" aria-label="Tema de las alertas"></div>
     <div class="row">
-      <label>Esquina<select id="alCorner"><option value="l">Abajo a la izquierda</option><option value="r">Abajo a la derecha</option></select></label>
+      <label>Posición<select id="alCorner"><option value="c">Centro del lienzo</option><option value="l">Esquina de abajo a la izquierda</option><option value="r">Esquina de abajo a la derecha</option></select></label>
       <label>Bocadillo<select id="alCard"><option value="dark">Oscuro</option><option value="light">Claro</option></select></label>
     </div>
     <label>Tamaño en horizontal: <span id="alSizeHV"></span><input type="range" id="alSizeH" min="8" max="40" step="1"></label>
@@ -174,6 +176,7 @@
       <label>Color de acento<select id="alAccent"><option value="plat">El de cada plataforma</option><option value="brand">Mi color de marca</option></select></label>
       <label>Fuente<select id="alFont"><option>Rajdhani</option><option>Inter</option><option>Roboto</option><option>Orbitron</option><option>Montserrat</option><option>Poppins</option></select></label>
     </div>
+    <div class="row"><label>Tamaño de los efectos: <span id="alFxSizeV"></span><input type="range" id="alFxSize" min="0" max="100" step="5"></label><label>Intensidad del brillo/aura: <span id="alFxGlowV"></span><input type="range" id="alFxGlow" min="0" max="150" step="5"></label></div>
     <div class="checks"><label><input type="checkbox" id="alMsg">Mostrar el mensaje (bits, super chat, Kicks, propinas)</label></div>
     <label>Ver la vista previa en<select id="alPv"><option value="16:9">Horizontal 16:9</option><option value="9:16">Vertical 9:16</option></select></label>
     <p class="hint">El tamaño es el ancho de la alerta en % del lienzo. X/Y en píxeles de 1080p (se escalan solos). La mascota sale de tu perfil (Ajustes).</p>
@@ -373,6 +376,7 @@
 //@include engine/contador-snd.js
 //@include engine/calendar.js
 //@include engine/sb.js
+//@include engine/fit.js
 </script>
 <script>
 {

@@ -8,7 +8,7 @@ $('snds').innerHTML = EVS.map(([e,l])=>`<div class="snd"><label>${l}<select id="
   <label>Volumen<input type="range" id="v_${e}" min="0" max="1.5" step="0.05"></label>
   <button class="mini" data-test="${e}" aria-label="Probar sonido ${l}">▶</button>
   <input type="file" id="f_${e}" accept="audio/*" hidden><p class="fn" id="n_${e}"></p></div>`).join('');
-const ids = ['name','sub','btn1','btn2','theme','font','accent','dur','scale','pos','bg','bgc','res','fps','s_in','s_click','s_bell','v_in','v_click','v_bell','fmt','obsEvery','obsFirst','hito','aspect','offX','offY'];
+const ids = ['name','sub','btn1','btn2','theme','font','accent','dur','scale','pos','bg','bgc','res','fps','s_in','s_click','s_bell','v_in','v_click','v_bell','fmt','obsEvery','obsFirst','hito','aspect','offX','offY','fxSize','fxGlow','cw','ch'];
 const keyOf = {btn1:'b1',btn2:'b2'};
 const checks = ['verified','bell','cursor','confetti','shadow','prevSnd','obsShow','obsDyn','countdown'];
 $('plats').innerHTML = Object.entries(PLAT).map(([k2,v])=>`<button class="chip" data-p="${k2}" aria-pressed="false">${v.label}</button>`).join('');
@@ -27,7 +27,8 @@ function fill(){
 function chromaClash(){ const T=THEMES[cfg.tema]; if(!T||cfg.tema==='none'||cfg.bg==='alpha') return false; const key=cfg.bg==='custom'?cfg.bgc:cfg.bg;
   return [...(T.grad||[]).map(s=>s[1]),...(T.grad2||[]).map(s=>s[1]),T.done].some(c2=>c2 && safeCol(c2,key)!==c2); }
 function refresh(){
-  setPreviewAspect(cfg.aspect);
+  setPreviewAspect(cfg.aspect, cfg.res==='custom'?cfg.cw:0, cfg.res==='custom'?cfg.ch:0); $('customWrap').hidden=cfg.res!=='custom';
+  $('fxSizeV').textContent=Math.round(cfg.fxSize)+' %'; $('fxGlowV').textContent=Math.round(cfg.fxGlow)+' %';
   $('durV').textContent = (+cfg.dur).toFixed(1)+' s'; $('scaleV').textContent = Math.round(cfg.scale*100)+'%';
   $('accWrap').hidden = cfg.plat!=='custom'; $('bgcWrap').hidden = cfg.bg!=='custom';
   const T = THEMES[cfg.tema]||THEMES.none;
@@ -45,7 +46,7 @@ function refresh(){
       + (chromaClash() ? 'Ojo: la tarjeta de este tema tiene colores parecidos al croma (las partículas ya se ajustan solas); mejor usa otro color de fondo. ' : '') + 'En Premiere: efecto Ultra Key y elige el color del fondo con el gotero. Para croma conviene quitar la sombra.';
   save();
 }
-ids.forEach(i=>$(i).addEventListener('input',()=>{ const v=$(i).value; cfg[keyOf[i]||i] = (i==='dur'||i==='scale'||i.startsWith('v_')||i.startsWith('obs')||i==='offX'||i==='offY')?+v:v; refresh(); }));
+ids.forEach(i=>$(i).addEventListener('input',()=>{ const v=$(i).value; cfg[keyOf[i]||i] = (i==='dur'||i==='scale'||i.startsWith('v_')||i.startsWith('obs')||i==='offX'||i==='offY'||i==='fxSize'||i==='fxGlow'||i==='cw'||i==='ch')?+v:v; refresh(); }));
 checks.forEach(i=>$(i).addEventListener('change',()=>{ cfg[i]=$(i).checked; if(i==='obsDyn') $('lDyn').checked=cfg.obsDyn; refresh(); }));
 $('lDyn').addEventListener('change',()=>{ cfg.obsDyn=$('lDyn').checked; $('obsDyn').checked=cfg.obsDyn; refresh(); });
 $('plats').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; cfg.plat=b.dataset.p; Object.assign(cfg, platDefaults(cfg.plat)); if(THEMES[cfg.tema].font) cfg.font=THEMES[cfg.tema].font; fill(); ensureFont(); });
@@ -71,6 +72,6 @@ async function ensureFont(fonts){ const fs=Array.isArray(fonts)?fonts:[cfg.font]
 
 ['posV','posH'].forEach(i=>$(i).addEventListener('input',()=>{ cfg.pos=posOf($('posV').value,$('posH').value); $('pos').value=cfg.pos; refresh(); }));
 // vista previa con la forma del lienzo elegido (16:9, 9:16, 1:1)
-function setPreviewAspect(a){ const [w,h]=canvasDims('1280',a), cv=$('cv'), st=$('stage');
+function setPreviewAspect(a,cw,ch){ let [w,h]=canvasDims('1280',a); if(cw&&ch){ const r=Math.min(1280/cw,1280/ch); w=Math.round(cw*r); h=Math.round(ch*r); a='custom'; } const cv=$('cv'), st=$('stage');
   if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; }
   st.style.aspectRatio=`${w}/${h}`; st.dataset.aspect=a||'16:9'; }

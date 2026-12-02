@@ -51,7 +51,9 @@ function drawAlert(ctx, W, H, t, c, alpha){
   if(!lines){ fs=19*S/345; let L=wrap(fs); while((L.length>2||!fits(L)) && [...nm].length>4){ nm=[...nm].slice(0,[...nm].length-2).join('')+'…'; L=wrap(fs); } lines=L.slice(0,2); }
   const lh=fs*1.12, bh=S*0.1+fs*0.62+lines.length*lh+(msgOn?S*0.075:0)+S*0.03;
   // geometría: mascota abajo en la esquina, bocadillo a su lado
-  const mh=S*0.48, m=40*u, by=H+(+c.offY||0)*u+mh*0.04, mx=(right?W-m-mh*0.36:m+mh*0.36)+(+c.offX||0)*u;
+  const center=c.corner!=='l'&&c.corner!=='r', mh=S*0.48, m=40*u;
+  // centro (v4.1, por defecto): mascota entera + bocadillo, todo centrado en el lienzo; esquinas: la mascota asoma por abajo
+  const by=center?H/2+mh*0.42+(+c.offY||0)*u:H+(+c.offY||0)*u+mh*0.04, mx=(center?W/2-(bw-0.03*mh)/2:(right?W-m-mh*0.36:m+mh*0.36))+(+c.offX||0)*u;
   const bx=right?mx-mh*0.3-bw:mx+mh*0.3, bY=Math.min(by-mh*0.72-bh/2, by-bh-S*0.04);
   // tiempos
   const rise=easeOutBack(clamp(t/tm.rise)), pop=easeOutBack(clamp((t-tm.pop)/0.32)), out=easeIO(clamp((t-tm.out)/0.5));
@@ -63,7 +65,7 @@ function drawAlert(ctx, W, H, t, c, alpha){
   // tema: paisaje y partículas DETRÁS de todo (mascota incluida)
   if (T && bsc>0.01){ ctx.save(); ctx.globalAlpha=1-out; themeBack(ctx,T,G); ctx.restore(); }
   // mascota
-  ctx.save(); const mY=by+mh*(1-rise)+mh*1.1*out+bob; const sq=1+0.08*energy*Math.max(0,Math.sin(clamp(t/0.5)*Math.PI))*(1-out);
+  ctx.save(); if(center) ctx.globalAlpha*=clamp(t/0.25)*(1-out); const mY=by+mh*(center?0.25:1)*(1-rise)+mh*(center?0.2:1.1)*out+bob; const sq=1+0.08*energy*Math.max(0,Math.sin(clamp(t/0.5)*Math.PI))*(1-out);
   ctx.translate(mx,mY); ctx.scale(right?-1/sq:1/sq, sq); drawMascot(ctx,0,0,mh,t,'peek'); ctx.restore();
   // bocadillo
   if(bsc<=0.01) return;
@@ -99,14 +101,14 @@ ELEMENTS.alert = { label:'Alerta', tab:'alertas',
   sounds:[['in','Entrada de la mascota','in'],['hit','Bocadillo','click'],['big','Golpe extra (alertas grandes)','bell']],
   dur:c=>alertTimes(c).D,
   cues(c){ const tm=alertTimes(c), ev=[['in',0.02],['hit',tm.hit]]; if(tm.big!==null) ev.push(['big',tm.big]); return ev; },
-  draw:drawAlert, still:c=>1.6,
+  draw:drawAlert, still:c=>1.6, idle(c){ const tm=alertTimes(c); return [tm.hit+1.0, tm.out]; },
   name:c=>`Alerta_${(c._ev&&c._ev.kind)||'follow'}` };
 // Ajustes de alertas (A) + un evento → cfg lista para dibujar y sonar (la usan la app y el .html de OBS)
 // A.types[tipo] = {on, title, text, dur, snd:'auto'|nombre|'file', vol}. 'auto' = sonidos del tema (o pop/chime sin tema).
-const ALERT_DEF = {tema:'none', corner:'l', sizeH:18, sizeV:60, offX:0, offY:0, card:'dark', accent:'plat', font:'Rajdhani', showMsg:true, dyn:false, preview:'16:9', types:{}};
+const ALERT_DEF = {fxSize:30, fxGlow:100, tema:'none', corner:'c', sizeH:18, sizeV:60, offX:0, offY:0, card:'dark', accent:'plat', font:'Rajdhani', showMsg:true, dyn:false, preview:'16:9', types:{}};
 function alertType(A, kind){ const base=ALERT_TYPES[kind]||ALERT_TYPES.follow; return Object.assign({on:true, snd:'auto', vol:0.8}, base, (A.types||{})[kind]||{}); }
 function alertFlat(A, ev){ const kind=ALERT_TYPES[ev.kind]?ev.kind:'follow', base=ALERT_TYPES[kind], ty=alertType(A,kind), T=THEMES[A.tema]||{}, ts=T.sounds||{}, vol=+ty.vol;
-  return { kind:'alert', tema:THEMES[A.tema]?A.tema:'none', corner:A.corner==='r'?'r':'l', sizeH:+A.sizeH||18, sizeV:+A.sizeV||60, offX:+A.offX||0, offY:+A.offY||0,
-    card:A.card, accent:A.accent, brand:A.brand||'#7B5EF8', font:A.font||'Rajdhani', showMsg:A.showMsg!==false, bg:'alpha',
+  return { kind:'alert', tema:THEMES[A.tema]?A.tema:'none', corner:A.corner==='r'?'r':A.corner==='l'?'l':'c', sizeH:+A.sizeH||18, sizeV:+A.sizeV||60, offX:+A.offX||0, offY:+A.offY||0,
+    fxSize:A.fxSize??30, fxGlow:A.fxGlow??100, card:A.card, accent:A.accent, brand:A.brand||'#7B5EF8', font:A.font||'Rajdhani', showMsg:A.showMsg!==false, bg:'alpha',
     _ev:Object.assign({}, ev, {kind}), _type:{title:ty.title, text:ty.text, dur:+ty.dur||base.dur, big:!!base.big, msg:!!base.msg},
     s_in:ts.in||'whoosh', v_in:vol*0.45, s_hit:ty.snd==='auto'?(ts.click||'pop'):ty.snd, v_hit:vol, s_big:base.big?(ty.snd==='auto'?(ts.bell||'chime'):'none'):'none', v_big:vol*0.8 }; }

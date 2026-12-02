@@ -149,5 +149,6 @@ ELEMENTS.sub = { label:'Suscripción', tab:'sub',
   sounds:[['in','Entrada'],['click','Clic'],['bell','Campana']],
   dur:c=>timeline(+c.dur,c.bell).D,
   cues(c){ const tl=timeline(+c.dur,c.bell), ev=[['in',0.02],['click',tl.click]]; if(c.bell) ev.push(['bell',tl.bellT]); return ev; },
+  idle(c){ const tl=timeline(+c.dur,c.bell); return [(tl.bellT||tl.click)+1.2, tl.outA]; },
   draw, still(c){ const tl=timeline(+c.dur,c.bell); return Math.min((tl.bellT||tl.click)+0.9, tl.outA-0.05); },
   name:c=>`${(PLAT[c.plat]||PLAT.yt).label}_${(THEMES[c.tema]||THEMES.none).label}` };

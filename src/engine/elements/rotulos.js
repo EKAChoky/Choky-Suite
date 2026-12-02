@@ -115,6 +115,7 @@ ELEMENTS.llamada = { label:'Llamada a redes', tab:'rotulos', hint:'Pequeño avis
     const la=clamp((t-tm.pop-tm.open*0.6)/0.25)*clamp((tm.D-tm.out-0.3-t)/0.25); if(la>0&&c.label){ const F=`"${c.font||'Rajdhani'}", Inter, sans-serif`; ctx.save(); ctx.globalAlpha=la;
       ctx.font=`800 ${20*k}px ${F}`; ctx.fillStyle='#FFFFFF'; ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=6*k; ctx.textBaseline='alphabetic'; ctx.textAlign=c.dir==='r'?'right':'left';
       ctx.fillText(c.label,c.dir==='r'?geo.x0+w-6*k:geo.x0+6*k,geo.y-8*k); ctx.restore(); } },
+  idle(c){ const tm=redT(c,+c.hold||4); return [tm.pop+tm.open+0.3, tm.pop+tm.open+tm.hold]; },
   still:c=>redT(c,+c.hold||4).pop+1.2, name:c=>'Llamada_'+(NET_TYPES[c.net]||{label:c.net}).label };
 
 // 8) Recordatorio Like / Suscribe / Campana (mini, para mitad del video)

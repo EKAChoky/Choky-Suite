@@ -44,6 +44,7 @@ ELEMENTS.red = { label:'Una red', tab:'redes', hint:'Un solo usuario (por ejempl
   dur:c=>redT(c,+c.hold||3.5).D, cues(c){ const tm=redT(c,+c.hold||3.5); return [['in',0.02],['open',tm.pop],['close',tm.pop+tm.open+tm.hold]]; },
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const k=unitOf(W,H)*(+c.scale||1), R=38*k, net=netFor(c,c.net,c.text), w=pillW(ctx,c,net,R,k);
     drawPill(ctx,c,net,t,redT(c,+c.hold||3.5),k,pillGeo(ctx,W,H,c,w,R),alpha,themeFor(c,alpha)); },
+  idle(c){ const tm=redT(c,+c.hold||3.5); return [tm.pop+tm.open+0.3, tm.pop+tm.open+tm.hold]; },
   still:c=>redT(c,+c.hold||3.5).pop+1.2, name:c=>'Red_'+(NET_TYPES[c.net]||{label:c.net}).label };
 
 ELEMENTS.redes_seq = { label:'Secuencia de redes', tab:'redes', persistable:true, hint:'Tus redes una detrás de otra, en el orden de la tabla. Con "Siempre visible" en OBS se repite sin parar.',
@@ -58,7 +59,7 @@ ELEMENTS.redes_seq = { label:'Secuencia de redes', tab:'redes', persistable:true
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const {tm,nets,step}=this._items(c); if(!nets.length) return; const k=unitOf(W,H)*(+c.scale||1), R=38*k;
     const cyc=nets.length*step, tt=c._persist?t%cyc:t, i=Math.floor(tt/step); if(i>=nets.length) return; const net=nets[i], w=pillW(ctx,c,net,R,k);
     drawPill(ctx,c,net,tt-i*step,tm,k,pillGeo(ctx,W,H,c,w,R),alpha,themeFor(c,alpha)); },
-  still(c){ return redT(c,+c.sec||3).pop+1.2; }, name:c=>'Redes_secuencia' };
+  idle:()=>[0,0], still(c){ return redT(c,+c.sec||3).pop+1.2; }, name:c=>'Redes_secuencia' };
 
 ELEMENTS.redes_barra = { label:'Barra de redes', tab:'redes', persistable:true, hint:'Fila de iconos fija que se iluminan uno a uno mostrando tu usuario.',
   defaults:Object.assign({seq:[{type:'yt',text:'',on:true},{type:'tw',text:'',on:true},{type:'kick',text:'',on:true},{type:'tt',text:'',on:true},{type:'ig',text:'',on:true},{type:'discord',text:'',on:true}], sec:2.5, dur:20, label:true},REDES_DEF,{pos:'bc'}),
@@ -78,7 +79,7 @@ ELEMENTS.redes_barra = { label:'Barra de redes', tab:'redes', persistable:true, 
       ctx.save(); ctx.globalAlpha=la; const ft=fitText(ctx,n.handle,520*k,22*k,800,F); ctx.font=`800 ${ft.size}px ${F}`; const tw=ctx.measureText(ft.txt).width+30*k, lx=clamp(cx-tw/2,x-40*k,x+w+40*k-tw);
       rr(ctx,lx,y+2*R+14*k,tw,36*k,18*k); ctx.fillStyle=S2.bar; ctx.fill(); if(lum(S2.bar)>0.85){ ctx.lineWidth=1.5*k; ctx.strokeStyle='rgba(0,0,0,.2)'; ctx.stroke(); }
       ctx.fillStyle=S2.text; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(ft.txt,lx+15*k,y+2*R+32*k); ctx.restore(); } },
-  still:c=>1.4, name:c=>'Redes_barra' };
+  idle:()=>[0,0], still:c=>1.4, name:c=>'Redes_barra' };
 
 ELEMENTS.redes_rot = { label:'Rotador', tab:'redes', persistable:true, hint:'Un solo hueco que va cambiando de red (el icono gira y el usuario sube).',
   defaults:Object.assign({seq:[{type:'yt',text:'',on:true},{type:'tw',text:'',on:true},{type:'kick',text:'',on:true},{type:'tt',text:'',on:true},{type:'ig',text:'',on:true},{type:'discord',text:'',on:true}], sec:3, dur:20},REDES_DEF),
@@ -99,4 +100,4 @@ ELEMENTS.redes_rot = { label:'Rotador', tab:'redes', persistable:true, hint:'Un 
     list.forEach(([nn,off])=>{ const ft=fitText(ctx,nn.handle,tw,R*0.78,800,F); ctx.font=`800 ${ft.size}px ${F}`; ctx.fillStyle=netStyle(nn).text; ctx.fillText(ft.txt,tx,y+R+1*k+off*R*1.6); }); ctx.restore();
     const icx=dirL?x+R:x+w-R, flip=Math.abs(Math.cos(sw*Math.PI)); ctx.translate(icx,y+R); ctx.scale(Math.max(0.02,flip),1);
     ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.fillStyle='#FFFFFF'; ctx.fill(); drawNetIcon(ctx,cur,0,0,R*0.88,cur.icon?imgOf(cur.icon):null); ctx.restore(); },
-  still:c=>1.2, name:c=>'Redes_rotador' };
+  idle:()=>[0,0], still:c=>1.2, name:c=>'Redes_rotador' };

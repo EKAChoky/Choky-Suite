@@ -11,5 +11,5 @@
 const ELEMENTS = {};
 const elOf = c=>ELEMENTS[(c&&c.kind)||'sub'] || ELEMENTS.sub;
 const elDur = c=>elOf(c).dur(c);
-function elDraw(ctx,W,H,t,c,alpha){ return elOf(c).draw(ctx,W,H,t,c,alpha); }
+// elDraw está en engine/fit.js (v4.1: nunca cortado + bucle en reposo)
 const elCues = c=>elOf(c).cues(c);

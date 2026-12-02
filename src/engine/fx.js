@@ -239,7 +239,7 @@ const FX_OVER = {
     ctx.lineWidth=9*k; ctx.lineJoin='round'; ctx.strokeStyle='rgba(0,0,0,.8)'; ctx.strokeText(String(3-i),0,0); ctx.fillStyle=T.flash; ctx.fillText(String(3-i),0,0); }
 };
 
-function themeBack(ctx,T,G){
+function themeBackRaw(ctx,T,G){
   const t=G.t, tl=G.tl; if(t<tl.click) return;
   let e=easeIO(clamp((t-tl.click)/0.5)); if(tl.bellT!==null && t>tl.bellT) e+=0.5*Math.exp(-(t-tl.bellT)*2.5);
   (T.back||[]).forEach(n=>{ if(FX_BACK[n]){ ctx.save(); FX_BACK[n](ctx,T,G,e); ctx.restore(); } });
@@ -278,3 +278,23 @@ function themeOutline(ctx,T,G,tp){
 function themeLayer(ctx,list,fx,T,G,tp){ (list||[]).forEach(n=>{ if(fx[n]){ ctx.save(); fx[n](ctx,T,G,tp); ctx.restore(); } }); }
 function shakeAmt(t,tl){ let a=0; if(t>tl.click) a=Math.max(Math.exp(-(t-tl.click)*6),0.12); if(tl.bellT!==null&&t>tl.bellT) a=Math.max(a,Math.exp(-(t-tl.bellT)*6)); return a; }
 
+
+// v4.1: "Tamaño de los efectos" (c.fxSize 0–100 %) e "Intensidad del brillo/aura" (c.fxGlow 0–150 %).
+// Los efectos se dibujan en una capa: los adornos grandes se encogen y la capa se apaga suavemente a una distancia de la tarjeta
+// que depende del tamaño (contenidos, nunca cortados de golpe). 100 % = el aspecto grande de la v4.0. Sin fxSize = como la v4.0.
+const _fxL = {};
+function fxLayer(w,h){ const k=w+'x'+h; if(!_fxL[k]){ for(const q in _fxL) delete _fxL[q]; _fxL[k]=new OffscreenCanvas(Math.max(1,w),Math.max(1,h)); } return _fxL[k]; }
+function themeBack(ctx,T,G){ const c=G.c||{};
+  if(c.fxSize===undefined && c.fxGlow===undefined) return themeBackRaw(ctx,T,G);
+  const size=clamp((c.fxSize===undefined?30:+c.fxSize)/100,0,1), glow=clamp((c.fxGlow===undefined?100:+c.fxGlow)/100,0,1.5);
+  if(size<=0.001||glow<=0.001) return;
+  const cv=ctx.canvas, L=fxLayer(cv.width,cv.height), lx=L.getContext('2d'), M=ctx.getTransform();
+  lx.setTransform(1,0,0,1,0,0); lx.globalCompositeOperation='source-over'; lx.clearRect(0,0,L.width,L.height);
+  lx.setTransform(M); lx.globalAlpha=ctx.globalAlpha;
+  if(size<0.999){ const s=0.45+0.55*size; lx.translate(G.cx,G.cy); lx.scale(s,s); lx.translate(-G.cx,-G.cy); }
+  themeBackRaw(lx,T,G);
+  if(size<0.999){ const base=Math.min(G.cardH,160*(G.k||1)), R=base*(0.25+2.6*size), rx=G.cardW/2+R, ry=G.cardH/2+R;
+    lx.setTransform(M); lx.globalAlpha=1; lx.globalCompositeOperation='destination-in'; lx.translate(G.cx,G.cy); lx.scale(rx/ry,1);
+    const g=lx.createRadialGradient(0,0,Math.max(1,Math.min(ry*0.6,G.cardH/2+R*0.35)),0,0,ry); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(1,'rgba(0,0,0,0)');
+    lx.fillStyle=g; lx.fillRect(-1e5,-1e5,2e5,2e5); lx.globalCompositeOperation='source-over'; }
+  ctx.save(); (ctx.__devSet||((...a)=>ctx.setTransform(...a)))(1,0,0,1,0,0); ctx.globalAlpha=Math.min(1,glow); ctx.drawImage(L,0,0); if(glow>1){ ctx.globalAlpha=glow-1; ctx.drawImage(L,0,0); } ctx.restore(); }

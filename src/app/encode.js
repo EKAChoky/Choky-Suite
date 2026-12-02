@@ -40,7 +40,7 @@ function movMux(W,H,fps,sizes,parts,pcm){
   const mdat=[...u32(1),...str('mdat'),...u64(16+vBytes+(pcm?pcm.length:0))];
   return new Blob([new Uint8Array(ftyp),new Uint8Array(mdat),...parts,...(pcm?[pcm]:[]),new Uint8Array(moov)],{type:'video/quicktime'});
 }
-function dims(){ return canvasDims(cfg.res, cfg.aspect); }
+function dims(){ return canvasDims(cfg.res, cfg.aspect, cfg.cw, cfg.ch); }
 const slug=()=>(cfg.name||'boton').replace(/[^a-z0-9]+/gi,'_')+'_'+cfg.plat;
 let cancel=false;
 async function run(name,job,opt={}){ if(busy) return; saved=null; saveTo=null; batchDir=null;

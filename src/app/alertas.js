@@ -17,10 +17,10 @@ function alertJob(){ const ev=Object.assign({kind:alPv.kind, platform:alPv.platf
 // aspecto
 $('alTemas').innerHTML = `<div class="chips">${tChip('none')}</div>` + THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(id=>THEMES[id].group===g);
   return ts.length?`<p class="tgl">${l}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join('');
-const AL_IDS=[['alCorner','corner'],['alCard','card'],['alSizeH','sizeH',1],['alSizeV','sizeV',1],['alOffX','offX',1],['alOffY','offY',1],['alAccent','accent'],['alFont','font'],['alPv','preview']];
+const AL_IDS=[['alCorner','corner'],['alCard','card'],['alSizeH','sizeH',1],['alSizeV','sizeV',1],['alOffX','offX',1],['alOffY','offY',1],['alAccent','accent'],['alFont','font'],['alPv','preview'],['alFxSize','fxSize',1],['alFxGlow','fxGlow',1]];
 function alFill(){ AL_IDS.forEach(([id,k2])=>{ $(id).value=alCfg[k2]; }); $('alMsg').checked=alCfg.showMsg!==false; $('alDyn').checked=!!alCfg.dyn;
   document.querySelectorAll('#alTemas .chip').forEach(b=>b.setAttribute('aria-pressed', b.dataset.t===alCfg.tema));
-  say('alSizeHV',alCfg.sizeH+' %'); say('alSizeVV',alCfg.sizeV+' %'); }
+  say('alFxSizeV',(alCfg.fxSize??30)+' %'); say('alFxGlowV',(alCfg.fxGlow??100)+' %'); say('alSizeHV',alCfg.sizeH+' %'); say('alSizeVV',alCfg.sizeV+' %'); }
 AL_IDS.forEach(([id,k2,num])=>$(id).addEventListener('input',()=>{ alCfg[k2]=num?(+$(id).value||0):$(id).value; saveAl(); alFill();
   if(k2==='preview'&&curTab==='alertas'){ setPreviewAspect(alCfg.preview); } if(k2==='font') ensureFont([alCfg.font]); }));
 $('alMsg').addEventListener('change',()=>{ alCfg.showMsg=$('alMsg').checked; saveAl(); });

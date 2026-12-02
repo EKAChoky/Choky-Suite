@@ -135,6 +135,7 @@ textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border
 .stage[data-aspect="9:16"],.stage[data-aspect="1:1"]{max-height:72vh;margin-inline:auto}
 .stage[data-aspect="9:16"]{width:min(100%,calc(72vh*9/16))}
 .stage[data-aspect="1:1"]{width:min(100%,72vh)}
+.stage[data-aspect="custom"]{max-height:72vh;margin-inline:auto;width:auto;max-width:100%}
 .pfgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:900px){.pfgrid{grid-template-columns:minmax(0,1fr)}}
 .mascot{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -833,6 +834,7 @@ textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border
     <label id="hitoWrap" hidden>Número del hito<input type="text" id="hito" maxlength="12" placeholder="1K"></label>
     <div class="checks" id="cdWrap" hidden><label><input type="checkbox" id="countdown">Cuenta atrás 3-2-1 antes del clic</label></div>
     <p class="hint" id="temaHint"></p>
+    <div class="row"><label>Tamaño de los efectos: <span id="fxSizeV"></span><input type="range" id="fxSize" min="0" max="100" step="5"></label><label>Intensidad del brillo/aura: <span id="fxGlowV"></span><input type="range" id="fxGlow" min="0" max="150" step="5"></label></div>
     <h3>Presets</h3>
     <label>Mis presets<select id="presetSel"></select></label>
     <div class="btnrow"><button id="presetLoad">Cargar preset</button><button id="presetDel">Borrar preset</button></div>
@@ -905,9 +907,10 @@ textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border
       <option value="alpha">Transparente</option><option value="#00FF00">Pantalla verde</option><option value="#FF00FF">Pantalla morada (magenta)</option><option value="#0000FF">Pantalla azul</option><option value="custom">Otro color</option></select></label>
     <label id="bgcWrap" hidden>Color de fondo<input type="color" id="bgc" value="#00FF00"></label>
     <div class="row">
-      <label>Resolución<select id="res"><option value="1920">1080p</option><option value="2560">1440p</option><option value="3840">4K</option></select></label>
+      <label>Resolución<select id="res"><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option><option value="custom">Personalizado</option></select></label>
       <label>FPS<select id="fps"><option>30</option><option>60</option></select></label>
     </div>
+    <div class="row" id="customWrap" hidden><label>Ancho (px)<input type="number" id="cw" min="64" max="7680" step="2"></label><label>Alto (px)<input type="number" id="ch" min="64" max="7680" step="2"></label></div>
     <label id="fmtWrap">Formato transparente<select id="fmt">
       <option value="mov">MOV con transparencia (QuickTime Animation)</option>
       <option value="zip">Secuencia PNG (.zip)</option></select></label>
@@ -929,7 +932,7 @@ textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border
     <legend>Aspecto</legend>
     <div id="alTemas" role="group" aria-label="Tema de las alertas"></div>
     <div class="row">
-      <label>Esquina<select id="alCorner"><option value="l">Abajo a la izquierda</option><option value="r">Abajo a la derecha</option></select></label>
+      <label>Posición<select id="alCorner"><option value="c">Centro del lienzo</option><option value="l">Esquina de abajo a la izquierda</option><option value="r">Esquina de abajo a la derecha</option></select></label>
       <label>Bocadillo<select id="alCard"><option value="dark">Oscuro</option><option value="light">Claro</option></select></label>
     </div>
     <label>Tamaño en horizontal: <span id="alSizeHV"></span><input type="range" id="alSizeH" min="8" max="40" step="1"></label>
@@ -942,6 +945,7 @@ textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border
       <label>Color de acento<select id="alAccent"><option value="plat">El de cada plataforma</option><option value="brand">Mi color de marca</option></select></label>
       <label>Fuente<select id="alFont"><option>Rajdhani</option><option>Inter</option><option>Roboto</option><option>Orbitron</option><option>Montserrat</option><option>Poppins</option></select></label>
     </div>
+    <div class="row"><label>Tamaño de los efectos: <span id="alFxSizeV"></span><input type="range" id="alFxSize" min="0" max="100" step="5"></label><label>Intensidad del brillo/aura: <span id="alFxGlowV"></span><input type="range" id="alFxGlow" min="0" max="150" step="5"></label></div>
     <div class="checks"><label><input type="checkbox" id="alMsg">Mostrar el mensaje (bits, super chat, Kicks, propinas)</label></div>
     <label>Ver la vista previa en<select id="alPv"><option value="16:9">Horizontal 16:9</option><option value="9:16">Vertical 9:16</option></select></label>
     <p class="hint">El tamaño es el ancho de la alerta en % del lienzo. X/Y en píxeles de 1080p (se escalan solos). La mascota sale de tu perfil (Ajustes).</p>
@@ -3019,7 +3023,8 @@ const lum = h=>{const [r,g,b]=hex(h);return (0.299*r+0.587*g+0.114*b)/255;};
 // ---------- LIENZO Y POSICIÓN (común a todas las pestañas) ----------
 // Formatos: '16:9' (horizontal), '9:16' (vertical), '1:1' (cuadrado). res = ancho del 16:9: '1920' (1080p), '2560' (1440p), '3840' (4K).
 const ASPECTS = {'16:9':'Horizontal 16:9', '9:16':'Vertical 9:16', '1:1':'Cuadrado 1:1'};
-function canvasDims(res, aspect){ const L=+res||1920, S=Math.round(L*9/16);
+function canvasDims(res, aspect, cw, ch){ if(res==='custom'){ const ev=v=>Math.max(64,Math.round((+v||0)/2)*2); return [ev(cw||2560),ev(ch||1440)]; }   // Personalizado (ancho × alto)
+  const L=+res||1920, S=Math.round(L*9/16);
   return aspect==='9:16' ? [S,L] : aspect==='1:1' ? [S,S] : [L,S]; }
 // Unidad de diseño: 1 = un píxel de un lienzo 1080p (1920×1080 horizontal, 1080×1920 vertical, 1080×1080 cuadrado).
 // En horizontal es exactamente W/1920 (igual que la v3.0), así que las tarjetas salen idénticas.
@@ -3047,7 +3052,7 @@ function place(W,H,c,w,h,margin){ const u=unitOf(W,H), m=(margin??90)*W/(W>H?192
 const ELEMENTS = {};
 const elOf = c=>ELEMENTS[(c&&c.kind)||'sub'] || ELEMENTS.sub;
 const elDur = c=>elOf(c).dur(c);
-function elDraw(ctx,W,H,t,c,alpha){ return elOf(c).draw(ctx,W,H,t,c,alpha); }
+// elDraw está en engine/fit.js (v4.1: nunca cortado + bucle en reposo)
 const elCues = c=>elOf(c).cues(c);
 
 // ---------- MI PERFIL: redes, iconos genéricos y mascota (dibujados en código, originales: sin logos) ----------
@@ -3583,7 +3588,7 @@ const FX_OVER = {
     ctx.lineWidth=9*k; ctx.lineJoin='round'; ctx.strokeStyle='rgba(0,0,0,.8)'; ctx.strokeText(String(3-i),0,0); ctx.fillStyle=T.flash; ctx.fillText(String(3-i),0,0); }
 };
 
-function themeBack(ctx,T,G){
+function themeBackRaw(ctx,T,G){
   const t=G.t, tl=G.tl; if(t<tl.click) return;
   let e=easeIO(clamp((t-tl.click)/0.5)); if(tl.bellT!==null && t>tl.bellT) e+=0.5*Math.exp(-(t-tl.bellT)*2.5);
   (T.back||[]).forEach(n=>{ if(FX_BACK[n]){ ctx.save(); FX_BACK[n](ctx,T,G,e); ctx.restore(); } });
@@ -3622,6 +3627,26 @@ function themeOutline(ctx,T,G,tp){
 function themeLayer(ctx,list,fx,T,G,tp){ (list||[]).forEach(n=>{ if(fx[n]){ ctx.save(); fx[n](ctx,T,G,tp); ctx.restore(); } }); }
 function shakeAmt(t,tl){ let a=0; if(t>tl.click) a=Math.max(Math.exp(-(t-tl.click)*6),0.12); if(tl.bellT!==null&&t>tl.bellT) a=Math.max(a,Math.exp(-(t-tl.bellT)*6)); return a; }
 
+
+// v4.1: "Tamaño de los efectos" (c.fxSize 0–100 %) e "Intensidad del brillo/aura" (c.fxGlow 0–150 %).
+// Los efectos se dibujan en una capa: los adornos grandes se encogen y la capa se apaga suavemente a una distancia de la tarjeta
+// que depende del tamaño (contenidos, nunca cortados de golpe). 100 % = el aspecto grande de la v4.0. Sin fxSize = como la v4.0.
+const _fxL = {};
+function fxLayer(w,h){ const k=w+'x'+h; if(!_fxL[k]){ for(const q in _fxL) delete _fxL[q]; _fxL[k]=new OffscreenCanvas(Math.max(1,w),Math.max(1,h)); } return _fxL[k]; }
+function themeBack(ctx,T,G){ const c=G.c||{};
+  if(c.fxSize===undefined && c.fxGlow===undefined) return themeBackRaw(ctx,T,G);
+  const size=clamp((c.fxSize===undefined?30:+c.fxSize)/100,0,1), glow=clamp((c.fxGlow===undefined?100:+c.fxGlow)/100,0,1.5);
+  if(size<=0.001||glow<=0.001) return;
+  const cv=ctx.canvas, L=fxLayer(cv.width,cv.height), lx=L.getContext('2d'), M=ctx.getTransform();
+  lx.setTransform(1,0,0,1,0,0); lx.globalCompositeOperation='source-over'; lx.clearRect(0,0,L.width,L.height);
+  lx.setTransform(M); lx.globalAlpha=ctx.globalAlpha;
+  if(size<0.999){ const s=0.45+0.55*size; lx.translate(G.cx,G.cy); lx.scale(s,s); lx.translate(-G.cx,-G.cy); }
+  themeBackRaw(lx,T,G);
+  if(size<0.999){ const base=Math.min(G.cardH,160*(G.k||1)), R=base*(0.25+2.6*size), rx=G.cardW/2+R, ry=G.cardH/2+R;
+    lx.setTransform(M); lx.globalAlpha=1; lx.globalCompositeOperation='destination-in'; lx.translate(G.cx,G.cy); lx.scale(rx/ry,1);
+    const g=lx.createRadialGradient(0,0,Math.max(1,Math.min(ry*0.6,G.cardH/2+R*0.35)),0,0,ry); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(1,'rgba(0,0,0,0)');
+    lx.fillStyle=g; lx.fillRect(-1e5,-1e5,2e5,2e5); lx.globalCompositeOperation='source-over'; }
+  ctx.save(); (ctx.__devSet||((...a)=>ctx.setTransform(...a)))(1,0,0,1,0,0); ctx.globalAlpha=Math.min(1,glow); ctx.drawImage(L,0,0); if(glow>1){ ctx.globalAlpha=glow-1; ctx.drawImage(L,0,0); } ctx.restore(); }
 function timeline(D, bell){
   D = Math.max(D, bell?3.6:3);
   const click = 1.6, bellT = bell ? 2.5 : null, last = bell ? bellT : click;
@@ -3773,6 +3798,7 @@ ELEMENTS.sub = { label:'Suscripción', tab:'sub',
   sounds:[['in','Entrada'],['click','Clic'],['bell','Campana']],
   dur:c=>timeline(+c.dur,c.bell).D,
   cues(c){ const tl=timeline(+c.dur,c.bell), ev=[['in',0.02],['click',tl.click]]; if(c.bell) ev.push(['bell',tl.bellT]); return ev; },
+  idle(c){ const tl=timeline(+c.dur,c.bell); return [(tl.bellT||tl.click)+1.2, tl.outA]; },
   draw, still(c){ const tl=timeline(+c.dur,c.bell); return Math.min((tl.bellT||tl.click)+0.9, tl.outA-0.05); },
   name:c=>`${(PLAT[c.plat]||PLAT.yt).label}_${(THEMES[c.tema]||THEMES.none).label}` };
 
@@ -3828,7 +3854,9 @@ function drawAlert(ctx, W, H, t, c, alpha){
   if(!lines){ fs=19*S/345; let L=wrap(fs); while((L.length>2||!fits(L)) && [...nm].length>4){ nm=[...nm].slice(0,[...nm].length-2).join('')+'…'; L=wrap(fs); } lines=L.slice(0,2); }
   const lh=fs*1.12, bh=S*0.1+fs*0.62+lines.length*lh+(msgOn?S*0.075:0)+S*0.03;
   // geometría: mascota abajo en la esquina, bocadillo a su lado
-  const mh=S*0.48, m=40*u, by=H+(+c.offY||0)*u+mh*0.04, mx=(right?W-m-mh*0.36:m+mh*0.36)+(+c.offX||0)*u;
+  const center=c.corner!=='l'&&c.corner!=='r', mh=S*0.48, m=40*u;
+  // centro (v4.1, por defecto): mascota entera + bocadillo, todo centrado en el lienzo; esquinas: la mascota asoma por abajo
+  const by=center?H/2+mh*0.42+(+c.offY||0)*u:H+(+c.offY||0)*u+mh*0.04, mx=(center?W/2-(bw-0.03*mh)/2:(right?W-m-mh*0.36:m+mh*0.36))+(+c.offX||0)*u;
   const bx=right?mx-mh*0.3-bw:mx+mh*0.3, bY=Math.min(by-mh*0.72-bh/2, by-bh-S*0.04);
   // tiempos
   const rise=easeOutBack(clamp(t/tm.rise)), pop=easeOutBack(clamp((t-tm.pop)/0.32)), out=easeIO(clamp((t-tm.out)/0.5));
@@ -3840,7 +3868,7 @@ function drawAlert(ctx, W, H, t, c, alpha){
   // tema: paisaje y partículas DETRÁS de todo (mascota incluida)
   if (T && bsc>0.01){ ctx.save(); ctx.globalAlpha=1-out; themeBack(ctx,T,G); ctx.restore(); }
   // mascota
-  ctx.save(); const mY=by+mh*(1-rise)+mh*1.1*out+bob; const sq=1+0.08*energy*Math.max(0,Math.sin(clamp(t/0.5)*Math.PI))*(1-out);
+  ctx.save(); if(center) ctx.globalAlpha*=clamp(t/0.25)*(1-out); const mY=by+mh*(center?0.25:1)*(1-rise)+mh*(center?0.2:1.1)*out+bob; const sq=1+0.08*energy*Math.max(0,Math.sin(clamp(t/0.5)*Math.PI))*(1-out);
   ctx.translate(mx,mY); ctx.scale(right?-1/sq:1/sq, sq); drawMascot(ctx,0,0,mh,t,'peek'); ctx.restore();
   // bocadillo
   if(bsc<=0.01) return;
@@ -3876,15 +3904,15 @@ ELEMENTS.alert = { label:'Alerta', tab:'alertas',
   sounds:[['in','Entrada de la mascota','in'],['hit','Bocadillo','click'],['big','Golpe extra (alertas grandes)','bell']],
   dur:c=>alertTimes(c).D,
   cues(c){ const tm=alertTimes(c), ev=[['in',0.02],['hit',tm.hit]]; if(tm.big!==null) ev.push(['big',tm.big]); return ev; },
-  draw:drawAlert, still:c=>1.6,
+  draw:drawAlert, still:c=>1.6, idle(c){ const tm=alertTimes(c); return [tm.hit+1.0, tm.out]; },
   name:c=>`Alerta_${(c._ev&&c._ev.kind)||'follow'}` };
 // Ajustes de alertas (A) + un evento → cfg lista para dibujar y sonar (la usan la app y el .html de OBS)
 // A.types[tipo] = {on, title, text, dur, snd:'auto'|nombre|'file', vol}. 'auto' = sonidos del tema (o pop/chime sin tema).
-const ALERT_DEF = {tema:'none', corner:'l', sizeH:18, sizeV:60, offX:0, offY:0, card:'dark', accent:'plat', font:'Rajdhani', showMsg:true, dyn:false, preview:'16:9', types:{}};
+const ALERT_DEF = {fxSize:30, fxGlow:100, tema:'none', corner:'c', sizeH:18, sizeV:60, offX:0, offY:0, card:'dark', accent:'plat', font:'Rajdhani', showMsg:true, dyn:false, preview:'16:9', types:{}};
 function alertType(A, kind){ const base=ALERT_TYPES[kind]||ALERT_TYPES.follow; return Object.assign({on:true, snd:'auto', vol:0.8}, base, (A.types||{})[kind]||{}); }
 function alertFlat(A, ev){ const kind=ALERT_TYPES[ev.kind]?ev.kind:'follow', base=ALERT_TYPES[kind], ty=alertType(A,kind), T=THEMES[A.tema]||{}, ts=T.sounds||{}, vol=+ty.vol;
-  return { kind:'alert', tema:THEMES[A.tema]?A.tema:'none', corner:A.corner==='r'?'r':'l', sizeH:+A.sizeH||18, sizeV:+A.sizeV||60, offX:+A.offX||0, offY:+A.offY||0,
-    card:A.card, accent:A.accent, brand:A.brand||'#7B5EF8', font:A.font||'Rajdhani', showMsg:A.showMsg!==false, bg:'alpha',
+  return { kind:'alert', tema:THEMES[A.tema]?A.tema:'none', corner:A.corner==='r'?'r':A.corner==='l'?'l':'c', sizeH:+A.sizeH||18, sizeV:+A.sizeV||60, offX:+A.offX||0, offY:+A.offY||0,
+    fxSize:A.fxSize??30, fxGlow:A.fxGlow??100, card:A.card, accent:A.accent, brand:A.brand||'#7B5EF8', font:A.font||'Rajdhani', showMsg:A.showMsg!==false, bg:'alpha',
     _ev:Object.assign({}, ev, {kind}), _type:{title:ty.title, text:ty.text, dur:+ty.dur||base.dur, big:!!base.big, msg:!!base.msg},
     s_in:ts.in||'whoosh', v_in:vol*0.45, s_hit:ty.snd==='auto'?(ts.click||'pop'):ty.snd, v_hit:vol, s_big:base.big?(ty.snd==='auto'?(ts.bell||'chime'):'none'):'none', v_big:vol*0.8 }; }
 
@@ -6443,7 +6471,7 @@ function drawQR(ctx,x,y,S,c,shown,cols){ const {n,m}=qrMatrix(qrLink(c),qrEC(c))
 const qrTimes = c=>{ const D=Math.max(5,+c.dur||10); return {D, frame:0.45, b0:0.35, b1:1.35, scan:1.45, done:2.15}; };
 ELEMENTS.qr = { label:'QR', tab:'qr', hint:'Código QR animado y escaneable. Primero se piensa en que se lea bien: oscuro sobre claro, con margen y con corrección de errores alta si lleva imagen.',
   defaults:{src:'linktree', link:'https://linktr.ee/ELChoky', title:'Todas mis redes', sub:'Escanéame con el móvil', frame:true, style:'rounded', eyes:'rounded', colMode:'theme', col1:'#1A1033', col2:'#5A2DA0',
-    invert:false, center:'mascot', centerSize:'m', ec:'auto', build:'wave', dur:10, pos:'mr', glow:true},
+    invert:false, center:'mascot', centerSize:'m', ec:'auto', build:'wave', dur:10, pos:'c', glow:true, qrPx:480},
   fields:[{k:'src',t:'select',label:'Enlace',opts:[['linktree','Linktree (de Mi perfil)'],['discord','Discord (de Mi perfil)'],['yt','YouTube (de Mi perfil)'],['tw','Twitch (de Mi perfil)'],['kick','Kick (de Mi perfil)'],['tt','TikTok (de Mi perfil)'],['ig','Instagram (de Mi perfil)'],['custom','Otro enlace…']],rerender:true},
     {k:'link',t:'text',label:'Enlace propio',show:c=>c.src==='custom'},
     {k:'title',t:'text',label:'Título (ej.: "Únete al Discord")'},{k:'sub',t:'text',label:'Subtítulo'},{k:'frame',t:'check',label:'Marco con título (con los colores del tema)'},
@@ -6456,12 +6484,13 @@ ELEMENTS.qr = { label:'QR', tab:'qr', hint:'Código QR animado y escaneable. Pri
     {k:'centerSize',t:'select',label:'Tamaño de la imagen',opts:[['s','Pequeña (más fácil de leer)'],['m','Mediana'],['l','Grande (máximo seguro)']],show:c=>c.center!=='none'},
     {k:'ec',t:'select',label:'Corrección de errores',opts:[['auto','Automática (H con imagen, Q sin imagen)'],['M','M (QR más pequeño, sin imagen)']],show:c=>c.center==='none'},
     {k:'build',t:'select',label:'Aparición de los módulos',opts:[['wave','Onda desde el centro'],['random','Al azar']]},{k:'glow',t:'check',label:'Brillo que late'},
+    {k:'qrPx',t:'range',label:'Tamaño del QR (px de ancho en un lienzo 2560 × 1440)',min:240,max:1200,step:10,unit:' px'},
     {k:'dur',t:'range',label:'Tiempo en pantalla',min:5,max:30,step:1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh'],['scan','Escaneo','click','swoosh'],['done','Final','bell','chime']],
   dur:c=>qrTimes(c).D, cues(c){ const tm=qrTimes(c); return [['in',0.02],['scan',tm.scan],['done',tm.done]]; },
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const tm=qrTimes(c); if(t>=tm.D) return;
     const T=themeFor(c,alpha), P=palOf(c), u=unitOf(W,H), k=u*(+c.scale||1), F=`"${c.font||'Rajdhani'}", Inter, sans-serif`, cols=qrColors(c);
-    const S=360*k, pad=c.frame?24*k:0, th=c.frame&&c.title?56*k:0, sh=c.frame&&c.sub?40*k:0, bw=S+pad*2, bh=S+pad*2+th+sh;
+    const pad=c.frame?24*k:0, S=Math.max(120,(+c.qrPx||480)*0.75-(c.frame?48:0))*k, th=c.frame&&c.title?56*k:0, sh=c.frame&&c.sub?40*k:0, bw=S+pad*2, bh=S+pad*2+th+sh;
     const {x,y}=place(W,H,c,bw,bh,60), a=kitIn(t,tm.frame), o=kitOut(t,tm.D), op=clamp(t/0.2)*(1-o), sc=Math.max(0.01,a*(1-0.15*o));
     const G=kitG(x,y,bw,bh,k,t,[tm.done,null],c,op); ctx.save(); ctx.globalAlpha=op; if(T) themeBack(ctx,T,G);
     ctx.translate(x+bw/2,y+bh/2); ctx.scale(sc,sc); ctx.translate(-x-bw/2,-y-bh/2);
@@ -6473,10 +6502,12 @@ ELEMENTS.qr = { label:'QR', tab:'qr', hint:'Código QR animado y escaneable. Pri
     const prog=clamp((t-tm.b0)/(tm.b1-tm.b0)), shown=prog>=1?null:(r,c2,n)=>{ const d=c.build==='random'?hr(r*131+c2,77):Math.hypot(r-n/2,c2-n/2)/(n*0.72); return clamp((prog*1.25-d*0.95)/0.25); };
     const info=drawQR(ctx,qx,qy,S,c,shown,cols);
     // línea de escaneo
-    const sp=clamp((t-tm.scan)/0.7); if(sp>0&&sp<1){ const ly=qy+info.cell*4+sp*info.n*info.cell; ctx.save(); rr(ctx,qx,qy,S,S,info.cell*1.5); ctx.clip();
+    let sp=clamp((t-tm.scan)/0.7); if(sp>=1&&t>tm.done+1.5&&t<tm.D-1.2){ const q=((t-tm.done-1.5)%6)/0.9; if(q<1) sp=q; }
+    if(sp>0&&sp<1){ const ly=qy+info.cell*4+sp*info.n*info.cell; ctx.save(); rr(ctx,qx,qy,S,S,info.cell*1.5); ctx.clip();
       const g=ctx.createLinearGradient(0,ly-30*k,0,ly+6*k); g.addColorStop(0,rgba(P.acc,0)); g.addColorStop(1,rgba(P.acc,0.55)); ctx.fillStyle=g; ctx.fillRect(qx,ly-30*k,S,36*k);
       ctx.fillStyle=rgba(P.acc,0.95); ctx.fillRect(qx,ly,S,3*k); ctx.restore(); }
     ctx.restore(); },
+  idle(c){ const tm=qrTimes(c); return [tm.done+0.8, tm.D-0.5]; },
   usesPhoto:c=>c.center==='photo', still:c=>qrTimes(c).done+0.8, name:c=>`QR_${(String(c.title||'QR').replace(/\s+/g,'')||'QR').slice(0,24)}` };
 // QR suelto en alta resolución (sin animación): para la exportación "PNG del QR" y para las pruebas de lectura
 function qrStill(ctx,S,c,transparent){ const cols=Object.assign({},qrColors(c)); if(transparent) cols.bg='rgba(0,0,0,0)'; ctx.clearRect(0,0,S,S); if(!transparent){ ctx.fillStyle=cols.bg; ctx.fillRect(0,0,S,S); } drawQR(ctx,0,0,S,c,null,cols); }
@@ -6538,6 +6569,7 @@ ELEMENTS.red = { label:'Una red', tab:'redes', hint:'Un solo usuario (por ejempl
   dur:c=>redT(c,+c.hold||3.5).D, cues(c){ const tm=redT(c,+c.hold||3.5); return [['in',0.02],['open',tm.pop],['close',tm.pop+tm.open+tm.hold]]; },
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const k=unitOf(W,H)*(+c.scale||1), R=38*k, net=netFor(c,c.net,c.text), w=pillW(ctx,c,net,R,k);
     drawPill(ctx,c,net,t,redT(c,+c.hold||3.5),k,pillGeo(ctx,W,H,c,w,R),alpha,themeFor(c,alpha)); },
+  idle(c){ const tm=redT(c,+c.hold||3.5); return [tm.pop+tm.open+0.3, tm.pop+tm.open+tm.hold]; },
   still:c=>redT(c,+c.hold||3.5).pop+1.2, name:c=>'Red_'+(NET_TYPES[c.net]||{label:c.net}).label };
 
 ELEMENTS.redes_seq = { label:'Secuencia de redes', tab:'redes', persistable:true, hint:'Tus redes una detrás de otra, en el orden de la tabla. Con "Siempre visible" en OBS se repite sin parar.',
@@ -6552,7 +6584,7 @@ ELEMENTS.redes_seq = { label:'Secuencia de redes', tab:'redes', persistable:true
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const {tm,nets,step}=this._items(c); if(!nets.length) return; const k=unitOf(W,H)*(+c.scale||1), R=38*k;
     const cyc=nets.length*step, tt=c._persist?t%cyc:t, i=Math.floor(tt/step); if(i>=nets.length) return; const net=nets[i], w=pillW(ctx,c,net,R,k);
     drawPill(ctx,c,net,tt-i*step,tm,k,pillGeo(ctx,W,H,c,w,R),alpha,themeFor(c,alpha)); },
-  still(c){ return redT(c,+c.sec||3).pop+1.2; }, name:c=>'Redes_secuencia' };
+  idle:()=>[0,0], still(c){ return redT(c,+c.sec||3).pop+1.2; }, name:c=>'Redes_secuencia' };
 
 ELEMENTS.redes_barra = { label:'Barra de redes', tab:'redes', persistable:true, hint:'Fila de iconos fija que se iluminan uno a uno mostrando tu usuario.',
   defaults:Object.assign({seq:[{type:'yt',text:'',on:true},{type:'tw',text:'',on:true},{type:'kick',text:'',on:true},{type:'tt',text:'',on:true},{type:'ig',text:'',on:true},{type:'discord',text:'',on:true}], sec:2.5, dur:20, label:true},REDES_DEF,{pos:'bc'}),
@@ -6572,7 +6604,7 @@ ELEMENTS.redes_barra = { label:'Barra de redes', tab:'redes', persistable:true, 
       ctx.save(); ctx.globalAlpha=la; const ft=fitText(ctx,n.handle,520*k,22*k,800,F); ctx.font=`800 ${ft.size}px ${F}`; const tw=ctx.measureText(ft.txt).width+30*k, lx=clamp(cx-tw/2,x-40*k,x+w+40*k-tw);
       rr(ctx,lx,y+2*R+14*k,tw,36*k,18*k); ctx.fillStyle=S2.bar; ctx.fill(); if(lum(S2.bar)>0.85){ ctx.lineWidth=1.5*k; ctx.strokeStyle='rgba(0,0,0,.2)'; ctx.stroke(); }
       ctx.fillStyle=S2.text; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(ft.txt,lx+15*k,y+2*R+32*k); ctx.restore(); } },
-  still:c=>1.4, name:c=>'Redes_barra' };
+  idle:()=>[0,0], still:c=>1.4, name:c=>'Redes_barra' };
 
 ELEMENTS.redes_rot = { label:'Rotador', tab:'redes', persistable:true, hint:'Un solo hueco que va cambiando de red (el icono gira y el usuario sube).',
   defaults:Object.assign({seq:[{type:'yt',text:'',on:true},{type:'tw',text:'',on:true},{type:'kick',text:'',on:true},{type:'tt',text:'',on:true},{type:'ig',text:'',on:true},{type:'discord',text:'',on:true}], sec:3, dur:20},REDES_DEF),
@@ -6593,7 +6625,7 @@ ELEMENTS.redes_rot = { label:'Rotador', tab:'redes', persistable:true, hint:'Un 
     list.forEach(([nn,off])=>{ const ft=fitText(ctx,nn.handle,tw,R*0.78,800,F); ctx.font=`800 ${ft.size}px ${F}`; ctx.fillStyle=netStyle(nn).text; ctx.fillText(ft.txt,tx,y+R+1*k+off*R*1.6); }); ctx.restore();
     const icx=dirL?x+R:x+w-R, flip=Math.abs(Math.cos(sw*Math.PI)); ctx.translate(icx,y+R); ctx.scale(Math.max(0.02,flip),1);
     ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.fillStyle='#FFFFFF'; ctx.fill(); drawNetIcon(ctx,cur,0,0,R*0.88,cur.icon?imgOf(cur.icon):null); ctx.restore(); },
-  still:c=>1.2, name:c=>'Redes_rotador' };
+  idle:()=>[0,0], still:c=>1.2, name:c=>'Redes_rotador' };
 
 // ---------- PESTAÑA RÓTULOS (para los videos; también sirven en OBS) ----------
 // Rótulo inferior, Ubicación, Noticia, Ficha de juego, Calificación, Comparativa, Llamada a redes, Recordatorio y Capítulo.
@@ -6711,6 +6743,7 @@ ELEMENTS.llamada = { label:'Llamada a redes', tab:'rotulos', hint:'Pequeño avis
     const la=clamp((t-tm.pop-tm.open*0.6)/0.25)*clamp((tm.D-tm.out-0.3-t)/0.25); if(la>0&&c.label){ const F=`"${c.font||'Rajdhani'}", Inter, sans-serif`; ctx.save(); ctx.globalAlpha=la;
       ctx.font=`800 ${20*k}px ${F}`; ctx.fillStyle='#FFFFFF'; ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=6*k; ctx.textBaseline='alphabetic'; ctx.textAlign=c.dir==='r'?'right':'left';
       ctx.fillText(c.label,c.dir==='r'?geo.x0+w-6*k:geo.x0+6*k,geo.y-8*k); ctx.restore(); } },
+  idle(c){ const tm=redT(c,+c.hold||4); return [tm.pop+tm.open+0.3, tm.pop+tm.open+tm.hold]; },
   still:c=>redT(c,+c.hold||4).pop+1.2, name:c=>'Llamada_'+(NET_TYPES[c.net]||{label:c.net}).label };
 
 // 8) Recordatorio Like / Suscribe / Campana (mini, para mitad del video)
@@ -6951,7 +6984,7 @@ function socialsRow(ctx,c,cx,y,maxW,u,a){ const nets=((c._prof||{}).nets||[]).fi
 const SCENE_BG = {k:'bgMode',t:'select',label:'Fondo',opts:[['theme','Del tema (o de tu marca sin tema)'],['brand','Mis colores de marca'],['none','Transparente (encima de tu escena)']]};
 
 // ---------- INTRO (3–6 s): tu nombre + foto o mascota; termina en un fotograma limpio ----------
-ELEMENTS.intro = { label:'Intro', tab:'intros', hint:'Entrada de 3 a 6 segundos con tu nombre, tu foto o mascota y el tema. Termina quieta y limpia (para cortar a tu vídeo).',
+ELEMENTS.intro = { full:true, label:'Intro', tab:'intros', hint:'Entrada de 3 a 6 segundos con tu nombre, tu foto o mascota y el tema. Termina quieta y limpia (para cortar a tu vídeo).',
   defaults:{title:'', sub:'iChokyTV', who:'mascot', dur:4.5, bgMode:'theme', tema:'manada', pos:'c', font:'Rajdhani'},
   fields:[{k:'title',t:'text',label:'Texto grande (vacío = tu nombre)'},{k:'sub',t:'text',label:'Texto pequeño'},{k:'who',t:'select',label:'Imagen',opts:[['mascot','Mi mascota'],['photo','Mi foto'],['none','Ninguna']]},
     SCENE_BG,{k:'dur',t:'range',label:'Duración',min:3,max:6,step:0.5,unit:' s'}],
@@ -6971,7 +7004,7 @@ ELEMENTS.intro = { label:'Intro', tab:'intros', hint:'Entrada de 3 a 6 segundos 
   still:c=>elDur(c)-0.1, name:c=>'Intro' };
 
 // ---------- STINGER / TRANSICIÓN (0,8–1,5 s): barrido que tapa toda la pantalla en el medio ----------
-ELEMENTS.stinger = { label:'Transición (stinger)', tab:'intros', hint:'Barrido con el tema que tapa la pantalla entera justo en el medio. El nombre del archivo lleva el fotograma de corte (para OBS y Premiere).',
+ELEMENTS.stinger = { full:true, label:'Transición (stinger)', tab:'intros', hint:'Barrido con el tema que tapa la pantalla entera justo en el medio. El nombre del archivo lleva el fotograma de corte (para OBS y Premiere).',
   defaults:{dur:1.2, dir:'l', logo:'mascot', bgMode:'theme', tema:'vice', pos:'c'},
   fields:[{k:'dur',t:'range',label:'Duración',min:0.8,max:1.5,step:0.1,unit:' s'},{k:'dir',t:'select',label:'Dirección',opts:[['l','De izquierda a derecha'],['r','De derecha a izquierda']]},
     {k:'logo',t:'select',label:'En el medio',opts:[['mascot','Mi mascota'],['name','Mi nombre'],['none','Nada']]}],
@@ -7000,7 +7033,7 @@ function sceneFrame(ctx,W,H,t,c,alpha,title,sub){ const L=Math.max(4,+c.loopLen|
   const pulse=0.5+0.5*TAUL(tt,L,3); ctx.fillStyle=rgba(P.acc,0.7+0.3*pulse); const lw=Math.min(W*0.45,480*u); ctx.fillRect(tx-lw/2,ty+28*u,lw,6*u);
   if(sub) bigText(ctx,sub,tx,ty+100*u,48*u,c,'#FFFFFF',vert?W*0.88:W*0.62,700);
   return {u,P,tx,ty,tt,L,vert,sz}; }
-ELEMENTS.empezando = { label:'Empezando pronto', tab:'intros', persistable:true, hint:'Pantalla de espera en bucle. En OBS cuenta hasta la hora que elijas (con el reloj del PC).',
+ELEMENTS.empezando = { full:true, label:'Empezando pronto', tab:'intros', persistable:true, hint:'Pantalla de espera en bucle. En OBS cuenta hasta la hora que elijas (con el reloj del PC).',
   obsHint:'Marca "Siempre visible": en OBS cuenta hasta la hora real.',
   defaults:{title:'EMPEZAMOS PRONTO', sub:'Ve a por algo de beber y vuelve 🙂'.replace('🙂',''), at:'20:00', showClock:true, mascot:true, loopLen:12, bgMode:'theme', tema:'manada'},
   fields:[{k:'title',t:'text',label:'Título'},{k:'sub',t:'text',label:'Texto'},{k:'at',t:'text',label:'Empezamos a las (hora, ej. 20:00)'},{k:'showClock',t:'check',label:'Cuenta atrás hasta esa hora (en OBS)'},{k:'mascot',t:'check',label:'Mascota'},SCENE_BG,LOOP_DUR],
@@ -7010,19 +7043,19 @@ ELEMENTS.empezando = { label:'Empezando pronto', tab:'intros', persistable:true,
     bigText(ctx,line,tx,ty+(left!==null?150:110)*u,(left!==null?120:56)*u,c,'#FFFFFF',vert?W*0.88:W*0.6,left!==null?900:800);
     if(c.sub) bigText(ctx,c.sub,tx,ty+(left!==null?230:180)*u,34*u,c,'rgba(255,255,255,.85)',vert?W*0.88:W*0.6,600); },
   still:c=>2, name:c=>'EmpezandoPronto', opaque:c=>c.bgMode!=='none' };
-ELEMENTS.vuelvo = { label:'Vuelvo enseguida', tab:'intros', persistable:true, hint:'Pantalla de pausa en bucle sin cortes.',
+ELEMENTS.vuelvo = { full:true, label:'Vuelvo enseguida', tab:'intros', persistable:true, hint:'Pantalla de pausa en bucle sin cortes.',
   defaults:{title:'VUELVO ENSEGUIDA', sub:'No te vayas, ¡ahora seguimos!', mascot:true, loopLen:12, bgMode:'theme', tema:'manada'},
   fields:[{k:'title',t:'text',label:'Título'},{k:'sub',t:'text',label:'Texto'},{k:'mascot',t:'check',label:'Mascota'},SCENE_BG,LOOP_DUR],
   sounds:[], dur:c=>c._persist?Infinity:Math.max(4,+c.loopLen||12), cues:()=>[], noLayout:['card','posV','posH','offX','offY'],
   draw(ctx,W,H,t,c,alpha){ sceneFrame(ctx,W,H,t,c,alpha,c.title,c.sub); }, still:c=>2, name:c=>'VuelvoEnseguida', opaque:c=>c.bgMode!=='none' };
-ELEMENTS.findirecto = { label:'Fin del directo', tab:'intros', persistable:true, hint:'Gracias + tus redes de Mi perfil, en bucle.',
+ELEMENTS.findirecto = { full:true, label:'Fin del directo', tab:'intros', persistable:true, hint:'Gracias + tus redes de Mi perfil, en bucle.',
   defaults:{title:'¡GRACIAS POR VENIR!', sub:'Nos vemos en el próximo directo', mascot:true, loopLen:12, bgMode:'theme', tema:'manada'},
   fields:[{k:'title',t:'text',label:'Título'},{k:'sub',t:'text',label:'Texto'},{k:'mascot',t:'check',label:'Mascota'},SCENE_BG,LOOP_DUR],
   sounds:[], dur:c=>c._persist?Infinity:Math.max(4,+c.loopLen||12), cues:()=>[], noLayout:['card','posV','posH','offX','offY'],
   draw(ctx,W,H,t,c,alpha){ const f=sceneFrame(ctx,W,H,t,c,alpha,c.title,c.sub); socialsRow(ctx,c,f.tx,f.ty+190*f.u,f.vert?W*0.9:W*0.62,f.u,1); },
   still:c=>2, name:c=>'FinDelDirecto', opaque:c=>c.bgMode!=='none' };
 // ---------- CUENTA REGRESIVA (mm:ss) con el tema ----------
-ELEMENTS.cuenta = { label:'Cuenta regresiva', tab:'intros', hint:'mm:ss con el tema y "¡YA!" al final. Para más opciones usa la pestaña Contador.',
+ELEMENTS.cuenta = { idle:()=>[0,0], label:'Cuenta regresiva', tab:'intros', hint:'mm:ss con el tema y "¡YA!" al final. Para más opciones usa la pestaña Contador.',
   defaults:{from:'05:00', title:'EMPEZAMOS EN', fin:'¡YA!', pos:'c', tema:'manada', card:'dark'},
   fields:[{k:'from',t:'text',label:'Desde (mm:ss, ej. 05:00 o 30)'},{k:'title',t:'text',label:'Título'},{k:'fin',t:'text',label:'Texto al final'}],
   sounds:[['tick','Cada segundo','click','tick'],['end','Final','bell','chime']], dur:c=>cntParseTime(c.from)+1.5,
@@ -7036,7 +7069,7 @@ ELEMENTS.cuenta = { label:'Cuenta regresiva', tab:'intros', hint:'mm:ss con el t
 // ---------- PANTALLA FINAL DE YOUTUBE (20 s) ----------
 // Zonas (16:9): 2 vídeos a los lados y el círculo de suscribirse centrado abajo. Las guías solo salen en la vista previa.
 function endZones(W,H){ const vw=W*0.36, vh=vw*9/16, y=H*0.24; return {v1:{x:W*0.06,y,w:vw,h:vh}, v2:{x:W*0.58,y,w:vw,h:vh}, sub:{cx:W*0.5,cy:H*0.78,r:H*0.11}}; }
-ELEMENTS.endscreen = { label:'Pantalla final de YouTube', tab:'finales', hint:'20 s con huecos exactamente donde YouTube pone los elementos: 2 vídeos y el círculo de suscribirse. Las guías discontinuas solo se ven aquí, no en el vídeo.',
+ELEMENTS.endscreen = { full:true, label:'Pantalla final de YouTube', tab:'finales', hint:'20 s con huecos exactamente donde YouTube pone los elementos: 2 vídeos y el círculo de suscribirse. Las guías discontinuas solo se ven aquí, no en el vídeo.',
   defaults:{title:'¡MIRA ESTE VIDEO!', title2:'O ESTE OTRO', subTxt:'¡Suscríbete!', dur:20, bgMode:'theme', tema:'manada', guides:true},
   fields:[{k:'title',t:'text',label:'Texto sobre el vídeo 1'},{k:'title2',t:'text',label:'Texto sobre el vídeo 2'},{k:'subTxt',t:'text',label:'Texto junto al círculo'},{k:'guides',t:'check',label:'Ver guías en la vista previa'},SCENE_BG,
     {k:'dur',t:'range',label:'Duración',min:5,max:20,step:1,unit:' s'}],
@@ -7053,7 +7086,7 @@ ELEMENTS.endscreen = { label:'Pantalla final de YouTube', tab:'finales', hint:'2
       ctx.fillStyle='#00E5FF'; ctx.font=`700 ${18*u}px Inter`; ctx.textAlign='left'; ctx.fillText('Guía: aquí pone YouTube el vídeo / suscribirse (no sale en el archivo)',W*0.06,H*0.96); ctx.restore(); } },
   still:c=>3, name:c=>'PantallaFinal', opaque:c=>c.bgMode!=='none' };
 // ---------- GRACIAS POR VER (5–8 s) ----------
-ELEMENTS.gracias = { label:'Gracias por ver', tab:'finales', hint:'Despedida de 5 a 8 s con tu mascota y la fila de redes.',
+ELEMENTS.gracias = { full:true, label:'Gracias por ver', tab:'finales', hint:'Despedida de 5 a 8 s con tu mascota y la fila de redes.',
   defaults:{title:'¡GRACIAS POR VER!', sub:'Sígueme en mis redes', dur:6, mascot:true, bgMode:'theme', tema:'manada'},
   fields:[{k:'title',t:'text',label:'Título'},{k:'sub',t:'text',label:'Texto'},{k:'mascot',t:'check',label:'Mascota'},SCENE_BG,{k:'dur',t:'range',label:'Duración',min:5,max:8,step:0.5,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh'],['hit','Golpe','bell','chime']], dur:c=>Math.min(8,Math.max(5,+c.dur||6)), cues:()=>[['in',0.05],['hit',0.6]], noLayout:['card','posV','posH','offX','offY'],
@@ -7442,12 +7475,67 @@ function sbConnect(o, h){
   go();
   return { stop(){ stopped=true; clearTimeout(timer); try{ client&&client.disconnect(); }catch(e){} }, get client(){ return client; } };
 }
+
+// ---------- v4.1: NUNCA CORTADO + BUCLE EN REPOSO (para todos los elementos menos el Contador) ----------
+// 1) elBBox: caja real de un elemento (brillos, sombras, partículas y efectos incluidos), dibujándolo en varios momentos a baja
+//    resolución sobre un área el doble de grande que el lienzo. 2) Si la caja se sale del lienzo (con margen), el elemento entero se
+//    encoge/desplaza para que quepa: nunca se recorta. 3) Si el elemento está quieto mucho rato (intro corta y tiempo en pantalla
+//    largo), entra un bucle suave: respiración, un brillo que cruza cada pocos segundos y partículas del tema flotando.
+// Dibuja con la matriz Mx por debajo de todo lo que haga el elemento (setTransform del elemento = Mx × su matriz).
+function withMatrix(ctx,Mx,fn){ const own=Object.prototype.hasOwnProperty.call(ctx,'setTransform'), st0=ctx.setTransform, rt0=ctx.resetTransform, dv0=ctx.__devSet;
+  const devSet=dv0||ctx.setTransform.bind(ctx);
+  ctx.__devSet=devSet;
+  ctx.setTransform=function(a,b,c2,d,e,f){ const m=(a&&typeof a==='object')?DOMMatrix.fromMatrix(a):new DOMMatrix([a,b,c2,d,e,f]); return devSet(Mx.multiply(m)); };
+  ctx.resetTransform=function(){ return devSet(Mx); };
+  try{ devSet(Mx); fn(); }
+  finally{ if(own){ ctx.setTransform=st0; ctx.resetTransform=rt0; } else { delete ctx.setTransform; delete ctx.resetTransform; } if(dv0) ctx.__devSet=dv0; else delete ctx.__devSet; devSet(1,0,0,1,0,0); } }
+const NOFIT = {contador:1};                       // el Contador no cambia en esta versión
+const fitKey = (c,W,H)=>W+'x'+H+JSON.stringify(c,(k,v)=>(k==='_photo'||(typeof Image!=='undefined'&&v instanceof Image))?undefined:v);
+const _bb = {}; let _bbN = 0;
+function elBBox(c,W,H){ const key=fitKey(c,W,H); if(_bb[key]!==undefined) return _bb[key];
+  const el=elOf(c); let D=el.dur(c); if(!isFinite(D)) D=Math.max(6,+c.loopLen||12);
+  const q=Math.max(2,Math.ceil(Math.max(W,H)/640)), BW=Math.ceil(2*W/q), BH=Math.ceil(2*H/q), cv=new OffscreenCanvas(BW,BH), x=cv.getContext('2d',{willReadFrequently:true});
+  const base=new DOMMatrix([1/q,0,0,1/q,W/(2*q),H/(2*q)]), c2=Object.assign({},c,{bg:'alpha'}); let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  const N=14, ts=[]; for(let i=0;i<N;i++) ts.push(Math.min(D-0.02,0.05+(Math.min(D,24)-0.1)*i/(N-1)));
+  for(const t of ts){ x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,BW,BH); try{ withMatrix(x,base,()=>el.draw(x,W,H,t,c2,true)); }catch(e){ continue; }
+    const d=x.getImageData(0,0,BW,BH).data; for(let yy=0;yy<BH;yy++){ const row=yy*BW*4; for(let xx=0;xx<BW;xx++){ if(d[row+xx*4+3]>10){ if(xx<x0)x0=xx; if(xx>x1)x1=xx; if(yy<y0)y0=yy; if(yy>y1)y1=yy; } } } }
+  const r = x1<x0 ? null : {x0:x0*q-W/2, y0:y0*q-H/2, x1:(x1+1)*q-W/2, y1:(y1+1)*q-H/2};
+  if(++_bbN>60){ for(const k in _bb) delete _bb[k]; _bbN=0; } return _bb[key]=r; }
+// transformación para que la caja quepa con margen (null = no hace falta)
+function fitFor(c,W,H){ const b=elBBox(c,W,H); if(!b) return null; const m=Math.round(Math.min(W,H)*0.02), bw=b.x1-b.x0, bh=b.y1-b.y0;
+  if(b.x0>=m&&b.y0>=m&&b.x1<=W-m&&b.y1<=H-m) return {s:1,dx:0,dy:0,b};
+  const s=Math.min(1,(W-2*m)/bw,(H-2*m)/bh), cx=(b.x0+b.x1)/2, cy=(b.y0+b.y1)/2;
+  let nx0=cx-bw*s/2, ny0=cy-bh*s/2; nx0=clamp(nx0,m,W-m-bw*s); ny0=clamp(ny0,m,H-m-bh*s);
+  return {s, dx:nx0+bw*s/2-cx*s, dy:ny0+bh*s/2-cy*s, b}; }
+// ventana de reposo de cada elemento: [desde, hasta] (segundos)
+function idleWin(c){ const el=elOf(c); if(el.idle) return el.idle(c); const D=el.dur(c); return [Math.min(1.8,D), D-0.6]; }
+function elDraw(ctx,W,H,t,c,alpha){ const el=elOf(c);
+  if(NOFIT[c.kind]||el.full||c._nofit) return el.draw(ctx,W,H,t,c,alpha);
+  const f=fitFor(c,W,H); if(!f) return el.draw(ctx,W,H,t,c,alpha);
+  const [ia,ib]=idleWin(c), idle=c._idle!==false&&ib-ia>1.5&&t>ia&&t<ib ? Math.min(1,(t-ia)/0.8,isFinite(ib)?(ib-t)/0.6:1) : 0, ram=Math.max(0,idle);
+  const b=f.b, bcx=(b.x0+b.x1)/2, bcy=(b.y0+b.y1)/2, breathe=1+0.012*ram*Math.sin(TAU*(t-ia)/3.2);
+  let Mx=new DOMMatrix([f.s,0,0,f.s,f.dx,f.dy]); if(ram>0){ const p=new DOMMatrix([1,0,0,1,bcx,bcy]).multiply(new DOMMatrix([breathe,0,0,breathe,0,0])).multiply(new DOMMatrix([1,0,0,1,-bcx,-bcy])); Mx=Mx.multiply(p); }
+  if(f.s===1&&!f.dx&&!f.dy&&ram<=0) return el.draw(ctx,W,H,t,c,alpha);
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H); if(!alpha&&c.bg&&c.bg!=='alpha'){ ctx.fillStyle=c.bg==='custom'?c.bgc:c.bg; ctx.fillRect(0,0,W,H); }
+  withMatrix(ctx,Mx,()=>el.draw(ctx,W,H,t,c,alpha));
+  if(ram>0) idleOverlay(ctx,W,H,t,c,alpha,f,ia,ram); }
+// brillo que cruza cada 4,5 s y partículas del tema que flotan alrededor (detrás del elemento), dentro de su caja y del lienzo
+function idleOverlay(ctx,W,H,t,c,alpha,f,ia,ram){ const b=f.b, s=f.s, X0=b.x0*s+f.dx, Y0=b.y0*s+f.dy, X1=b.x1*s+f.dx, Y1=b.y1*s+f.dy, bw=X1-X0, bh=Y1-Y0, u=unitOf(W,H);
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+  const ph=((t-ia)%4.5)/1.1; if(ph<1&&(alpha||!c.bg||c.bg==='alpha')){ ctx.globalCompositeOperation='source-atop'; const sx=X0-bw*0.3+ph*bw*1.6, g=ctx.createLinearGradient(sx-bw*0.12,Y0,sx+bw*0.12,Y1);
+    g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(0.5,`rgba(255,255,255,${0.22*ram})`); g.addColorStop(1,'rgba(255,255,255,0)'); ctx.fillStyle=g; ctx.fillRect(X0,Y0,bw,bh); }
+  ctx.globalCompositeOperation='destination-over'; const T=c.tema&&c.tema!=='none'?THEMES[c.tema]:null, sp=T&&(T.particles||[]).find(p=>p.shape||p.type), cols=sp?sp.colors:['#FFFFFF','#C9B8FF'];
+  const shape=sp&&sp.shape&&SHAPES[sp.shape]?SHAPES[sp.shape]:null, n=T?10:6, L=7;
+  for(let i=0;i<n;i++){ const p=((t-ia)/L+hr(i,601))%1, px=X0+bw*(0.08+0.84*hr(i,602))+Math.sin(TAU*(p+hr(i,603)))*bw*0.03, py=Y1-p*bh, a=Math.sin(Math.PI*p)*ram*0.55;
+    if(a<=0.01) continue; ctx.save(); ctx.globalAlpha=a; ctx.translate(px,py); ctx.rotate(TAU*p*(hr(i,604)-0.5)); const sz=u*(0.8+0.6*hr(i,605))*(+c.scale||1);
+    if(shape) shape(ctx,sz,cols[i%cols.length],{age:(t-ia),u:j=>hr(i,j+610),G:{t,F:'Inter'}}); else { ctx.fillStyle=cols[i%cols.length]; star4(ctx,0,0,7*sz); } ctx.restore(); }
+  ctx.restore(); }
 </script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const VERSION = '4.1';
-const DEF = {obsEvery:10,obsFirst:2,obsShow:true,obsDyn:false,fmt:'mov',s_in:'whoosh',s_click:'mouse',s_bell:'bell',v_in:0.6,v_click:1,v_bell:0.8,prevSnd:true,plat:'yt',name:'Choky',verified:true,cursor:true,confetti:true,shadow:true,dur:5,scale:1.3,pos:'c',bg:'alpha',bgc:'#00FF00',res:'1920',fps:'60',accent:'#7B5EF8',tema:'none',hito:'1K',countdown:true,aspect:'16:9',offX:0,offY:0};
+const DEF = {obsEvery:10,obsFirst:2,obsShow:true,obsDyn:false,fmt:'mov',s_in:'whoosh',s_click:'mouse',s_bell:'bell',v_in:0.6,v_click:1,v_bell:0.8,prevSnd:true,plat:'yt',name:'Choky',verified:true,cursor:true,confetti:true,shadow:true,dur:5,scale:1.3,pos:'c',bg:'alpha',bgc:'#00FF00',res:'2560',cw:2560,ch:1440,fxSize:30,fxGlow:100,fps:'60',accent:'#7B5EF8',tema:'none',hito:'1K',countdown:true,aspect:'16:9',offX:0,offY:0};
 let cfg = Object.assign({}, DEF, platDefaults('yt'));
 let photoURL = '';
 try { const s = JSON.parse(localStorage.getItem('subBtnCfg')||'null'); if (s) Object.assign(cfg, s); photoURL = localStorage.getItem('subBtnPhoto')||''; } catch(e) {}
@@ -7472,7 +7560,7 @@ $('snds').innerHTML = EVS.map(([e,l])=>`<div class="snd"><label>${l}<select id="
   <label>Volumen<input type="range" id="v_${e}" min="0" max="1.5" step="0.05"></label>
   <button class="mini" data-test="${e}" aria-label="Probar sonido ${l}">▶</button>
   <input type="file" id="f_${e}" accept="audio/*" hidden><p class="fn" id="n_${e}"></p></div>`).join('');
-const ids = ['name','sub','btn1','btn2','theme','font','accent','dur','scale','pos','bg','bgc','res','fps','s_in','s_click','s_bell','v_in','v_click','v_bell','fmt','obsEvery','obsFirst','hito','aspect','offX','offY'];
+const ids = ['name','sub','btn1','btn2','theme','font','accent','dur','scale','pos','bg','bgc','res','fps','s_in','s_click','s_bell','v_in','v_click','v_bell','fmt','obsEvery','obsFirst','hito','aspect','offX','offY','fxSize','fxGlow','cw','ch'];
 const keyOf = {btn1:'b1',btn2:'b2'};
 const checks = ['verified','bell','cursor','confetti','shadow','prevSnd','obsShow','obsDyn','countdown'];
 $('plats').innerHTML = Object.entries(PLAT).map(([k2,v])=>`<button class="chip" data-p="${k2}" aria-pressed="false">${v.label}</button>`).join('');
@@ -7491,7 +7579,8 @@ function fill(){
 function chromaClash(){ const T=THEMES[cfg.tema]; if(!T||cfg.tema==='none'||cfg.bg==='alpha') return false; const key=cfg.bg==='custom'?cfg.bgc:cfg.bg;
   return [...(T.grad||[]).map(s=>s[1]),...(T.grad2||[]).map(s=>s[1]),T.done].some(c2=>c2 && safeCol(c2,key)!==c2); }
 function refresh(){
-  setPreviewAspect(cfg.aspect);
+  setPreviewAspect(cfg.aspect, cfg.res==='custom'?cfg.cw:0, cfg.res==='custom'?cfg.ch:0); $('customWrap').hidden=cfg.res!=='custom';
+  $('fxSizeV').textContent=Math.round(cfg.fxSize)+' %'; $('fxGlowV').textContent=Math.round(cfg.fxGlow)+' %';
   $('durV').textContent = (+cfg.dur).toFixed(1)+' s'; $('scaleV').textContent = Math.round(cfg.scale*100)+'%';
   $('accWrap').hidden = cfg.plat!=='custom'; $('bgcWrap').hidden = cfg.bg!=='custom';
   const T = THEMES[cfg.tema]||THEMES.none;
@@ -7509,7 +7598,7 @@ function refresh(){
       + (chromaClash() ? 'Ojo: la tarjeta de este tema tiene colores parecidos al croma (las partículas ya se ajustan solas); mejor usa otro color de fondo. ' : '') + 'En Premiere: efecto Ultra Key y elige el color del fondo con el gotero. Para croma conviene quitar la sombra.';
   save();
 }
-ids.forEach(i=>$(i).addEventListener('input',()=>{ const v=$(i).value; cfg[keyOf[i]||i] = (i==='dur'||i==='scale'||i.startsWith('v_')||i.startsWith('obs')||i==='offX'||i==='offY')?+v:v; refresh(); }));
+ids.forEach(i=>$(i).addEventListener('input',()=>{ const v=$(i).value; cfg[keyOf[i]||i] = (i==='dur'||i==='scale'||i.startsWith('v_')||i.startsWith('obs')||i==='offX'||i==='offY'||i==='fxSize'||i==='fxGlow'||i==='cw'||i==='ch')?+v:v; refresh(); }));
 checks.forEach(i=>$(i).addEventListener('change',()=>{ cfg[i]=$(i).checked; if(i==='obsDyn') $('lDyn').checked=cfg.obsDyn; refresh(); }));
 $('lDyn').addEventListener('change',()=>{ cfg.obsDyn=$('lDyn').checked; $('obsDyn').checked=cfg.obsDyn; refresh(); });
 $('plats').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; cfg.plat=b.dataset.p; Object.assign(cfg, platDefaults(cfg.plat)); if(THEMES[cfg.tema].font) cfg.font=THEMES[cfg.tema].font; fill(); ensureFont(); });
@@ -7535,7 +7624,7 @@ async function ensureFont(fonts){ const fs=Array.isArray(fonts)?fonts:[cfg.font]
 
 ['posV','posH'].forEach(i=>$(i).addEventListener('input',()=>{ cfg.pos=posOf($('posV').value,$('posH').value); $('pos').value=cfg.pos; refresh(); }));
 // vista previa con la forma del lienzo elegido (16:9, 9:16, 1:1)
-function setPreviewAspect(a){ const [w,h]=canvasDims('1280',a), cv=$('cv'), st=$('stage');
+function setPreviewAspect(a,cw,ch){ let [w,h]=canvasDims('1280',a); if(cw&&ch){ const r=Math.min(1280/cw,1280/ch); w=Math.round(cw*r); h=Math.round(ch*r); a='custom'; } const cv=$('cv'), st=$('stage');
   if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; }
   st.style.aspectRatio=`${w}/${h}`; st.dataset.aspect=a||'16:9'; }
 // ---------- archivos guardados (fotos y sonidos de presets y listas, sin duplicar) ----------
@@ -7998,7 +8087,7 @@ function movMux(W,H,fps,sizes,parts,pcm){
   const mdat=[...u32(1),...str('mdat'),...u64(16+vBytes+(pcm?pcm.length:0))];
   return new Blob([new Uint8Array(ftyp),new Uint8Array(mdat),...parts,...(pcm?[pcm]:[]),new Uint8Array(moov)],{type:'video/quicktime'});
 }
-function dims(){ return canvasDims(cfg.res, cfg.aspect); }
+function dims(){ return canvasDims(cfg.res, cfg.aspect, cfg.cw, cfg.ch); }
 const slug=()=>(cfg.name||'boton').replace(/[^a-z0-9]+/gi,'_')+'_'+cfg.plat;
 let cancel=false;
 async function run(name,job,opt={}){ if(busy) return; saved=null; saveTo=null; batchDir=null;
@@ -8255,10 +8344,10 @@ function alertJob(){ const ev=Object.assign({kind:alPv.kind, platform:alPv.platf
 // aspecto
 $('alTemas').innerHTML = `<div class="chips">${tChip('none')}</div>` + THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(id=>THEMES[id].group===g);
   return ts.length?`<p class="tgl">${l}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join('');
-const AL_IDS=[['alCorner','corner'],['alCard','card'],['alSizeH','sizeH',1],['alSizeV','sizeV',1],['alOffX','offX',1],['alOffY','offY',1],['alAccent','accent'],['alFont','font'],['alPv','preview']];
+const AL_IDS=[['alCorner','corner'],['alCard','card'],['alSizeH','sizeH',1],['alSizeV','sizeV',1],['alOffX','offX',1],['alOffY','offY',1],['alAccent','accent'],['alFont','font'],['alPv','preview'],['alFxSize','fxSize',1],['alFxGlow','fxGlow',1]];
 function alFill(){ AL_IDS.forEach(([id,k2])=>{ $(id).value=alCfg[k2]; }); $('alMsg').checked=alCfg.showMsg!==false; $('alDyn').checked=!!alCfg.dyn;
   document.querySelectorAll('#alTemas .chip').forEach(b=>b.setAttribute('aria-pressed', b.dataset.t===alCfg.tema));
-  say('alSizeHV',alCfg.sizeH+' %'); say('alSizeVV',alCfg.sizeV+' %'); }
+  say('alFxSizeV',(alCfg.fxSize??30)+' %'); say('alFxGlowV',(alCfg.fxGlow??100)+' %'); say('alSizeHV',alCfg.sizeH+' %'); say('alSizeVV',alCfg.sizeV+' %'); }
 AL_IDS.forEach(([id,k2,num])=>$(id).addEventListener('input',()=>{ alCfg[k2]=num?(+$(id).value||0):$(id).value; saveAl(); alFill();
   if(k2==='preview'&&curTab==='alertas'){ setPreviewAspect(alCfg.preview); } if(k2==='font') ensureFont([alCfg.font]); }));
 $('alMsg').addEventListener('change',()=>{ alCfg.showMsg=$('alMsg').checked; saveAl(); });
@@ -8364,8 +8453,8 @@ TAB_HOOKS.alertas=()=>{ setPreviewAspect(alCfg.preview); ensureFont([alCfg.font]
 // Campos: {k, t:'text'|'area'|'number'|'range'|'select'|'color'|'check'|'rows'|'image'|'nets', label, min, max, step, opts:[[v,txt]],
 //          cols:[{k,label,t,opts}], max (filas), hint, show:c=>bool, unit}
 const KIT = {};
-const KIT_COMMON = {tema:'none', aspect:'16:9', pos:'bc', offX:0, offY:0, scale:1, card:'dark', font:'Rajdhani'};
-const KIT_EXP = {res:'1920', fps:'60', bg:'alpha', bgc:'#00FF00', fmt:'mov', obsEvery:10, obsFirst:2, obsShow:true, obsDyn:false, persist:false};
+const KIT_COMMON = {fxSize:30, fxGlow:100, tema:'none', aspect:'16:9', pos:'c', offX:0, offY:0, scale:1, card:'dark', font:'Rajdhani'};
+const KIT_EXP = {cw:2560, ch:1440, res:'2560', fps:'60', bg:'alpha', bgc:'#00FF00', fmt:'mov', obsEvery:10, obsFirst:2, obsShow:true, obsDyn:false, persist:false};
 const KIT_FONTS = ['Rajdhani','Inter','Roboto','Orbitron','Montserrat','Poppins'];
 const profSnap = ()=>({name:profile.name||'Choky', colors:(profile.colors||[]).slice(0,2), nets:(profile.nets||[]).filter(n=>n.on!==false).map(n=>({type:n.type,handle:n.handle,url:n.url,bar:n.bar,text:n.text,icon:n.icon||''}))});
 // cfg guardada → cfg lista para dibujar: sonidos "auto" = los del tema (o los del elemento), colores y datos del perfil
@@ -8382,12 +8471,14 @@ async function kitLoadImgs(c){ if(c.fontFile&&c.fontName){ try{ await registerFo
 
 function makeKit(o){
   const K={o, ub:{}}, KEY='chokyTab_'+o.tab, PKEY='chokyPresets_'+o.tab, root=document.querySelector(`[data-page="${o.tab}"]`);
-  let st={kind:o.kinds[0], cfgs:{}, exp:Object.assign({},KIT_EXP)};
+  let st={kind:o.kinds[0], cfgs:{}, exp:Object.assign({},KIT_EXP,o.tab==='contador'?{res:'1920'}:{})};   // el Contador se queda como estaba
   try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.cfgs){ st.kind=s.kind; st.cfgs=s.cfgs; Object.assign(st.exp,s.exp||{}); } }catch(e){}
   if(!o.kinds.includes(st.kind)) st.kind=o.kinds[0];
   const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){ say(o.tab+'_st','No se pudo guardar: '+e.message); } K.dirty=true; };
   const defOf=kind=>{ const el=ELEMENTS[kind], d=Object.assign({kind},KIT_COMMON,cloneJ(el.defaults||{}),cloneJ((o.defaults||{})[kind]||{}));
-    (el.sounds||[]).forEach(([e])=>{ if(d['s_'+e]===undefined) d['s_'+e]='auto'; if(d['v_'+e]===undefined) d['v_'+e]=0.8; }); return d; };
+    (el.sounds||[]).forEach(([e])=>{ if(d['s_'+e]===undefined) d['s_'+e]='auto'; if(d['v_'+e]===undefined) d['v_'+e]=0.8; });
+    if(o.tab!=='contador') d.pos='c';   // v4.1: todo empieza centrado (lo mueves/escalas tú en OBS)
+    return d; };
   K.cfg=(kind=st.kind)=>Object.assign(defOf(kind), st.cfgs[kind]||{});
   K.setFields=o2=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},o2); save(); K.render(); };
   const setC=(k,v)=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},{[k]:v}); save(); };
@@ -8423,9 +8514,10 @@ function makeKit(o){
     <fieldset><legend>Diseño y posición</legend><div id="${id('lay')}"></div></fieldset>
     <fieldset><legend>Sonidos</legend><div id="${id('snds')}"></div><input type="file" id="${id('sfile')}" accept="audio/*" hidden></fieldset>
     <fieldset class="wide"><legend>Exportar</legend>
-      <div class="row3"><label>Resolución<select data-x="res"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p</option><option value="3840">4K</option></select></label>
+      <div class="row3"><label>Resolución<select data-x="res"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option><option value="custom">Personalizado</option></select></label>
         <label>FPS<select data-x="fps"><option>30</option><option>60</option></select></label>
         <label>Fondo<select data-x="bg"><option value="alpha">Transparente</option><option value="#00FF00">Pantalla verde</option><option value="#FF00FF">Pantalla morada (magenta)</option><option value="#0000FF">Pantalla azul</option><option value="custom">Otro color</option></select></label></div>
+      <div class="row3" data-xs="custom"><label>Ancho (px)<input type="number" data-x="cw" min="64" max="7680" step="2"></label><label>Alto (px)<input type="number" data-x="ch" min="64" max="7680" step="2"></label><p class="hint">Personalizado: este tamaño manda sobre el formato 16:9 / 9:16 / 1:1.</p></div>
       <div class="row3"><label data-xs="bgc">Color de fondo<input type="color" data-x="bgc"></label>
         <label data-xs="fmt">Formato transparente<select data-x="fmt"><option value="mov">MOV con transparencia (Premiere)</option><option value="zip">Secuencia PNG (.zip)</option></select></label></div>
       <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button><button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${(o.extra||[]).map((x,i)=>`<button data-extra="${i}">${esc(x.label)}</button>`).join('')}</div>
@@ -8437,24 +8529,26 @@ function makeKit(o){
   $(id('temas')).innerHTML=`<div class="chips">${tChip('none')}</div>`+THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(t2=>THEMES[t2].group===g); return ts.length?`<p class="tgl">${l}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join('');
   const LAY=[{k:'aspect',t:'select',label:'Formato del lienzo',opts:Object.entries(ASPECTS)},{k:'posV',t:'select',label:'Posición vertical',opts:Object.entries(POS_V)},{k:'posH',t:'select',label:'Posición horizontal',opts:Object.entries(POS_H)},
     {k:'offX',t:'number',label:'Mover en X (px)',step:1},{k:'offY',t:'number',label:'Mover en Y (px)',step:1},{k:'scale',t:'range',label:'Tamaño',min:0.4,max:2.5,step:0.05},
+    {k:'fxSize',t:'range',label:'Tamaño de los efectos',min:0,max:100,step:5,unit:' %'},{k:'fxGlow',t:'range',label:'Intensidad del brillo/aura',min:0,max:150,step:5,unit:' %'},
     {k:'card',t:'select',label:'Tarjeta',opts:[['dark','Oscura'],['light','Clara']]},{k:'font',t:'select',label:'Fuente',opts:KIT_FONTS.map(f=>[f,f])}];
   // ---------- pintar / rellenar ----------
   K.render=()=>{ const c=K.cfg(), E=el();
     if(o.kinds.length>1){ document.querySelectorAll(P('kinds')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===st.kind)); say(id('khint'),E.hint||''); }
     say(id('warn'), o.warn?o.warn(kitResolve(c)):''); say(id('info'), o.info?o.info(kitResolve(c)):'');
     $(id('form')).innerHTML=(E.fields||[]).filter(f=>!f.show||f.show(c)).map(f=>fieldHTML(f,c)+(f.hint?`<p class="hint">${esc(f.hint)}</p>`:'')).join('');
-    const lc=Object.assign({},c,{posV:posV(c.pos),posH:posH(c.pos)}), lay=LAY.filter(f=>!(E.noLayout||[]).includes(f.k));
+    const lc=Object.assign({},c,{posV:posV(c.pos),posH:posH(c.pos)}), lay=LAY.filter(f=>!(E.noLayout||[]).includes(f.k)&&!(o.tab==='contador'&&/^fx/.test(f.k)));
     $(id('lay')).innerHTML=lay.map(f=>fieldHTML(Object.assign({},f,{k:'L_'+f.k}),Object.fromEntries(Object.entries(lc).map(([a,b])=>['L_'+a,b])))).join('')+'<p class="hint">X/Y en píxeles de 1080p (se escalan solos a 1440p y 4K). Tamaño 100 % = el normal.</p>';
     $(id('snds')).closest('fieldset').hidden=!!E.noSoundPanel;
     $(id('snds')).innerHTML=sndHTML(c)||'<p class="hint">Este tipo no tiene sonidos.</p>';
     $(id('snds')).querySelectorAll('select[data-snd]').forEach(s=>{ s.value=c['s_'+s.dataset.snd]||'auto'; });
     document.querySelectorAll(P('temas')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===(c.tema||'none')));
     root.querySelectorAll('[data-x]').forEach(x=>{ const v=st.exp[x.dataset.x]; if(x.type==='checkbox') x.checked=!!v; else x.value=v; });
-    root.querySelector('[data-xs=bgc]').hidden=st.exp.bg!=='custom'; root.querySelector('[data-xs=fmt]').hidden=st.exp.bg!=='alpha';
+    root.querySelector('[data-xs=bgc]').hidden=st.exp.bg!=='custom'; root.querySelector('[data-xs=custom]').hidden=st.exp.res!=='custom'; root.querySelector('[data-xs=fmt]').hidden=st.exp.bg!=='alpha';
     root.querySelector('[data-xs=persist]').hidden=!E.persistable;
     $(id('exp')).textContent=(E.opaque&&E.opaque(kitResolve(c)))?'Exportar vídeo MP4 (con su fondo)':st.exp.bg!=='alpha'?'Exportar MP4 con fondo de color':st.exp.fmt==='mov'?'Exportar MOV transparente':'Exportar secuencia PNG (.zip)';
     say(id('xhint'),(E.obsHint?E.obsHint+' ':'')+'OBS: Fuente de navegador → Archivo local → ancho y alto de tu lienzo → "Controlar audio mediante OBS". Al final de la ruta, #test lo saca al instante.');
-    K.listPresets(); K.dirty=true; if(curTab===o.tab){ setPreviewAspect(c.aspect); } };
+    K.listPresets(); K.dirty=true; if(curTab===o.tab){ K.prevAspect(); } };
+  K.prevAspect=()=>{ const c=K.cfg(); if(st.exp.res==='custom') setPreviewAspect(c.aspect,st.exp.cw,st.exp.ch); else setPreviewAspect(c.aspect); };
   // ---------- trabajo para la vista previa y las exportaciones ----------
   K.job=(bg)=>{ if(!K.dirty && K._job && bg===undefined) return K._job; const c=kitResolve(K.cfg()); c.bg=bg!==undefined?bg:st.exp.bg; c.bgc=st.exp.bgc; c._photo=photo; if(bg===undefined) c._live=true;
     const ub={}; (el().sounds||[]).forEach(([e])=>{ if(c['s_'+e]==='file'&&c['f_'+e]&&audCache[c['f_'+e]]) ub[e]=audCache[c['f_'+e]]; });
@@ -8467,14 +8561,14 @@ function makeKit(o){
   root.addEventListener('input',e=>{ const t=e.target;
     if(t.dataset.f){ const k2=t.dataset.f;
       if(k2.startsWith('L_')){ const k3=k2.slice(2); if(k3==='posV'||k3==='posH'){ const c=K.cfg(); setC('pos',posOf(k3==='posV'?t.value:posV(c.pos),k3==='posH'?t.value:posH(c.pos))); }
-        else setC(k3, ['offX','offY','scale'].includes(k3)?(+t.value||0):t.value); if(k3==='aspect') setPreviewAspect(t.value); if(k3==='font') ensureFont([t.value]);
+        else setC(k3, ['offX','offY','scale','fxSize','fxGlow'].includes(k3)?(+t.value||0):t.value); if(k3==='aspect') K.prevAspect(); if(k3==='font') ensureFont([t.value]);
         const rv=root.querySelector(`[data-rv="${k2}"]`); if(rv) rv.textContent=t.value; return; }
       const f=fOf(k2); setC(k2, f&&f.t==='check'?t.checked:num(f,t.value)); if(o.warn) say(id('warn'),o.warn(kitResolve(K.cfg()))); if(o.info) say(id('info'),o.info(kitResolve(K.cfg()))); const rv=root.querySelector(`[data-rv="${k2}"]`); if(rv) rv.textContent=t.value+(f&&f.unit||'');
       if(f&&(f.rerender||f.t==='select'||f.t==='check')) K.render(); return; }
     if(t.dataset.rows){ const k2=t.dataset.rows, i=+t.closest('tr').dataset.ri, rows=cloneJ(K.cfg()[k2]||[]); const cl=fOf(k2).cols.find(x=>x.k===t.dataset.c);
       rows[i][t.dataset.c]=cl.t==='check'?t.checked:cl.t==='number'?(+t.value||0):t.value; setC(k2,rows); return; }
     if(t.dataset.vol){ setC('v_'+t.dataset.vol,+t.value); return; }
-    if(t.dataset.x){ const x=t.dataset.x; st.exp[x]=t.type==='checkbox'?t.checked:(['obsEvery','obsFirst'].includes(x)?+t.value:t.value); save(); if(['bg','fmt'].includes(x)) K.render(); } });
+    if(t.dataset.x){ const x=t.dataset.x; st.exp[x]=t.type==='checkbox'?t.checked:(['obsEvery','obsFirst','cw','ch'].includes(x)?+t.value:t.value); save(); if(['bg','fmt','res','cw','ch'].includes(x)) K.render(); } });
   root.addEventListener('change',e=>{ const t=e.target;
     if(t.dataset.snd){ const ev=t.dataset.snd; if(t.value==='file'){ K.sndFor=ev; $(id('sfile')).click(); t.value=K.cfg()['s_'+ev]||'auto'; return; } setC('s_'+ev,t.value); K.render(); }
     if(t.type==='checkbox'&&(t.dataset.f||t.dataset.x||t.dataset.rows)) t.dispatchEvent(new Event('input',{bubbles:true})); });
@@ -8521,7 +8615,7 @@ function makeKit(o){
   $(id('pdel')).addEventListener('click',()=>{ const n=$(id('psel')).value; if(!n||!confirm(`¿Borrar el preset "${n}"?`)) return; const p=presetsK(); delete p[n]; try{ localStorage.setItem(PKEY,JSON.stringify(p)); }catch(e){} assetGC(); K.listPresets(); });
   K.refs=set=>{ Object.values(st.cfgs).forEach(c=>cfgRefs(c,set)); Object.values(presetsK()).forEach(p=>cfgRefs(p.cfg,set)); };
   // ---------- exportar ----------
-  const dimsK=c=>canvasDims(st.exp.res,c.aspect);
+  const dimsK=c=>canvasDims(st.exp.res,c.aspect,st.exp.cw,st.exp.ch); K.dims=dimsK;
   K.fname=c=>`${elOf(c).name(c).split('_').map(s=>plain(s)).filter(Boolean).join('_')||o.tab}`;
   // las escenas con fondo propio no necesitan transparencia: van en MP4 (un MOV a pantalla completa ocuparía cientos de MB)
   $(id('exp')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0), fps=+st.exp.fps, opq=!!(elOf(c0).opaque&&elOf(c0).opaque(kitResolve(c0))), fmt=(opq||st.exp.bg!=='alpha')?'mp4':st.exp.fmt;
@@ -8544,7 +8638,7 @@ function makeKit(o){
     run(`${K.fname(c)}_OBS.html`, async n=>{ const rows=obsRows([sn]);
       await deliver(n, obsHTML(rows,{id:'kit_'+o.tab+'_'+st.kind,mode:'order',every:+st.exp.obsEvery||0,first:+st.exp.obsFirst||0,once:false,onShow:!!st.exp.obsShow,dyn:!!st.exp.obsDyn,
         persist:!!(E.persistable&&st.exp.persist), live:!!E.live})); }); });
-  K.hook=async()=>{ setPreviewAspect(K.cfg().aspect); await K.loadAssets(); ensureFont([K.cfg().font]); };
+  K.hook=async()=>{ K.prevAspect(); await K.loadAssets(); ensureFont([K.cfg().font]); };
   KIT[o.tab]=K; TAB_HOOKS[o.tab]=K.hook; TAB_READY.add(o.tab); TAB_PREVIEW.add(o.tab); TAB_LISTA.add(o.tab); TAB_CAL.add(o.tab);
   K.render(); return K;
 }
@@ -8577,7 +8671,7 @@ makeKit({tab:'qr', kinds:['qr'],
 // ---------- PESTAÑA REDES ----------
 makeKit({tab:'redes', kinds:['red','redes_seq','redes_barra','redes_rot'], extra:[
   {label:'Cada red en su archivo (lote)', run:(K,c)=>{ const nets=c.kind==='red'?[netFor(c,c.net,c.text)]:netsOf(c); if(!nets.length){ say('redes_st','No hay redes activas.'); return; }
-    const st=K.state(), [W,H]=canvasDims(st.exp.res,c.aspect), fps=+st.exp.fps, fmt=st.exp.bg!=='alpha'?'mp4':st.exp.fmt, ext=fmt==='mp4'?'mp4':fmt==='zip'?'zip':'mov';
+    const st=K.state(), [W,H]=K.dims(c), fps=+st.exp.fps, fmt=st.exp.bg!=='alpha'?'mp4':st.exp.fmt, ext=fmt==='mp4'?'mp4':fmt==='zip'?'zip':'mov';
     run('Redes', async ()=>{ await K.loadAssets(); await ensureFont([c.font]);
       for(let i=0;i<nets.length;i++){ if(cancel) return; const n=nets[i], one=Object.assign({},c,{kind:'red',net:n.type,text:n.handle,hold:c.kind==='red'?c.hold:(+c.sec||3),bg:fmt==='mp4'?st.exp.bg:'alpha',bgc:st.exp.bgc});
         const j={cfg:one,ub:K.job().ub}, D=elDur(one), fname=`${String(i+1).padStart(2,'0')}_${plain(netStyle(n).label)||'Red'}.${ext}`;
@@ -8589,7 +8683,7 @@ makeKit({tab:'redes', kinds:['red','redes_seq','redes_barra','redes_rot'], extra
 makeKit({tab:'rotulos', kinds:['inferior','ubicacion','noticia','ficha','nota','comparativa','llamada','recordatorio','capitulo'], extra:[
   {label:'Capítulos (lote, uno por fila)', run:(K,c)=>{ const st=K.state(), base=Object.assign(K.cfg('capitulo'),{kind:'capitulo'}), list=(base.chapters||[]).filter(r=>String(r.t||r.n||'').trim());
     if(!list.length){ say('rotulos_st','Añade capítulos en la tabla del tipo "Título de capítulo".'); return; }
-    const [W,H]=canvasDims(st.exp.res,base.aspect), fps=+st.exp.fps, fmt=st.exp.bg!=='alpha'?'mp4':st.exp.fmt, ext=fmt==='mp4'?'mp4':fmt==='zip'?'zip':'mov';
+    const [W,H]=K.dims(base), fps=+st.exp.fps, fmt=st.exp.bg!=='alpha'?'mp4':st.exp.fmt, ext=fmt==='mp4'?'mp4':fmt==='zip'?'zip':'mov';
     run('Capitulos', async ()=>{ await ensureFont([base.font]);
       for(let i=0;i<list.length;i++){ if(cancel) return; const one=kitResolve(Object.assign({},base,{num:list[i].n,title:list[i].t,bg:fmt==='mp4'?st.exp.bg:'alpha',bgc:st.exp.bgc})), D=elDur(one);
         const fname=`${String(i+1).padStart(2,'0')}_Capitulo_${plain(String(list[i].n||i+1))}_${plain(list[i].t||'')}.${ext}`.replace('__','_');
@@ -8693,7 +8787,7 @@ const PACK_EXAMPLES = {
 };
 let packs={}; try{ packs=JSON.parse(localStorage.getItem(PKS)||'{}')||{}; }catch(e){}
 let pack; try{ pack=JSON.parse(localStorage.getItem(PKC)||'null'); }catch(e){}
-if(!pack||!Array.isArray(pack.items)) pack=Object.assign({name:'Gaming (Vice City)',res:'1920',fps:'30',fmt:'mov'},cloneJ(PACK_EXAMPLES['Gaming (Vice City)']));
+if(!pack||!Array.isArray(pack.items)) pack=Object.assign({name:'Gaming (Vice City)',res:'2560',fps:'30',fmt:'mov'},cloneJ(PACK_EXAMPLES['Gaming (Vice City)']));
 const savePack=()=>{ try{ localStorage.setItem(PKC,JSON.stringify(pack)); }catch(e){ say('pkStatus','No se pudo guardar: '+e.message); } };
 const kindLabel = k=>k==='sub'?'Suscripción':(ELEMENTS[k]||{label:k}).label;
 document.querySelector('[data-page="packs"]').innerHTML=`<div class="grid">
@@ -8707,7 +8801,7 @@ document.querySelector('[data-page="packs"]').innerHTML=`<div class="grid">
     <p class="hint" id="pkTextsHint"></p>
   </fieldset>
   <fieldset class="wide"><legend>Exportar pack</legend>
-    <div class="row3"><label>Resolución<select id="pkRes"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p</option><option value="3840">4K</option></select></label>
+    <div class="row3"><label>Resolución<select id="pkRes"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option></select></label>
       <label>FPS<select id="pkFps"><option>30</option><option>60</option></select></label>
       <label>Formato<select id="pkFmt"><option value="mov">MOV con transparencia (Premiere)</option><option value="mp4">MP4 con pantalla verde</option></select></label></div>
     <button class="go" id="pkExport">Exportar pack</button>

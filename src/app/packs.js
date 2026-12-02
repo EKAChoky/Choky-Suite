@@ -21,7 +21,7 @@ const PACK_EXAMPLES = {
 };
 let packs={}; try{ packs=JSON.parse(localStorage.getItem(PKS)||'{}')||{}; }catch(e){}
 let pack; try{ pack=JSON.parse(localStorage.getItem(PKC)||'null'); }catch(e){}
-if(!pack||!Array.isArray(pack.items)) pack=Object.assign({name:'Gaming (Vice City)',res:'1920',fps:'30',fmt:'mov'},cloneJ(PACK_EXAMPLES['Gaming (Vice City)']));
+if(!pack||!Array.isArray(pack.items)) pack=Object.assign({name:'Gaming (Vice City)',res:'2560',fps:'30',fmt:'mov'},cloneJ(PACK_EXAMPLES['Gaming (Vice City)']));
 const savePack=()=>{ try{ localStorage.setItem(PKC,JSON.stringify(pack)); }catch(e){ say('pkStatus','No se pudo guardar: '+e.message); } };
 const kindLabel = k=>k==='sub'?'Suscripción':(ELEMENTS[k]||{label:k}).label;
 document.querySelector('[data-page="packs"]').innerHTML=`<div class="grid">
@@ -35,7 +35,7 @@ document.querySelector('[data-page="packs"]').innerHTML=`<div class="grid">
     <p class="hint" id="pkTextsHint"></p>
   </fieldset>
   <fieldset class="wide"><legend>Exportar pack</legend>
-    <div class="row3"><label>Resolución<select id="pkRes"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p</option><option value="3840">4K</option></select></label>
+    <div class="row3"><label>Resolución<select id="pkRes"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option></select></label>
       <label>FPS<select id="pkFps"><option>30</option><option>60</option></select></label>
       <label>Formato<select id="pkFmt"><option value="mov">MOV con transparencia (Premiere)</option><option value="mp4">MP4 con pantalla verde</option></select></label></div>
     <button class="go" id="pkExport">Exportar pack</button>
