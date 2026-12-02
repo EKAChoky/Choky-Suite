@@ -57,7 +57,7 @@ function obsPlayer(){
   function live(ev){ ROWS.forEach((r,i)=>{ const el=elOf(r.cfg); if(el.onLive) el.onLive(r.cfg,ev,LIVE); if(el.trigger&&el.trigger(r.cfg,ev)) playRow(i,ev); }); saveLive(); }
   window.__sb='off';
   if (OBS.live && typeof StreamerbotClient!=='undefined') sbConnect(OBS.sb||{}, { onEvent:ev=>live(ev),
-    onCommand:cmd=>{ if(cmd.choky==='shoutout'||cmd.choky==='goal'||cmd.choky==='last'||cmd.choky==='question') live(Object.assign({},cmd,{kind:cmd.choky,user:sbText(cmd.user||'',60)})); },
+    onCommand:cmd=>{ live(Object.assign({},cmd,{kind:cmd.choky,user:sbText(cmd.user||'',60)})); },
     onStatus:s=>{ window.__sb=s; } });
 }
 function obsHTML(rows, o){
@@ -71,7 +71,7 @@ function obsHTML(rows, o){
   extra.mascotShape=mascotShapeNow(); extra.fonts={}; rows.forEach(r=>{ if(r.cfg.fontFile&&r.cfg.fontName){ const u=assetGet(r.cfg.fontFile); if(u) extra.fonts[r.cfg.fontName]=u; } });
   if(rows.some(r=>r.cfg.kind&&r.cfg.kind!=='sub') && profile.mascot) extra.mascot=assetGet(profile.mascot);
   const live=!!o.live || rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).live);
-  const O=Object.assign({},o,{live, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}:undefined});
+  const O=Object.assign({},o,{live, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto'}:undefined});
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Choky Studio · OBS</title>'+head+
     '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}</style></head><body><canvas id="c"></canvas>'+
     (live&&sbc?'<script>'+sbc.textContent+'<\/script>':'')+

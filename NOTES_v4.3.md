@@ -52,3 +52,15 @@ Trabajo autónomo. Aquí apunto cada decisión que tomé sin preguntar, lo que q
 - El .html de OBS (horizontal y vertical) lleva las imágenes/GIF/vídeos. Las pruebas #test-follow… y los eventos reales usan el diseño propio cuando está activado.
 - Decisión: la posición X/Y es en % del lienzo y el tamaño en % del lado corto, así el mismo diseño vale en horizontal y en vertical.
 - Simplificación: en las exportaciones a vídeo (MOV) de un diseño con WebM, el vídeo no va sincronizado fotograma a fotograma (en OBS sí se ve bien). Las alertas son para OBS, así que lo dejo así.
+
+### M5 — Lo que estaba a medias (lista) y cómo queda
+| Qué | Estado antes (v4.2.1) | Ahora (v4.3) |
+|---|---|---|
+| Meta en vivo | Funcionaba con los eventos de Streamer.bot y `!meta`; no entendía tu acción «Ciri - Alertas» | También cuenta con los mensajes de «Ciri - Alertas» (sin contar dos veces). Sin Streamer.bot sigue en el último número guardado. |
+| Último evento | Solo follow, sub y raid, sin cantidades | Nuevo «Follow, sub, raid y apoyo» y «Solo el último apoyo» (bits, Super Chat/Sticker, Kicks, propinas) + casilla «Mostrar la cantidad». Sobrevive a recargar la fuente y a tener Streamer.bot cerrado (muestra lo último que llegó; si nunca llegó nada, tu texto de reserva). |
+| Foto del shoutout | Solo Twitch; plataforma fija «tw»; si la web de la foto no permitía CORS, no salía | `choky_shoutout.cs` detecta la plataforma del chat donde escribes `!so`, admite `!so kick NOMBRE` / `!so yt NOMBRE`, pide la foto a Kick (web pública, 4 s máx.) y vale con el trigger **Raid** (tarjeta de quien te hace el raid). La tarjeta reintenta la foto sin CORS. YouTube: solo si el evento trae la foto; si no, iniciales. |
+| Shoutout nativo de Twitch (/shoutout) | Suscrito pero sin uso | Sigue sin usarse a propósito: para que no salga dos veces usa `!so` (o el trigger de Raid). |
+| Tus acciones «Ciri - …» | Choky Studio no las entendía | Los .html entienden `overlay:'ciri-alertas'`: alertas (follow, sub, regalo, lluvia, bits, raid, Super Chat/Sticker, Kicks), saludos (para «Saludo») y el contador (para «Contador de retos»). Ajustes → Streamer.bot → «De dónde salen las alertas…»: Automático (los dos caminos sin duplicados: mismo tipo + usuario + plataforma en 10 s = una vez), Solo Streamer.bot, Solo «Ciri - Alertas». |
+| Comandos solo broadcaster/mods | En `choky_probar/alerta_propia/meta/shoutout.cs` | Igual, y también en el nuevo `choky_retos.cs`. Compilado y probado con un Streamer.bot simulado (6 casos de permisos por acción). |
+| Pregunta al chat | Solo para mostrar | Se queda así (no cuenta votos). Anotado en «sin terminar». |
+- Decisión: el .html de OBS reenvía **todos** los comandos de Choky Studio a sus elementos (antes solo shoutout/goal/last/question), así los elementos nuevos (Saludo, Contador de retos…) los reciben.

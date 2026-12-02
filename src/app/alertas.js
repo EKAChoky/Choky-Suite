@@ -116,7 +116,7 @@ function obsAlertHTML(vert){ const A=alA(), files={}, media={};
   Object.entries(A.types).forEach(([k2,ty])=>{ if(ty&&ty.snd==='file'&&ty.file){ const u=assetGet(ty.file); if(u) files[k2]=u; } });
   const fonts=document.getElementById('fonts'), core=document.getElementById('core').textContent, sbc=document.getElementById('sbclient').textContent;
   const js=x=>JSON.stringify(x).replace(/</g,'\\u003c');
-  const DATA={A, sb:{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}, mascot:profile.mascot?assetGet(profile.mascot):'', mascotShape:mascotShapeNow(), files, media, dyn:!!A.dyn, cal:A.dyn?cal:[], vert:!!vert};
+  const DATA={A, sb:{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto'}, mascot:profile.mascot?assetGet(profile.mascot):'', mascotShape:mascotShapeNow(), files, media, dyn:!!A.dyn, cal:A.dyn?cal:[], vert:!!vert};
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Alertas · Choky Studio</title>'+(fonts?'<style>'+fonts.textContent+'</style>':'')+
     '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}#dbg{position:fixed;left:8px;top:8px;font:13px/1.35 monospace;color:#fff;background:rgba(0,0,0,.75);padding:8px 10px;border-radius:8px;max-width:60vw;white-space:pre-wrap;display:none;z-index:2}</style></head>'+
     '<body><canvas id="c"></canvas><div id="dbg"></div><script>'+sbc+'<\/script><script>'+core+'<\/script><script>const DATA='+js(DATA)+';const CAL=DATA.cal;('+alertPlayer.toString()+')();<\/script></body></html>'; }

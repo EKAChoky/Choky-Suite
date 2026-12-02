@@ -84,28 +84,31 @@ ELEMENTS.meta = { label:'Meta', tab:'stream', live:true, persistable:true, hint:
   still:c=>3.2, name:c=>'Meta' };
 
 // 4) Último evento (follow / sub / raid)
-const LAST_GROUP = {follow:'follow', sub:'sub', resub:'sub', gift:'sub', giftbomb:'sub', member:'sub', giftmember:'sub', raid:'raid', bits:'bits', superchat:'tip', tip:'tip', kicks:'tip'};
+const LAST_GROUP = {follow:'follow', sub:'sub', resub:'sub', gift:'sub', giftbomb:'sub', member:'sub', giftmember:'sub', raid:'raid', bits:'tip', superchat:'tip', supersticker:'tip', tip:'tip', kicks:'tip'};
 ELEMENTS.ultimo = { label:'Último evento', tab:'stream', live:true, persistable:true, hint:'Último follow, sub y raid. En OBS se actualiza solo con Streamer.bot; si aún no hay ninguno, muestra el texto de reserva.',
-  defaults:{show:'all', fallback:'—', ej_follow:'Pepito', ej_sub:'Laurita', ej_raid:'AmigoStreamer', dur:10, pos:'bl'},
-  fields:[{k:'show',t:'select',label:'Qué mostrar',opts:[['all','Follow, sub y raid'],['follow','Solo el último follow'],['sub','Solo la última sub'],['raid','Solo el último raid']]},
-    {k:'fallback',t:'text',label:'Texto si aún no hay ninguno'},{k:'ej_follow',t:'text',label:'Ejemplo (vista previa): follow'},{k:'ej_sub',t:'text',label:'Ejemplo: sub'},{k:'ej_raid',t:'text',label:'Ejemplo: raid'},
+  defaults:{show:'all', fallback:'—', ej_follow:'Pepito', ej_sub:'Laurita', ej_raid:'AmigoStreamer', ej_tip:'BitsMan', amount:false, dur:10, pos:'bl'},
+  fields:[{k:'show',t:'select',label:'Qué mostrar',opts:[['all','Follow, sub y raid'],['all4','Follow, sub, raid y apoyo (bits, Super Chat, Kicks, propinas)'],['follow','Solo el último follow'],['sub','Solo la última sub'],['raid','Solo el último raid'],['tip','Solo el último apoyo']]},
+    {k:'fallback',t:'text',label:'Texto si aún no hay ninguno'},{k:'ej_follow',t:'text',label:'Ejemplo (vista previa): follow'},{k:'ej_sub',t:'text',label:'Ejemplo: sub'},{k:'ej_raid',t:'text',label:'Ejemplo: raid'},{k:'ej_tip',t:'text',label:'Ejemplo: apoyo'},
+    {k:'amount',t:'check',label:'Mostrar la cantidad (bits, importe, personas del raid)'},
     {k:'dur',t:'range',label:'Tiempo en pantalla',min:4,max:30,step:1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh']],
   dur:c=>c._persist?Infinity:Math.max(4,+c.dur||10), cues:()=>[['in',0.02]],
   onLive(c,ev,L){ const g=LAST_GROUP[ev.kind]; if(g){ L.last=L.last||{}; L.last[g]={user:ev.user,amount:ev.amount,at:Date.now()}; } },
-  draw(ctx,W,H,t,c,alpha){ const items=(c.show==='all'?['follow','sub','raid']:[c.show]), lab={follow:'Último follow',sub:'Última sub',raid:'Último raid'};
+  draw(ctx,W,H,t,c,alpha){ const items=(c.show==='all'?['follow','sub','raid']:c.show==='all4'?['follow','sub','raid','tip']:[c.show]), lab={follow:'Último follow',sub:'Última sub',raid:'Último raid',tip:'Último apoyo'};
     const f=streamFrame(ctx,W,H,t,c,alpha,380,24+items.length*46,[0.35]); if(!f) return; const {k,x,y,w,F,P}=f;
     items.forEach((g,i)=>{ const a=clamp((t-0.3-i*0.1)/0.3), live=(LIVE.last||{})[g], v=live?live.user:(inObs()?c.fallback:c['ej_'+g]);
+      const amt=c.amount&&live&&live.amount!==undefined&&String(live.amount)!==''?` · ${live.amount}${g==='raid'?' personas':''}`:''; const v2=String(v??'')+amt;
       const recent=live&&Date.now()-live.at<4000, ry=y+12*k+i*46*k+23*k; ctx.globalAlpha=f.op*a; ctx.textBaseline='middle'; ctx.textAlign='left';
       ctx.font=`700 ${16*k}px ${F}`; ctx.fillStyle=P.mute; ctx.fillText(lab[g].toUpperCase(),x+22*k,ry-9*k);
-      const vf=fitText(ctx,v,w-44*k,22*k,800,F); ctx.font=`800 ${vf.size}px ${F}`; ctx.fillStyle=recent&&Math.floor(Date.now()/250)%2?P.ink:P.acc; ctx.fillText(vf.txt,x+22*k,ry+12*k); });
+      const vf=fitText(ctx,v2,w-44*k,22*k,800,F); ctx.font=`800 ${vf.size}px ${F}`; ctx.fillStyle=recent&&Math.floor(Date.now()/250)%2?P.ink:P.acc; ctx.fillText(vf.txt,x+22*k,ry+12*k); });
     f.done(); },
   still:c=>2, name:c=>'UltimoEvento' };
 
 // 5) Shoutout (con !so NOMBRE desde Streamer.bot, y opcionalmente al recibir un raid)
 const SO_IMGS = {};
+// la foto de perfil: primero con CORS; si el servidor no lo permite, sin CORS (en OBS se ve igual)
 function soAvatar(url){ if(!url) return null; if(SO_IMGS[url]!==undefined) return SO_IMGS[url]; SO_IMGS[url]=null;
-  try{ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ SO_IMGS[url]=im; }; im.src=url; }catch(e){} return null; }
+  try{ const load=cors=>{ const im=new Image(); if(cors) im.crossOrigin='anonymous'; im.onload=()=>{ SO_IMGS[url]=im; }; im.onerror=()=>{ if(cors) load(false); }; im.src=url; }; load(true); }catch(e){} return null; }
 ELEMENTS.shoutout = { label:'Shoutout', tab:'stream', live:true, hint:'Tarjeta para recomendar a otro streamer. En OBS sale sola cuando usas !so NOMBRE (acción choky_shoutout.cs de Streamer.bot) y, si quieres, al recibir un raid.',
   obsHint:'Sale con !so NOMBRE (acción choky_shoutout.cs) o con un raid si está marcado. Prueba con #test.',
   sample:{kind:'shoutout', user:'StreamerAmigo', platform:'tw'},

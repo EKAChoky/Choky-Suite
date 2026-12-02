@@ -42,12 +42,32 @@ function sbNormalize(kind, src, d){ d=d||{};
 const SB_BOMB_KEYS=['fromsubbomb','fromgiftbomb','from_sub_bomb','from_gift_bomb','isfromgiftbomb','frommassgift','is_from_mass_gift'];
 function sbFromBomb(d,depth=2){ if(!d||typeof d!=='object') return false; for(const [k,v] of Object.entries(d)){ if(SB_BOMB_KEYS.includes(k.toLowerCase()) && (v===true||v==='true'||v===1)) return true;
     if(depth>0&&v&&typeof v==='object'&&!Array.isArray(v)&&sbFromBomb(v,depth-1)) return true; } return false; }
+// v4.3: mensajes de tus acciones «Ciri - …» (CPH.WebsocketBroadcastJson con overlay:'ciri-alertas') → mismo formato.
+// Alertas → evento; saludo / contador / botones → comando {choky:'saludo'|'reto'|'ciri', …}.
+const CIRI_KIND = {follow:'follow', sub:'sub', giftsub:'gift', giftbomb:'giftbomb', cheer:'bits', raid:'raid', superchat:'superchat', supersticker:'supersticker', kicks:'kicks', tip:'tip', member:'member'};
+const CIRI_PLAT = {twitch:'tw', youtube:'yt', kick:'kick'};
+function ciriMsg(d){ const c=d&&d.overlay==='ciri-alertas'?d:(d&&d.data&&d.data.overlay==='ciri-alertas'?d.data:null); if(!c) return null;
+  const type=sbText(c.type,20).toLowerCase(), platform=CIRI_PLAT[String(c.platform||'').toLowerCase()]||'tw', user=sbText(c.user||'',60);
+  if(type==='saludo') return {cmd:{choky:'saludo', user:user||'Alguien', platform, message:c.message?sbText(c.message,160):''}};
+  if(type==='contador') return {cmd:{choky:'reto', label:sbText(c.message||'MUERTES',30), value:+c.amount||0, abs:true}};
+  let kind=CIRI_KIND[type]; if(!kind) return {cmd:{choky:'ciri', type, user, platform, message:c.message?sbText(c.message,160):''}};
+  const months=+c.months||0; if(kind==='sub'&&platform==='yt') kind='member'; if(kind==='giftbomb'&&platform==='yt') kind='giftmember'; if(kind==='sub'&&months>1) kind='resub';
+  const ev={kind, platform, user:user||'Alguien'}; if(c.amount!==undefined&&+c.amount) ev.amount=sbText(c.amountText||c.amount,24); if(months) ev.months=months;
+  if(c.message) ev.message=sbText(c.message,160); return {ev}; }
+// mismo evento por dos caminos (Streamer.bot directo + «Ciri - Alertas») en menos de 10 s → solo una vez
+const SB_GROUP = {resub:'sub', member:'sub', gift:'gift', giftmember:'gift', giftbomb:'gift', supersticker:'superchat'};
+function sbDedupe(){ const seen=new Map(); return (ev,origin)=>{ const k=(SB_GROUP[ev.kind]||ev.kind)+'|'+ev.platform+'|'+String(ev.user||'').toLowerCase(), now=Date.now();
+  for(const [kk,v] of seen) if(now-v.t>10000) seen.delete(kk);
+  const p=seen.get(k); if(p&&p.o!==origin&&now-p.t<10000) return false; seen.set(k,{t:now,o:origin}); return true; }; }
 // h = {onEvent(ev, raw), onCommand(cmd), onStatus(estado, info), onRaw(payload)}
+// o.src: 'auto' (los dos caminos, sin duplicados), 'native' (solo eventos de Streamer.bot), 'ciri' (solo tu acción «Ciri - Alertas»)
 function sbConnect(o, h){
-  let client=null, tries=0, timer=null, stopped=false, lastBomb={};
+  let client=null, tries=0, timer=null, stopped=false, lastBomb={}; const src=o.src||'auto', dd=sbDedupe();
+  const emit=(ev,raw,origin)=>{ if(src==='native'&&origin==='ciri') return; if(src==='ciri'&&origin==='native') return; if(!dd(ev,origin)) return; try{ h.onEvent&&h.onEvent(ev,raw); }catch(e){ console.error(e); } };
   const sched=()=>{ if(stopped||timer) return; const d=Math.min(5000,1000+tries*1000); tries++; timer=setTimeout(()=>{ timer=null; go(); },d); };
   const status=(s,i)=>{ try{ h.onStatus&&h.onStatus(s,i||{}); }catch(e){} };
-  function custom(d){ if(!d||typeof d!=='object') return; const c=d.choky!==undefined?d:(d.data&&d.data.choky!==undefined?d.data:null); if(!c) return;
+  function custom(d){ if(!d||typeof d!=='object') return; const cm=ciriMsg(d); if(cm){ if(cm.ev) emit(cm.ev,d,'ciri'); else h.onCommand&&h.onCommand(cm.cmd); return; }
+    const c=d.choky!==undefined?d:(d.data&&d.data.choky!==undefined?d.data:null); if(!c) return;
     if(c.choky==='alert'){ h.onEvent&&h.onEvent({kind:sbText(c.type||'follow',20), platform:sbText(c.platform||'custom',10), user:sbText(c.user||'Alguien',60),
       amount:c.amount!==undefined?sbText(c.amount,24):undefined, months:+c.months||undefined, message:c.message?sbText(c.message,160):undefined,
       avatar:typeof c.avatar==='string'&&/^https?:\/\//.test(c.avatar)?c.avatar:undefined}, c); }
@@ -60,8 +80,8 @@ function sbConnect(o, h){
       const ev=sbNormalize(kind,p.event.source,p.data);
       if(kind==='giftbomb') lastBomb[ev.platform+ev.user]=Date.now();
       if(kind==='gift' && Date.now()-(lastBomb[ev.platform+ev.user]||0)<15000) return;   // regalos de una bomba que llegan sueltos
-      try{ h.onEvent&&h.onEvent(ev,p); }catch(e){ console.error(e); } }
-    else if(p && p.choky!==undefined) custom(p); }
+      emit(ev,p,'native'); }
+    else if(p && (p.choky!==undefined||p.overlay==='ciri-alertas')) custom(p); }
   async function go(){ if(stopped) return; status('connecting');
     try{ client=new StreamerbotClient({host:o.host||'127.0.0.1', port:+o.port||8080, endpoint:o.endpoint||'/', password:o.password||undefined,
         immediate:false, autoReconnect:false, subscribe:{}, logLevel:'none',

@@ -378,6 +378,8 @@
       <button id="sbTest">Probar conexión</button>
       <button id="sbStop" hidden>Desconectar</button>
     </div>
+    <label>De dónde salen las alertas, la Meta y el Último evento<select id="sbSrc"><option value="auto">Automático: Streamer.bot y tu acción «Ciri - Alertas», sin duplicados (recomendado)</option><option value="native">Solo los eventos de Streamer.bot</option><option value="ciri">Solo tu acción «Ciri - Alertas»</option></select></label>
+    <p class="hint">Si en Streamer.bot tienes la acción «Ciri - Alertas» (manda cada alerta a tu overlay), Choky Studio también la entiende. En «Automático», si un mismo follow/sub/raid llega por los dos caminos, solo sale una vez. Vuelve a descargar tus .html de OBS después de cambiar esto.</p>
     <p class="status" id="sbStatus" role="status"></p>
     <p class="hint" id="sbLast"></p>
   </fieldset>

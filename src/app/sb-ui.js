@@ -3,9 +3,10 @@
 const SBKEY='chokySB', SB_DEF={host:'127.0.0.1', port:8080, endpoint:'/', password:''};
 let sbCfg=Object.assign({},SB_DEF); try{ Object.assign(sbCfg, JSON.parse(localStorage.getItem(SBKEY)||'{}')); }catch(e){}
 const saveSB=()=>{ try{ localStorage.setItem(SBKEY,JSON.stringify(sbCfg)); }catch(e){} };
-const SB_FIELDS=[['sbHost','host'],['sbPort','port'],['sbEndpoint','endpoint'],['sbPass','password']];
+const SB_FIELDS=[['sbHost','host'],['sbPort','port'],['sbEndpoint','endpoint'],['sbPass','password'],['sbSrc','src']];
+if(!sbCfg.src) sbCfg.src='auto';
 function sbFill(){ SB_FIELDS.forEach(([id,k2])=>{ $(id).value=sbCfg[k2]??''; }); }
-SB_FIELDS.forEach(([id,k2])=>$(id).addEventListener('input',()=>{ sbCfg[k2]=id==='sbPort'?(+$(id).value||8080):$(id).value.trim(); saveSB(); }));
+SB_FIELDS.forEach(([id,k2])=>$(id).addEventListener(id==='sbSrc'?'change':'input',()=>{ sbCfg[k2]=id==='sbPort'?(+$(id).value||8080):$(id).value.trim(); saveSB(); }));
 let sbLive=null;
 const SB_TXT={connecting:'Conectando con Streamer.bot…', disconnected:'Sin conexión. ¿Está abierto Streamer.bot con el WebSocket Server activado (Enabled, puerto '+'8080)? Reintentando cada pocos segundos…'};
 $('sbTest').addEventListener('click',()=>{ if(sbLive) sbLive.stop(); say('sbLast','');

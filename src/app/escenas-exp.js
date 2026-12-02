@@ -94,7 +94,7 @@ function scenePlayer(){
   window.__sb='off';
   if(DATA.live&&typeof StreamerbotClient!=='undefined') sbConnect(DATA.sb||{},{onEvent:ev=>live(ev),
     onCommand:cmd=>{ if(cmd.choky==='test'){ const k=ALERT_TYPES[cmd.type]?cmd.type:'follow'; live(Object.assign({kind:k,platform:cmd.platform||'tw'},ALERT_SAMPLE[k])); }
-      else if(['shoutout','goal','last','question'].includes(cmd.choky)) live(Object.assign({},cmd,{kind:cmd.choky,user:sbText(cmd.user||'',60)})); },
+      else live(Object.assign({},cmd,{kind:cmd.choky,user:sbText(cmd.user||'',60)})); },
     onStatus:s=>{ window.__sb=s; } });
   window.__scene={t:0,shown:[],errors:[],trig:o.trig};
   function frame(){ const t=T(); o.now=simDate?new Date(simDate.getTime()+t*1000):new Date();
@@ -113,7 +113,7 @@ function sceneObsHTML(S0){ const S=seRuntimeScene(S0), fonts=document.getElement
   S.layers.forEach(L=>{ if(L._c&&L._c.kind==='sc_alertas'){ Object.values((L._c._A||{}).types||{}).forEach(ty=>{ if(ty&&ty.snd==='file'&&ty.file){ const u=assetGet(ty.file); if(u) snd[ty.file]=u; } }); } });
   const live=S.layers.some(L=>L._c&&((ELEMENTS[L._c.kind]||{}).live||(L.beh||{}).mode==='events'));
   const DATA={S, imgs, videos, snd, photo:photo?photo.src:'', mascot:profile.mascot?assetGet(profile.mascot):'', mascotShape:mascotShapeNow(),
-    fonts:{}, live, cal:S.dyn?cal:null, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}:null};
+    fonts:{}, live, cal:S.dyn?cal:null, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto'}:null};
   S.layers.forEach(L=>{ const c=L._c; if(c&&c.fontFile&&c.fontName){ const u=assetGet(c.fontFile); if(u) DATA.fonts[c.fontName]=u; } });
   const usedF=[...new Set(S.layers.map(L=>L._c?L._c.font:(L.p||{}).font).filter(Boolean))];
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(S0.name)+' · Choky Studio</title>'+(fonts?'<style>'+fonts.textContent+'</style>':'')+

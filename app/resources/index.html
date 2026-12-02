@@ -1192,6 +1192,8 @@ main.wrap.fixedlay{max-width:none;height:100vh;display:flex;flex-direction:colum
       <button id="sbTest">Probar conexión</button>
       <button id="sbStop" hidden>Desconectar</button>
     </div>
+    <label>De dónde salen las alertas, la Meta y el Último evento<select id="sbSrc"><option value="auto">Automático: Streamer.bot y tu acción «Ciri - Alertas», sin duplicados (recomendado)</option><option value="native">Solo los eventos de Streamer.bot</option><option value="ciri">Solo tu acción «Ciri - Alertas»</option></select></label>
+    <p class="hint">Si en Streamer.bot tienes la acción «Ciri - Alertas» (manda cada alerta a tu overlay), Choky Studio también la entiende. En «Automático», si un mismo follow/sub/raid llega por los dos caminos, solo sale una vez. Vuelve a descargar tus .html de OBS después de cambiar esto.</p>
     <p class="status" id="sbStatus" role="status"></p>
     <p class="hint" id="sbLast"></p>
   </fieldset>
@@ -4289,28 +4291,31 @@ ELEMENTS.meta = { label:'Meta', tab:'stream', live:true, persistable:true, hint:
   still:c=>3.2, name:c=>'Meta' };
 
 // 4) Último evento (follow / sub / raid)
-const LAST_GROUP = {follow:'follow', sub:'sub', resub:'sub', gift:'sub', giftbomb:'sub', member:'sub', giftmember:'sub', raid:'raid', bits:'bits', superchat:'tip', tip:'tip', kicks:'tip'};
+const LAST_GROUP = {follow:'follow', sub:'sub', resub:'sub', gift:'sub', giftbomb:'sub', member:'sub', giftmember:'sub', raid:'raid', bits:'tip', superchat:'tip', supersticker:'tip', tip:'tip', kicks:'tip'};
 ELEMENTS.ultimo = { label:'Último evento', tab:'stream', live:true, persistable:true, hint:'Último follow, sub y raid. En OBS se actualiza solo con Streamer.bot; si aún no hay ninguno, muestra el texto de reserva.',
-  defaults:{show:'all', fallback:'—', ej_follow:'Pepito', ej_sub:'Laurita', ej_raid:'AmigoStreamer', dur:10, pos:'bl'},
-  fields:[{k:'show',t:'select',label:'Qué mostrar',opts:[['all','Follow, sub y raid'],['follow','Solo el último follow'],['sub','Solo la última sub'],['raid','Solo el último raid']]},
-    {k:'fallback',t:'text',label:'Texto si aún no hay ninguno'},{k:'ej_follow',t:'text',label:'Ejemplo (vista previa): follow'},{k:'ej_sub',t:'text',label:'Ejemplo: sub'},{k:'ej_raid',t:'text',label:'Ejemplo: raid'},
+  defaults:{show:'all', fallback:'—', ej_follow:'Pepito', ej_sub:'Laurita', ej_raid:'AmigoStreamer', ej_tip:'BitsMan', amount:false, dur:10, pos:'bl'},
+  fields:[{k:'show',t:'select',label:'Qué mostrar',opts:[['all','Follow, sub y raid'],['all4','Follow, sub, raid y apoyo (bits, Super Chat, Kicks, propinas)'],['follow','Solo el último follow'],['sub','Solo la última sub'],['raid','Solo el último raid'],['tip','Solo el último apoyo']]},
+    {k:'fallback',t:'text',label:'Texto si aún no hay ninguno'},{k:'ej_follow',t:'text',label:'Ejemplo (vista previa): follow'},{k:'ej_sub',t:'text',label:'Ejemplo: sub'},{k:'ej_raid',t:'text',label:'Ejemplo: raid'},{k:'ej_tip',t:'text',label:'Ejemplo: apoyo'},
+    {k:'amount',t:'check',label:'Mostrar la cantidad (bits, importe, personas del raid)'},
     {k:'dur',t:'range',label:'Tiempo en pantalla',min:4,max:30,step:1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh']],
   dur:c=>c._persist?Infinity:Math.max(4,+c.dur||10), cues:()=>[['in',0.02]],
   onLive(c,ev,L){ const g=LAST_GROUP[ev.kind]; if(g){ L.last=L.last||{}; L.last[g]={user:ev.user,amount:ev.amount,at:Date.now()}; } },
-  draw(ctx,W,H,t,c,alpha){ const items=(c.show==='all'?['follow','sub','raid']:[c.show]), lab={follow:'Último follow',sub:'Última sub',raid:'Último raid'};
+  draw(ctx,W,H,t,c,alpha){ const items=(c.show==='all'?['follow','sub','raid']:c.show==='all4'?['follow','sub','raid','tip']:[c.show]), lab={follow:'Último follow',sub:'Última sub',raid:'Último raid',tip:'Último apoyo'};
     const f=streamFrame(ctx,W,H,t,c,alpha,380,24+items.length*46,[0.35]); if(!f) return; const {k,x,y,w,F,P}=f;
     items.forEach((g,i)=>{ const a=clamp((t-0.3-i*0.1)/0.3), live=(LIVE.last||{})[g], v=live?live.user:(inObs()?c.fallback:c['ej_'+g]);
+      const amt=c.amount&&live&&live.amount!==undefined&&String(live.amount)!==''?` · ${live.amount}${g==='raid'?' personas':''}`:''; const v2=String(v??'')+amt;
       const recent=live&&Date.now()-live.at<4000, ry=y+12*k+i*46*k+23*k; ctx.globalAlpha=f.op*a; ctx.textBaseline='middle'; ctx.textAlign='left';
       ctx.font=`700 ${16*k}px ${F}`; ctx.fillStyle=P.mute; ctx.fillText(lab[g].toUpperCase(),x+22*k,ry-9*k);
-      const vf=fitText(ctx,v,w-44*k,22*k,800,F); ctx.font=`800 ${vf.size}px ${F}`; ctx.fillStyle=recent&&Math.floor(Date.now()/250)%2?P.ink:P.acc; ctx.fillText(vf.txt,x+22*k,ry+12*k); });
+      const vf=fitText(ctx,v2,w-44*k,22*k,800,F); ctx.font=`800 ${vf.size}px ${F}`; ctx.fillStyle=recent&&Math.floor(Date.now()/250)%2?P.ink:P.acc; ctx.fillText(vf.txt,x+22*k,ry+12*k); });
     f.done(); },
   still:c=>2, name:c=>'UltimoEvento' };
 
 // 5) Shoutout (con !so NOMBRE desde Streamer.bot, y opcionalmente al recibir un raid)
 const SO_IMGS = {};
+// la foto de perfil: primero con CORS; si el servidor no lo permite, sin CORS (en OBS se ve igual)
 function soAvatar(url){ if(!url) return null; if(SO_IMGS[url]!==undefined) return SO_IMGS[url]; SO_IMGS[url]=null;
-  try{ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ SO_IMGS[url]=im; }; im.src=url; }catch(e){} return null; }
+  try{ const load=cors=>{ const im=new Image(); if(cors) im.crossOrigin='anonymous'; im.onload=()=>{ SO_IMGS[url]=im; }; im.onerror=()=>{ if(cors) load(false); }; im.src=url; }; load(true); }catch(e){} return null; }
 ELEMENTS.shoutout = { label:'Shoutout', tab:'stream', live:true, hint:'Tarjeta para recomendar a otro streamer. En OBS sale sola cuando usas !so NOMBRE (acción choky_shoutout.cs de Streamer.bot) y, si quieres, al recibir un raid.',
   obsHint:'Sale con !so NOMBRE (acción choky_shoutout.cs) o con un raid si está marcado. Prueba con #test.',
   sample:{kind:'shoutout', user:'StreamerAmigo', platform:'tw'},
@@ -7700,12 +7705,32 @@ function sbNormalize(kind, src, d){ d=d||{};
 const SB_BOMB_KEYS=['fromsubbomb','fromgiftbomb','from_sub_bomb','from_gift_bomb','isfromgiftbomb','frommassgift','is_from_mass_gift'];
 function sbFromBomb(d,depth=2){ if(!d||typeof d!=='object') return false; for(const [k,v] of Object.entries(d)){ if(SB_BOMB_KEYS.includes(k.toLowerCase()) && (v===true||v==='true'||v===1)) return true;
     if(depth>0&&v&&typeof v==='object'&&!Array.isArray(v)&&sbFromBomb(v,depth-1)) return true; } return false; }
+// v4.3: mensajes de tus acciones «Ciri - …» (CPH.WebsocketBroadcastJson con overlay:'ciri-alertas') → mismo formato.
+// Alertas → evento; saludo / contador / botones → comando {choky:'saludo'|'reto'|'ciri', …}.
+const CIRI_KIND = {follow:'follow', sub:'sub', giftsub:'gift', giftbomb:'giftbomb', cheer:'bits', raid:'raid', superchat:'superchat', supersticker:'supersticker', kicks:'kicks', tip:'tip', member:'member'};
+const CIRI_PLAT = {twitch:'tw', youtube:'yt', kick:'kick'};
+function ciriMsg(d){ const c=d&&d.overlay==='ciri-alertas'?d:(d&&d.data&&d.data.overlay==='ciri-alertas'?d.data:null); if(!c) return null;
+  const type=sbText(c.type,20).toLowerCase(), platform=CIRI_PLAT[String(c.platform||'').toLowerCase()]||'tw', user=sbText(c.user||'',60);
+  if(type==='saludo') return {cmd:{choky:'saludo', user:user||'Alguien', platform, message:c.message?sbText(c.message,160):''}};
+  if(type==='contador') return {cmd:{choky:'reto', label:sbText(c.message||'MUERTES',30), value:+c.amount||0, abs:true}};
+  let kind=CIRI_KIND[type]; if(!kind) return {cmd:{choky:'ciri', type, user, platform, message:c.message?sbText(c.message,160):''}};
+  const months=+c.months||0; if(kind==='sub'&&platform==='yt') kind='member'; if(kind==='giftbomb'&&platform==='yt') kind='giftmember'; if(kind==='sub'&&months>1) kind='resub';
+  const ev={kind, platform, user:user||'Alguien'}; if(c.amount!==undefined&&+c.amount) ev.amount=sbText(c.amountText||c.amount,24); if(months) ev.months=months;
+  if(c.message) ev.message=sbText(c.message,160); return {ev}; }
+// mismo evento por dos caminos (Streamer.bot directo + «Ciri - Alertas») en menos de 10 s → solo una vez
+const SB_GROUP = {resub:'sub', member:'sub', gift:'gift', giftmember:'gift', giftbomb:'gift', supersticker:'superchat'};
+function sbDedupe(){ const seen=new Map(); return (ev,origin)=>{ const k=(SB_GROUP[ev.kind]||ev.kind)+'|'+ev.platform+'|'+String(ev.user||'').toLowerCase(), now=Date.now();
+  for(const [kk,v] of seen) if(now-v.t>10000) seen.delete(kk);
+  const p=seen.get(k); if(p&&p.o!==origin&&now-p.t<10000) return false; seen.set(k,{t:now,o:origin}); return true; }; }
 // h = {onEvent(ev, raw), onCommand(cmd), onStatus(estado, info), onRaw(payload)}
+// o.src: 'auto' (los dos caminos, sin duplicados), 'native' (solo eventos de Streamer.bot), 'ciri' (solo tu acción «Ciri - Alertas»)
 function sbConnect(o, h){
-  let client=null, tries=0, timer=null, stopped=false, lastBomb={};
+  let client=null, tries=0, timer=null, stopped=false, lastBomb={}; const src=o.src||'auto', dd=sbDedupe();
+  const emit=(ev,raw,origin)=>{ if(src==='native'&&origin==='ciri') return; if(src==='ciri'&&origin==='native') return; if(!dd(ev,origin)) return; try{ h.onEvent&&h.onEvent(ev,raw); }catch(e){ console.error(e); } };
   const sched=()=>{ if(stopped||timer) return; const d=Math.min(5000,1000+tries*1000); tries++; timer=setTimeout(()=>{ timer=null; go(); },d); };
   const status=(s,i)=>{ try{ h.onStatus&&h.onStatus(s,i||{}); }catch(e){} };
-  function custom(d){ if(!d||typeof d!=='object') return; const c=d.choky!==undefined?d:(d.data&&d.data.choky!==undefined?d.data:null); if(!c) return;
+  function custom(d){ if(!d||typeof d!=='object') return; const cm=ciriMsg(d); if(cm){ if(cm.ev) emit(cm.ev,d,'ciri'); else h.onCommand&&h.onCommand(cm.cmd); return; }
+    const c=d.choky!==undefined?d:(d.data&&d.data.choky!==undefined?d.data:null); if(!c) return;
     if(c.choky==='alert'){ h.onEvent&&h.onEvent({kind:sbText(c.type||'follow',20), platform:sbText(c.platform||'custom',10), user:sbText(c.user||'Alguien',60),
       amount:c.amount!==undefined?sbText(c.amount,24):undefined, months:+c.months||undefined, message:c.message?sbText(c.message,160):undefined,
       avatar:typeof c.avatar==='string'&&/^https?:\/\//.test(c.avatar)?c.avatar:undefined}, c); }
@@ -7718,8 +7743,8 @@ function sbConnect(o, h){
       const ev=sbNormalize(kind,p.event.source,p.data);
       if(kind==='giftbomb') lastBomb[ev.platform+ev.user]=Date.now();
       if(kind==='gift' && Date.now()-(lastBomb[ev.platform+ev.user]||0)<15000) return;   // regalos de una bomba que llegan sueltos
-      try{ h.onEvent&&h.onEvent(ev,p); }catch(e){ console.error(e); } }
-    else if(p && p.choky!==undefined) custom(p); }
+      emit(ev,p,'native'); }
+    else if(p && (p.choky!==undefined||p.overlay==='ciri-alertas')) custom(p); }
   async function go(){ if(stopped) return; status('connecting');
     try{ client=new StreamerbotClient({host:o.host||'127.0.0.1', port:+o.port||8080, endpoint:o.endpoint||'/', password:o.password||undefined,
         immediate:false, autoReconnect:false, subscribe:{}, logLevel:'none',
@@ -8505,7 +8530,7 @@ function obsPlayer(){
   function live(ev){ ROWS.forEach((r,i)=>{ const el=elOf(r.cfg); if(el.onLive) el.onLive(r.cfg,ev,LIVE); if(el.trigger&&el.trigger(r.cfg,ev)) playRow(i,ev); }); saveLive(); }
   window.__sb='off';
   if (OBS.live && typeof StreamerbotClient!=='undefined') sbConnect(OBS.sb||{}, { onEvent:ev=>live(ev),
-    onCommand:cmd=>{ if(cmd.choky==='shoutout'||cmd.choky==='goal'||cmd.choky==='last'||cmd.choky==='question') live(Object.assign({},cmd,{kind:cmd.choky,user:sbText(cmd.user||'',60)})); },
+    onCommand:cmd=>{ live(Object.assign({},cmd,{kind:cmd.choky,user:sbText(cmd.user||'',60)})); },
     onStatus:s=>{ window.__sb=s; } });
 }
 function obsHTML(rows, o){
@@ -8519,7 +8544,7 @@ function obsHTML(rows, o){
   extra.mascotShape=mascotShapeNow(); extra.fonts={}; rows.forEach(r=>{ if(r.cfg.fontFile&&r.cfg.fontName){ const u=assetGet(r.cfg.fontFile); if(u) extra.fonts[r.cfg.fontName]=u; } });
   if(rows.some(r=>r.cfg.kind&&r.cfg.kind!=='sub') && profile.mascot) extra.mascot=assetGet(profile.mascot);
   const live=!!o.live || rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).live);
-  const O=Object.assign({},o,{live, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}:undefined});
+  const O=Object.assign({},o,{live, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto'}:undefined});
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Choky Studio · OBS</title>'+head+
     '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}</style></head><body><canvas id="c"></canvas>'+
     (live&&sbc?'<script>'+sbc.textContent+'<\/script>':'')+
@@ -8953,9 +8978,10 @@ window.__shapes={curJob:()=>curJob(), photoShapeNow, photo:()=>photo, setTab:t=>
 const SBKEY='chokySB', SB_DEF={host:'127.0.0.1', port:8080, endpoint:'/', password:''};
 let sbCfg=Object.assign({},SB_DEF); try{ Object.assign(sbCfg, JSON.parse(localStorage.getItem(SBKEY)||'{}')); }catch(e){}
 const saveSB=()=>{ try{ localStorage.setItem(SBKEY,JSON.stringify(sbCfg)); }catch(e){} };
-const SB_FIELDS=[['sbHost','host'],['sbPort','port'],['sbEndpoint','endpoint'],['sbPass','password']];
+const SB_FIELDS=[['sbHost','host'],['sbPort','port'],['sbEndpoint','endpoint'],['sbPass','password'],['sbSrc','src']];
+if(!sbCfg.src) sbCfg.src='auto';
 function sbFill(){ SB_FIELDS.forEach(([id,k2])=>{ $(id).value=sbCfg[k2]??''; }); }
-SB_FIELDS.forEach(([id,k2])=>$(id).addEventListener('input',()=>{ sbCfg[k2]=id==='sbPort'?(+$(id).value||8080):$(id).value.trim(); saveSB(); }));
+SB_FIELDS.forEach(([id,k2])=>$(id).addEventListener(id==='sbSrc'?'change':'input',()=>{ sbCfg[k2]=id==='sbPort'?(+$(id).value||8080):$(id).value.trim(); saveSB(); }));
 let sbLive=null;
 const SB_TXT={connecting:'Conectando con Streamer.bot…', disconnected:'Sin conexión. ¿Está abierto Streamer.bot con el WebSocket Server activado (Enabled, puerto '+'8080)? Reintentando cada pocos segundos…'};
 $('sbTest').addEventListener('click',()=>{ if(sbLive) sbLive.stop(); say('sbLast','');
@@ -9088,7 +9114,7 @@ function obsAlertHTML(vert){ const A=alA(), files={}, media={};
   Object.entries(A.types).forEach(([k2,ty])=>{ if(ty&&ty.snd==='file'&&ty.file){ const u=assetGet(ty.file); if(u) files[k2]=u; } });
   const fonts=document.getElementById('fonts'), core=document.getElementById('core').textContent, sbc=document.getElementById('sbclient').textContent;
   const js=x=>JSON.stringify(x).replace(/</g,'\\u003c');
-  const DATA={A, sb:{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}, mascot:profile.mascot?assetGet(profile.mascot):'', mascotShape:mascotShapeNow(), files, media, dyn:!!A.dyn, cal:A.dyn?cal:[], vert:!!vert};
+  const DATA={A, sb:{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto'}, mascot:profile.mascot?assetGet(profile.mascot):'', mascotShape:mascotShapeNow(), files, media, dyn:!!A.dyn, cal:A.dyn?cal:[], vert:!!vert};
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Alertas · Choky Studio</title>'+(fonts?'<style>'+fonts.textContent+'</style>':'')+
     '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}#dbg{position:fixed;left:8px;top:8px;font:13px/1.35 monospace;color:#fff;background:rgba(0,0,0,.75);padding:8px 10px;border-radius:8px;max-width:60vw;white-space:pre-wrap;display:none;z-index:2}</style></head>'+
     '<body><canvas id="c"></canvas><div id="dbg"></div><script>'+sbc+'<\/script><script>'+core+'<\/script><script>const DATA='+js(DATA)+';const CAL=DATA.cal;('+alertPlayer.toString()+')();<\/script></body></html>'; }
@@ -10101,7 +10127,7 @@ function scenePlayer(){
   window.__sb='off';
   if(DATA.live&&typeof StreamerbotClient!=='undefined') sbConnect(DATA.sb||{},{onEvent:ev=>live(ev),
     onCommand:cmd=>{ if(cmd.choky==='test'){ const k=ALERT_TYPES[cmd.type]?cmd.type:'follow'; live(Object.assign({kind:k,platform:cmd.platform||'tw'},ALERT_SAMPLE[k])); }
-      else if(['shoutout','goal','last','question'].includes(cmd.choky)) live(Object.assign({},cmd,{kind:cmd.choky,user:sbText(cmd.user||'',60)})); },
+      else live(Object.assign({},cmd,{kind:cmd.choky,user:sbText(cmd.user||'',60)})); },
     onStatus:s=>{ window.__sb=s; } });
   window.__scene={t:0,shown:[],errors:[],trig:o.trig};
   function frame(){ const t=T(); o.now=simDate?new Date(simDate.getTime()+t*1000):new Date();
@@ -10120,7 +10146,7 @@ function sceneObsHTML(S0){ const S=seRuntimeScene(S0), fonts=document.getElement
   S.layers.forEach(L=>{ if(L._c&&L._c.kind==='sc_alertas'){ Object.values((L._c._A||{}).types||{}).forEach(ty=>{ if(ty&&ty.snd==='file'&&ty.file){ const u=assetGet(ty.file); if(u) snd[ty.file]=u; } }); } });
   const live=S.layers.some(L=>L._c&&((ELEMENTS[L._c.kind]||{}).live||(L.beh||{}).mode==='events'));
   const DATA={S, imgs, videos, snd, photo:photo?photo.src:'', mascot:profile.mascot?assetGet(profile.mascot):'', mascotShape:mascotShapeNow(),
-    fonts:{}, live, cal:S.dyn?cal:null, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}:null};
+    fonts:{}, live, cal:S.dyn?cal:null, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto'}:null};
   S.layers.forEach(L=>{ const c=L._c; if(c&&c.fontFile&&c.fontName){ const u=assetGet(c.fontFile); if(u) DATA.fonts[c.fontName]=u; } });
   const usedF=[...new Set(S.layers.map(L=>L._c?L._c.font:(L.p||{}).font).filter(Boolean))];
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(S0.name)+' · Choky Studio</title>'+(fonts?'<style>'+fonts.textContent+'</style>':'')+
