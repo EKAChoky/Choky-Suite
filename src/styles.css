@@ -110,6 +110,7 @@ textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border
 .stage[data-aspect="9:16"]{width:min(100%,calc(72vh*9/16))}
 .stage[data-aspect="1:1"]{width:min(100%,72vh)}
 .stage[data-aspect="custom"]{max-height:72vh;margin-inline:auto;width:auto;max-width:100%}
+.shapeEd{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}.shPrev{width:150px;height:150px;border-radius:12px;border:1px solid var(--line);background:repeating-conic-gradient(#3a3a3a 0 25%,#2a2a2a 0 50%) 0 0/20px 20px;flex:none}.shFields{flex:1 1 220px;display:grid;gap:8px}
 .pfgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:900px){.pfgrid{grid-template-columns:minmax(0,1fr)}}
 .mascot{display:flex;gap:12px;align-items:center;flex-wrap:wrap}

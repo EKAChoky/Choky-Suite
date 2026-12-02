@@ -54,6 +54,12 @@ function drawNetIcon(ctx, n, cx, cy, r, img){
 // (cx, by) = centro abajo; s = alto aprox. en px; t = segundos (orejas y lengua se mueven); pose: 'peek' (asoma con patitas) | 'head'
 var mascotImg = null;
 function drawMascot(ctx, cx, by, s, t, pose){
+  const sh=typeof MASCOT_SHAPE!=='undefined'?MASCOT_SHAPE:null;
+  if(sh&&(sh.shape!=='orig'||sh.shadow||+sh.zoom!==1||+sh.ox||+sh.oy)){ const d=s*0.95;
+    if(sh.shape==='orig'&&mascotImg){ drawShaped(ctx,mascotImg,cx,by-s/2,s,sh); return; }
+    drawShaped(ctx,mascotImg,cx,by-d/2,d,sh,x2=>{ x2.save(); x2.translate(cx,by-d/2); const z=+sh.zoom||1; x2.scale(z,z); x2.translate(-cx+(+sh.ox||0)/100*d,-(by-d/2)+(+sh.oy||0)/100*d); drawMascotRaw(x2,cx,by-d*0.02,d*1.05,t,'head'); x2.restore(); }); return; }
+  drawMascotRaw(ctx,cx,by,s,t,pose); }
+function drawMascotRaw(ctx, cx, by, s, t, pose){
   t=t||0; ctx.save();
   if (mascotImg){ const r=Math.min(s/mascotImg.height, s*1.3/mascotImg.width); const w=mascotImg.width*r, h=mascotImg.height*r;
     ctx.drawImage(mascotImg, cx-w/2, by-h, w, h); ctx.restore(); return; }

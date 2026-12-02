@@ -13,7 +13,7 @@ const profSnap = ()=>({name:profile.name||'Choky', colors:(profile.colors||[]).s
 function kitResolve(c0){ const c=Object.assign({},c0), el=elOf(c), T=THEMES[c.tema]||{}, ts=T.sounds||{};
   (el.sounds||[]).forEach(([e,,role,def])=>{ if(c['s_'+e]===undefined||c['s_'+e]==='auto') c['s_'+e]=ts[role||e]||def||'pop'; if(c['v_'+e]===undefined) c['v_'+e]=0.8; });
   if(!c.brand) c.brand=(profile.colors&&profile.colors[1])||'#7B5EF8'; if(!c.brand2) c.brand2=(profile.colors&&profile.colors[0])||'#6B3FA0';
-  if(!c._prof) c._prof=profSnap(); if(el.resolve) el.resolve(c); return c; }
+  if(!c._prof) c._prof=profSnap(); if(!c._photoShape&&typeof photoShapeNow==='function') c._photoShape=photoShapeNow(); if(el.resolve) el.resolve(c); return c; }
 // claves de archivos usadas por una cfg (imágenes img_*, sonidos propios f_*, iconos de redes del perfil)
 function cfgRefs(c,set){ Object.entries(c||{}).forEach(([k,v])=>{ if((/^img_/.test(k)||/^f_/.test(k)||k==='fontFile')&&v&&typeof v==='string') set.add(v); }); }
 const fontsDone={};
@@ -200,5 +200,5 @@ function makeKit(o){
 }
 // filas (snapshots) → datos para el .html de OBS: cfg resuelta + sonidos propios como data URL
 function obsRows(snaps){ return snaps.map(sn0=>{ const sn=asSnap(sn0), snd={}; Object.entries(sn.snd||{}).forEach(([e,v])=>{ const u=assetGet(v.k); if(u) snd[e]=u; });
-  const c=Object.assign({},(sn.cfg.kind&&sn.cfg.kind!=='sub')?{}:DEF,sn.cfg); return {cfg:(c.kind&&c.kind!=='sub')?kitResolve(c):c, photo:sn.photo?assetGet(sn.photo):'', snd}; }); }
+  const c=Object.assign({},(sn.cfg.kind&&sn.cfg.kind!=='sub')?{}:DEF,sn.cfg,{_photoShape:shapeFor(sn.photo)}); return {cfg:(c.kind&&c.kind!=='sub')?kitResolve(c):c, photo:sn.photo?assetGet(sn.photo):'', snd}; }); }
 window.__kit=KIT; window.__kitResolve=kitResolve;   // para las pruebas automáticas

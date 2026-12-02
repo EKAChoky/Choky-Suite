@@ -136,6 +136,7 @@ textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border
 .stage[data-aspect="9:16"]{width:min(100%,calc(72vh*9/16))}
 .stage[data-aspect="1:1"]{width:min(100%,72vh)}
 .stage[data-aspect="custom"]{max-height:72vh;margin-inline:auto;width:auto;max-width:100%}
+.shapeEd{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}.shPrev{width:150px;height:150px;border-radius:12px;border:1px solid var(--line);background:repeating-conic-gradient(#3a3a3a 0 25%,#2a2a2a 0 50%) 0 0/20px 20px;flex:none}.shFields{flex:1 1 220px;display:grid;gap:8px}
 .pfgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:900px){.pfgrid{grid-template-columns:minmax(0,1fr)}}
 .mascot{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -1078,6 +1079,10 @@ textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border
         <input type="file" id="pfMascotFile" accept="image/png,image/webp,image/*" hidden>
         <p class="hint" id="pfMascotInfo"></p>
       </div>
+    </div>
+    <div class="pfgrid">
+      <div class="sub"><h3>Forma de la foto</h3><div class="shapeEd" data-shape="photo"></div></div>
+      <div class="sub"><h3>Forma de la mascota</h3><div class="shapeEd" data-shape="mascot"></div></div>
     </div>
     <h3>Mis redes</h3>
     <div class="scroll"><table class="tbl"><thead><tr><th>Activa</th><th>Red</th><th>Usuario / texto</th><th>Enlace</th><th>Barra</th><th>Texto</th><th>Icono</th><th></th></tr></thead><tbody id="pfNets"></tbody></table></div>
@@ -3114,6 +3119,12 @@ function drawNetIcon(ctx, n, cx, cy, r, img){
 // (cx, by) = centro abajo; s = alto aprox. en px; t = segundos (orejas y lengua se mueven); pose: 'peek' (asoma con patitas) | 'head'
 var mascotImg = null;
 function drawMascot(ctx, cx, by, s, t, pose){
+  const sh=typeof MASCOT_SHAPE!=='undefined'?MASCOT_SHAPE:null;
+  if(sh&&(sh.shape!=='orig'||sh.shadow||+sh.zoom!==1||+sh.ox||+sh.oy)){ const d=s*0.95;
+    if(sh.shape==='orig'&&mascotImg){ drawShaped(ctx,mascotImg,cx,by-s/2,s,sh); return; }
+    drawShaped(ctx,mascotImg,cx,by-d/2,d,sh,x2=>{ x2.save(); x2.translate(cx,by-d/2); const z=+sh.zoom||1; x2.scale(z,z); x2.translate(-cx+(+sh.ox||0)/100*d,-(by-d/2)+(+sh.oy||0)/100*d); drawMascotRaw(x2,cx,by-d*0.02,d*1.05,t,'head'); x2.restore(); }); return; }
+  drawMascotRaw(ctx,cx,by,s,t,pose); }
+function drawMascotRaw(ctx, cx, by, s, t, pose){
   t=t||0; ctx.save();
   if (mascotImg){ const r=Math.min(s/mascotImg.height, s*1.3/mascotImg.width); const w=mascotImg.width*r, h=mascotImg.height*r;
     ctx.drawImage(mascotImg, cx-w/2, by-h, w, h); ctx.restore(); return; }
@@ -3142,6 +3153,37 @@ function drawMascot(ctx, cx, by, s, t, pose){
       ctx.beginPath(); for(const k2 of [-4,0,4]){ ctx.moveTo((d*20+k2)*u,-9*u); ctx.lineTo((d*20+k2)*u,-5*u); } ol(1.6); }); }
   ctx.restore();
 }
+
+// ---------- v4.1: FORMA DE LA FOTO Y DE LA MASCOTA ----------
+// sh = {shape:'circle'|'rounded'|'square'|'hex'|'tri'|'star'|'orig', radius (% para 'rounded'), border, borderColor, borderW (% del tamaño),
+//       zoom (1 = llena la forma), ox/oy (% del tamaño, mueve la imagen dentro de la forma), shadow}
+const SHAPE_DEF = {shape:'circle', radius:25, border:false, borderColor:'#7B5EF8', borderW:4, zoom:1, ox:0, oy:0, shadow:false};
+const SHAPE_NAMES = {circle:'Círculo', rounded:'Cuadrado redondeado', square:'Cuadrado', hex:'Hexágono', tri:'Triángulo', star:'Estrella', orig:'Original (sin recorte)'};
+var MASCOT_SHAPE = null;   // forma de la mascota (la pone la app desde Mi perfil, o el .html de OBS)
+function shapePath(ctx,sh,cx,cy,d){ const r=d/2; ctx.beginPath();
+  switch(sh.shape){
+    case 'square': ctx.rect(cx-r,cy-r,d,d); break;
+    case 'rounded': ctx.roundRect(cx-r,cy-r,d,d,d*clamp((+sh.radius||0)/100,0,0.5)); break;
+    case 'hex': for(let i=0;i<6;i++){ const a=Math.PI/6+i*TAU/6; ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r); } ctx.closePath(); break;
+    case 'tri': for(let i=0;i<3;i++){ const a=-Math.PI/2+i*TAU/3; ctx.lineTo(cx+Math.cos(a)*r*1.12,cy+Math.sin(a)*r*1.12+r*0.2); } ctx.closePath(); break;
+    case 'star': for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, q=i%2?r*0.52:r*1.04; ctx.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q+r*0.06); } ctx.closePath(); break;
+    default: ctx.arc(cx,cy,r,0,TAU); } }
+// imagen dentro de la forma, centrada en (cx,cy) con tamaño d. fill(ctx) dibuja algo cuando no hay imagen (iniciales, perrito…)
+function drawShaped(ctx,img,cx,cy,d,sh,fill){ sh=Object.assign({},SHAPE_DEF,sh||{}); const z=Math.max(0.2,+sh.zoom||1), ox=(+sh.ox||0)/100*d, oy=(+sh.oy||0)/100*d;
+  const put=s=>ctx.drawImage(img,cx-img.width*s/2+ox,cy-img.height*s/2+oy,img.width*s,img.height*s);
+  ctx.save();
+  if(sh.shape==='orig'){ if(sh.shadow){ ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=d*0.08; ctx.shadowOffsetY=d*0.03; }
+    if(img) put(Math.min(d/img.width,d/img.height)*z); else if(fill) fill(ctx); ctx.restore(); return; }
+  if(sh.shadow) shapeShadow(ctx,sh,cx,cy,d);
+  ctx.save(); shapePath(ctx,sh,cx,cy,d); ctx.clip(); if(img) put(Math.max(d/img.width,d/img.height)*z); else if(fill) fill(ctx); ctx.restore();
+  if(sh.border&&+sh.borderW>0){ shapePath(ctx,sh,cx,cy,d); ctx.lineWidth=Math.max(1,d*(+sh.borderW)/100); ctx.strokeStyle=sh.borderColor||'#FFFFFF'; ctx.lineJoin='round'; ctx.stroke(); }
+  ctx.restore(); }
+// sombra solo por fuera de la forma (no ensucia las zonas transparentes del PNG de la mascota)
+function shapeShadow(ctx,sh,cx,cy,d){ const m=ctx.getTransform(), sc=Math.hypot(m.a,m.b)||1, pad=d*0.4, S=Math.ceil((d+2*pad)*sc);
+  if(S<4||S>6000) return; const L=new OffscreenCanvas(S,S), x=L.getContext('2d'); x.scale(sc,sc); x.translate(-(cx-d/2-pad),-(cy-d/2-pad));
+  x.shadowColor='rgba(0,0,0,.6)'; x.shadowBlur=d*0.1*sc; x.shadowOffsetY=d*0.04*sc; shapePath(x,sh,cx,cy,d); x.fillStyle='#000'; x.fill();
+  x.shadowColor='transparent'; x.globalCompositeOperation='destination-out'; shapePath(x,sh,cx,cy,d); x.fill();
+  ctx.save(); ctx.translate(cx-d/2-pad,cy-d/2-pad); ctx.scale(1/sc,1/sc); ctx.drawImage(L,0,0); ctx.restore(); }
 // ---------- TEMAS ----------
 // Añadir un tema = añadir UNA entrada aquí (ver CONTEXT.md, "How to add a theme"). Colores siempre #RRGGBB.
 // group: 'juegos' | 'fiestas' | 'marca'. card0 = tarjeta antes del clic (oscura); grad = tras el clic; grad2 = tras la campana.
@@ -3715,11 +3757,14 @@ function draw(ctx, W, H, t, c, alpha){
   if (P.ring){ const g=ctx.createLinearGradient(ax-av/2,ay+av/2,ax+av/2,ay-av/2);
     ['#FEDA75','#FA7E1E','#D62976','#962FBF','#4F5BD5'].forEach((s,i)=>g.addColorStop(i/4,s));
     ctx.beginPath(); ctx.arc(ax,ay,av/2+2*k,0,Math.PI*2); ctx.lineWidth=5*k; ctx.strokeStyle=g; ctx.stroke(); }
-  ctx.save(); ctx.beginPath(); ctx.arc(ax,ay,av/2-(P.ring?3*k:0),0,Math.PI*2); ctx.clip();
+  const initials = x2=>{ const g=x2.createLinearGradient(ax,ay-av/2,ax,ay+av/2); g.addColorStop(0,btnCol); g.addColorStop(1,'#222'); x2.fillStyle=g; x2.fillRect(ax-av/2,ay-av/2,av,av);
+    x2.fillStyle='#fff'; x2.font=`800 ${38*k}px ${F}`; x2.textAlign='center'; x2.textBaseline='middle'; x2.fillText((c.name||'?')[0].toUpperCase(),ax,ay+2*k); };
+  if (c._photoShape) drawShaped(ctx,ph,ax,ay,av-(P.ring?6*k:0),c._photoShape,initials);   // v4.1: forma elegida en Mi perfil
+  else { ctx.save(); ctx.beginPath(); ctx.arc(ax,ay,av/2-(P.ring?3*k:0),0,Math.PI*2); ctx.clip();
   if (ph){ const s=Math.max(av/ph.width,av/ph.height); ctx.drawImage(ph,ax-ph.width*s/2,ay-ph.height*s/2,ph.width*s,ph.height*s); }
   else { const g=ctx.createLinearGradient(ax,ay-av/2,ax,ay+av/2); g.addColorStop(0,btnCol); g.addColorStop(1,'#222'); ctx.fillStyle=g; ctx.fillRect(ax-av/2,ay-av/2,av,av);
     ctx.fillStyle='#fff'; ctx.font=`800 ${38*k}px ${F}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText((c.name||'?')[0].toUpperCase(),ax,ay+2*k); }
-  ctx.restore();
+  ctx.restore(); }
 
   // textos
   const tx = x+pad+av+gap; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
@@ -6467,7 +6512,8 @@ function drawQR(ctx,x,y,S,c,shown,cols){ const {n,m}=qrMatrix(qrLink(c),qrEC(c))
   if(img){ const ix=ox+i0*cell, iy=oy+i0*cell, IS=isz*cell, pic=c.center==='mascot'?mascotImg:c.center==='photo'?(c._photo||null):imgOf(c.img_center);
     rr(ctx,ix,iy,IS,IS,IS*0.22); ctx.fillStyle=cols.bg; ctx.fill();
     ctx.save(); rr(ctx,ix+cell*0.6,iy+cell*0.6,IS-cell*1.2,IS-cell*1.2,IS*0.18); ctx.clip();
-    if(pic){ const s=Math.max((IS-cell*1.2)/pic.width,(IS-cell*1.2)/pic.height); ctx.drawImage(pic,ix+IS/2-pic.width*s/2,iy+IS/2-pic.height*s/2,pic.width*s,pic.height*s); }
+    if(pic&&c.center==='photo'&&c._photoShape){ ctx.restore(); ctx.save(); drawShaped(ctx,pic,ix+IS/2,iy+IS/2,IS-cell*1.2,Object.assign({},c._photoShape,{shadow:false})); }
+    else if(pic){ const s=Math.max((IS-cell*1.2)/pic.width,(IS-cell*1.2)/pic.height); ctx.drawImage(pic,ix+IS/2-pic.width*s/2,iy+IS/2-pic.height*s/2,pic.width*s,pic.height*s); }
     else if(c.center==='mascot'){ ctx.translate(ix+IS/2,iy+IS*0.98); drawMascot(ctx,0,0,IS*0.95,0.5,'head'); }
     else { ctx.fillStyle=cols.a; ctx.font=`900 ${IS*0.45}px Inter, sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String((c._prof||{}).name||'C')[0].toUpperCase(),ix+IS/2,iy+IS/2+IS*0.03); }
     ctx.restore(); }
@@ -6999,7 +7045,7 @@ ELEMENTS.intro = { full:true, label:'Intro', tab:'intros', hint:'Entrada de 3 a 
     const G=kitG(cx-300*u,cy-60*u,600*u,120*u,u,Math.min(t,D-0.9),[0.85,null],c,1); if(T&&settle<1){ ctx.save(); ctx.globalAlpha=1-settle; themeBack(ctx,T,G); ctx.restore(); }
     const a=easeOutBack(clamp((t-0.15)/0.6)), R=150*u; ctx.save(); ctx.translate(cx,cy-110*u); ctx.scale(a,a); ctx.rotate((1-clamp(a))*-0.5);
     if(c.who!=='none'){ ctx.beginPath(); ctx.arc(0,0,R+10*u,0,TAU); ctx.fillStyle=P.acc; ctx.fill(); ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.fillStyle=mix(P.bg,'#FFFFFF',0.1); ctx.fill(); ctx.save(); ctx.clip();
-      if(c.who==='photo'&&c._photo){ const ph=c._photo, s=Math.max(2*R/ph.width,2*R/ph.height); ctx.drawImage(ph,-ph.width*s/2,-ph.height*s/2,ph.width*s,ph.height*s); }
+      if(c.who==='photo'&&c._photo){ const ph=c._photo; if(c._photoShape) { ctx.restore(); drawShaped(ctx,ph,0,0,2*R,c._photoShape); ctx.save(); ctx.beginPath(); ctx.rect(0,0,0,0); ctx.clip(); } else { const s=Math.max(2*R/ph.width,2*R/ph.height); ctx.drawImage(ph,-ph.width*s/2,-ph.height*s/2,ph.width*s,ph.height*s); } }
       else drawMascot(ctx,0,R*1.02,R*1.75,settle>0?0.5:t,'peek'); ctx.restore(); }
     ctx.restore();
     const ta=clamp((t-0.6)/0.4); ctx.save(); ctx.globalAlpha=ta; const name=c.title||(c._prof||{}).name||'Choky';
@@ -7671,7 +7717,7 @@ const getAC = ()=>{ if(!ac){ try{ ac = new (window.AudioContext||window.webkitAu
 document.addEventListener('pointerdown',()=>{ const a=getAC(); if(a.state==='suspended') a.resume(); });
 function synthBuf(name){ if(!synthCache[name]){ const d=synth(name), b=getAC().createBuffer(1,d.length,SR); b.copyToChannel(d,0); synthCache[name]=b; } return synthCache[name]; }
 function bufFor(c,ub,e){ const name=c['s_'+e]; if(!name||name==='none') return null; if(name==='file') return ub[e]||null; return synthBuf(name); }
-const curJob = ()=> curTab==='alertas' ? alertJob() : (typeof KIT!=='undefined'&&KIT[curTab]) ? KIT[curTab].job() : ({cfg, ub:userBuf});
+const curJob = ()=> curTab==='alertas' ? alertJob() : (typeof KIT!=='undefined'&&KIT[curTab]) ? KIT[curTab].job() : ({cfg:Object.assign({},cfg,{_photoShape:photoShapeNow()}), ub:userBuf});
 function events(job){ const c=job.cfg, ev=elCues(c).map(([e,t,rate])=>({e,t,rate:rate||1})); return ev.map(o=>({...o,buf:bufFor(c,job.ub,o.e),vol:+c['v_'+o.e]})).filter(o=>o.buf&&o.vol>0); }
 function playNow(buf,vol,rate){ const a=getAC(); if(a.state!=='running') return; const s=a.createBufferSource(), g=a.createGain(); s.buffer=buf; if(rate&&rate!==1) s.playbackRate.value=rate; g.gain.value=vol; s.connect(g).connect(a.destination); s.start(); }
 async function mixAudio(segs,total){ // segs = [{job, t0}] → AudioBuffer estéreo 48 kHz (o null si no hay sonidos)
@@ -7702,6 +7748,7 @@ const imgCache={}, audCache={};
 const loadImg = url=>new Promise(res=>{ if(!url) return res(null); const im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src=url; });
 async function jobFrom(sn){ sn=asSnap(sn); const kit=sn.cfg.kind&&sn.cfg.kind!=='sub'&&ELEMENTS[sn.cfg.kind];
   let c=kit?kitResolve(Object.assign({},sn.cfg)):Object.assign({},DEF,sn.cfg); if(!THEMES[c.tema]) c.tema='none'; if(!kit&&!PLAT[c.plat]) c.plat='yt'; if(kit) await kitLoadImgs(c);
+  c._photoShape=shapeFor(sn.photo);
   if(sn.photo){ if(!(sn.photo in imgCache)) imgCache[sn.photo]=await loadImg(assetGet(sn.photo)); c._photo=imgCache[sn.photo]; } else c._photo=null;
   const ub={}; for(const [e] of elOf(c).sounds){ const v=sn.snd&&sn.snd[e]; if(v&&v.k){ if(!audCache[v.k]){ try{ audCache[v.k]=await getAC().decodeAudioData(await (await fetch(assetGet(v.k))).arrayBuffer()); }catch(err){} } ub[e]=audCache[v.k]; } }
   return {cfg:c, ub}; }
@@ -7855,7 +7902,7 @@ $('bkExport').addEventListener('click',()=>{ const used=new Set(), ps=presets(),
   Object.values(ps).forEach(p=>snapRefs(asSnap(p),used)); [...Object.values(ls),list].forEach(l=>(l.rows||[]).forEach(r=>snapRefs(r.snap,used)));
   const assets={}; used.forEach(k2=>{ const u=assetGet(k2); if(u) assets[k2]=u; });
   const d=new Date(), stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const data={app:'BotonesSuscripcion',version:VERSION,date:d.toISOString(),presets:ps,lists:ls,listCur:list,cal,profile,alerts:alCfg,packs,packCur:pack,kits:Object.fromEntries(Object.entries(KIT).map(([t,K])=>[t,{state:K.state(),presets:K.presets()}])),sb:Object.assign({},sbCfg,{password:''}),assets};
+  const data={app:'BotonesSuscripcion',version:VERSION,date:d.toISOString(),presets:ps,lists:ls,listCur:list,cal,profile,alerts:alCfg,shapes,packs,packCur:pack,kits:Object.fromEntries(Object.entries(KIT).map(([t,K])=>[t,{state:K.state(),presets:K.presets()}])),sb:Object.assign({},sbCfg,{password:''}),assets};
   run(`botones_respaldo_${stamp}.json`, async n=>{ await deliver(n, new Blob([JSON.stringify(data)],{type:'application/json'})); }); });
 $('bkImport').addEventListener('click',()=>$('bkFile').click());
 $('bkFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
@@ -7868,6 +7915,7 @@ $('bkFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) ret
       if(d.alerts&&typeof d.alerts==='object'){ alCfg=Object.assign(cloneJ(ALERT_DEF),d.alerts); saveAl(); alFill(); renderAlRows(); Object.keys(alCfg.types||{}).forEach(k2=>alLoadFile(k2)); }
       if(d.kits&&typeof d.kits==='object') Object.entries(d.kits).forEach(([t,v])=>{ const K=KIT[t]; if(!K||!v) return; try{ localStorage.setItem('chokyPresets_'+t,JSON.stringify(Object.assign(K.presets(),v.presets||{}))); }catch(e){} if(v.state) K.setState(v.state); });
       if(d.packs&&typeof d.packs==='object'){ packs=Object.assign(packs,d.packs); try{ localStorage.setItem(PKS,JSON.stringify(packs)); }catch(e){} renderPack(); }
+      if(d.shapes&&typeof d.shapes==='object'){ shapes=Object.assign(shapes,d.shapes); saveShapes(); applyMascotShape(); SHAPE_ED.forEach(e=>e.render()); }
       if(d.sb&&typeof d.sb==='object'){ sbCfg=Object.assign({},SB_DEF,d.sb,{password:sbCfg.password}); saveSB(); sbFill(); }
       listPresets(); renderList();
       say('pStatus',`Importado: ${Object.keys(d.presets||{}).length} presets, ${Object.keys(d.lists||{}).length} listas${Array.isArray(d.cal)?', el calendario':''}${d.profile?' y tu perfil':''}.`); }
@@ -7884,6 +7932,7 @@ function obsPlayer(){
   ROWS.forEach((r,i)=>{ if(r.photo){ const im=new Image(); im.onload=()=>{ imgs[i]=im; }; im.src=r.photo; } });
   Object.entries(EXTRA.imgs||{}).forEach(([k,u])=>{ const im=new Image(); im.onload=()=>{ ASSET_IMGS[k]=im; }; im.src=u; });
   Object.entries(EXTRA.fonts||{}).forEach(([n,u])=>{ try{ const ff=new FontFace(n,'url('+u+')'); ff.load().then(f2=>document.fonts.add(f2)).catch(()=>{}); }catch(e){} });
+  if(EXTRA.mascotShape) MASCOT_SHAPE=EXTRA.mascotShape;
   if(EXTRA.mascot){ const im=new Image(); im.onload=()=>{ mascotImg=im; }; im.src=EXTRA.mascot; }
   function b64buf(u){ const b=atob(u.split(',')[1]), a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a.buffer; }
   function getAC(){ if(!ac){ try{ ac=new AudioContext({sampleRate:SR}); }catch(e){ try{ ac=new AudioContext(); }catch(e2){} } } return ac; }
@@ -7943,7 +7992,7 @@ function obsHTML(rows, o){
   // imágenes de los elementos (img_*, iconos de redes) y la mascota, solo si alguna fila es de las pestañas nuevas
   const extra={imgs:{}, mascot:''}, keys=new Set(); rows.forEach(r=>{ cfgRefs(r.cfg,keys); ((r.cfg._prof||{}).nets||[]).forEach(n=>n.icon&&keys.add(n.icon)); });
   keys.forEach(k=>{ const u=assetGet(k); if(u&&/^data:image/.test(u)) extra.imgs[k]=u; });
-  extra.fonts={}; rows.forEach(r=>{ if(r.cfg.fontFile&&r.cfg.fontName){ const u=assetGet(r.cfg.fontFile); if(u) extra.fonts[r.cfg.fontName]=u; } });
+  extra.mascotShape=mascotShapeNow(); extra.fonts={}; rows.forEach(r=>{ if(r.cfg.fontFile&&r.cfg.fontName){ const u=assetGet(r.cfg.fontFile); if(u) extra.fonts[r.cfg.fontName]=u; } });
   if(rows.some(r=>r.cfg.kind&&r.cfg.kind!=='sub') && profile.mascot) extra.mascot=assetGet(profile.mascot);
   const live=!!o.live || rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).live);
   const O=Object.assign({},o,{live, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}:undefined});
@@ -7956,7 +8005,7 @@ function obsHTML(rows, o){
 }
 $('obsBtn').addEventListener('click',()=>run(`${slug()}_OBS.html`, async n=>{
   const snd={}; EVS.forEach(([e])=>{ if(cfg['s_'+e]==='file' && userURL[e]) snd[e]=userURL[e]; });
-  await deliver(n, obsHTML([{cfg:cleanCfg(cfg), photo:photo?photo.src:'', snd}], {id:'single',mode:'order',every:+cfg.obsEvery||0,first:+cfg.obsFirst||0,once:false,onShow:!!cfg.obsShow,dyn:!!cfg.obsDyn})); }));
+  await deliver(n, obsHTML([{cfg:Object.assign(cleanCfg(cfg),{_photoShape:photoShapeNow()}), photo:photo?photo.src:'', snd}], {id:'single',mode:'order',every:+cfg.obsEvery||0,first:+cfg.obsFirst||0,once:false,onShow:!!cfg.obsShow,dyn:!!cfg.obsDyn})); }));
 $('lObs').addEventListener('click',()=>{ const rows=list.rows.filter(r=>r.on); if(!rows.length){ say('lStatus','La lista no tiene filas activas.'); return; }
   const lname=list.name||'lista';
   run(`${plain(lname)||'lista'}_OBS_lista.html`, async n=>{
@@ -8316,6 +8365,37 @@ $('pfNetAdd').addEventListener('click',()=>{ profile.nets.push({type:'web',handl
 $('pfNetReset').addEventListener('click',()=>{ if(!confirm('¿Volver a tus redes por defecto? Se pierden los cambios de la tabla.')) return; profile.nets=cloneJ(PROFILE_DEFAULT.nets); saveProfile(); assetGC(); renderNets(); });
 fillProfile();
 
+// ---------- v4.1: forma de la foto y de la mascota (se guarda con la imagen: chokyShapes[clave del archivo]) ----------
+const SHKEY='chokyShapes'; let shapes={}; try{ shapes=JSON.parse(localStorage.getItem(SHKEY)||'{}')||{}; }catch(e){}
+const saveShapes=()=>{ try{ localStorage.setItem(SHKEY,JSON.stringify(shapes)); }catch(e){} };
+const shapeFor = k=>k&&shapes[k]?Object.assign({},SHAPE_DEF,shapes[k]):Object.assign({},SHAPE_DEF);
+const photoKeyNow = ()=>photoURL?hashStr(photoURL):'';
+const photoShapeNow = ()=>shapeFor(photoKeyNow());
+const mascotShapeNow = ()=>Object.assign({},SHAPE_DEF,{shape:'orig'},profile.mascotShape||{});
+function applyMascotShape(){ MASCOT_SHAPE=mascotShapeNow(); }
+const SH_FIELDS=[['shape','Forma','select'],['radius','Redondeo de las esquinas','range',0,50,1,' %'],['zoom','Zoom','range',0.5,3,0.05,'×'],['ox','Mover en X','range',-50,50,1,' %'],['oy','Mover en Y','range',-50,50,1,' %'],
+  ['border','Borde','check'],['borderColor','Color del borde','color'],['borderW','Grosor del borde','range',1,15,1,' %'],['shadow','Sombra','check']];
+function shapeEditor(box,which){ const get=()=>which==='photo'?photoShapeNow():mascotShapeNow();
+  const set=(k2,v)=>{ if(which==='photo'){ const key=photoKeyNow(); if(!key){ say('pfStatus','Primero sube tu foto.'); return; } shapes[key]=Object.assign(get(),{[k2]:v}); saveShapes(); }
+    else { profile.mascotShape=Object.assign(get(),{[k2]:v}); saveProfile(); applyMascotShape(); } draw(); };
+  const render=()=>{ const sh=get(); box.innerHTML='<canvas width="200" height="200" class="shPrev" aria-label="Vista de la forma"></canvas><div class="shFields">'+SH_FIELDS.filter(([k2])=>k2!=='radius'||sh.shape==='rounded').filter(([k2])=>!(sh.shape==='orig'&&/^border/.test(k2))).map(([k2,l,t,mi,ma,st,un])=>
+      t==='select'?`<label>${l}<select data-sh="${k2}">${Object.entries(SHAPE_NAMES).map(([a,b])=>`<option value="${a}" ${sh[k2]===a?'selected':''}>${b}</option>`).join('')}</select></label>`
+      :t==='check'?`<div class="checks"><label><input type="checkbox" data-sh="${k2}" ${sh[k2]?'checked':''}>${l}</label></div>`
+      :t==='color'?`<label>${l}<input type="color" data-sh="${k2}" value="${sh[k2]}"></label>`
+      :`<label>${l}: <span>${sh[k2]}${un}</span><input type="range" data-sh="${k2}" min="${mi}" max="${ma}" step="${st}" value="${sh[k2]}"></label>`).join('')+'</div>'; draw(); };
+  const draw=()=>{ const cv=box.querySelector('canvas'); if(!cv) return; const x=cv.getContext('2d'); x.clearRect(0,0,200,200); const sh=get();
+    if(which==='photo'){ drawShaped(x,photo,100,100,150,sh,x2=>{ x2.fillStyle='#7B5EF8'; x2.fillRect(0,0,200,200); x2.fillStyle='#fff'; x2.font='800 60px Inter'; x2.textAlign='center'; x2.textBaseline='middle'; x2.fillText(String(profile.name||'C')[0].toUpperCase(),100,104); }); }
+    else drawMascot(x,100,185,170,0.5,'peek'); };
+  box.addEventListener('input',e=>{ const el=e.target, k2=el.dataset.sh; if(!k2) return; const v=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value; set(k2,v);
+    if(el.type==='range') el.previousElementSibling.textContent=v+((SH_FIELDS.find(f=>f[0]===k2)||[])[6]||''); if(k2==='shape'||k2==='border') render(); });
+  box.addEventListener('change',e=>{ if(e.target.type==='checkbox') e.target.dispatchEvent(new Event('input',{bubbles:true})); });
+  return {render,draw}; }
+const SHAPE_ED = [...document.querySelectorAll('.shapeEd')].map(b=>shapeEditor(b,b.dataset.shape));
+applyMascotShape(); SHAPE_ED.forEach(e=>e.render());
+new MutationObserver(()=>SHAPE_ED.forEach(e=>e.render())).observe($('thumb'),{attributes:true});
+setInterval(()=>{ if(curTab==='ajustes') SHAPE_ED[1]&&SHAPE_ED[1].draw(); },120);
+window.__shapes={curJob:()=>curJob(), photoShapeNow, photo:()=>photo, setTab:t=>{ curTab=t; }};
+
 // ---------- Ajustes → Streamer.bot ----------
 const SBKEY='chokySB', SB_DEF={host:'127.0.0.1', port:8080, endpoint:'/', password:''};
 let sbCfg=Object.assign({},SB_DEF); try{ Object.assign(sbCfg, JSON.parse(localStorage.getItem(SBKEY)||'{}')); }catch(e){}
@@ -8404,6 +8484,7 @@ function alertPlayer(){
   function fit(){ const r=window.devicePixelRatio||1; cv.width=Math.round(innerWidth*r); cv.height=Math.round(innerHeight*r); }
   addEventListener('resize',fit); fit();
   try{ document.fonts.load('700 30px "'+DATA.A.font+'"'); document.fonts.load('500 30px "'+DATA.A.font+'"'); }catch(e){}
+  if(DATA.mascotShape) MASCOT_SHAPE=DATA.mascotShape;
   if(DATA.mascot){ const im=new Image(); im.onload=()=>{ mascotImg=im; }; im.src=DATA.mascot; }
   let ac=null; const synthC={}, fileC={};
   const getAC=()=>{ if(!ac){ try{ ac=new AudioContext({sampleRate:SR}); }catch(e){ try{ ac=new AudioContext(); }catch(e2){} } } return ac; };
@@ -8450,7 +8531,7 @@ function obsAlertHTML(vert){ const A=alA(), files={};
   Object.entries(A.types).forEach(([k2,ty])=>{ if(ty&&ty.snd==='file'&&ty.file){ const u=assetGet(ty.file); if(u) files[k2]=u; } });
   const fonts=document.getElementById('fonts'), core=document.getElementById('core').textContent, sbc=document.getElementById('sbclient').textContent;
   const js=x=>JSON.stringify(x).replace(/</g,'\\u003c');
-  const DATA={A, sb:{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}, mascot:profile.mascot?assetGet(profile.mascot):'', files, dyn:!!A.dyn, cal:A.dyn?cal:[], vert:!!vert};
+  const DATA={A, sb:{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}, mascot:profile.mascot?assetGet(profile.mascot):'', mascotShape:mascotShapeNow(), files, dyn:!!A.dyn, cal:A.dyn?cal:[], vert:!!vert};
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Alertas · Choky Studio</title>'+(fonts?'<style>'+fonts.textContent+'</style>':'')+
     '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}#dbg{position:fixed;left:8px;top:8px;font:13px/1.35 monospace;color:#fff;background:rgba(0,0,0,.75);padding:8px 10px;border-radius:8px;max-width:60vw;white-space:pre-wrap;display:none;z-index:2}</style></head>'+
     '<body><canvas id="c"></canvas><div id="dbg"></div><script>'+sbc+'<\/script><script>'+core+'<\/script><script>const DATA='+js(DATA)+';const CAL=DATA.cal;('+alertPlayer.toString()+')();<\/script></body></html>'; }
@@ -8475,7 +8556,7 @@ const profSnap = ()=>({name:profile.name||'Choky', colors:(profile.colors||[]).s
 function kitResolve(c0){ const c=Object.assign({},c0), el=elOf(c), T=THEMES[c.tema]||{}, ts=T.sounds||{};
   (el.sounds||[]).forEach(([e,,role,def])=>{ if(c['s_'+e]===undefined||c['s_'+e]==='auto') c['s_'+e]=ts[role||e]||def||'pop'; if(c['v_'+e]===undefined) c['v_'+e]=0.8; });
   if(!c.brand) c.brand=(profile.colors&&profile.colors[1])||'#7B5EF8'; if(!c.brand2) c.brand2=(profile.colors&&profile.colors[0])||'#6B3FA0';
-  if(!c._prof) c._prof=profSnap(); if(el.resolve) el.resolve(c); return c; }
+  if(!c._prof) c._prof=profSnap(); if(!c._photoShape&&typeof photoShapeNow==='function') c._photoShape=photoShapeNow(); if(el.resolve) el.resolve(c); return c; }
 // claves de archivos usadas por una cfg (imágenes img_*, sonidos propios f_*, iconos de redes del perfil)
 function cfgRefs(c,set){ Object.entries(c||{}).forEach(([k,v])=>{ if((/^img_/.test(k)||/^f_/.test(k)||k==='fontFile')&&v&&typeof v==='string') set.add(v); }); }
 const fontsDone={};
@@ -8662,7 +8743,7 @@ function makeKit(o){
 }
 // filas (snapshots) → datos para el .html de OBS: cfg resuelta + sonidos propios como data URL
 function obsRows(snaps){ return snaps.map(sn0=>{ const sn=asSnap(sn0), snd={}; Object.entries(sn.snd||{}).forEach(([e,v])=>{ const u=assetGet(v.k); if(u) snd[e]=u; });
-  const c=Object.assign({},(sn.cfg.kind&&sn.cfg.kind!=='sub')?{}:DEF,sn.cfg); return {cfg:(c.kind&&c.kind!=='sub')?kitResolve(c):c, photo:sn.photo?assetGet(sn.photo):'', snd}; }); }
+  const c=Object.assign({},(sn.cfg.kind&&sn.cfg.kind!=='sub')?{}:DEF,sn.cfg,{_photoShape:shapeFor(sn.photo)}); return {cfg:(c.kind&&c.kind!=='sub')?kitResolve(c):c, photo:sn.photo?assetGet(sn.photo):'', snd}; }); }
 window.__kit=KIT; window.__kitResolve=kitResolve;   // para las pruebas automáticas
 
 // ---------- PESTAÑA STREAM ----------
@@ -8854,9 +8935,9 @@ $('pkSave').addEventListener('click',()=>{ const n=($('pkName').value||'').trim(
 $('pkDel').addEventListener('click',()=>{ const n=$('pkSel').value; if(!packs[n]){ say('pkStatus','Los packs de ejemplo no se borran (puedes no usarlos).'); return; } if(!confirm('¿Borrar el pack "'+n+'"?')) return; delete packs[n]; try{ localStorage.setItem(PKS,JSON.stringify(packs)); }catch(e){} renderPack(); });
 $('pkNew').addEventListener('click',()=>{ pack={name:'Mi pack',tema:pack.tema||'none',res:pack.res,fps:pack.fps,fmt:pack.fmt,items:[]}; renderPack(); });
 // cfg lista para dibujar de un elemento del pack
-function packCfg(it,P){ if(it.kind==='sub'){ const plat=PLAT[it.cfg.plat]?it.cfg.plat:'yt', c=Object.assign({},cfg,platDefaults(plat),{plat,tema:P.tema||'none',pos:'c',aspect:'16:9',offX:0,offY:0}); c._photo=photo;
+function packCfg(it,P){ if(it.kind==='sub'){ const plat=PLAT[it.cfg.plat]?it.cfg.plat:'yt', c=Object.assign({},cfg,platDefaults(plat),{plat,tema:P.tema||'none',pos:'c',aspect:'16:9',offX:0,offY:0}); c._photo=photo; c._photoShape=photoShapeNow();
     const T=THEMES[c.tema]; if(T&&T.font) c.font=T.font; EVS.forEach(([e])=>{ if(c['s_'+e]!=='file') c['s_'+e]=(T&&T.sounds||{})[e]||DEF['s_'+e]; }); return c; }
-  const c=kitResolve(Object.assign({kind:it.kind},KIT_COMMON,cloneJ((ELEMENTS[it.kind]||{}).defaults||{}),{tema:P.tema||'none'},it.cfg)); c._photo=photo; return c; }
+  const c=kitResolve(Object.assign({kind:it.kind},KIT_COMMON,cloneJ((ELEMENTS[it.kind]||{}).defaults||{}),{tema:P.tema||'none'},it.cfg)); c._photo=photo; c._photoShape=photoShapeNow(); return c; }
 function packReadme(P,lines,W,H,fps,stamp){ return [`PACK: ${P.name}`,`Creado con Choky Studio v${VERSION} el ${stamp}`,`Tema: ${(THEMES[P.tema]||THEMES.none).label} · ${W}×${H} · ${fps} fps`,'',
   'ARCHIVOS',...lines,'','CÓMO USARLOS',
   '- MOV: QuickTime Animation con transparencia y sonido. Arrástralos a Premiere encima de tu vídeo (si alguna vez sale con fondo negro: clic derecho → Modificar → Interpretar material → Canal alfa).',

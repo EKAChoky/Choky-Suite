@@ -8,6 +8,7 @@ function obsPlayer(){
   ROWS.forEach((r,i)=>{ if(r.photo){ const im=new Image(); im.onload=()=>{ imgs[i]=im; }; im.src=r.photo; } });
   Object.entries(EXTRA.imgs||{}).forEach(([k,u])=>{ const im=new Image(); im.onload=()=>{ ASSET_IMGS[k]=im; }; im.src=u; });
   Object.entries(EXTRA.fonts||{}).forEach(([n,u])=>{ try{ const ff=new FontFace(n,'url('+u+')'); ff.load().then(f2=>document.fonts.add(f2)).catch(()=>{}); }catch(e){} });
+  if(EXTRA.mascotShape) MASCOT_SHAPE=EXTRA.mascotShape;
   if(EXTRA.mascot){ const im=new Image(); im.onload=()=>{ mascotImg=im; }; im.src=EXTRA.mascot; }
   function b64buf(u){ const b=atob(u.split(',')[1]), a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a.buffer; }
   function getAC(){ if(!ac){ try{ ac=new AudioContext({sampleRate:SR}); }catch(e){ try{ ac=new AudioContext(); }catch(e2){} } } return ac; }
@@ -67,7 +68,7 @@ function obsHTML(rows, o){
   // imágenes de los elementos (img_*, iconos de redes) y la mascota, solo si alguna fila es de las pestañas nuevas
   const extra={imgs:{}, mascot:''}, keys=new Set(); rows.forEach(r=>{ cfgRefs(r.cfg,keys); ((r.cfg._prof||{}).nets||[]).forEach(n=>n.icon&&keys.add(n.icon)); });
   keys.forEach(k=>{ const u=assetGet(k); if(u&&/^data:image/.test(u)) extra.imgs[k]=u; });
-  extra.fonts={}; rows.forEach(r=>{ if(r.cfg.fontFile&&r.cfg.fontName){ const u=assetGet(r.cfg.fontFile); if(u) extra.fonts[r.cfg.fontName]=u; } });
+  extra.mascotShape=mascotShapeNow(); extra.fonts={}; rows.forEach(r=>{ if(r.cfg.fontFile&&r.cfg.fontName){ const u=assetGet(r.cfg.fontFile); if(u) extra.fonts[r.cfg.fontName]=u; } });
   if(rows.some(r=>r.cfg.kind&&r.cfg.kind!=='sub') && profile.mascot) extra.mascot=assetGet(profile.mascot);
   const live=!!o.live || rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).live);
   const O=Object.assign({},o,{live, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}:undefined});
@@ -80,7 +81,7 @@ function obsHTML(rows, o){
 }
 $('obsBtn').addEventListener('click',()=>run(`${slug()}_OBS.html`, async n=>{
   const snd={}; EVS.forEach(([e])=>{ if(cfg['s_'+e]==='file' && userURL[e]) snd[e]=userURL[e]; });
-  await deliver(n, obsHTML([{cfg:cleanCfg(cfg), photo:photo?photo.src:'', snd}], {id:'single',mode:'order',every:+cfg.obsEvery||0,first:+cfg.obsFirst||0,once:false,onShow:!!cfg.obsShow,dyn:!!cfg.obsDyn})); }));
+  await deliver(n, obsHTML([{cfg:Object.assign(cleanCfg(cfg),{_photoShape:photoShapeNow()}), photo:photo?photo.src:'', snd}], {id:'single',mode:'order',every:+cfg.obsEvery||0,first:+cfg.obsFirst||0,once:false,onShow:!!cfg.obsShow,dyn:!!cfg.obsDyn})); }));
 $('lObs').addEventListener('click',()=>{ const rows=list.rows.filter(r=>r.on); if(!rows.length){ say('lStatus','La lista no tiene filas activas.'); return; }
   const lname=list.name||'lista';
   run(`${plain(lname)||'lista'}_OBS_lista.html`, async n=>{

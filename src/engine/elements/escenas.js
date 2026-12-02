@@ -39,7 +39,7 @@ ELEMENTS.intro = { full:true, label:'Intro', tab:'intros', hint:'Entrada de 3 a 
     const G=kitG(cx-300*u,cy-60*u,600*u,120*u,u,Math.min(t,D-0.9),[0.85,null],c,1); if(T&&settle<1){ ctx.save(); ctx.globalAlpha=1-settle; themeBack(ctx,T,G); ctx.restore(); }
     const a=easeOutBack(clamp((t-0.15)/0.6)), R=150*u; ctx.save(); ctx.translate(cx,cy-110*u); ctx.scale(a,a); ctx.rotate((1-clamp(a))*-0.5);
     if(c.who!=='none'){ ctx.beginPath(); ctx.arc(0,0,R+10*u,0,TAU); ctx.fillStyle=P.acc; ctx.fill(); ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.fillStyle=mix(P.bg,'#FFFFFF',0.1); ctx.fill(); ctx.save(); ctx.clip();
-      if(c.who==='photo'&&c._photo){ const ph=c._photo, s=Math.max(2*R/ph.width,2*R/ph.height); ctx.drawImage(ph,-ph.width*s/2,-ph.height*s/2,ph.width*s,ph.height*s); }
+      if(c.who==='photo'&&c._photo){ const ph=c._photo; if(c._photoShape) { ctx.restore(); drawShaped(ctx,ph,0,0,2*R,c._photoShape); ctx.save(); ctx.beginPath(); ctx.rect(0,0,0,0); ctx.clip(); } else { const s=Math.max(2*R/ph.width,2*R/ph.height); ctx.drawImage(ph,-ph.width*s/2,-ph.height*s/2,ph.width*s,ph.height*s); } }
       else drawMascot(ctx,0,R*1.02,R*1.75,settle>0?0.5:t,'peek'); ctx.restore(); }
     ctx.restore();
     const ta=clamp((t-0.6)/0.4); ctx.save(); ctx.globalAlpha=ta; const name=c.title||(c._prof||{}).name||'Choky';

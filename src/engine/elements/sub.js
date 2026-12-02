@@ -62,11 +62,14 @@ function draw(ctx, W, H, t, c, alpha){
   if (P.ring){ const g=ctx.createLinearGradient(ax-av/2,ay+av/2,ax+av/2,ay-av/2);
     ['#FEDA75','#FA7E1E','#D62976','#962FBF','#4F5BD5'].forEach((s,i)=>g.addColorStop(i/4,s));
     ctx.beginPath(); ctx.arc(ax,ay,av/2+2*k,0,Math.PI*2); ctx.lineWidth=5*k; ctx.strokeStyle=g; ctx.stroke(); }
-  ctx.save(); ctx.beginPath(); ctx.arc(ax,ay,av/2-(P.ring?3*k:0),0,Math.PI*2); ctx.clip();
+  const initials = x2=>{ const g=x2.createLinearGradient(ax,ay-av/2,ax,ay+av/2); g.addColorStop(0,btnCol); g.addColorStop(1,'#222'); x2.fillStyle=g; x2.fillRect(ax-av/2,ay-av/2,av,av);
+    x2.fillStyle='#fff'; x2.font=`800 ${38*k}px ${F}`; x2.textAlign='center'; x2.textBaseline='middle'; x2.fillText((c.name||'?')[0].toUpperCase(),ax,ay+2*k); };
+  if (c._photoShape) drawShaped(ctx,ph,ax,ay,av-(P.ring?6*k:0),c._photoShape,initials);   // v4.1: forma elegida en Mi perfil
+  else { ctx.save(); ctx.beginPath(); ctx.arc(ax,ay,av/2-(P.ring?3*k:0),0,Math.PI*2); ctx.clip();
   if (ph){ const s=Math.max(av/ph.width,av/ph.height); ctx.drawImage(ph,ax-ph.width*s/2,ay-ph.height*s/2,ph.width*s,ph.height*s); }
   else { const g=ctx.createLinearGradient(ax,ay-av/2,ax,ay+av/2); g.addColorStop(0,btnCol); g.addColorStop(1,'#222'); ctx.fillStyle=g; ctx.fillRect(ax-av/2,ay-av/2,av,av);
     ctx.fillStyle='#fff'; ctx.font=`800 ${38*k}px ${F}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText((c.name||'?')[0].toUpperCase(),ax,ay+2*k); }
-  ctx.restore();
+  ctx.restore(); }
 
   // textos
   const tx = x+pad+av+gap; ctx.textAlign='left'; ctx.textBaseline='alphabetic';

@@ -70,9 +70,9 @@ $('pkSave').addEventListener('click',()=>{ const n=($('pkName').value||'').trim(
 $('pkDel').addEventListener('click',()=>{ const n=$('pkSel').value; if(!packs[n]){ say('pkStatus','Los packs de ejemplo no se borran (puedes no usarlos).'); return; } if(!confirm('¿Borrar el pack "'+n+'"?')) return; delete packs[n]; try{ localStorage.setItem(PKS,JSON.stringify(packs)); }catch(e){} renderPack(); });
 $('pkNew').addEventListener('click',()=>{ pack={name:'Mi pack',tema:pack.tema||'none',res:pack.res,fps:pack.fps,fmt:pack.fmt,items:[]}; renderPack(); });
 // cfg lista para dibujar de un elemento del pack
-function packCfg(it,P){ if(it.kind==='sub'){ const plat=PLAT[it.cfg.plat]?it.cfg.plat:'yt', c=Object.assign({},cfg,platDefaults(plat),{plat,tema:P.tema||'none',pos:'c',aspect:'16:9',offX:0,offY:0}); c._photo=photo;
+function packCfg(it,P){ if(it.kind==='sub'){ const plat=PLAT[it.cfg.plat]?it.cfg.plat:'yt', c=Object.assign({},cfg,platDefaults(plat),{plat,tema:P.tema||'none',pos:'c',aspect:'16:9',offX:0,offY:0}); c._photo=photo; c._photoShape=photoShapeNow();
     const T=THEMES[c.tema]; if(T&&T.font) c.font=T.font; EVS.forEach(([e])=>{ if(c['s_'+e]!=='file') c['s_'+e]=(T&&T.sounds||{})[e]||DEF['s_'+e]; }); return c; }
-  const c=kitResolve(Object.assign({kind:it.kind},KIT_COMMON,cloneJ((ELEMENTS[it.kind]||{}).defaults||{}),{tema:P.tema||'none'},it.cfg)); c._photo=photo; return c; }
+  const c=kitResolve(Object.assign({kind:it.kind},KIT_COMMON,cloneJ((ELEMENTS[it.kind]||{}).defaults||{}),{tema:P.tema||'none'},it.cfg)); c._photo=photo; c._photoShape=photoShapeNow(); return c; }
 function packReadme(P,lines,W,H,fps,stamp){ return [`PACK: ${P.name}`,`Creado con Choky Studio v${VERSION} el ${stamp}`,`Tema: ${(THEMES[P.tema]||THEMES.none).label} · ${W}×${H} · ${fps} fps`,'',
   'ARCHIVOS',...lines,'','CÓMO USARLOS',
   '- MOV: QuickTime Animation con transparencia y sonido. Arrástralos a Premiere encima de tu vídeo (si alguna vez sale con fondo negro: clic derecho → Modificar → Interpretar material → Canal alfa).',

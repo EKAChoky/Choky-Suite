@@ -73,3 +73,34 @@ $('pfIconFile').addEventListener('change',async e=>{ const f=e.target.files[0]; 
 $('pfNetAdd').addEventListener('click',()=>{ profile.nets.push({type:'web',handle:'',url:'',on:true}); saveProfile(); renderNets(); });
 $('pfNetReset').addEventListener('click',()=>{ if(!confirm('¿Volver a tus redes por defecto? Se pierden los cambios de la tabla.')) return; profile.nets=cloneJ(PROFILE_DEFAULT.nets); saveProfile(); assetGC(); renderNets(); });
 fillProfile();
+
+// ---------- v4.1: forma de la foto y de la mascota (se guarda con la imagen: chokyShapes[clave del archivo]) ----------
+const SHKEY='chokyShapes'; let shapes={}; try{ shapes=JSON.parse(localStorage.getItem(SHKEY)||'{}')||{}; }catch(e){}
+const saveShapes=()=>{ try{ localStorage.setItem(SHKEY,JSON.stringify(shapes)); }catch(e){} };
+const shapeFor = k=>k&&shapes[k]?Object.assign({},SHAPE_DEF,shapes[k]):Object.assign({},SHAPE_DEF);
+const photoKeyNow = ()=>photoURL?hashStr(photoURL):'';
+const photoShapeNow = ()=>shapeFor(photoKeyNow());
+const mascotShapeNow = ()=>Object.assign({},SHAPE_DEF,{shape:'orig'},profile.mascotShape||{});
+function applyMascotShape(){ MASCOT_SHAPE=mascotShapeNow(); }
+const SH_FIELDS=[['shape','Forma','select'],['radius','Redondeo de las esquinas','range',0,50,1,' %'],['zoom','Zoom','range',0.5,3,0.05,'×'],['ox','Mover en X','range',-50,50,1,' %'],['oy','Mover en Y','range',-50,50,1,' %'],
+  ['border','Borde','check'],['borderColor','Color del borde','color'],['borderW','Grosor del borde','range',1,15,1,' %'],['shadow','Sombra','check']];
+function shapeEditor(box,which){ const get=()=>which==='photo'?photoShapeNow():mascotShapeNow();
+  const set=(k2,v)=>{ if(which==='photo'){ const key=photoKeyNow(); if(!key){ say('pfStatus','Primero sube tu foto.'); return; } shapes[key]=Object.assign(get(),{[k2]:v}); saveShapes(); }
+    else { profile.mascotShape=Object.assign(get(),{[k2]:v}); saveProfile(); applyMascotShape(); } draw(); };
+  const render=()=>{ const sh=get(); box.innerHTML='<canvas width="200" height="200" class="shPrev" aria-label="Vista de la forma"></canvas><div class="shFields">'+SH_FIELDS.filter(([k2])=>k2!=='radius'||sh.shape==='rounded').filter(([k2])=>!(sh.shape==='orig'&&/^border/.test(k2))).map(([k2,l,t,mi,ma,st,un])=>
+      t==='select'?`<label>${l}<select data-sh="${k2}">${Object.entries(SHAPE_NAMES).map(([a,b])=>`<option value="${a}" ${sh[k2]===a?'selected':''}>${b}</option>`).join('')}</select></label>`
+      :t==='check'?`<div class="checks"><label><input type="checkbox" data-sh="${k2}" ${sh[k2]?'checked':''}>${l}</label></div>`
+      :t==='color'?`<label>${l}<input type="color" data-sh="${k2}" value="${sh[k2]}"></label>`
+      :`<label>${l}: <span>${sh[k2]}${un}</span><input type="range" data-sh="${k2}" min="${mi}" max="${ma}" step="${st}" value="${sh[k2]}"></label>`).join('')+'</div>'; draw(); };
+  const draw=()=>{ const cv=box.querySelector('canvas'); if(!cv) return; const x=cv.getContext('2d'); x.clearRect(0,0,200,200); const sh=get();
+    if(which==='photo'){ drawShaped(x,photo,100,100,150,sh,x2=>{ x2.fillStyle='#7B5EF8'; x2.fillRect(0,0,200,200); x2.fillStyle='#fff'; x2.font='800 60px Inter'; x2.textAlign='center'; x2.textBaseline='middle'; x2.fillText(String(profile.name||'C')[0].toUpperCase(),100,104); }); }
+    else drawMascot(x,100,185,170,0.5,'peek'); };
+  box.addEventListener('input',e=>{ const el=e.target, k2=el.dataset.sh; if(!k2) return; const v=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value; set(k2,v);
+    if(el.type==='range') el.previousElementSibling.textContent=v+((SH_FIELDS.find(f=>f[0]===k2)||[])[6]||''); if(k2==='shape'||k2==='border') render(); });
+  box.addEventListener('change',e=>{ if(e.target.type==='checkbox') e.target.dispatchEvent(new Event('input',{bubbles:true})); });
+  return {render,draw}; }
+const SHAPE_ED = [...document.querySelectorAll('.shapeEd')].map(b=>shapeEditor(b,b.dataset.shape));
+applyMascotShape(); SHAPE_ED.forEach(e=>e.render());
+new MutationObserver(()=>SHAPE_ED.forEach(e=>e.render())).observe($('thumb'),{attributes:true});
+setInterval(()=>{ if(curTab==='ajustes') SHAPE_ED[1]&&SHAPE_ED[1].draw(); },120);
+window.__shapes={curJob:()=>curJob(), photoShapeNow, photo:()=>photo, setTab:t=>{ curTab=t; }};
