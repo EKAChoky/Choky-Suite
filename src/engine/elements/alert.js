@@ -30,7 +30,7 @@ function alertTimes(c){ const T=c._type||ALERT_TYPES.follow, D=Math.max(2.5,+T.d
 function drawAlert(ctx, W, H, t, c, alpha){
   ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H);
   if (!alpha && c.bg && c.bg!=='alpha'){ ctx.fillStyle=c.bg==='custom'?c.bgc:c.bg; ctx.fillRect(0,0,W,H); }
-  const ev=c._ev||{user:'Pepito',kind:'follow'}, TY=c._type||ALERT_TYPES.follow, tm=alertTimes(c), vert=W<=H, u=unitOf(W,H);
+  const ev=c._ev||{user:'Pepito',kind:'follow'}, TY=c._type||ALERT_TYPES.follow, tm=alertTimes(c), vert=c._vert!==undefined?!!c._vert:W<=H, u=unitOf(W,H);
   const key=(!alpha&&c.bg&&c.bg!=='alpha')?(c.bg==='custom'?c.bgc:c.bg):null;
   let T=c.tema&&c.tema!=='none'&&THEMES[c.tema]?THEMES[c.tema]:null; if(T&&key&&/^#[0-9a-f]{6}$/i.test(key)) T=chromaSafe(c.tema,T,key);
   const S=W*clamp((vert?+c.sizeV||60:+c.sizeH||18)/100,0.05,1), right=c.corner==='r', F=`"${c.font||'Rajdhani'}", Inter, sans-serif`;
@@ -105,7 +105,7 @@ ELEMENTS.alert = { label:'Alerta', tab:'alertas',
   name:c=>`Alerta_${(c._ev&&c._ev.kind)||'follow'}` };
 // Ajustes de alertas (A) + un evento → cfg lista para dibujar y sonar (la usan la app y el .html de OBS)
 // A.types[tipo] = {on, title, text, dur, snd:'auto'|nombre|'file', vol}. 'auto' = sonidos del tema (o pop/chime sin tema).
-const ALERT_DEF = {fxSize:30, fxGlow:100, tema:'none', corner:'c', sizeH:18, sizeV:60, offX:0, offY:0, card:'dark', accent:'plat', font:'Rajdhani', showMsg:true, dyn:false, preview:'16:9', types:{}};
+const ALERT_DEF = {vres:'1080x1920', vw:1080, vh:1920, fxSize:30, fxGlow:100, tema:'none', corner:'c', sizeH:18, sizeV:60, offX:0, offY:0, card:'dark', accent:'plat', font:'Rajdhani', showMsg:true, dyn:false, preview:'16:9', types:{}};
 function alertType(A, kind){ const base=ALERT_TYPES[kind]||ALERT_TYPES.follow; return Object.assign({on:true, snd:'auto', vol:0.8}, base, (A.types||{})[kind]||{}); }
 function alertFlat(A, ev){ const kind=ALERT_TYPES[ev.kind]?ev.kind:'follow', base=ALERT_TYPES[kind], ty=alertType(A,kind), T=THEMES[A.tema]||{}, ts=T.sounds||{}, vol=+ty.vol;
   return { kind:'alert', tema:THEMES[A.tema]?A.tema:'none', corner:A.corner==='r'?'r':A.corner==='l'?'l':'c', sizeH:+A.sizeH||18, sizeV:+A.sizeV||60, offX:+A.offX||0, offY:+A.offY||0,

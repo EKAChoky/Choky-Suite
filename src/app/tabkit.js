@@ -75,7 +75,7 @@ function makeKit(o){
       <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button><button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${(o.extra||[]).map((x,i)=>`<button data-extra="${i}">${esc(x.label)}</button>`).join('')}</div>
       <h3>OBS</h3>
       <div class="row3"><label>Repetir cada (min)<input type="number" data-x="obsEvery" min="0" max="180"></label><label>Primera vez a los (min)<input type="number" data-x="obsFirst" min="0" max="180" step="0.5"></label>
-        <div class="checks"><label><input type="checkbox" data-x="obsShow">Salir al hacer visible la fuente</label><label><input type="checkbox" data-x="obsDyn">Temas dinámicos</label><label data-xs="persist"><input type="checkbox" data-x="persist">Siempre visible</label></div></div>
+        <div class="checks"><label data-xs="crop"><input type="checkbox" data-x="crop">Recortar al contenido (MOV / PNG): solo la caja del elemento, sin lienzo vacío</label><label><input type="checkbox" data-x="obsShow">Salir al hacer visible la fuente</label><label><input type="checkbox" data-x="obsDyn">Temas dinámicos</label><label data-xs="persist"><input type="checkbox" data-x="persist">Siempre visible</label></div></div>
       <button class="go" id="${id('obs')}">Descargar para OBS (.html)</button>
       <p class="hint" id="${id('xhint')}"></p><p class="status" id="${id('st')}" role="status"></p></fieldset></div>`;
   $(id('temas')).innerHTML=`<div class="chips">${tChip('none')}</div>`+THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(t2=>THEMES[t2].group===g); return ts.length?`<p class="tgl">${l}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join('');
@@ -96,7 +96,7 @@ function makeKit(o){
     document.querySelectorAll(P('temas')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===(c.tema||'none')));
     root.querySelectorAll('[data-x]').forEach(x=>{ const v=st.exp[x.dataset.x]; if(x.type==='checkbox') x.checked=!!v; else x.value=v; });
     root.querySelector('[data-xs=bgc]').hidden=st.exp.bg!=='custom'; root.querySelector('[data-xs=custom]').hidden=st.exp.res!=='custom'; root.querySelector('[data-xs=fmt]').hidden=st.exp.bg!=='alpha';
-    root.querySelector('[data-xs=persist]').hidden=!E.persistable;
+    root.querySelector('[data-xs=persist]').hidden=!E.persistable; root.querySelector('[data-xs=crop]').hidden=!!(E.full||o.tab==='contador'||st.exp.bg!=='alpha');
     $(id('exp')).textContent=(E.opaque&&E.opaque(kitResolve(c)))?'Exportar vídeo MP4 (con su fondo)':st.exp.bg!=='alpha'?'Exportar MP4 con fondo de color':st.exp.fmt==='mov'?'Exportar MOV transparente':'Exportar secuencia PNG (.zip)';
     say(id('xhint'),(E.obsHint?E.obsHint+' ':'')+'OBS: Fuente de navegador → Archivo local → ancho y alto de tu lienzo → "Controlar audio mediante OBS". Al final de la ruta, #test lo saca al instante.');
     K.listPresets(); K.dirty=true; if(curTab===o.tab){ K.prevAspect(); } };
@@ -120,7 +120,7 @@ function makeKit(o){
     if(t.dataset.rows){ const k2=t.dataset.rows, i=+t.closest('tr').dataset.ri, rows=cloneJ(K.cfg()[k2]||[]); const cl=fOf(k2).cols.find(x=>x.k===t.dataset.c);
       rows[i][t.dataset.c]=cl.t==='check'?t.checked:cl.t==='number'?(+t.value||0):t.value; setC(k2,rows); return; }
     if(t.dataset.vol){ setC('v_'+t.dataset.vol,+t.value); return; }
-    if(t.dataset.x){ const x=t.dataset.x; st.exp[x]=t.type==='checkbox'?t.checked:(['obsEvery','obsFirst','cw','ch'].includes(x)?+t.value:t.value); save(); if(['bg','fmt','res','cw','ch'].includes(x)) K.render(); } });
+    if(t.dataset.x){ const x=t.dataset.x; st.exp[x]=t.type==='checkbox'?t.checked:(['obsEvery','obsFirst','cw','ch'].includes(x)?+t.value:t.value); save(); if(['bg','fmt','res','cw','ch','crop'].includes(x)) K.render(); } });
   root.addEventListener('change',e=>{ const t=e.target;
     if(t.dataset.snd){ const ev=t.dataset.snd; if(t.value==='file'){ K.sndFor=ev; $(id('sfile')).click(); t.value=K.cfg()['s_'+ev]||'auto'; return; } setC('s_'+ev,t.value); K.render(); }
     if(t.type==='checkbox'&&(t.dataset.f||t.dataset.x||t.dataset.rows)) t.dispatchEvent(new Event('input',{bubbles:true})); });
@@ -172,13 +172,17 @@ function makeKit(o){
   // las escenas con fondo propio no necesitan transparencia: van en MP4 (un MOV a pantalla completa ocuparía cientos de MB)
   $(id('exp')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0), fps=+st.exp.fps, opq=!!(elOf(c0).opaque&&elOf(c0).opaque(kitResolve(c0))), fmt=(opq||st.exp.bg!=='alpha')?'mp4':st.exp.fmt;
     const cutTag=elOf(c0).cut?`_cut${Math.round(elOf(c0).cut(kitResolve(c0))*fps)}`:'';   // fotograma de corte del stinger (OBS / Premiere)
-    run(`${K.fname(c0)}${cutTag}_${W}x${H}_${fps}fps_${opq?'fondo.mp4':fmt==='mp4'?'croma.mp4':fmt==='mov'?'transparente.mov':'transparente.zip'}`, async name=>{
+    const cropTag=(st.exp.crop&&!opq&&st.exp.bg==='alpha'&&o.tab!=='contador')?'_recorte':'';
+    run(`${K.fname(c0)}${cutTag}${cropTag}_${W}x${H}_${fps}fps_${opq?'fondo.mp4':fmt==='mp4'?'croma.mp4':fmt==='mov'?'transparente.mov':'transparente.zip'}`, async name=>{
       await K.loadAssets(); const j=K.job(fmt==='mp4'&&!opq?st.exp.bg:'alpha'); await ensureFont([j.cfg.font]); const D=elDur(j.cfg);
-      const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps});
+      const crop=(st.exp.crop&&fmt!=='mp4'&&o.tab!=='contador')?cropRect(j.cfg,W,H):null;
+      const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps,crop});
       if(cancel||!blob) return; await deliver(name,blob); }); });
   $(id('png')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0);
     run(`${K.fname(c0)}_${W}x${H}.png`, async name=>{ await K.loadAssets(); const j=K.job(); await ensureFont([j.cfg.font]); const oc=new OffscreenCanvas(W,H);
-      elDraw(oc.getContext('2d'),W,H,elOf(j.cfg).still(j.cfg),j.cfg,j.cfg.bg==='alpha'); await deliver(name, await oc.convertToBlob({type:'image/png'})); }); });
+      elDraw(oc.getContext('2d'),W,H,elOf(j.cfg).still(j.cfg),j.cfg,j.cfg.bg==='alpha'); const cr=(st.exp.crop&&j.cfg.bg==='alpha'&&o.tab!=='contador')?cropRect(j.cfg,W,H):null;
+      let out=oc; if(cr){ out=new OffscreenCanvas(cr.w,cr.h); out.getContext('2d').drawImage(oc,cr.x,cr.y,cr.w,cr.h,0,0,cr.w,cr.h); }
+      await deliver(name, await out.convertToBlob({type:'image/png'})); }); });
   $(id('wav')).addEventListener('click',()=>{ const j=K.job(); if(!events(j).length){ say(id('st'),'Este elemento no tiene sonidos activados.'); return; }
     run(`${K.fname(j.cfg)}_audio.wav`, async n=>{ await deliver(n, toWav(await mixAudio([{job:j,t0:0}],elDur(j.cfg)))); }); });
   K.snapshot=()=>{ const c=cloneJ(st.cfgs[st.kind]||{}); c.kind=st.kind; const full=Object.assign(defOf(st.kind),c), snd={};

@@ -63,21 +63,21 @@ async function renderVideo(name, segs, total, fmt, onProg, o){
   const frame=(c2,i,alpha)=>{ const t=i/fps, s=segAt(t), c=s?s.job.cfg:null;
     if(!s){ c2.setTransform(1,0,0,1,0,0); c2.clearRect(0,0,W,H); if(!alpha){ const b=segs[0].job.cfg; c2.fillStyle=b.bg==='custom'?b.bgc:b.bg; c2.fillRect(0,0,W,H); } return; }
     elDraw(c2,W,H,t-s.t0,c,alpha); };
-  const tick=()=>new Promise(r=>setTimeout(r,0));
+  const tick=()=>new Promise(r=>setTimeout(r,0)), CR=(o&&o.crop&&fmt!=='mp4')?o.crop:null, cx0=CR?CR.x:0, cy0=CR?CR.y:0, CW=CR?CR.w:W, CH=CR?CR.h:H;   // recortar al contenido
   if (fmt==='mov'){
-    const c2=oc.getContext('2d',{willReadFrequently:true}), work=new Uint8Array(W*H*4+H*(Math.ceil(W/64)+4)+16), sizes=[], parts=[]; let pend=[], pendB=0;
+    const c2=oc.getContext('2d',{willReadFrequently:true}), work=new Uint8Array(CW*CH*4+CH*(Math.ceil(CW/64)+4)+16), sizes=[], parts=[]; let pend=[], pendB=0;
     for(let i=0;i<N;i++){ if(cancel) return null; frame(c2,i,true);
-      const f=rleFrame(new Uint32Array(c2.getImageData(0,0,W,H).data.buffer),W,H,work); sizes.push(f.length); pend.push(f); pendB+=f.length;
+      const f=rleFrame(new Uint32Array(c2.getImageData(cx0,cy0,CW,CH).data.buffer),CW,CH,work); sizes.push(f.length); pend.push(f); pendB+=f.length;
       if(pendB>48e6){ parts.push(new Blob(pend)); pend=[]; pendB=0; }   // pasa los fotogramas a un Blob para liberar memoria (4K)
       if(i%3===0){ onProg(i,N); await tick(); } }
     if(pend.length) parts.push(new Blob(pend)); pend=null;
     status('Armando el MOV…'); const mixed=await mixAudio(segs,total);
     const pcm = mixed ? new Uint8Array(await toWav(mixed).arrayBuffer(),44) : null;
-    return movMux(W,H,fps,sizes,parts,pcm);
+    return movMux(CW,CH,fps,sizes,parts,pcm);
   }
   if (fmt==='zip'){
-    const c2=oc.getContext('2d'), files=[], base=name.replace(/\.zip$/i,'');
-    for(let i=0;i<N;i++){ if(cancel) return null; frame(c2,i,true); const b=await oc.convertToBlob({type:'image/png'});
+    const c2=oc.getContext('2d'), files=[], base=name.replace(/\.zip$/i,''), cc=CR?new OffscreenCanvas(CW,CH):null;
+    for(let i=0;i<N;i++){ if(cancel) return null; frame(c2,i,true); if(cc){ const x3=cc.getContext('2d'); x3.clearRect(0,0,CW,CH); x3.drawImage(oc,cx0,cy0,CW,CH,0,0,CW,CH); } const b=await (cc||oc).convertToBlob({type:'image/png'});
       files.push({name:`${base}_${String(i).padStart(4,'0')}.png`, blob:b, size:b.size, crc:crc32(new Uint8Array(await b.arrayBuffer()))});
       onProg(i,N); }
     const mixed=await mixAudio(segs,total); if(mixed) files.push({name:`${base}_audio.wav`,data:new Uint8Array(await toWav(mixed).arrayBuffer())});

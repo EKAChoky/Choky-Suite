@@ -17,10 +17,10 @@ function alertJob(){ const ev=Object.assign({kind:alPv.kind, platform:alPv.platf
 // aspecto
 $('alTemas').innerHTML = `<div class="chips">${tChip('none')}</div>` + THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(id=>THEMES[id].group===g);
   return ts.length?`<p class="tgl">${l}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join('');
-const AL_IDS=[['alCorner','corner'],['alCard','card'],['alSizeH','sizeH',1],['alSizeV','sizeV',1],['alOffX','offX',1],['alOffY','offY',1],['alAccent','accent'],['alFont','font'],['alPv','preview'],['alFxSize','fxSize',1],['alFxGlow','fxGlow',1]];
+const AL_IDS=[['alCorner','corner'],['alCard','card'],['alSizeH','sizeH',1],['alSizeV','sizeV',1],['alOffX','offX',1],['alOffY','offY',1],['alAccent','accent'],['alFont','font'],['alPv','preview'],['alFxSize','fxSize',1],['alFxGlow','fxGlow',1],['alVres','vres'],['alVw','vw',1],['alVh','vh',1]];
 function alFill(){ AL_IDS.forEach(([id,k2])=>{ $(id).value=alCfg[k2]; }); $('alMsg').checked=alCfg.showMsg!==false; $('alDyn').checked=!!alCfg.dyn;
   document.querySelectorAll('#alTemas .chip').forEach(b=>b.setAttribute('aria-pressed', b.dataset.t===alCfg.tema));
-  say('alFxSizeV',(alCfg.fxSize??30)+' %'); say('alFxGlowV',(alCfg.fxGlow??100)+' %'); say('alSizeHV',alCfg.sizeH+' %'); say('alSizeVV',alCfg.sizeV+' %'); }
+  $('alVwWrap').hidden=$('alVhWrap').hidden=alCfg.vres!=='custom'; say('alFxSizeV',(alCfg.fxSize??30)+' %'); say('alFxGlowV',(alCfg.fxGlow??100)+' %'); say('alSizeHV',alCfg.sizeH+' %'); say('alSizeVV',alCfg.sizeV+' %'); }
 AL_IDS.forEach(([id,k2,num])=>$(id).addEventListener('input',()=>{ alCfg[k2]=num?(+$(id).value||0):$(id).value; saveAl(); alFill();
   if(k2==='preview'&&curTab==='alertas'){ setPreviewAspect(alCfg.preview); } if(k2==='font') ensureFont([alCfg.font]); }));
 $('alMsg').addEventListener('change',()=>{ alCfg.showMsg=$('alMsg').checked; saveAl(); });
@@ -72,14 +72,14 @@ function alertPlayer(){
   async function buf(name, kind){ const a=getAC(); if(!a||!name||name==='none') return null;
     if(name==='file'){ const u=DATA.files[kind]; if(!u) return null; if(!fileC[kind]){ try{ fileC[kind]=await a.decodeAudioData(b64(u)); }catch(e){ return null; } } return fileC[kind]; }
     if(!synthC[name]){ const d=synth(name), b=a.createBuffer(1,d.length,SR); b.copyToChannel(d,0); synthC[name]=b; } return synthC[name]; }
-  let corner=DATA.A.corner, simDate=null, debug=false, playing=false, skip=false; const log=[], queue=[];
+  let vertical=!!DATA.vert, corner=DATA.A.corner, simDate=null, debug=false, playing=false, skip=false; const log=[], queue=[];
   window.__alerts=[]; window.__sb='connecting';
   const show=()=>{ if(!debug) return; dbg.style.display='block'; dbg.textContent='Streamer.bot: '+({connected:'conectado',connecting:'conectando…',disconnected:'sin conexión (reintentando)'}[window.__sb]||window.__sb)+(window.__sbInfo?' '+window.__sbInfo:'')+' · esquina '+(corner==='r'?'derecha':'izquierda')+' · en cola: '+queue.length+'\n'+log.slice(-12).join('\n'); };
   function enqueue(ev, src){ if(!ev||!ALERT_TYPES[ev.kind]||alertType(DATA.A,ev.kind).on===false) return; queue.push(ev); log.push((src||'evento')+': '+ev.kind+' · '+ev.user); show(); next(); }
   async function next(){ if(playing||!queue.length) return; playing=true; skip=false;
     const ev=queue.shift(), A=Object.assign({},DATA.A,{corner}); show();
     if(DATA.dyn){ const h=holidayFor(CAL, simDate||new Date()); if(h) A.tema=h.tema; }
-    const c=alertFlat(A, ev), D=elDur(c), rec={kind:ev.kind,user:ev.user,platform:ev.platform,corner:c.corner,tema:c.tema,start:performance.now(),end:0,px:0};
+    const c=alertFlat(A, ev); if(vertical) c._vert=true; const D=elDur(c), rec={kind:ev.kind,user:ev.user,platform:ev.platform,corner:c.corner,tema:c.tema,start:performance.now(),end:0,px:0};
     window.__alerts.push(rec);
     const a=getAC(); if(a&&a.state!=='running'){ try{ await a.resume(); }catch(e){} }
     const bufs=[]; for(const [e,t] of elCues(c)){ const b=await buf(c['s_'+e], ev.kind), v=+c['v_'+e]; if(b&&v>0) bufs.push([b,v,t]); }
@@ -99,7 +99,7 @@ function alertPlayer(){
     else if(cmd.choky==='test'){ const k=ALERT_TYPES[cmd.type]?cmd.type:'follow'; enqueue(Object.assign({kind:k,platform:cmd.platform||'tw'},ALERT_SAMPLE[k]),'prueba'); }
     show(); }
   function onHash(){ const ps=decodeURIComponent(location.hash.slice(1)).split(/[&,;#]/).filter(Boolean);
-    ps.forEach(p=>{ if(p==='left'||p==='izquierda') corner='l'; else if(p==='right'||p==='derecha') corner='r'; else if(p==='debug'){ debug=true; }
+    ps.forEach(p=>{ if(p==='left'||p==='izquierda') corner='l'; else if(p==='right'||p==='derecha') corner='r'; else if(p==='vertical') vertical=true; else if(p==='center'||p==='centro') corner='c'; else if(p==='debug'){ debug=true; }
       const m=/^date-(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(p); if(m) simDate=new Date(+m[1],m[2]-1,+m[3]); });     // primero los ajustes, luego las pruebas
     ps.forEach(p=>{ const tm=/^test(?:-([a-z]+))?(?:-(tw|yt|kick))?$/.exec(p); if(tm){ const k=ALERT_TYPES[tm[1]]?tm[1]:'follow'; enqueue(Object.assign({kind:k,platform:tm[2]||'tw'},ALERT_SAMPLE[k]),'prueba'); } }); show(); }
   onHash(); addEventListener('hashchange',onHash);
@@ -107,15 +107,17 @@ function alertPlayer(){
     onStatus:(s,i)=>{ window.__sb=s; window.__sbInfo=s==='connected'?('v'+i.version+(i.old?' (antigua)':'')):''; show(); },
     onRaw:p=>{ if(debug&&p&&p.event){ log.push('← '+p.event.source+'.'+p.event.type); show(); } } });
 }
-function obsAlertHTML(){ const A=alA(), files={};
+function obsAlertHTML(vert){ const A=alA(), files={};
   Object.entries(A.types).forEach(([k2,ty])=>{ if(ty&&ty.snd==='file'&&ty.file){ const u=assetGet(ty.file); if(u) files[k2]=u; } });
   const fonts=document.getElementById('fonts'), core=document.getElementById('core').textContent, sbc=document.getElementById('sbclient').textContent;
   const js=x=>JSON.stringify(x).replace(/</g,'\\u003c');
-  const DATA={A, sb:{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}, mascot:profile.mascot?assetGet(profile.mascot):'', files, dyn:!!A.dyn, cal:A.dyn?cal:[]};
+  const DATA={A, sb:{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}, mascot:profile.mascot?assetGet(profile.mascot):'', files, dyn:!!A.dyn, cal:A.dyn?cal:[], vert:!!vert};
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Alertas · Choky Studio</title>'+(fonts?'<style>'+fonts.textContent+'</style>':'')+
     '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}#dbg{position:fixed;left:8px;top:8px;font:13px/1.35 monospace;color:#fff;background:rgba(0,0,0,.75);padding:8px 10px;border-radius:8px;max-width:60vw;white-space:pre-wrap;display:none;z-index:2}</style></head>'+
     '<body><canvas id="c"></canvas><div id="dbg"></div><script>'+sbc+'<\/script><script>'+core+'<\/script><script>const DATA='+js(DATA)+';const CAL=DATA.cal;('+alertPlayer.toString()+')();<\/script></body></html>'; }
-$('alObs').addEventListener('click',()=>run('Alertas_OBS.html', async n=>{ await deliver(n, obsAlertHTML()); }));
+$('alObs').addEventListener('click',()=>run('Alertas_OBS.html', async n=>{ await deliver(n, obsAlertHTML(false)); }));
+$('alObsV').addEventListener('click',()=>{ const [vw,vh]=alCfg.vres==='custom'?[alCfg.vw,alCfg.vh]:alCfg.vres.split('x').map(Number);
+  run(`Alertas_OBS_vertical_${vw}x${vh}.html`, async n=>{ await deliver(n, obsAlertHTML(true)); say('alStatus',`En OBS pon la fuente de navegador a ${vw} × ${vh}.`); }); });
 
 alFill(); renderAlRows(); Object.keys(alCfg.types).forEach(k2=>alLoadFile(k2));
 TAB_HOOKS.alertas=()=>{ setPreviewAspect(alCfg.preview); ensureFont([alCfg.font]); };

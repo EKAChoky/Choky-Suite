@@ -147,6 +147,7 @@
       <option value="zip">Secuencia PNG (.zip)</option></select></label>
     <div id="dirWrap" hidden><label>Se guarda en<p class="path" id="dirShow"></p></label>
       <div class="row"><button id="dirChange">Cambiar carpeta…</button><button id="dirOpen">Abrir carpeta</button></div></div>
+    <div class="checks" id="cropWrap"><label><input type="checkbox" id="crop">Recortar al contenido (MOV / PNG): solo la caja del botón y sus efectos</label></div>
     <button class="go" id="export">Exportar</button>
     <button id="still">Exportar PNG fijo (estado final)</button>
     <div class="bar" id="bar"><i id="barI"></i></div>
@@ -178,7 +179,7 @@
     </div>
     <div class="row"><label>Tamaño de los efectos: <span id="alFxSizeV"></span><input type="range" id="alFxSize" min="0" max="100" step="5"></label><label>Intensidad del brillo/aura: <span id="alFxGlowV"></span><input type="range" id="alFxGlow" min="0" max="150" step="5"></label></div>
     <div class="checks"><label><input type="checkbox" id="alMsg">Mostrar el mensaje (bits, super chat, Kicks, propinas)</label></div>
-    <label>Ver la vista previa en<select id="alPv"><option value="16:9">Horizontal 16:9</option><option value="9:16">Vertical 9:16</option></select></label>
+    <label>Ver la vista previa en<select id="alPv"><option value="16:9">Horizontal 16:9 (2560 × 1440)</option><option value="9:16">Vertical 9:16</option></select></label>
     <p class="hint">El tamaño es el ancho de la alerta en % del lienzo. X/Y en píxeles de 1080p (se escalan solos). La mascota sale de tu perfil (Ajustes).</p>
   </fieldset>
   <fieldset>
@@ -189,6 +190,9 @@
     <h3>OBS</h3>
     <div class="checks"><label><input type="checkbox" id="alDyn">Temas dinámicos (festividades)</label></div>
     <button class="go" id="alObs">Descargar alertas para OBS (.html)</button>
+    <div class="row3"><label>Lienzo vertical<select id="alVres"><option value="1080x1920">1080 × 1920</option><option value="1440x2560">1440 × 2560</option><option value="custom">Personalizado</option></select></label>
+      <label id="alVwWrap">Ancho (px)<input type="number" id="alVw" min="64" max="7680" step="2"></label><label id="alVhWrap">Alto (px)<input type="number" id="alVh" min="64" max="7680" step="2"></label></div>
+    <button class="go" id="alObsV">Descargar alertas verticales (.html)</button>
     <p class="hint">Fuente de navegador en tu escena de alertas → "Archivo local" → este .html → ancho y alto de tu lienzo (2560 × 1440, o 1080 × 1920 en vertical) → marca "Controlar audio mediante OBS". Se conecta solo a Streamer.bot (Ajustes → Streamer.bot) y se reconecta si lo cierras y lo vuelves a abrir. Las alertas salen de una en una, nunca encima de otra.</p>
     <p class="status" id="alStatus" role="status"></p>
   </fieldset>

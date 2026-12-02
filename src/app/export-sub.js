@@ -1,14 +1,16 @@
-function expName(){ const [W,H]=dims(), fps=+cfg.fps; return cfg.bg!=='alpha' ? `${slug()}_${W}x${H}_${fps}fps_croma.mp4` : `${slug()}_${W}x${H}_${fps}fps_transparente.${cfg.fmt==='mov'?'mov':'zip'}`; }
+function expName(){ const [W,H]=dims(), fps=+cfg.fps; return cfg.bg!=='alpha' ? `${slug()}_${W}x${H}_${fps}fps_croma.mp4` : `${slug()}${cfg.crop?'_recorte':''}_${W}x${H}_${fps}fps_transparente.${cfg.fmt==='mov'?'mov':'zip'}`; }
 $('export').addEventListener('click',()=>run(expName(), async name=>{
   const D=timeline(+cfg.dur,cfg.bell).D, fmt=cfg.bg!=='alpha'?'mp4':cfg.fmt;
-  const blob=await renderVideo(name,[{job:curJob(),t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '));
+  const [W,H]=dims(), crop=(cfg.crop&&fmt!=='mp4')?cropRect(Object.assign({},cfg,{_photo:photo}),W,H):null;
+  const blob=await renderVideo(name,[{job:curJob(),t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{crop});
   if(cancel||!blob) return; await deliver(name, blob);
 }));
 $('still').addEventListener('click',()=>run(`${slug()}_${dims()[0]}x${dims()[1]}.png`, async name=>{
   const [W,H]=dims(), tl=timeline(+cfg.dur,cfg.bell), oc=new OffscreenCanvas(W,H);
   const t=Math.min((tl.bellT||tl.click)+0.9, tl.outA-0.05), keep=cfg.cursor; cfg.cursor=false;
-  draw(oc.getContext('2d'),W,H,t,cfg,false); cfg.cursor=keep;
-  await deliver(name, await oc.convertToBlob({type:'image/png'}));
+  const c1=Object.assign({},cfg,{cursor:false,_photo:photo,_idle:false}); cfg.cursor=keep; elDraw(oc.getContext('2d'),W,H,t,c1,false);
+  const cr=(cfg.crop&&cfg.bg==='alpha')?cropRect(c1,W,H):null; let out=oc; if(cr){ out=new OffscreenCanvas(cr.w,cr.h); out.getContext('2d').drawImage(oc,cr.x,cr.y,cr.w,cr.h,0,0,cr.w,cr.h); }
+  await deliver(name, await out.convertToBlob({type:'image/png'}));
 }));
 
 // ---------- exportar lista para Premiere ----------

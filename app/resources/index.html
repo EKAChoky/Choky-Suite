@@ -916,6 +916,7 @@ textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border
       <option value="zip">Secuencia PNG (.zip)</option></select></label>
     <div id="dirWrap" hidden><label>Se guarda en<p class="path" id="dirShow"></p></label>
       <div class="row"><button id="dirChange">Cambiar carpeta…</button><button id="dirOpen">Abrir carpeta</button></div></div>
+    <div class="checks" id="cropWrap"><label><input type="checkbox" id="crop">Recortar al contenido (MOV / PNG): solo la caja del botón y sus efectos</label></div>
     <button class="go" id="export">Exportar</button>
     <button id="still">Exportar PNG fijo (estado final)</button>
     <div class="bar" id="bar"><i id="barI"></i></div>
@@ -947,7 +948,7 @@ textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border
     </div>
     <div class="row"><label>Tamaño de los efectos: <span id="alFxSizeV"></span><input type="range" id="alFxSize" min="0" max="100" step="5"></label><label>Intensidad del brillo/aura: <span id="alFxGlowV"></span><input type="range" id="alFxGlow" min="0" max="150" step="5"></label></div>
     <div class="checks"><label><input type="checkbox" id="alMsg">Mostrar el mensaje (bits, super chat, Kicks, propinas)</label></div>
-    <label>Ver la vista previa en<select id="alPv"><option value="16:9">Horizontal 16:9</option><option value="9:16">Vertical 9:16</option></select></label>
+    <label>Ver la vista previa en<select id="alPv"><option value="16:9">Horizontal 16:9 (2560 × 1440)</option><option value="9:16">Vertical 9:16</option></select></label>
     <p class="hint">El tamaño es el ancho de la alerta en % del lienzo. X/Y en píxeles de 1080p (se escalan solos). La mascota sale de tu perfil (Ajustes).</p>
   </fieldset>
   <fieldset>
@@ -958,6 +959,9 @@ textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border
     <h3>OBS</h3>
     <div class="checks"><label><input type="checkbox" id="alDyn">Temas dinámicos (festividades)</label></div>
     <button class="go" id="alObs">Descargar alertas para OBS (.html)</button>
+    <div class="row3"><label>Lienzo vertical<select id="alVres"><option value="1080x1920">1080 × 1920</option><option value="1440x2560">1440 × 2560</option><option value="custom">Personalizado</option></select></label>
+      <label id="alVwWrap">Ancho (px)<input type="number" id="alVw" min="64" max="7680" step="2"></label><label id="alVhWrap">Alto (px)<input type="number" id="alVh" min="64" max="7680" step="2"></label></div>
+    <button class="go" id="alObsV">Descargar alertas verticales (.html)</button>
     <p class="hint">Fuente de navegador en tu escena de alertas → "Archivo local" → este .html → ancho y alto de tu lienzo (2560 × 1440, o 1080 × 1920 en vertical) → marca "Controlar audio mediante OBS". Se conecta solo a Streamer.bot (Ajustes → Streamer.bot) y se reconecta si lo cierras y lo vuelves a abrir. Las alertas salen de una en una, nunca encima de otra.</p>
     <p class="status" id="alStatus" role="status"></p>
   </fieldset>
@@ -3833,7 +3837,7 @@ function alertTimes(c){ const T=c._type||ALERT_TYPES.follow, D=Math.max(2.5,+T.d
 function drawAlert(ctx, W, H, t, c, alpha){
   ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H);
   if (!alpha && c.bg && c.bg!=='alpha'){ ctx.fillStyle=c.bg==='custom'?c.bgc:c.bg; ctx.fillRect(0,0,W,H); }
-  const ev=c._ev||{user:'Pepito',kind:'follow'}, TY=c._type||ALERT_TYPES.follow, tm=alertTimes(c), vert=W<=H, u=unitOf(W,H);
+  const ev=c._ev||{user:'Pepito',kind:'follow'}, TY=c._type||ALERT_TYPES.follow, tm=alertTimes(c), vert=c._vert!==undefined?!!c._vert:W<=H, u=unitOf(W,H);
   const key=(!alpha&&c.bg&&c.bg!=='alpha')?(c.bg==='custom'?c.bgc:c.bg):null;
   let T=c.tema&&c.tema!=='none'&&THEMES[c.tema]?THEMES[c.tema]:null; if(T&&key&&/^#[0-9a-f]{6}$/i.test(key)) T=chromaSafe(c.tema,T,key);
   const S=W*clamp((vert?+c.sizeV||60:+c.sizeH||18)/100,0.05,1), right=c.corner==='r', F=`"${c.font||'Rajdhani'}", Inter, sans-serif`;
@@ -3908,7 +3912,7 @@ ELEMENTS.alert = { label:'Alerta', tab:'alertas',
   name:c=>`Alerta_${(c._ev&&c._ev.kind)||'follow'}` };
 // Ajustes de alertas (A) + un evento → cfg lista para dibujar y sonar (la usan la app y el .html de OBS)
 // A.types[tipo] = {on, title, text, dur, snd:'auto'|nombre|'file', vol}. 'auto' = sonidos del tema (o pop/chime sin tema).
-const ALERT_DEF = {fxSize:30, fxGlow:100, tema:'none', corner:'c', sizeH:18, sizeV:60, offX:0, offY:0, card:'dark', accent:'plat', font:'Rajdhani', showMsg:true, dyn:false, preview:'16:9', types:{}};
+const ALERT_DEF = {vres:'1080x1920', vw:1080, vh:1920, fxSize:30, fxGlow:100, tema:'none', corner:'c', sizeH:18, sizeV:60, offX:0, offY:0, card:'dark', accent:'plat', font:'Rajdhani', showMsg:true, dyn:false, preview:'16:9', types:{}};
 function alertType(A, kind){ const base=ALERT_TYPES[kind]||ALERT_TYPES.follow; return Object.assign({on:true, snd:'auto', vol:0.8}, base, (A.types||{})[kind]||{}); }
 function alertFlat(A, ev){ const kind=ALERT_TYPES[ev.kind]?ev.kind:'follow', base=ALERT_TYPES[kind], ty=alertType(A,kind), T=THEMES[A.tema]||{}, ts=T.sounds||{}, vol=+ty.vol;
   return { kind:'alert', tema:THEMES[A.tema]?A.tema:'none', corner:A.corner==='r'?'r':A.corner==='l'?'l':'c', sizeH:+A.sizeH||18, sizeV:+A.sizeV||60, offX:+A.offX||0, offY:+A.offY||0,
@@ -7530,6 +7534,12 @@ function idleOverlay(ctx,W,H,t,c,alpha,f,ia,ram){ const b=f.b, s=f.s, X0=b.x0*s+
     if(a<=0.01) continue; ctx.save(); ctx.globalAlpha=a; ctx.translate(px,py); ctx.rotate(TAU*p*(hr(i,604)-0.5)); const sz=u*(0.8+0.6*hr(i,605))*(+c.scale||1);
     if(shape) shape(ctx,sz,cols[i%cols.length],{age:(t-ia),u:j=>hr(i,j+610),G:{t,F:'Inter'}}); else { ctx.fillStyle=cols[i%cols.length]; star4(ctx,0,0,7*sz); } ctx.restore(); }
   ctx.restore(); }
+
+// "Recortar al contenido": rectángulo del lienzo que ocupa el elemento durante todo el vídeo (+ margen y la respiración del reposo)
+function cropRect(c,W,H){ const f=NOFIT[c.kind]||elOf(c).full?null:fitFor(c,W,H); if(!f) return null; const b=f.b, s=f.s, m=Math.max(12,Math.round(Math.min(W,H)*0.015));
+  const x0=b.x0*s+f.dx, y0=b.y0*s+f.dy, x1=b.x1*s+f.dx, y1=b.y1*s+f.dy, gx=(x1-x0)*0.02, gy=(y1-y0)*0.02;
+  let X0=Math.max(0,Math.floor((x0-m-gx)/2)*2), Y0=Math.max(0,Math.floor((y0-m-gy)/2)*2), X1=Math.min(W,Math.ceil((x1+m+gx)/2)*2), Y1=Math.min(H,Math.ceil((y1+m+gy)/2)*2);
+  return {x:X0,y:Y0,w:Math.max(2,X1-X0),h:Math.max(2,Y1-Y0)}; }
 </script>
 <script>
 {
@@ -7562,7 +7572,7 @@ $('snds').innerHTML = EVS.map(([e,l])=>`<div class="snd"><label>${l}<select id="
   <input type="file" id="f_${e}" accept="audio/*" hidden><p class="fn" id="n_${e}"></p></div>`).join('');
 const ids = ['name','sub','btn1','btn2','theme','font','accent','dur','scale','pos','bg','bgc','res','fps','s_in','s_click','s_bell','v_in','v_click','v_bell','fmt','obsEvery','obsFirst','hito','aspect','offX','offY','fxSize','fxGlow','cw','ch'];
 const keyOf = {btn1:'b1',btn2:'b2'};
-const checks = ['verified','bell','cursor','confetti','shadow','prevSnd','obsShow','obsDyn','countdown'];
+const checks = ['crop','verified','bell','cursor','confetti','shadow','prevSnd','obsShow','obsDyn','countdown'];
 $('plats').innerHTML = Object.entries(PLAT).map(([k2,v])=>`<button class="chip" data-p="${k2}" aria-pressed="false">${v.label}</button>`).join('');
 const tChip = id=>`<button class="chip tchip" data-t="${id}" aria-pressed="false"><span class="sw" style="background:${swatchCss(THEMES[id])}"></span>${esc(THEMES[id].label)}</button>`;
 $('temas').innerHTML = `<div class="chips">${tChip('none')}</div>` + THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(id=>THEMES[id].group===g);
@@ -7589,7 +7599,7 @@ function refresh(){
     : 'La tarjeta empieza oscura (o clara si eliges "Tarjeta: Clara") y se transforma con los colores del tema al hacer clic y otra vez en la campana. Funciona con cualquier plataforma y en todas las exportaciones. Al elegir el tema se ponen sus sonidos, pero puedes cambiarlos abajo.';
   const stage = $('stage'); stage.style.backgroundImage = cfg.bg==='alpha'?'':'none';
   const tl = timeline(+cfg.dur, cfg.bell); $('scrub').max = tl.D;
-  $('fmtWrap').hidden = cfg.bg!=='alpha';
+  $('fmtWrap').hidden = cfg.bg!=='alpha'; $('cropWrap').hidden = cfg.bg!=='alpha';
   $('export').textContent = cfg.bg!=='alpha' ? 'Exportar video MP4 con fondo de color' : cfg.fmt==='mov' ? 'Exportar MOV transparente' : 'Exportar secuencia PNG (.zip)';
   $('hint').textContent = cfg.bg==='alpha'
     ? (cfg.fmt==='mov' ? 'MOV QuickTime Animation con canal alfa y sonido: arrástralo a Premiere y ya sale transparente. Si alguna vez saliera con fondo negro: clic derecho → Modificar → Interpretar material → Canal alfa.'
@@ -8110,21 +8120,21 @@ async function renderVideo(name, segs, total, fmt, onProg, o){
   const frame=(c2,i,alpha)=>{ const t=i/fps, s=segAt(t), c=s?s.job.cfg:null;
     if(!s){ c2.setTransform(1,0,0,1,0,0); c2.clearRect(0,0,W,H); if(!alpha){ const b=segs[0].job.cfg; c2.fillStyle=b.bg==='custom'?b.bgc:b.bg; c2.fillRect(0,0,W,H); } return; }
     elDraw(c2,W,H,t-s.t0,c,alpha); };
-  const tick=()=>new Promise(r=>setTimeout(r,0));
+  const tick=()=>new Promise(r=>setTimeout(r,0)), CR=(o&&o.crop&&fmt!=='mp4')?o.crop:null, cx0=CR?CR.x:0, cy0=CR?CR.y:0, CW=CR?CR.w:W, CH=CR?CR.h:H;   // recortar al contenido
   if (fmt==='mov'){
-    const c2=oc.getContext('2d',{willReadFrequently:true}), work=new Uint8Array(W*H*4+H*(Math.ceil(W/64)+4)+16), sizes=[], parts=[]; let pend=[], pendB=0;
+    const c2=oc.getContext('2d',{willReadFrequently:true}), work=new Uint8Array(CW*CH*4+CH*(Math.ceil(CW/64)+4)+16), sizes=[], parts=[]; let pend=[], pendB=0;
     for(let i=0;i<N;i++){ if(cancel) return null; frame(c2,i,true);
-      const f=rleFrame(new Uint32Array(c2.getImageData(0,0,W,H).data.buffer),W,H,work); sizes.push(f.length); pend.push(f); pendB+=f.length;
+      const f=rleFrame(new Uint32Array(c2.getImageData(cx0,cy0,CW,CH).data.buffer),CW,CH,work); sizes.push(f.length); pend.push(f); pendB+=f.length;
       if(pendB>48e6){ parts.push(new Blob(pend)); pend=[]; pendB=0; }   // pasa los fotogramas a un Blob para liberar memoria (4K)
       if(i%3===0){ onProg(i,N); await tick(); } }
     if(pend.length) parts.push(new Blob(pend)); pend=null;
     status('Armando el MOV…'); const mixed=await mixAudio(segs,total);
     const pcm = mixed ? new Uint8Array(await toWav(mixed).arrayBuffer(),44) : null;
-    return movMux(W,H,fps,sizes,parts,pcm);
+    return movMux(CW,CH,fps,sizes,parts,pcm);
   }
   if (fmt==='zip'){
-    const c2=oc.getContext('2d'), files=[], base=name.replace(/\.zip$/i,'');
-    for(let i=0;i<N;i++){ if(cancel) return null; frame(c2,i,true); const b=await oc.convertToBlob({type:'image/png'});
+    const c2=oc.getContext('2d'), files=[], base=name.replace(/\.zip$/i,''), cc=CR?new OffscreenCanvas(CW,CH):null;
+    for(let i=0;i<N;i++){ if(cancel) return null; frame(c2,i,true); if(cc){ const x3=cc.getContext('2d'); x3.clearRect(0,0,CW,CH); x3.drawImage(oc,cx0,cy0,CW,CH,0,0,CW,CH); } const b=await (cc||oc).convertToBlob({type:'image/png'});
       files.push({name:`${base}_${String(i).padStart(4,'0')}.png`, blob:b, size:b.size, crc:crc32(new Uint8Array(await b.arrayBuffer()))});
       onProg(i,N); }
     const mixed=await mixAudio(segs,total); if(mixed) files.push({name:`${base}_audio.wav`,data:new Uint8Array(await toWav(mixed).arrayBuffer())});
@@ -8159,17 +8169,19 @@ async function renderVideo(name, segs, total, fmt, onProg, o){
 }
 const frameProg=(pre)=>(i,N)=>{ prog(i/N); status(`${pre}fotograma ${i+1} de ${N}…`); };
 
-function expName(){ const [W,H]=dims(), fps=+cfg.fps; return cfg.bg!=='alpha' ? `${slug()}_${W}x${H}_${fps}fps_croma.mp4` : `${slug()}_${W}x${H}_${fps}fps_transparente.${cfg.fmt==='mov'?'mov':'zip'}`; }
+function expName(){ const [W,H]=dims(), fps=+cfg.fps; return cfg.bg!=='alpha' ? `${slug()}_${W}x${H}_${fps}fps_croma.mp4` : `${slug()}${cfg.crop?'_recorte':''}_${W}x${H}_${fps}fps_transparente.${cfg.fmt==='mov'?'mov':'zip'}`; }
 $('export').addEventListener('click',()=>run(expName(), async name=>{
   const D=timeline(+cfg.dur,cfg.bell).D, fmt=cfg.bg!=='alpha'?'mp4':cfg.fmt;
-  const blob=await renderVideo(name,[{job:curJob(),t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '));
+  const [W,H]=dims(), crop=(cfg.crop&&fmt!=='mp4')?cropRect(Object.assign({},cfg,{_photo:photo}),W,H):null;
+  const blob=await renderVideo(name,[{job:curJob(),t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{crop});
   if(cancel||!blob) return; await deliver(name, blob);
 }));
 $('still').addEventListener('click',()=>run(`${slug()}_${dims()[0]}x${dims()[1]}.png`, async name=>{
   const [W,H]=dims(), tl=timeline(+cfg.dur,cfg.bell), oc=new OffscreenCanvas(W,H);
   const t=Math.min((tl.bellT||tl.click)+0.9, tl.outA-0.05), keep=cfg.cursor; cfg.cursor=false;
-  draw(oc.getContext('2d'),W,H,t,cfg,false); cfg.cursor=keep;
-  await deliver(name, await oc.convertToBlob({type:'image/png'}));
+  const c1=Object.assign({},cfg,{cursor:false,_photo:photo,_idle:false}); cfg.cursor=keep; elDraw(oc.getContext('2d'),W,H,t,c1,false);
+  const cr=(cfg.crop&&cfg.bg==='alpha')?cropRect(c1,W,H):null; let out=oc; if(cr){ out=new OffscreenCanvas(cr.w,cr.h); out.getContext('2d').drawImage(oc,cr.x,cr.y,cr.w,cr.h,0,0,cr.w,cr.h); }
+  await deliver(name, await out.convertToBlob({type:'image/png'}));
 }));
 
 // ---------- exportar lista para Premiere ----------
@@ -8344,10 +8356,10 @@ function alertJob(){ const ev=Object.assign({kind:alPv.kind, platform:alPv.platf
 // aspecto
 $('alTemas').innerHTML = `<div class="chips">${tChip('none')}</div>` + THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(id=>THEMES[id].group===g);
   return ts.length?`<p class="tgl">${l}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join('');
-const AL_IDS=[['alCorner','corner'],['alCard','card'],['alSizeH','sizeH',1],['alSizeV','sizeV',1],['alOffX','offX',1],['alOffY','offY',1],['alAccent','accent'],['alFont','font'],['alPv','preview'],['alFxSize','fxSize',1],['alFxGlow','fxGlow',1]];
+const AL_IDS=[['alCorner','corner'],['alCard','card'],['alSizeH','sizeH',1],['alSizeV','sizeV',1],['alOffX','offX',1],['alOffY','offY',1],['alAccent','accent'],['alFont','font'],['alPv','preview'],['alFxSize','fxSize',1],['alFxGlow','fxGlow',1],['alVres','vres'],['alVw','vw',1],['alVh','vh',1]];
 function alFill(){ AL_IDS.forEach(([id,k2])=>{ $(id).value=alCfg[k2]; }); $('alMsg').checked=alCfg.showMsg!==false; $('alDyn').checked=!!alCfg.dyn;
   document.querySelectorAll('#alTemas .chip').forEach(b=>b.setAttribute('aria-pressed', b.dataset.t===alCfg.tema));
-  say('alFxSizeV',(alCfg.fxSize??30)+' %'); say('alFxGlowV',(alCfg.fxGlow??100)+' %'); say('alSizeHV',alCfg.sizeH+' %'); say('alSizeVV',alCfg.sizeV+' %'); }
+  $('alVwWrap').hidden=$('alVhWrap').hidden=alCfg.vres!=='custom'; say('alFxSizeV',(alCfg.fxSize??30)+' %'); say('alFxGlowV',(alCfg.fxGlow??100)+' %'); say('alSizeHV',alCfg.sizeH+' %'); say('alSizeVV',alCfg.sizeV+' %'); }
 AL_IDS.forEach(([id,k2,num])=>$(id).addEventListener('input',()=>{ alCfg[k2]=num?(+$(id).value||0):$(id).value; saveAl(); alFill();
   if(k2==='preview'&&curTab==='alertas'){ setPreviewAspect(alCfg.preview); } if(k2==='font') ensureFont([alCfg.font]); }));
 $('alMsg').addEventListener('change',()=>{ alCfg.showMsg=$('alMsg').checked; saveAl(); });
@@ -8399,14 +8411,14 @@ function alertPlayer(){
   async function buf(name, kind){ const a=getAC(); if(!a||!name||name==='none') return null;
     if(name==='file'){ const u=DATA.files[kind]; if(!u) return null; if(!fileC[kind]){ try{ fileC[kind]=await a.decodeAudioData(b64(u)); }catch(e){ return null; } } return fileC[kind]; }
     if(!synthC[name]){ const d=synth(name), b=a.createBuffer(1,d.length,SR); b.copyToChannel(d,0); synthC[name]=b; } return synthC[name]; }
-  let corner=DATA.A.corner, simDate=null, debug=false, playing=false, skip=false; const log=[], queue=[];
+  let vertical=!!DATA.vert, corner=DATA.A.corner, simDate=null, debug=false, playing=false, skip=false; const log=[], queue=[];
   window.__alerts=[]; window.__sb='connecting';
   const show=()=>{ if(!debug) return; dbg.style.display='block'; dbg.textContent='Streamer.bot: '+({connected:'conectado',connecting:'conectando…',disconnected:'sin conexión (reintentando)'}[window.__sb]||window.__sb)+(window.__sbInfo?' '+window.__sbInfo:'')+' · esquina '+(corner==='r'?'derecha':'izquierda')+' · en cola: '+queue.length+'\n'+log.slice(-12).join('\n'); };
   function enqueue(ev, src){ if(!ev||!ALERT_TYPES[ev.kind]||alertType(DATA.A,ev.kind).on===false) return; queue.push(ev); log.push((src||'evento')+': '+ev.kind+' · '+ev.user); show(); next(); }
   async function next(){ if(playing||!queue.length) return; playing=true; skip=false;
     const ev=queue.shift(), A=Object.assign({},DATA.A,{corner}); show();
     if(DATA.dyn){ const h=holidayFor(CAL, simDate||new Date()); if(h) A.tema=h.tema; }
-    const c=alertFlat(A, ev), D=elDur(c), rec={kind:ev.kind,user:ev.user,platform:ev.platform,corner:c.corner,tema:c.tema,start:performance.now(),end:0,px:0};
+    const c=alertFlat(A, ev); if(vertical) c._vert=true; const D=elDur(c), rec={kind:ev.kind,user:ev.user,platform:ev.platform,corner:c.corner,tema:c.tema,start:performance.now(),end:0,px:0};
     window.__alerts.push(rec);
     const a=getAC(); if(a&&a.state!=='running'){ try{ await a.resume(); }catch(e){} }
     const bufs=[]; for(const [e,t] of elCues(c)){ const b=await buf(c['s_'+e], ev.kind), v=+c['v_'+e]; if(b&&v>0) bufs.push([b,v,t]); }
@@ -8426,7 +8438,7 @@ function alertPlayer(){
     else if(cmd.choky==='test'){ const k=ALERT_TYPES[cmd.type]?cmd.type:'follow'; enqueue(Object.assign({kind:k,platform:cmd.platform||'tw'},ALERT_SAMPLE[k]),'prueba'); }
     show(); }
   function onHash(){ const ps=decodeURIComponent(location.hash.slice(1)).split(/[&,;#]/).filter(Boolean);
-    ps.forEach(p=>{ if(p==='left'||p==='izquierda') corner='l'; else if(p==='right'||p==='derecha') corner='r'; else if(p==='debug'){ debug=true; }
+    ps.forEach(p=>{ if(p==='left'||p==='izquierda') corner='l'; else if(p==='right'||p==='derecha') corner='r'; else if(p==='vertical') vertical=true; else if(p==='center'||p==='centro') corner='c'; else if(p==='debug'){ debug=true; }
       const m=/^date-(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(p); if(m) simDate=new Date(+m[1],m[2]-1,+m[3]); });     // primero los ajustes, luego las pruebas
     ps.forEach(p=>{ const tm=/^test(?:-([a-z]+))?(?:-(tw|yt|kick))?$/.exec(p); if(tm){ const k=ALERT_TYPES[tm[1]]?tm[1]:'follow'; enqueue(Object.assign({kind:k,platform:tm[2]||'tw'},ALERT_SAMPLE[k]),'prueba'); } }); show(); }
   onHash(); addEventListener('hashchange',onHash);
@@ -8434,15 +8446,17 @@ function alertPlayer(){
     onStatus:(s,i)=>{ window.__sb=s; window.__sbInfo=s==='connected'?('v'+i.version+(i.old?' (antigua)':'')):''; show(); },
     onRaw:p=>{ if(debug&&p&&p.event){ log.push('← '+p.event.source+'.'+p.event.type); show(); } } });
 }
-function obsAlertHTML(){ const A=alA(), files={};
+function obsAlertHTML(vert){ const A=alA(), files={};
   Object.entries(A.types).forEach(([k2,ty])=>{ if(ty&&ty.snd==='file'&&ty.file){ const u=assetGet(ty.file); if(u) files[k2]=u; } });
   const fonts=document.getElementById('fonts'), core=document.getElementById('core').textContent, sbc=document.getElementById('sbclient').textContent;
   const js=x=>JSON.stringify(x).replace(/</g,'\\u003c');
-  const DATA={A, sb:{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}, mascot:profile.mascot?assetGet(profile.mascot):'', files, dyn:!!A.dyn, cal:A.dyn?cal:[]};
+  const DATA={A, sb:{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}, mascot:profile.mascot?assetGet(profile.mascot):'', files, dyn:!!A.dyn, cal:A.dyn?cal:[], vert:!!vert};
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Alertas · Choky Studio</title>'+(fonts?'<style>'+fonts.textContent+'</style>':'')+
     '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}#dbg{position:fixed;left:8px;top:8px;font:13px/1.35 monospace;color:#fff;background:rgba(0,0,0,.75);padding:8px 10px;border-radius:8px;max-width:60vw;white-space:pre-wrap;display:none;z-index:2}</style></head>'+
     '<body><canvas id="c"></canvas><div id="dbg"></div><script>'+sbc+'<\/script><script>'+core+'<\/script><script>const DATA='+js(DATA)+';const CAL=DATA.cal;('+alertPlayer.toString()+')();<\/script></body></html>'; }
-$('alObs').addEventListener('click',()=>run('Alertas_OBS.html', async n=>{ await deliver(n, obsAlertHTML()); }));
+$('alObs').addEventListener('click',()=>run('Alertas_OBS.html', async n=>{ await deliver(n, obsAlertHTML(false)); }));
+$('alObsV').addEventListener('click',()=>{ const [vw,vh]=alCfg.vres==='custom'?[alCfg.vw,alCfg.vh]:alCfg.vres.split('x').map(Number);
+  run(`Alertas_OBS_vertical_${vw}x${vh}.html`, async n=>{ await deliver(n, obsAlertHTML(true)); say('alStatus',`En OBS pon la fuente de navegador a ${vw} × ${vh}.`); }); });
 
 alFill(); renderAlRows(); Object.keys(alCfg.types).forEach(k2=>alLoadFile(k2));
 TAB_HOOKS.alertas=()=>{ setPreviewAspect(alCfg.preview); ensureFont([alCfg.font]); };
@@ -8523,7 +8537,7 @@ function makeKit(o){
       <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button><button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${(o.extra||[]).map((x,i)=>`<button data-extra="${i}">${esc(x.label)}</button>`).join('')}</div>
       <h3>OBS</h3>
       <div class="row3"><label>Repetir cada (min)<input type="number" data-x="obsEvery" min="0" max="180"></label><label>Primera vez a los (min)<input type="number" data-x="obsFirst" min="0" max="180" step="0.5"></label>
-        <div class="checks"><label><input type="checkbox" data-x="obsShow">Salir al hacer visible la fuente</label><label><input type="checkbox" data-x="obsDyn">Temas dinámicos</label><label data-xs="persist"><input type="checkbox" data-x="persist">Siempre visible</label></div></div>
+        <div class="checks"><label data-xs="crop"><input type="checkbox" data-x="crop">Recortar al contenido (MOV / PNG): solo la caja del elemento, sin lienzo vacío</label><label><input type="checkbox" data-x="obsShow">Salir al hacer visible la fuente</label><label><input type="checkbox" data-x="obsDyn">Temas dinámicos</label><label data-xs="persist"><input type="checkbox" data-x="persist">Siempre visible</label></div></div>
       <button class="go" id="${id('obs')}">Descargar para OBS (.html)</button>
       <p class="hint" id="${id('xhint')}"></p><p class="status" id="${id('st')}" role="status"></p></fieldset></div>`;
   $(id('temas')).innerHTML=`<div class="chips">${tChip('none')}</div>`+THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(t2=>THEMES[t2].group===g); return ts.length?`<p class="tgl">${l}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join('');
@@ -8544,7 +8558,7 @@ function makeKit(o){
     document.querySelectorAll(P('temas')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===(c.tema||'none')));
     root.querySelectorAll('[data-x]').forEach(x=>{ const v=st.exp[x.dataset.x]; if(x.type==='checkbox') x.checked=!!v; else x.value=v; });
     root.querySelector('[data-xs=bgc]').hidden=st.exp.bg!=='custom'; root.querySelector('[data-xs=custom]').hidden=st.exp.res!=='custom'; root.querySelector('[data-xs=fmt]').hidden=st.exp.bg!=='alpha';
-    root.querySelector('[data-xs=persist]').hidden=!E.persistable;
+    root.querySelector('[data-xs=persist]').hidden=!E.persistable; root.querySelector('[data-xs=crop]').hidden=!!(E.full||o.tab==='contador'||st.exp.bg!=='alpha');
     $(id('exp')).textContent=(E.opaque&&E.opaque(kitResolve(c)))?'Exportar vídeo MP4 (con su fondo)':st.exp.bg!=='alpha'?'Exportar MP4 con fondo de color':st.exp.fmt==='mov'?'Exportar MOV transparente':'Exportar secuencia PNG (.zip)';
     say(id('xhint'),(E.obsHint?E.obsHint+' ':'')+'OBS: Fuente de navegador → Archivo local → ancho y alto de tu lienzo → "Controlar audio mediante OBS". Al final de la ruta, #test lo saca al instante.');
     K.listPresets(); K.dirty=true; if(curTab===o.tab){ K.prevAspect(); } };
@@ -8568,7 +8582,7 @@ function makeKit(o){
     if(t.dataset.rows){ const k2=t.dataset.rows, i=+t.closest('tr').dataset.ri, rows=cloneJ(K.cfg()[k2]||[]); const cl=fOf(k2).cols.find(x=>x.k===t.dataset.c);
       rows[i][t.dataset.c]=cl.t==='check'?t.checked:cl.t==='number'?(+t.value||0):t.value; setC(k2,rows); return; }
     if(t.dataset.vol){ setC('v_'+t.dataset.vol,+t.value); return; }
-    if(t.dataset.x){ const x=t.dataset.x; st.exp[x]=t.type==='checkbox'?t.checked:(['obsEvery','obsFirst','cw','ch'].includes(x)?+t.value:t.value); save(); if(['bg','fmt','res','cw','ch'].includes(x)) K.render(); } });
+    if(t.dataset.x){ const x=t.dataset.x; st.exp[x]=t.type==='checkbox'?t.checked:(['obsEvery','obsFirst','cw','ch'].includes(x)?+t.value:t.value); save(); if(['bg','fmt','res','cw','ch','crop'].includes(x)) K.render(); } });
   root.addEventListener('change',e=>{ const t=e.target;
     if(t.dataset.snd){ const ev=t.dataset.snd; if(t.value==='file'){ K.sndFor=ev; $(id('sfile')).click(); t.value=K.cfg()['s_'+ev]||'auto'; return; } setC('s_'+ev,t.value); K.render(); }
     if(t.type==='checkbox'&&(t.dataset.f||t.dataset.x||t.dataset.rows)) t.dispatchEvent(new Event('input',{bubbles:true})); });
@@ -8620,13 +8634,17 @@ function makeKit(o){
   // las escenas con fondo propio no necesitan transparencia: van en MP4 (un MOV a pantalla completa ocuparía cientos de MB)
   $(id('exp')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0), fps=+st.exp.fps, opq=!!(elOf(c0).opaque&&elOf(c0).opaque(kitResolve(c0))), fmt=(opq||st.exp.bg!=='alpha')?'mp4':st.exp.fmt;
     const cutTag=elOf(c0).cut?`_cut${Math.round(elOf(c0).cut(kitResolve(c0))*fps)}`:'';   // fotograma de corte del stinger (OBS / Premiere)
-    run(`${K.fname(c0)}${cutTag}_${W}x${H}_${fps}fps_${opq?'fondo.mp4':fmt==='mp4'?'croma.mp4':fmt==='mov'?'transparente.mov':'transparente.zip'}`, async name=>{
+    const cropTag=(st.exp.crop&&!opq&&st.exp.bg==='alpha'&&o.tab!=='contador')?'_recorte':'';
+    run(`${K.fname(c0)}${cutTag}${cropTag}_${W}x${H}_${fps}fps_${opq?'fondo.mp4':fmt==='mp4'?'croma.mp4':fmt==='mov'?'transparente.mov':'transparente.zip'}`, async name=>{
       await K.loadAssets(); const j=K.job(fmt==='mp4'&&!opq?st.exp.bg:'alpha'); await ensureFont([j.cfg.font]); const D=elDur(j.cfg);
-      const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps});
+      const crop=(st.exp.crop&&fmt!=='mp4'&&o.tab!=='contador')?cropRect(j.cfg,W,H):null;
+      const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps,crop});
       if(cancel||!blob) return; await deliver(name,blob); }); });
   $(id('png')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0);
     run(`${K.fname(c0)}_${W}x${H}.png`, async name=>{ await K.loadAssets(); const j=K.job(); await ensureFont([j.cfg.font]); const oc=new OffscreenCanvas(W,H);
-      elDraw(oc.getContext('2d'),W,H,elOf(j.cfg).still(j.cfg),j.cfg,j.cfg.bg==='alpha'); await deliver(name, await oc.convertToBlob({type:'image/png'})); }); });
+      elDraw(oc.getContext('2d'),W,H,elOf(j.cfg).still(j.cfg),j.cfg,j.cfg.bg==='alpha'); const cr=(st.exp.crop&&j.cfg.bg==='alpha'&&o.tab!=='contador')?cropRect(j.cfg,W,H):null;
+      let out=oc; if(cr){ out=new OffscreenCanvas(cr.w,cr.h); out.getContext('2d').drawImage(oc,cr.x,cr.y,cr.w,cr.h,0,0,cr.w,cr.h); }
+      await deliver(name, await out.convertToBlob({type:'image/png'})); }); });
   $(id('wav')).addEventListener('click',()=>{ const j=K.job(); if(!events(j).length){ say(id('st'),'Este elemento no tiene sonidos activados.'); return; }
     run(`${K.fname(j.cfg)}_audio.wav`, async n=>{ await deliver(n, toWav(await mixAudio([{job:j,t0:0}],elDur(j.cfg)))); }); });
   K.snapshot=()=>{ const c=cloneJ(st.cfgs[st.kind]||{}); c.kind=st.kind; const full=Object.assign(defOf(st.kind),c), snd={};

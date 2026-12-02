@@ -53,3 +53,9 @@ function idleOverlay(ctx,W,H,t,c,alpha,f,ia,ram){ const b=f.b, s=f.s, X0=b.x0*s+
     if(a<=0.01) continue; ctx.save(); ctx.globalAlpha=a; ctx.translate(px,py); ctx.rotate(TAU*p*(hr(i,604)-0.5)); const sz=u*(0.8+0.6*hr(i,605))*(+c.scale||1);
     if(shape) shape(ctx,sz,cols[i%cols.length],{age:(t-ia),u:j=>hr(i,j+610),G:{t,F:'Inter'}}); else { ctx.fillStyle=cols[i%cols.length]; star4(ctx,0,0,7*sz); } ctx.restore(); }
   ctx.restore(); }
+
+// "Recortar al contenido": rectángulo del lienzo que ocupa el elemento durante todo el vídeo (+ margen y la respiración del reposo)
+function cropRect(c,W,H){ const f=NOFIT[c.kind]||elOf(c).full?null:fitFor(c,W,H); if(!f) return null; const b=f.b, s=f.s, m=Math.max(12,Math.round(Math.min(W,H)*0.015));
+  const x0=b.x0*s+f.dx, y0=b.y0*s+f.dy, x1=b.x1*s+f.dx, y1=b.y1*s+f.dy, gx=(x1-x0)*0.02, gy=(y1-y0)*0.02;
+  let X0=Math.max(0,Math.floor((x0-m-gx)/2)*2), Y0=Math.max(0,Math.floor((y0-m-gy)/2)*2), X1=Math.min(W,Math.ceil((x1+m+gx)/2)*2), Y1=Math.min(H,Math.ceil((y1+m+gy)/2)*2);
+  return {x:X0,y:Y0,w:Math.max(2,X1-X0),h:Math.max(2,Y1-Y0)}; }

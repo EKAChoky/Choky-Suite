@@ -10,7 +10,7 @@ $('snds').innerHTML = EVS.map(([e,l])=>`<div class="snd"><label>${l}<select id="
   <input type="file" id="f_${e}" accept="audio/*" hidden><p class="fn" id="n_${e}"></p></div>`).join('');
 const ids = ['name','sub','btn1','btn2','theme','font','accent','dur','scale','pos','bg','bgc','res','fps','s_in','s_click','s_bell','v_in','v_click','v_bell','fmt','obsEvery','obsFirst','hito','aspect','offX','offY','fxSize','fxGlow','cw','ch'];
 const keyOf = {btn1:'b1',btn2:'b2'};
-const checks = ['verified','bell','cursor','confetti','shadow','prevSnd','obsShow','obsDyn','countdown'];
+const checks = ['crop','verified','bell','cursor','confetti','shadow','prevSnd','obsShow','obsDyn','countdown'];
 $('plats').innerHTML = Object.entries(PLAT).map(([k2,v])=>`<button class="chip" data-p="${k2}" aria-pressed="false">${v.label}</button>`).join('');
 const tChip = id=>`<button class="chip tchip" data-t="${id}" aria-pressed="false"><span class="sw" style="background:${swatchCss(THEMES[id])}"></span>${esc(THEMES[id].label)}</button>`;
 $('temas').innerHTML = `<div class="chips">${tChip('none')}</div>` + THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(id=>THEMES[id].group===g);
@@ -37,7 +37,7 @@ function refresh(){
     : 'La tarjeta empieza oscura (o clara si eliges "Tarjeta: Clara") y se transforma con los colores del tema al hacer clic y otra vez en la campana. Funciona con cualquier plataforma y en todas las exportaciones. Al elegir el tema se ponen sus sonidos, pero puedes cambiarlos abajo.';
   const stage = $('stage'); stage.style.backgroundImage = cfg.bg==='alpha'?'':'none';
   const tl = timeline(+cfg.dur, cfg.bell); $('scrub').max = tl.D;
-  $('fmtWrap').hidden = cfg.bg!=='alpha';
+  $('fmtWrap').hidden = cfg.bg!=='alpha'; $('cropWrap').hidden = cfg.bg!=='alpha';
   $('export').textContent = cfg.bg!=='alpha' ? 'Exportar video MP4 con fondo de color' : cfg.fmt==='mov' ? 'Exportar MOV transparente' : 'Exportar secuencia PNG (.zip)';
   $('hint').textContent = cfg.bg==='alpha'
     ? (cfg.fmt==='mov' ? 'MOV QuickTime Animation con canal alfa y sonido: arrástralo a Premiere y ya sale transparente. Si alguna vez saliera con fondo negro: clic derecho → Modificar → Interpretar material → Canal alfa.'
