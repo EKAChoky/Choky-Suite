@@ -294,8 +294,9 @@ function sceneCues(S,tA,tB,o){ const out=[];
 // c = {kind:'scene', _S (escena resuelta), _o (opciones), _D (duración), _T0 (desde qué segundo), _cf (fundido final del bucle), s_*/v_* (sonidos aplanados)}
 ELEMENTS.scene = { label:'Escena', tab:'escenas', full:true, sounds:[], dur:c=>c._D||10, still:c=>c._still||2, name:c=>(c._S&&c._S.name)||'Escena',
   cues:c=>c._cues||[],
-  draw(ctx,W,H,t,c,alpha){ const o=Object.assign({},c._o||{},{alpha}), T0=c._T0||0, L=c._D||10, cf=c._cf||0;
-    if(cf>0&&t>L-cf){ const a=(t-(L-cf))/cf, A=scOff('sceneA',W,H), B=scOff('sceneB',W,H);
+  draw(ctx,W,H,t,c,alpha){ const o=Object.assign({},c._o||{},{alpha}), T0=c._T0||0, L=c._D||10, cf=c._cf||0, dt=c._dt||0;
+    if(cf>0&&t>L-cf){ const a=clamp((t-(L-cf))/Math.max(0.001,cf-dt)),   // llega a 1 en el último fotograma: el siguiente (el primero) sigue sin salto
+      A=scOff('sceneA',W,H), B=scOff('sceneB',W,H);
       sceneDraw(A.getContext('2d'),W,H,c._S,T0+t,o); sceneDraw(B.getContext('2d'),W,H,c._S,T0+t-L,o);
       ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H); if(!alpha&&o.fill){ ctx.fillStyle=o.fill; ctx.fillRect(0,0,W,H); }
       ctx.save(); if(alpha){ ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=1-a; ctx.drawImage(A,0,0); ctx.globalAlpha=a; ctx.drawImage(B,0,0); } else { ctx.drawImage(A,0,0); ctx.globalAlpha=a; ctx.drawImage(B,0,0); } ctx.restore(); return; }

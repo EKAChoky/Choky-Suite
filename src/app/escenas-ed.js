@@ -162,7 +162,7 @@ function seFrame(now){ if(!SC.S) return; const t=(now-SC.t0)/1000, v=seView(); l
     scX.font=`600 ${13*v.dpr}px Inter, sans-serif`; scX.textBaseline='middle'; scX.fillText('Aviso: '+err.slice(0,140),10*v.dpr,scCv.height-17*v.dpr); scX.restore(); }
   if(err!==SC.err){ SC.err=err; say('scErr',err?'Aviso de la vista previa: '+err:''); }
   $('scTime').textContent=t.toFixed(1)+' s'; }
-function seLoop(now){ if(curTab==='escenas'){ try{ seFrame(now); }catch(e){ try{ say('scErr','Aviso de la vista previa: '+e.message); }catch(_){} } } requestAnimationFrame(seLoop); }
+function seLoop(now){ if(curTab==='escenas'&&!busy){ try{ seFrame(now); }catch(e){ try{ say('scErr','Aviso de la vista previa: '+e.message); }catch(_){} } } requestAnimationFrame(seLoop); }
 requestAnimationFrame(seLoop);
 
 // ---------- ratón: mover, cambiar tamaño, girar, imán ----------

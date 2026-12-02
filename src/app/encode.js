@@ -58,7 +58,7 @@ async function run(name,job,opt={}){ if(busy) return; saved=null; saveTo=null; b
 // segs = [{job:{cfg,ub}, t0, D}]; los huecos entre botones quedan transparentes (o del color de croma en MP4).
 async function renderVideo(name, segs, total, fmt, onProg, o){
   const [W,H]=(o&&o.dims)||dims(), fps=(o&&o.fps)||+cfg.fps, N=Math.max(1,Math.round(total*fps));
-  const oc=new OffscreenCanvas(W,H);
+  const oc=new OffscreenCanvas(W,H), BF=o&&o.before;   // before(t): para preparar cada fotograma (p. ej. buscar el fotograma de un vídeo de fondo)
   const segAt=t=>segs.find(s=>t>=s.t0-1e-9 && t<s.t0+s.D+1e-9);
   const frame=(c2,i,alpha)=>{ const t=i/fps, s=segAt(t), c=s?s.job.cfg:null;
     if(!s){ c2.setTransform(1,0,0,1,0,0); c2.clearRect(0,0,W,H); if(!alpha){ const b=segs[0].job.cfg; c2.fillStyle=b.bg==='custom'?b.bgc:b.bg; c2.fillRect(0,0,W,H); } return; }
@@ -66,7 +66,7 @@ async function renderVideo(name, segs, total, fmt, onProg, o){
   const tick=()=>new Promise(r=>setTimeout(r,0)), CR=(o&&o.crop&&fmt!=='mp4')?o.crop:null, cx0=CR?CR.x:0, cy0=CR?CR.y:0, CW=CR?CR.w:W, CH=CR?CR.h:H;   // recortar al contenido
   if (fmt==='mov'){
     const c2=oc.getContext('2d',{willReadFrequently:true}), work=new Uint8Array(CW*CH*4+CH*(Math.ceil(CW/64)+4)+16), sizes=[], parts=[]; let pend=[], pendB=0;
-    for(let i=0;i<N;i++){ if(cancel) return null; frame(c2,i,true);
+    for(let i=0;i<N;i++){ if(cancel) return null; if(BF) await BF(i/fps); frame(c2,i,true);
       const f=rleFrame(new Uint32Array(c2.getImageData(cx0,cy0,CW,CH).data.buffer),CW,CH,work); sizes.push(f.length); pend.push(f); pendB+=f.length;
       if(pendB>48e6){ parts.push(new Blob(pend)); pend=[]; pendB=0; }   // pasa los fotogramas a un Blob para liberar memoria (4K)
       if(i%3===0){ onProg(i,N); await tick(); } }
@@ -77,7 +77,7 @@ async function renderVideo(name, segs, total, fmt, onProg, o){
   }
   if (fmt==='zip'){
     const c2=oc.getContext('2d'), files=[], base=name.replace(/\.zip$/i,''), cc=CR?new OffscreenCanvas(CW,CH):null;
-    for(let i=0;i<N;i++){ if(cancel) return null; frame(c2,i,true); if(cc){ const x3=cc.getContext('2d'); x3.clearRect(0,0,CW,CH); x3.drawImage(oc,cx0,cy0,CW,CH,0,0,CW,CH); } const b=await (cc||oc).convertToBlob({type:'image/png'});
+    for(let i=0;i<N;i++){ if(cancel) return null; if(BF) await BF(i/fps); frame(c2,i,true); if(cc){ const x3=cc.getContext('2d'); x3.clearRect(0,0,CW,CH); x3.drawImage(oc,cx0,cy0,CW,CH,0,0,CW,CH); } const b=await (cc||oc).convertToBlob({type:'image/png'});
       files.push({name:`${base}_${String(i).padStart(4,'0')}.png`, blob:b, size:b.size, crc:crc32(new Uint8Array(await b.arrayBuffer()))});
       onProg(i,N); }
     const mixed=await mixAudio(segs,total); if(mixed) files.push({name:`${base}_audio.wav`,data:new Uint8Array(await toWav(mixed).arrayBuffer())});
@@ -96,7 +96,7 @@ async function renderVideo(name, segs, total, fmt, onProg, o){
   const muxer=new Mp4Muxer.Muxer(mo);
   let err=null; const enc=new VideoEncoder({output:(ch,meta)=>muxer.addVideoChunk(ch,meta),error:e=>{err=e;}});
   enc.configure(conf);
-  for(let i=0;i<N;i++){ if(cancel){ try{enc.close();}catch(e){} return null; } if(err) throw err; frame(c2,i,false);
+  for(let i=0;i<N;i++){ if(cancel){ try{enc.close();}catch(e){} return null; } if(err) throw err; if(BF) await BF(i/fps); frame(c2,i,false);
     const fr=new VideoFrame(oc,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
     enc.encode(fr,{keyFrame:i%(fps*2)===0}); fr.close();
     while(enc.encodeQueueSize>8) await new Promise(r=>setTimeout(r,4));
