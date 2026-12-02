@@ -118,6 +118,9 @@
 - **Nuevas:** `nocut` (completa: 5 temas, 51.390 fotogramas), `v44` (M1, M2, M4, y ProRes/WebM con ffmpeg real y un programa de PC simulado) y `mogrt`.
 - **De siempre:** ver CHANGELOG.
 
+## Git
+- Las 5 etapas tocan los mismos archivos (`fit.js`, el kit, la exportación), así que se guardaron juntas en **un solo commit** con la etiqueta `v4.4`, y no una por etapa como pediste. La copia completa de la v4.3.2 está en `versions/`.
+
 ## Pendiente / simple
 - .mogrt sin generar de verdad (falta After Effects).
 - Animaciones de texto reales solo en Carteles (en el resto, barridos por pasos).
