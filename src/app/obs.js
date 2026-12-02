@@ -36,14 +36,16 @@ function obsPlayer(){
     c._photo=imgs[i]||null; c._live=true; if(ev) c._ev=ev; if(OBS.persist) c._persist=true;
     window.__ultimo={fila:i,tema:c.tema,plat:c.plat,kind:c.kind||'sub',user:ev&&ev.user}; (window.__plays=window.__plays||[]).push(window.__ultimo);
     const a=getAC(); if(a&&a.state!=='running'){ try{ await a.resume(); }catch(e){} }
-    const D=elDur(c), evs=elCues(c);
-    const bufs=[]; for(const [e,t,rt] of evs){ const b=await bufOf(r,i,e,c['s_'+e]), v=+c['v_'+e]; if(b&&v>0) bufs.push([b,v,t,rt||1]); }
-    if(a){ const base=a.currentTime+0.05; bufs.forEach(([b,v,t,rt])=>{ const s=a.createBufferSource(), g=a.createGain(); s.buffer=b; if(rt&&rt!==1) s.playbackRate.value=rt; g.gain.value=v; s.connect(g).connect(a.destination); s.start(base+t); }); }
+    const D=elDur(c); c._cue=()=>{ cueSnd(r,i,c); }; await cueSnd(r,i,c);
     const t0=performance.now()+50;
     const step=now=>{ const t=(now-t0)/1000; if(t>D){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); busy=false;
         if(waiting.length){ const [j,e2]=waiting.shift(); setTimeout(()=>playRow(j,e2),400); } return; }
       elDraw(ctx,cv.width,cv.height,Math.max(0,t),c,true); requestAnimationFrame(step); };
     requestAnimationFrame(step); }
+  // sonidos de un elemento (v4.3.2: también los pide el Saludo cuando entra otro saludo con varios a la vez)
+  async function cueSnd(r,i,c){ const a=getAC(); const bufs=[]; for(const [e,t,rt] of elCues(c)){ const b=await bufOf(r,i,e,c['s_'+e]), v=+c['v_'+e]; if(b&&v>0) bufs.push([b,v,t,rt||1]); }
+    if(a){ const base=a.currentTime+0.05; bufs.forEach(([b,v,t,rt])=>{ const s=a.createBufferSource(), g=a.createGain(); s.buffer=b; if(rt&&rt!==1) s.playbackRate.value=rt; g.gain.value=v; s.connect(g).connect(a.destination); s.start(base+t); }); }
+    (window.__cues=window.__cues||[]).push(c.kind); }
   function play(){ if(busy) return; const i=pickNext(); if(i>=0) playRow(i); }
   let timer=null;
   function schedule(min){ clearTimeout(timer); if(OBS.persist||!(OBS.every>0)) return; timer=setTimeout(function tick(){ play(); timer=setTimeout(tick, OBS.every*60000); }, Math.max(0.05,min)*60000); }

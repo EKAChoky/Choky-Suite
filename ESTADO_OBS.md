@@ -1,0 +1,148 @@
+# Estado de los elementos para OBS (Choky Studio 4.3.2)
+
+Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4.3.2. Las filas de Saludo y Créditos ya cuentan lo que añade la v4.3.2.
+
+> **Cómo se probó:** todo con un **Streamer.bot simulado**. Es un servidor WebSocket de pruebas que manda los mismos mensajes que el tuyo: eventos, «Ciri - Alertas», «Ciri - Saludos», chat y comandos `{"choky":…}`. Los `.cs` se compilaron con .NET contra un Streamer.bot falso y se probaron los permisos.
+> **Nada se probó con tu Streamer.bot real**, porque no lo toco. Lo primero que tienes que hacer en directo es una prueba corta con `#test` y con tus botones.
+
+---
+
+## 1. ¿Está aplicado el quick fix v4.3.1?
+
+**Sí.** Está en la v4.3.1 (etiqueta `v4.3.1`) y sigue en la v4.3.2:
+
+- **Saludo:** hasta 3 a la vez («Máximo a la vez», de 1 a 3).
+- **Pregunta al chat:** cuenta los votos A/B/C/D, 1–4 o !a. Vale un voto por persona (el último). Los porcentajes se animan, se puede quitar con «Contar votos» y se pone a cero con `poll-reset` o al recargar la fuente.
+- **choky_esquina.cs:** ahora solo lo podéis usar tú y tus mods.
+- **GUIA_STREAM.md:** corregido el apartado 3.3.
+
+---
+
+## 2. Tabla de todos los elementos
+
+**Leyenda de las columnas:**
+- **.html OBS:** si se puede descargar como fuente de navegador.
+- **¿SB?:** si necesita Streamer.bot.
+- **Temas:** «completo» = colores de la tarjeta, borde, decoración, partículas y sonidos del tema; «parcial» = algo de eso; «no» = nada.
+- **Probado:** cómo se probó (*sim.* = con el Streamer.bot simulado).
+
+| Elemento | .html OBS | ¿SB? | Qué necesita de Streamer.bot | Temas | Probado | Limitaciones conocidas |
+|---|---|---|---|---|---|---|
+| **Alertas** (pestaña Alertas) | Sí | Sí | Eventos nativos (Follow, Sub, Cheer, Raid… de Twitch, YouTube y Kick) y/o **«Ciri - Alertas»** (ya la tienes). En Ajustes → Streamer.bot, «Automático» para que no se repitan. | Completo. La «alerta con diseño propio» lleva su diseño y solo coge los efectos del tema. | sim. (alerts, alertx, ciri) | Tu overlay viejo también enseña las alertas: usa **uno** de los dos. Los canjes especiales (Flashbang, VOZ HACKEADA…) siguen solo en el viejo. |
+| **Saludo** | Sí | Sí | **«Ciri - Saludos»** (ya la tienes) **o** los mensajes del chat (opción «Detectarlo aquí»; Streamer.bot tiene que mandar los eventos de chat, que es lo normal). | **Completo desde la v4.3.2** (colores, insignia, icono, partículas, entrada y salida del tema, sonidos y temas dinámicos). Sin tema se ve como siempre. | sim. (stream2) | Tu overlay viejo también enseña los saludos: usa **uno**. En una Escena salen de uno en uno (los 3 a la vez solo en su propio .html). |
+| **Créditos** | Sí | No hace falta el WebSocket | **«Créditos - Registrar»** (escribe `creditos-data.js`) y **«Créditos - Reiniciar»**. Ya las tienes; no hay que cambiar nada. | **Completo desde la v4.3.2** (fondo, colores, títulos, fuentes, partículas, marco de la mascota y temas dinámicos), más modos por sección. | Con un `creditos-data.js` de prueba en el mismo formato que el tuyo | El .html tiene que estar en `D:\ChokyStream\creditos` (junto a `creditos-data.js`) y la fuente con «Actualizar al activar la escena». |
+| **Shoutout** | Sí | Sí | **Nuevo:** `choky_shoutout.cs` + comando **`!so`** (y si quieres, el disparador **Raid**). | Completo | sim. + C# compilado (permisos, plataforma, `!so kick`, `!so yt`, raid) | La foto sale de Twitch. En Kick y YouTube sale la inicial si no hay foto. |
+| **Meta** | Sí | Sí | Cuenta sola con los eventos o con «Ciri - Alertas». Para poner el objetivo: **nuevo** `choky_meta.cs` + **`!meta`** (opcional). | Completo | sim. | Recuerda el número en el navegador de OBS. Si borras la caché de OBS, empieza de cero. |
+| **Último evento** | Sí | Sí | Eventos nativos o «Ciri - Alertas». | Completo | sim. | — |
+| **Contador de retos** | Sí | Sí | **Nuevo:** `choky_retos.cs` + **`!muerte`** / **`!reto`**, **o** tus botones **«Ciri - Contador +1/-1/Reset»** (ya los tienes). | Parcial: colores con «Los del tema» y efectos cuando sube. | sim. + C# compilado | El nombre del contador (MUERTES, RETOS) tiene que ser el mismo en la acción y en el elemento. |
+| **Top del directo** | Sí | Sí | Chat + eventos (o «Ciri - Alertas»). No hace falta ninguna acción nueva. | Completo | sim. | Se pone a cero a las 6:00. Si la fuente está apagada (escena no activa con «Apagar la fuente…»), no cuenta. |
+| **Barra de hype** | Sí | Sí | Eventos o «Ciri - Alertas». | Completo | sim. | Lo mismo que el Top: tiene que estar cargada para contar. |
+| **Pregunta al chat** | Sí | Sí (para votar) | Solo los mensajes del chat. No hace falta ninguna acción. | Completo | sim. (votos, reset, recarga) | Un voto por persona y plataforma. Para que se quede fija, marca «Siempre visible». |
+| **Comandos** | Sí | No | — (sale cada X minutos) | Completo | Vista previa + smoke | Es un cartel informativo: no lee los comandos reales. |
+| **Pausa / Hidratación** | Sí | No | — (cada X minutos) | Completo | Vista previa + smoke | — |
+| **QR** | Sí | No | — | Completo | qr | Para que salga con un botón, usa «Salir al hacer visible la fuente» y la muestras u ocultas desde el Stream Deck. |
+| **Redes** (una, secuencia, barra, rotador) | Sí | No | — | Completo | redes, redes-len, redes-switch | — |
+| **Suscripción** (botón) | Sí | No | — (cada X minutos o al hacer visible la fuente) | Completo (es el original de los temas) | identity, crop, calendar | — |
+| **Escenas** (Creador de escenas) | Sí | Solo si dentro hay elementos en vivo | Lo que necesite cada elemento que metas | Completo (fondo del tema + cada capa con el suyo) y temas dinámicos propios | scenes, scene-live, scene-screens | Muchas capas animadas en una escena 2560 × 1440 a 60 fps gastan GPU (ver el punto 5). |
+| **Contador** (MrBeast Pro) | Sí | No | — | Parcial: el diseño tiene sus colores y el tema pone efectos y partículas | contador, mrbeast | — |
+| **Comentarios** | Sí | No | — | Parcial: imita un comentario de YouTube; el tema solo pone efectos | comentarios | Es un gráfico fijo o animado, no lee comentarios reales. |
+
+---
+
+## 3. ¿Qué está listo hoy y qué te falta? (en orden de prioridad)
+
+**Listos sin tocar Streamer.bot:** Créditos, Comandos, Pausa, QR, Redes, Suscripción, Contador, Comentarios, Escenas sin elementos en vivo, Meta, Último evento, Top, Hype, Pregunta y Saludo (con «Ciri - Saludos» o detectando el chat). En todos, lo único que falta es **poner la fuente en OBS**.
+
+**Necesitan algo en Streamer.bot:** Shoutout (`!so`), Contador de retos con `!muerte` / `!reto` (con los botones ya funciona), poner la Meta con `!meta` y las pruebas con `!probar`.
+
+### Paso a paso (de lo más importante a lo menos)
+
+1. **Comprobar la conexión** (5 min)
+   1. Streamer.bot → **Servers/Clients → WebSocket Server**: activado, puerto **8080**, dirección 127.0.0.1.
+   2. Choky Studio → **Ajustes → Streamer.bot** → «Probar conexión» → tiene que decir *conectado*. Deja **Automático**.
+2. **Créditos** (10 min, sin Streamer.bot)
+   1. Stream → Créditos → ajústalo → **Descargar para OBS** → guárdalo en `D:\ChokyStream\creditos`.
+   2. OBS, escena final: **Navegador** → Archivo local → ese .html → 2560 × 1440 → marca **«Actualizar el navegador cuando la escena se active»**.
+   3. Quita u oculta la fuente vieja `creditos.html`.
+3. **Elegir quién enseña las alertas y los saludos** (lo más delicado)
+   - **Opción A (lo más seguro hoy):** el overlay viejo sigue con las alertas y los saludos. Usa Choky Studio para todo lo demás.
+   - **Opción B (saludos nuevos):**
+     1. Streamer.bot: clic derecho en **«Ciri - Saludos»** → **Disable**.
+     2. Choky Studio → Saludo → «De dónde salen» = **Detectarlo aquí con el chat**.
+     3. **Descargar para OBS** → Navegador en la escena del directo.
+4. **Contador de retos** (5–10 min)
+   - **Con tus botones** (ya funciona):
+     1. Stream → Contador de retos → nombre **MUERTES** → marca «Siempre visible» → Descargar para OBS.
+     2. Navegador en la escena del juego.
+   - **Con `!muerte` / `!reto`:**
+     1. Actions → Add «Choky - Retos» → Sub-Action **Execute C# Code** → pega `choky_retos.cs` → Compile → Save.
+     2. Commands → Add **`!muerte`** y **`!reto`** (Twitch, YouTube y Kick).
+     3. En la acción → Triggers → **Command Triggered** → `!muerte` y otro con `!reto`.
+5. **Shoutout** (10 min)
+   1. Actions → Add «Choky - Shoutout» → Execute C# Code → pega `choky_shoutout.cs` → Compile → Save.
+   2. Commands → Add **`!so`** → trigger *Command Triggered*.
+   3. Opcional: trigger **Twitch → Raid** en la misma acción.
+   4. Choky Studio → Shoutout → Descargar para OBS → Navegador.
+6. **Meta, Último evento, Top y Hype** (5 min cada uno, sin Streamer.bot)
+   1. Descargar para OBS → Navegador.
+   2. Marca «Siempre visible» si los quieres fijos.
+   3. Opcional: `choky_meta.cs` + `!meta`, igual que en el punto 5.
+7. **Pregunta al chat** (cuando la uses)
+   1. Escribe la pregunta → marca «Siempre visible» si quieres que se quede → Descargar para OBS.
+   2. Al terminar, recarga la fuente (o manda `poll-reset`) para empezar de cero.
+8. **`!probar`** (opcional, para probar alertas): `choky_probar.cs` + comando `!probar`.
+9. **Prueba general antes del directo.** En cada fuente, añade `#test` al final de la ruta (Propiedades) para ver un ejemplo. Después quítalo.
+
+---
+
+## 4. Temas en Saludo y Créditos
+
+**Antes de la v4.3.2:**
+- **Saludo:** el tema solo ponía sus efectos detrás (brillo y partículas al aterrizar). Con «Colores: los del tema» cambiaban los dos colores de la píldora. El nombre, la insignia, el icono, la entrada y las chispas eran siempre los mismos.
+- **Créditos:** solo el fondo («Animado del tema») y los colores de los textos («Los del tema»). Nada de estilo de títulos, partículas, transiciones ni marco.
+- «Temas dinámicos» cambiaba el tema, pero con «Los míos» casi no se notaba.
+
+**Desde la v4.3.2** (ver NOTES y CHANGELOG):
+- **Saludo:**
+  - Con un tema elegido se usa todo el tema: píldora con su degradado y su barrido al aterrizar, borde (neón si el tema lo tiene), decoración, nombre y textos con sus colores, insignia de plataforma, icono, chispas y partículas del tema.
+  - La entrada y la salida van según el tema: cae, sube, pop, se desliza o glitch. También se pueden elegir a mano.
+  - Suenan los sonidos del tema, ahora **en cada saludo** aunque salgan 3 a la vez.
+  - Funciona con «Temas dinámicos».
+  - Con «Ninguno» se ve exactamente como siempre.
+- **Créditos:**
+  - Con un tema elegido: fondo con los colores y el brillo del tema, colores de los textos, estilo de los títulos de sección (línea, píldora, neón o caja), fuente del tema, partículas de fondo del tema y marco del tema alrededor de la mascota o tu foto.
+  - Transiciones del tema en las secciones que «aparecen y desaparecen».
+  - Funciona con «Temas dinámicos».
+  - Con «Ninguno» se ve igual que tu rollo de siempre.
+
+---
+
+## 5. Lo que podría fallar en directo y mi recomendación
+
+**Rendimiento (2560 × 1440 a 60 fps):**
+- **Cada fuente de Navegador es un Chromium aparte.** Gasta unos 80–150 MB de RAM y algo de GPU aunque no se vea nada.
+- Un elemento **esperando un evento** (alertas, saludo, shoutout) casi no gasta: no dibuja hasta que pasa algo.
+- Un elemento **«Siempre visible»** (Meta, Top, Hype, Retos, Pregunta, Redes) se dibuja **60 veces por segundo** a 2560 × 1440. Los efectos de tema con capas (brillo, partículas) son lo más caro.
+- El **Saludo** que deja 3 a la vez se queda dibujando aunque no haya nadie: es como un «siempre visible» ligero.
+- Los **Créditos** se dibujan todo el rato mientras se ven. Es normal y solo pasa al final.
+
+**Memoria:**
+- Los datos en vivo se guardan en el navegador de OBS (localStorage) y se limitan solos (por ejemplo, el Saludo recuerda 3000 nombres como mucho).
+- No hay fugas conocidas, pero en directos de más de 6 h con muchas fuentes conviene vigilar la RAM de OBS.
+
+**Reconexión:**
+- Si Streamer.bot se cierra o se reinicia, cada .html **reintenta solo** cada 1–5 s, sin límite. Lo que pase mientras está desconectado **se pierde**: Streamer.bot no lo reenvía.
+- Cada fuente con Streamer.bot abre **su propia conexión**: 8 fuentes = 8 clientes. Funciona, pero cuantas menos, mejor.
+
+**Riesgos concretos:**
+1. **Alertas o saludos duplicados** si el overlay viejo y el nuevo están a la vez (el más probable).
+2. Si una fuente tiene marcado **«Apagar la fuente cuando no es visible»** y está en una escena que no se ve, **no cuenta** (Top, Hype, Meta).
+3. Si borras la caché del navegador de OBS, los contadores guardados en OBS (Meta, Top, Hype) empiezan de cero. El de retos no, porque también lo guarda Streamer.bot.
+
+**Mi recomendación (cuántas fuentes):**
+- **Juntar en UNA Escena (Creador de escenas)** todo lo que está **siempre visible** en la escena del juego: Meta + Top + Hype + Retos + Redes. Es un solo Chromium, una sola conexión y un solo dibujo por fotograma, en vez de 5.
+- **Dejar sueltos (1 .html cada uno)** los que salen **por eventos**: Alertas, Saludo y Shoutout. Así no se tapan ni esperan unos a otros, y casi no gastan cuando no hay nada.
+- **Créditos:** solo en la escena final.
+- **En total, unas 4–6 fuentes de Navegador** en la escena del directo. Más de 8 con «siempre visible» a 1440p ya se nota en la GPU.
+- En las fuentes que no necesitan 60 fps (Redes, Top, Meta), puedes poner en OBS **«Usar velocidad de fotogramas personalizada» = 30**.
+- **No** marques «Apagar la fuente cuando no es visible» en Top, Hype ni Meta. **Sí** puedes marcarlo en Créditos y en las escenas de Pausa.

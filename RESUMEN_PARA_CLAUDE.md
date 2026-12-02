@@ -1,14 +1,37 @@
-# Choky Studio 4.3: summary for the Claude chat assistant
+# Choky Studio 4.3.2: summary for the Claude chat assistant
 
 Paste this into a chat so Claude can help Choky (a Spanish-speaking streamer on Twitch, YouTube and Kick) configure OBS and Streamer.bot.
 The user's UI language is Spanish; answer in Spanish.
 
 ## The app
 - **What it is:** Choky Studio («Botones y plantillas»), a Windows desktop app.
-- **Exe:** `D:\ChokyStream\Programas\botones-suscripcion-proyecto\botones-suscripcion\releases\v4.3\BotonesSuscripcion-v4.3.exe`, with the `streamerbot\` folder next to it (C# actions + guide).
+- **Exe:** `D:\ChokyStream\Programas\botones-suscripcion-proyecto\botones-suscripcion\releases\v4.3.2\BotonesSuscripcion-v4.3.2.exe`, with the `streamerbot\` folder next to it (C# actions + guides). Older versions stay in `releases\` and as git tags.
+- **Status file:** `ESTADO_OBS.md` (Spanish, next to the exe) has, for every element: whether it works in OBS, whether it needs Streamer.bot and which action, theme support, how it was tested and its limits. It also has the step-by-step setup order and performance advice.
 - **Exports:** animated overlays as MOV with alpha (Premiere), MP4, PNG, or a standalone `.html` for an OBS Browser Source.
 - **Live data:** the `.html` files connect to Streamer.bot's WebSocket Server on their own (127.0.0.1:8080, endpoint `/`) and reconnect forever. Live data (goal, last event, counters, top) is stored in the OBS browser's localStorage.
 - **Sidebar tabs:** Suscripción, QR, Redes, Alertas, Stream, Rótulos, Comentarios (new), Intros y escenas, Escenas, Pantallas finales, Contador, Packs, Ajustes.
+
+## What changed in 4.3.2 (2026-12-02)
+1. **Saludo + themes:**
+   - With a theme chosen (or applied by «Temas dinámicos»), everything uses that theme: pill gradient with the theme sweep on landing, neon or plain outline, decoration, name, text and badge colors, icon ring, sparks and particles, and the theme sounds.
+   - «Entrada y salida» is set by the theme by default (cae / sube / rebote / desliza / glitch) or chosen by hand.
+   - «Colores»: «Los del tema» (default) or «Siempre los míos». With theme «Ninguno» it looks exactly as before.
+   - Stacking up to 3 is kept; theme effects are drawn behind all pills, and every greeting in a stack plays its sound.
+2. **Créditos + themes:**
+   - Background colors and glow, text colors, section-title style (línea, píldora, neón, caja con esquinas) and the theme font for titles.
+   - Floating theme particles («Partículas del tema de fondo», 0–200 %) and a theme ring around the mascot or photo («Marco de la imagen»).
+   - Works with «Temas dinámicos». With «Ninguno» it is the classic roll.
+3. **Créditos per-section modes:**
+   - Every section has its own row: Título, Leyenda, Raids, Subs, Regalos, Apoyos, Nuevos, Canjes, Más activo del chat, Chat, Cierre. Rows can be reordered (↑ ↓) and switched off.
+   - **Rodar:** bottom to top, with its own speed in px/s at 1080p (0 = normal). Consecutive «Rodar» rows form one continuous roll; the speed follows the section crossing the middle of the screen.
+   - **Aparecer y desaparecer:** movie style.
+     - Transición: del tema, fundido, fundido + zoom, sube, desenfoque, letra a letra.
+     - Entrada / Quieto / Salida in seconds; position centro, arriba or abajo.
+     - «Nombres por página» splits long lists into pages.
+   - Modes can be mixed freely: a page appears when the roll above has left, and the next roll starts when a page starts leaving.
+   - Global options: speed multiplier (also shortens the «Aparecer» times), gap, title / section-title / names sizes, per-row size %, letter spacing, line height, name columns (auto / 1 / 2 / 3), alignment (center / left / right) and the length of the final fade.
+   - Text that does not fit is shrunk, never cut. The OBS `.html` still reads `creditos-data.js`. Old 4.3 settings convert automatically.
+4. Already in 4.3.1: Saludo up to 3 at once, «Pregunta al chat» counts votes, `choky_esquina.cs` checks permissions.
 
 ## What changed in 4.3 (released 2026-12-02; 4.2.1 is backed up in `versions/`)
 1. **Layout:** the preview is fixed at the top and the settings scroll below in 2–3 columns. There is a size toggle and a draggable splitter.
@@ -65,7 +88,8 @@ How to install one: **Actions → Add → Sub-Actions → Core → C# → Execut
 | `choky_probar.cs` | Test alert, e.g. `!probar raid`. | `!probar` | Broadcaster and mods |
 | `choky_alerta_propia.cs` | Custom alert from args `user`, `type`, `amount`. | from another action | Broadcaster and mods if it is a command |
 | `choky_retos.cs` (new) | `!muerte` (+1), `!muerte -1`, `!muerte 7`, `!muerte reset`; `!reto` = «RETOS» counter. Uses the same global `ciriContador_<label>` as the Ciri buttons. Broadcasts `{choky:'reto',label,value}`. If the constant `AvisarOverlayViejo=true`, it also updates the old overlay. Stream Deck: arg `retoAccion` = +1 / -1 / reset. | `!muerte`, `!reto` | Broadcaster and mods |
-| `choky_esquina.cs`, `choky_saltar.cs` | Alert corner / skip the current alert. | `!esquina` / Stream Deck | No code check: restrict in Streamer.bot |
+| `choky_esquina.cs` | Alert corner. | `!esquina` | Broadcaster and mods (since 4.3.1) |
+| `choky_saltar.cs` | Skip the current alert. | Stream Deck | No code check: restrict in Streamer.bot |
 
 Other broadcasts the .html files understand:
 - `{choky:'top-reset'}`
@@ -75,6 +99,7 @@ Other broadcasts the .html files understand:
 - `{choky:'corner',side}`
 - `{choky:'skip'}`
 - `{choky:'clear'}`
+- `{choky:'poll-reset'}` (Pregunta al chat: votes back to zero)
 
 ## OBS files (Browser Source)
 All sources: **Local file**, width/height = canvas (horizontal **2560×1440**, vertical **1080×1920** or 1440×2560), «Control audio via OBS» on, «Shutdown source when not visible» off, «Refresh browser when scene becomes active» off (except Créditos). Re-download after changing settings.
@@ -84,7 +109,7 @@ All sources: **Local file**, width/height = canvas (horizontal **2560×1440**, v
 | Alertas → Descargar alertas para OBS | `Alertas_OBS.html` | Only if replacing the old overlay. `#test-follow`, `#test-sub-kick`, `#debug`, `#left` / `#right` can be appended to the URL. |
 | Alertas → Descargar alertas verticales | `Alertas_OBS_vertical_1080x1920.html` | Vertical canvas |
 | Stream → Créditos | `Creditos_OBS.html` | Save it in `D:\ChokyStream\creditos\` next to `creditos-data.js`. Final scene. **Turn ON** «Refresh browser when scene becomes active». Starts by itself. |
-| Stream → Saludo | `Saludo_OBS.html` | Not together with the old overlay, unless «Ciri - Saludos» is disabled and the source is set to «Detectarlo aquí». |
+| Stream → Saludo | `Saludo_OBS.html` | Not together with the old overlay, unless «Ciri - Saludos» is disabled and the source is set to «Detectarlo aquí». Pick a theme and/or tick «Temas dinámicos» before downloading. |
 | Stream → Contador de retos («Siempre visible») | `Contador_MUERTES_OBS.html` | The label must match MUERTES / RETOS. |
 | Stream → Top del directo / Barra de hype («Siempre visible») | `TopDelDirecto_OBS.html`, `BarraDeHype_OBS.html` | Need chat events (the .html subscribes automatically) |
 | Stream → Meta / Último evento («Siempre visible») | `Meta_OBS.html`, `UltimoEvento_OBS.html` | |
@@ -96,11 +121,12 @@ The old files keep working:
 - `D:\ChokyStream\03_Alertas\alertas.html?obs` (or `?obs&v` for vertical)
 - `D:\ChokyStream\creditos\creditos.html?revelar=1&transparente=1`
 
-## Unfinished or simplified (see NOTES_v4.3.md)
+## Unfinished or simplified (see NOTES_v4.3.md and NOTES_v4.3.2.md)
 - New Alertas do not show channel-point redeem effects, bits combos or the voice overlay. That is why the old overlay stays.
-- Saludo shows one greeting at a time (the old overlay stacked up to 3).
+- Saludo stacks up to 3 only in its own `.html`. Inside an Escena it shows one at a time.
 - WebM alerts are not frame-synced in MOV exports (fine in OBS).
-- «Pregunta al chat» only displays; it does not count votes.
+- «Pregunta al chat»: one vote per user per platform; votes live only in that OBS source.
+- Créditos «Aparecer» positions are centro / arriba / abajo only (no left / right).
 - YouTube shoutout avatar only when the event carries it.
 - Comentarios width may differ 1–3 % from the original exe because of the font files.
 - The Streamer.bot permission UI labels were not verifiable; the code-level checks are the real protection.

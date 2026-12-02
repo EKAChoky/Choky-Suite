@@ -1,5 +1,13 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.3.2 — 2026-12-02
+- **Saludo con temas completos:** colores de la píldora (con el barrido del tema al aterrizar), borde, decoración, nombre, insignia, icono, chispas, partículas, sonidos y entrada/salida del tema (o la que elijas: cae, sube, rebote, desliza, glitch). También con «Temas dinámicos». Con «Ninguno» se ve como siempre. Siguen saliendo 3 a la vez, con los efectos detrás de todas las píldoras y su sonido en cada saludo.
+- **Créditos con temas completos:** fondo y luces, colores, estilo de los títulos de sección (línea, píldora, neón, caja), fuente del tema, partículas del tema de fondo y marco alrededor de la mascota o la foto. También con «Temas dinámicos». Con «Ninguno», tu rollo de siempre.
+- **Créditos por secciones:** Título, Leyenda, cada lista, «Más activo del chat» y Cierre tienen su fila (orden con ↑ ↓). Cada sección puede **rodar** (con su velocidad en px/s) o **aparecer y desaparecer** (estilo película: transición del tema, fundido, zoom, sube, desenfoque o letra a letra; entrada, quieto y salida en segundos; centro, arriba o abajo; listas largas en páginas de N nombres). Los modos se pueden mezclar.
+- **Créditos, más opciones:** velocidad general, espacio entre secciones, tamaño del título, de los títulos de sección y de los nombres (y % por sección), espacio entre letras, altura de línea, columnas de nombres (1–3), alineación y duración del desvanecido final. Lo que no cabe se encoge, nunca se corta. El .html de OBS sigue leyendo creditos-data.js. Los ajustes de la v4.3 se convierten solos.
+- **ESTADO_OBS.md** (nuevo, también junto al .exe): tabla de todos los elementos para OBS, qué necesita cada uno, orden para configurarlos y recomendaciones de rendimiento. GUIA_STREAM.md (apartado 8) y RESUMEN_PARA_CLAUDE.md actualizados.
+- Prueba nueva `tools/temas432.test.mjs`.
+
 ## v4.3.1 — 2026-12-02
 - Quick fix: el Saludo enseña hasta 3 a la vez («Máximo a la vez», 1–3), la Pregunta al chat cuenta los votos (A/B/C/D, 1–4 o !a…, uno por persona, porcentajes animados, se reinicia al recargar la fuente o con {"choky":"poll-reset"}), `choky_esquina.cs` ya solo funciona para ti y tus moderadores, y GUIA_STREAM.md corregida (shoutout por plataforma, rutas de la v4.3.1).
 

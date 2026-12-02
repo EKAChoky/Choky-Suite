@@ -1,4 +1,4 @@
-# Guía del directo: Alertas, Stream y Streamer.bot (Choky Studio v4.3)
+# Guía del directo: Alertas, Stream y Streamer.bot (Choky Studio v4.3.2)
 
 > **Novedades de la 4.3 para el directo**
 > - Pestaña Stream: Créditos (tu rollo de siempre, con tus datos), Saludo, Contador de retos (`!muerte`), Top del directo y Barra de hype.
@@ -97,7 +97,7 @@ Con solo esto ya funcionan las **alertas**, la **Meta** (contando sola), el **Ú
 
 ### 3.2 Acciones para pegar (opcionales)
 
-Los archivos están en la carpeta `streamerbot` (junto al programa, por ejemplo `releases\v4.3.1\streamerbot\`). Para crear cada una:
+Los archivos están en la carpeta `streamerbot` (junto al programa, por ejemplo `releases\v4.3.2\streamerbot\`). Para crear cada una:
 
 1. Streamer.bot → pestaña **Actions** → en la lista de la izquierda, **clic derecho → Add** → ponle nombre (por ejemplo `Choky · Shoutout`) → **OK**.
 2. Con la acción elegida, en **Sub-Actions** (derecha): **clic derecho → Add → Core → C# → Execute C# Code**.
@@ -122,7 +122,7 @@ Los comandos `!probar`, `!falsofollow`, `!meta`, `!so`, `!muerte`, `!reto` y `!e
 1. **Dentro de las propias acciones (ya hecho).** Los archivos `choky_probar.cs`, `choky_alerta_propia.cs`, `choky_meta.cs`, `choky_shoutout.cs`, `choky_retos.cs` y `choky_esquina.cs` comprueban quién escribió el comando, en Twitch, Kick y YouTube.
    - Si es un espectador normal, **no hacen nada**. En el registro de Streamer.bot (pestaña *Log*) aparece «Choky Studio: NOMBRE no tiene permiso…».
    - Si la acción no viene de un comando del chat (Stream Deck, un atajo de teclado u otra acción, por ejemplo una donación que usa `choky_alerta_propia.cs`), funciona siempre.
-   - **Si ya pegaste estas acciones antes, vuelve a pegarlas** con los archivos nuevos de la carpeta `streamerbot` de la v4.3.1. Abre la acción → doble clic en la sub-acción *Execute C# Code* → borra todo → pega → **Compile** → **Save and Compile**.
+   - **Si ya pegaste estas acciones antes, vuelve a pegarlas** con los archivos nuevos de la carpeta `streamerbot` de la v4.3.2. Abre la acción → doble clic en la sub-acción *Execute C# Code* → borra todo → pega → **Compile** → **Save and Compile**.
 2. **En Streamer.bot, opcional y recomendado.** Pestaña **Commands** → doble clic en el comando (`!probar`, `!falsofollow`, `!meta`, `!so`, `!muerte`, `!reto`, `!esquina`) → busca la parte de **permisos**. Según la versión de Streamer.bot se llama *Permissions*, *Permitted Users* / *Permitted Groups* o parecido.
    - Si tu versión deja elegir roles, deja solo **Broadcaster** y **Moderators**.
    - Si funciona con grupos, crea un grupo en *Settings → Groups* con tus moderadores y elígelo.
@@ -213,3 +213,58 @@ Sobre el botón **Test** de los disparadores de Streamer.bot: dispara **acciones
 - **Shoutout:** `!so NOMBRE` usa la plataforma del chat donde lo escribes; también `!so kick NOMBRE` o `!so yt NOMBRE`. Se puede lanzar con el disparador de Raid. **Vuelve a pegar** `choky_shoutout.cs`.
 - **Último evento:** ahora también el último apoyo (bits, Super Chat, Kicks) y las cantidades.
 - **Si Streamer.bot está cerrado:** Meta, Último evento, Contador de retos y Top enseñan lo último que tenían guardado. Cuando Streamer.bot vuelve, se reconectan solos.
+
+---
+
+## 8. Novedades de la v4.3.2: temas en Saludo y Créditos, y Créditos «de película»
+
+**Antes de nada:** mira `ESTADO_OBS.md`, junto al programa. Tiene la tabla de todos los elementos (qué necesita cada uno de Streamer.bot y de OBS), el orden recomendado para configurarlos y cuántas fuentes de Navegador usar.
+
+### 8.1 Saludo con tema
+
+1. Ve a **Stream → Saludo** y elige un tema en el panel **Tema** (Vice City, Navidad, Arcade…). Con **«Ninguno»** se ve como siempre.
+2. Con un tema, lo cambia todo:
+   - los colores de la píldora (con su barrido al aterrizar), el borde y la decoración;
+   - el nombre, la insignia de plataforma, el icono, las chispas y las partículas;
+   - los sonidos;
+   - y cómo entra y sale (opción **«Entrada y salida»**: cae, sube, rebote, se desliza o glitch).
+3. Si quieres tus colores aunque haya tema, en **Colores** pon **«Siempre los míos»**.
+4. **Temas dinámicos:** en Exportar → OBS, marca **«Temas dinámicos»** antes de descargar. En las fechas del calendario (Navidad, Halloween…) se pone el tema de la fiesta. El resto del año, el tuyo.
+5. Siguen saliendo hasta 3 a la vez, y ahora **suena cada uno**.
+
+### 8.2 Créditos con tema
+
+Elige un tema en **Stream → Créditos → Tema**. Cambian:
+- el fondo y sus luces;
+- el color de los textos;
+- el estilo de los títulos de sección. Por defecto, el del tema; también puedes elegir **línea**, **píldora**, **neón** o **caja**;
+- la fuente de los títulos («Con tema, usar su fuente»);
+- las **partículas del tema** que flotan detrás (de 0 a 200 %);
+- el **marco** alrededor de tu mascota o tu foto («Marco de la imagen»).
+
+Con **«Ninguno»** es tu rollo de siempre. También vale con **Temas dinámicos**.
+
+### 8.3 Créditos: cada sección rueda o aparece
+
+En la tabla **«Secciones»** hay una fila por sección: Título, Leyenda, Raids, Subs, Regalos, Apoyos, Nuevos, Canjes, **Más activo del chat**, Chat y Cierre.
+- **↑ ↓** cambian el orden. Desmarca **Sí** para quitar una sección.
+- **Modo «Rodar»:** sube de abajo arriba, como siempre. En «px/s» pones su velocidad (0 = la normal, unos 81 px/s en 1080p). Las secciones seguidas que ruedan forman un solo rollo.
+- **Modo «Aparecer y desaparecer»** (estilo película): la sección aparece en el centro, arriba o abajo, se queda unos segundos y se va.
+  - **Transición:** la del tema, fundido, fundido + zoom, sube, desenfoque o letra a letra.
+  - **Entrada / Quieto / Salida:** los segundos de cada parte.
+  - **Nombres por página:** si la lista es larga, sale en varias páginas, una detrás de otra.
+- **Se pueden mezclar.** Ejemplo: el título aparece y se va → los subs ruedan → «Más activo del chat» aparece → todo el chat rueda → el cierre aparece y se queda.
+- **Tamaño %** de cada fila agranda o achica solo esa sección.
+
+**Opciones generales** (apartado «Ritmo y texto»):
+- velocidad general (también acorta los tiempos de «Aparecer»);
+- espacio entre secciones;
+- tamaño del título, de los títulos de sección y de los nombres;
+- espacio entre letras y altura de línea;
+- **columnas de nombres** (1, 2 o 3);
+- **alineación** (centrado, izquierda o derecha);
+- cuánto dura el **desvanecido final**.
+
+Lo que no cabe se hace más pequeño: **nunca se corta**. Pruébalo en la vista previa con **«ver mis datos reales»**, en horizontal y en vertical (Diseño → Formato).
+
+**En OBS no cambia nada:** guarda el .html en `D:\ChokyStream\creditos`, junto a `creditos-data.js`, y marca «Actualizar el navegador cuando la escena se active». Si ya tenías Créditos de la v4.3, sus ajustes se convierten solos. **Vuelve a descargar el .html** para tener lo nuevo.
