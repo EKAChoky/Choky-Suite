@@ -64,3 +64,11 @@ Trabajo autónomo. Aquí apunto cada decisión que tomé sin preguntar, lo que q
 | Comandos solo broadcaster/mods | En `choky_probar/alerta_propia/meta/shoutout.cs` | Igual, y también en el nuevo `choky_retos.cs`. Compilado y probado con un Streamer.bot simulado (6 casos de permisos por acción). |
 | Pregunta al chat | Solo para mostrar | Se queda así (no cuenta votos). Anotado en «sin terminar». |
 - Decisión: el .html de OBS reenvía **todos** los comandos de Choky Studio a sus elementos (antes solo shoutout/goal/last/question), así los elementos nuevos (Saludo, Contador de retos…) los reciben.
+
+### M7 — Contador «MrBeast Pro»
+- Todas las opciones de antes siguen igual (la prueba de píxeles contra tu «Contador animado» sigue pasando). Lo nuevo va apagado por defecto en el bloque «Premium (MrBeast Pro)»:
+  3D pro (extrusión con degradado de luz y bisel), brillo interior, brillo que recorre los dígitos cada 2,6 s, desenfoque de movimiento cuando los dígitos corren, dígitos que ruedan (tragaperras / cuentakilómetros, también al bajar), zoom de cámara (se acerca poco a poco y golpe al terminar) y «Final: onda de choque».
+  Ya existían y siguen: destello, confeti, chispas, glitch final, golpe de escala, sacudida, el ¡TIN!, tics que se aceleran y suben de tono, y el texto final que entra de golpe.
+- 4 ajustes rápidos (botones ★ arriba del formulario): «MrBeast distancia (0 → 1000 yd)», «Cuenta atrás 10 s», «Contador de dinero $», «Récord». Cambian valores, letra, colores y efectos; luego puedes tocar lo que quieras.
+- Decisión: el ajuste «MrBeast distancia» suena un tic cada 10 yardas (con el automático salían muy pocos).
+- Ojo: igual que en tu contador original, en español «10000» no lleva punto de miles hasta 5 cifras (10.000 sí). Es como lo hace el navegador.

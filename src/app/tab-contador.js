@@ -24,7 +24,14 @@
     {k:'mrbConfetti',t:'check',label:'Confeti en el final MrBeast',show:c=>c.mrbeast},
     {k:'fx_glitch',t:'check',label:'Final: estallido glitch'},{k:'fx_flash',t:'check',label:'Final: destello'},{k:'fx_sweep',t:'check',label:'Final: brillo que cruza el texto'},
     {k:'fx_confetti',t:'check',label:'Final: confeti'},{k:'fx_sparks',t:'check',label:'Final: chispas'},{k:'fx_punch',t:'check',label:'Final: golpe de escala'},{k:'fx_color',t:'check',label:'Final: cambio de color',rerender:true},
-    {k:'endColor',t:'color',label:'Color final',show:c=>c.fx_color},
+    {k:'endColor',t:'color',label:'Color final',show:c=>c.fx_color},{k:'fx_wave',t:'check',label:'Final: onda de choque'},
+    {k:'_p',t:'h',label:'Premium (MrBeast Pro)'},
+    {k:'pro3d',t:'check',label:'3D pro: extrusión con luz, degradado y bisel (usa el color y la profundidad de «Extrusión 3D»)'},
+    {k:'innerGlow',t:'check',label:'Brillo interior en los dígitos',rerender:true},{k:'igColor',t:'color',label:'Color del brillo interior',show:c=>c.innerGlow},
+    {k:'sweepIdle',t:'check',label:'Brillo que recorre los dígitos (cada pocos segundos)'},
+    {k:'mblur',t:'check',label:'Desenfoque de movimiento cuando los dígitos van muy rápido'},
+    {k:'roll',t:'check',label:'Dígitos que ruedan (tragaperras / cuentakilómetros)'},
+    {k:'camZoom',t:'check',label:'Zoom de cámara: se acerca al final y golpe al terminar'},
     {k:'_i',t:'h',label:'Icono y pista'},
     {k:'icon',t:'select',label:'Icono junto al número',opts:[['none','Ninguno'],['ball','Balón'],['target','Diana'],['flag','Bandera de meta'],['trophy','Trofeo'],['clock','Reloj'],['custom','Mi PNG']],rerender:true},
     {k:'img_icon',t:'image',label:'Tu icono (PNG)',show:c=>c.icon==='custom',maxPx:512},
@@ -54,8 +61,24 @@
     {k:'clock',t:'check',label:'Hasta una hora: en OBS cuenta hasta la hora del PC (y en la vista previa)',rerender:true},{k:'clockAt',t:'text',label:'Hora (ej. 20:00)',show:c=>c.clock}
   ];
   ELEMENTS.contador.noSoundPanel = true;
+  // v4.3: ajustes rápidos (botones arriba del formulario). CNT_PRO_OFF limpia lo que no use cada uno.
+  const CNT_PRO_OFF = {pro3d:false, innerGlow:false, sweepIdle:false, mblur:false, roll:false, camZoom:false, fx_wave:false, fx_glitch:false, fx_flash:false, fx_sweep:false, fx_confetti:false,
+    fx_sparks:false, fx_punch:false, fx_color:false, track:false, icon:'none', titulo:'', fin:'', pre:'', suf:'', clock:false, loop:false, delay:0, warnOn:false, mrbeast:false, gradOn:false, progT:'none'};
+  const MRB_LOOK = {fuente:'Luckiest Guy', peso:'400', c1:'#FFFFFF', gradOn:true, c2:'#FFE066', stOn:true, stColor:'#111111', stW:9, exOn:true, pro3d:true, exColor:'#C0182F', exD:16,
+    shOn:true, shColor:'#000000', shA:65, shBlur:26, shX:0, shY:14, glOn:true, glColor:'#FFC93C', glBlur:46, glPulse:true, innerGlow:true, igColor:'#FFF6C8', sweepIdle:true, mblur:true, roll:true,
+    camZoom:true, fx_wave:true, fx_flash:true, fx_sparks:true, fx_punch:true, mrbConfetti:true, pop:10, shake:30, tam:34, esp:2, mono:true, tick:'click', tickW:'same', endS:'tin', vol:70, hold:2.5};
+  const CNT_PRESETS = [
+    ['★ MrBeast distancia (0 → 1000 yd)', Object.assign({},MRB_LOOK,{tipo:'dist', desde:'0', hasta:'1000', unidad:'yd', dec:0, sep:'dot', dur:6, mrbeast:true, icon:'flag', iconSide:'l', track:true, fin:'¡1.000 YARDAS!', tickEvery:10, tam:25})],
+    ['★ Cuenta atrás 10 s', Object.assign({},MRB_LOOK,{tipo:'time', desde:'10', hasta:'0', formato:'s', real:true, ease:'lin', mrbeast:false, roll:true, mblur:false, warnOn:true, warnColor:'#FF3B2F', warnSec:3, blink:false,
+      titulo:'EMPIEZA EN', fin:'¡YA!', tick:'tictac', tickW:'beep', endS:'tin', tam:40})],
+    ['★ Contador de dinero $', Object.assign({},MRB_LOOK,{tipo:'num', desde:'0', hasta:'10000', pre:'$', dec:0, sep:'dot', dur:5, mrbeast:true, c1:'#FFFFFF', c2:'#9DFF6B', exColor:'#0E7A35', glColor:'#7CFF4F', igColor:'#E9FFD6',
+      tick:'coin', endS:'tada', fin:'', icon:'none', track:false, tam:28})],
+    ['★ Récord', Object.assign({},MRB_LOOK,{tipo:'num', desde:'0', hasta:'9999', dec:0, sep:'dot', dur:4.5, mrbeast:true, titulo:'NUEVO RÉCORD', fin:'¡NUEVO RÉCORD!', icon:'trophy', iconSide:'l', fx_color:true, endColor:'#FFD23F',
+      exColor:'#6A1FB0', glColor:'#C79BFF', tick:'blip', endS:'tin', tam:28})]
+  ];
   makeKit({tab:'contador', kinds:['contador'],
-    tools:[{label:'⇅ Invertir', run:K=>{ const c=K.cfg(); K.setFields({desde:c.hasta, hasta:c.desde}); replay(); }},
+    tools:[...CNT_PRESETS.map(([label,o])=>({label, run:K=>{ K.setFields(Object.assign({},CNT_PRO_OFF,o)); replay(); }})),
+      {label:'⇅ Invertir', run:K=>{ const c=K.cfg(); K.setFields({desde:c.hasta, hasta:c.desde}); replay(); }},
       {label:'⛶ Pantalla completa', run:()=>{ try{ document.fullscreenElement?document.exitFullscreen():$('stage').requestFullscreen().catch(()=>{}); }catch(e){} }}],
     warn(c){ const m=[]; if(!cntValid(c,c.desde)) m.push('"Desde" no se entiende.'); if(!cntValid(c,c.hasta)) m.push('"Hasta" no se entiende.');
       if(m.length) m.push(c.tipo==='time'?'Acepta 1:30:00, 05:00, 90 (segundos), 1.5h, 2h 30m, 45m o 30s.':'Escribe un número (puede llevar decimales).');
