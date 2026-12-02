@@ -22,7 +22,7 @@ const SC_DEFMODE = {redes_seq:'loop',redes_barra:'loop',redes_rot:'loop',sc_aler
 const SUB_FIELDS = [{k:'plat',t:'select',label:'Plataforma',opts:Object.entries(PLAT).map(([k,v])=>[k,v.name||k])},{k:'name',t:'text',label:'Nombre'},{k:'sub',t:'text',label:'Texto pequeño'},
   {k:'b1',t:'text',label:'Texto del botón'},{k:'b2',t:'text',label:'Texto al pulsarlo'},{k:'verified',t:'check',label:'Verificado'},{k:'cursor',t:'check',label:'Cursor que hace clic'},
   {k:'confetti',t:'check',label:'Confeti'},{k:'dur',t:'range',label:'Duración',min:3,max:10,step:0.5,unit:' s'}];
-const SC_FONTS = ()=>[...new Set(KIT_FONTS.concat(['Bebas Neue','Arial Black','Impact','Georgia','Segoe UI']))];
+const SC_FONTS = ()=>[...new Set(KIT_FONTS.concat(['Arial Black','Impact','Georgia','Segoe UI']))];
 const TEXT_FIELDS = [{k:'text',t:'area',label:'Texto'},{k:'font',t:'select',label:'Fuente',opts:()=>SC_FONTS().map(f=>[f,f])},{k:'font',t:'text',label:'…u otra fuente instalada en tu PC (nombre)'},
   {k:'weight',t:'select',label:'Grosor',opts:[[500,'Normal'],[700,'Negrita'],[800,'Extra'],[900,'Máximo']]},{k:'upper',t:'check',label:'MAYÚSCULAS'},{k:'align',t:'select',label:'Alineación',opts:[['left','Izquierda'],['center','Centro'],['right','Derecha']]},
   {k:'ls',t:'range',label:'Espacio entre letras',min:-0.05,max:0.4,step:0.01},{k:'lh',t:'range',label:'Altura de línea',min:0.8,max:1.8,step:0.05},
