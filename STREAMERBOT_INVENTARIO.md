@@ -71,7 +71,7 @@ Lo hice **leyendo** tu configuración (`D:\ChokyStream\05_StreamerBot\Streamer.b
 | `choky_probar.cs` | Alerta de prueba: `!probar raid`, `!probar sub`… | `!probar` | Tú y tus mods |
 | `choky_alerta_propia.cs` | Alerta con el nombre y la cantidad que le pases (argumentos `user`, `type`, `amount`). | (desde otra acción) | Tú y tus mods si es comando |
 | `choky_retos.cs` **(nuevo)** | **Contador de retos**: `!muerte` (+1), `!muerte -1`, `!muerte 7`, `!muerte reset`; `!reto` igual para «RETOS». Usa la misma variable que tus botones «Ciri - Contador». | `!muerte`, `!reto` | Tú y tus mods |
-| `choky_esquina.cs` | Cambia la esquina de las alertas de Choky Studio. **No** comprueba permisos. | `!esquina` | Ponle permisos en Streamer.bot |
+| `choky_esquina.cs` | Cambia la esquina de las alertas de Choky Studio. | `!esquina` | Tú y tus mods |
 | `choky_saltar.cs` | Corta la alerta de Choky Studio que está saliendo. | Stream Deck | — |
 
 **Cómo se crea cualquiera de estas acciones** (Streamer.bot 1.0.7):

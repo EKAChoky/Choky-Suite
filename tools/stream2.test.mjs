@@ -32,12 +32,27 @@ fs.copyFileSync(path.resolve('reference/creditos/creditos-data.js'), path.join(C
   await sleep(2500); await ob.screenshot({ path: path.join(OUT, 'creditos-obs-1.png') }); const a = await ob.screenshot({ encoding: 'base64' }); await sleep(1500); const b = await ob.screenshot({ encoding: 'base64' });
   C.check(a !== b, 'Créditos: el rollo se mueve'); await ob.close(); }
 // ---- SALUDO: con «Ciri - Saludos» y detectando el chat; una vez por persona; bots fuera ----
-{ const { ob } = await obsOf('saludo', async () => { await kitSet(page, 'stream', 'data-f', 'src', 'both'); await kitSet(page, 'stream', 'data-f', 'cooldown', 0); });
+{ const { ob } = await obsOf('saludo', async () => { await kitSet(page, 'stream', 'data-f', 'src', 'both'); await kitSet(page, 'stream', 'data-f', 'cooldown', 0); await kitSet(page, 'stream', 'data-f', 'dur', 8); });
   await ob.waitForFunction(() => window.__sb === 'connected', { timeout: 15000 }); await sleep(400);
   ciri({ type: 'saludo', user: 'Juanito', platform: 'kick', message: 'buenas!' }); await sleep(300);
   chat('Twitch', 'Laurita', 'holaaa choky'); await sleep(300); chat('Twitch', 'Laurita', 'hola otra vez'); chat('Twitch', 'nightbot', 'hola'); chat('YouTube', 'Pepe', '¿qué juego es?'); chat('YouTube', 'Pepe', '!hola');
-  await sleep(14500); const plays = await ob.evaluate(() => (window.__plays || []).map(p => p.user));
-  C.check(plays.join(',') === 'Juanito,Laurita', `Saludo: Ciri (Juanito) + chat (Laurita), sin repetir, sin bots ni mensajes sin saludo (${plays.join(', ')})`);
+  await sleep(1500); const st = await ob.evaluate(() => ({ act: SAL_RT.act.map(a => a.ev.user), q: SAL_RT.q.length }));
+  C.check(st.act.join(',') === 'Juanito,Laurita', `Saludo: Ciri (Juanito) + chat (Laurita), sin repetir, sin bots ni mensajes sin saludo (${st.act.join(', ')})`);
+  chat('Twitch', 'Tercero', 'buenas'); chat('Kick', 'Cuarto', 'hola'); await sleep(1500);
+  const st2 = await ob.evaluate(() => ({ act: SAL_RT.act.map(a => a.ev.user), q: SAL_RT.q.map(e => e.user), plays: (window.__plays || []).length }));
+  await ob.screenshot({ path: path.join(OUT, 'saludo-3-a-la-vez.png'), omitBackground: true });
+  C.check(st2.act.length === 3 && st2.q.join(',') === 'Cuarto' && st2.plays === 1, `Saludo: 3 a la vez (${st2.act.join(', ')}), el 4.º espera (${st2.q.join(', ')})`);
+  await sleep(6500); const st3 = await ob.evaluate(() => SAL_RT.act.map(a => a.ev.user)); C.check(st3.includes('Cuarto'), `Saludo: cuando se va uno entra el que esperaba (${st3.join(', ')})`);
+  await ob.close(); }
+// ---- PREGUNTA AL CHAT: votos ----
+{ const { ob } = await obsOf('pregunta', async () => { await page.evaluate(() => { const c = document.querySelector('[data-page=stream] [data-x="persist"]'); if (c && !c.checked) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); c.dispatchEvent(new Event('input', { bubbles: true })); } }); });
+  await ob.waitForFunction(() => window.__sb === 'connected', { timeout: 15000 }); await sleep(400);
+  chat('Twitch', 'u1', 'a'); chat('Twitch', 'u2', 'B'); chat('YouTube', 'u3', '2'); chat('Kick', 'u4', '!c'); chat('Twitch', 'u5', '!A');
+  chat('Twitch', 'u1', 'c'); chat('Twitch', 'u6', 'abc'); chat('Twitch', 'u7', 'd'); chat('Twitch', 'u8', 'hola a todos'); await sleep(1500);
+  const cnt = await ob.evaluate(() => pollCounts(ROWS[0].cfg, 0)); await ob.screenshot({ path: path.join(OUT, 'pregunta-votos.png'), omitBackground: true });
+  C.check(cnt.join(',') === '1,2,2', `Pregunta: votos A/B/C (último voto de cada uno, sin «d» porque solo hay 3 opciones ni mensajes normales): ${cnt.join(',')}`);
+  sb.custom({ choky: 'poll-reset' }); await sleep(500); const c2 = await ob.evaluate(() => pollCounts(ROWS[0].cfg, 0)); C.check(c2.join(',') === '0,0,0', 'Pregunta: {"choky":"poll-reset"} pone los votos a cero');
+  chat('Twitch', 'u1', 'b'); await sleep(500); await ob.reload(); await sleep(1500); const c3 = await ob.evaluate(() => pollCounts(ROWS[0].cfg, 0)); C.check(c3.join(',') === '0,0,0', 'Pregunta: al recargar la fuente empieza de cero');
   await ob.close(); }
 // ---- CONTADOR DE RETOS: !muerte (choky_retos.cs / botones Ciri) y se guarda al recargar ----
 { const { ob } = await obsOf('retos', async () => { await kitSet(page, 'stream', 'data-f', 'label', 'MUERTES'); await page.evaluate(() => { const c = document.querySelector('[data-page=stream] [data-x="persist"]'); if (c && !c.checked) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); c.dispatchEvent(new Event('input', { bubbles: true })); } }); });

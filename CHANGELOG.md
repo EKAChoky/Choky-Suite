@@ -1,5 +1,8 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.3.1 — 2026-12-02
+- Quick fix: el Saludo enseña hasta 3 a la vez («Máximo a la vez», 1–3), la Pregunta al chat cuenta los votos (A/B/C/D, 1–4 o !a…, uno por persona, porcentajes animados, se reinicia al recargar la fuente o con {"choky":"poll-reset"}), `choky_esquina.cs` ya solo funciona para ti y tus moderadores, y GUIA_STREAM.md corregida (shoutout por plataforma, rutas de la v4.3.1).
+
 ## v4.3 — 2026-12-02
 Versión grande (hecha de noche en 9 etapas, con su prueba automática cada una). Copia completa de la v4.2.1 en `versions/v4.2.1/`. Decisiones y pendientes en `NOTES_v4.3.md`.
 - **Vista previa siempre visible**: arriba y centrada en todas las pestañas, lo más grande posible (16:9 o 9:16); solo los ajustes de abajo tienen scroll, en 2–3 columnas en pantallas anchas. Botón «Vista previa pequeña / grande» y tirador para cambiar el tamaño (se recuerda).

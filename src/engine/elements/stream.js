@@ -136,21 +136,38 @@ ELEMENTS.shoutout = { label:'Shoutout', tab:'stream', live:true, hint:'Tarjeta p
   still:c=>2.5, name:c=>'Shoutout' };
 
 // 6) Pregunta al chat (solo para mostrar; el chat contesta con la letra)
-ELEMENTS.pregunta = { label:'Pregunta al chat', tab:'stream', hint:'Pregunta con 2 a 4 opciones para que el chat conteste con la letra.',
-  defaults:{question:'¿Qué juego jugamos mañana?', opts:[{t:'Vice City'},{t:'Minecraft'},{t:'Uno de terror'}], footer:'Contesta en el chat con la letra', dur:15, pos:'mr'},
-  fields:[{k:'question',t:'text',label:'Pregunta'},{k:'opts',t:'rows',label:'Opciones (2 a 4)',max:4,cols:[{k:'t',label:'Opción'}]},{k:'footer',t:'text',label:'Texto de abajo'},
+// v4.3.1: votos del chat (A/B/C/D, 1/2/3/4 o !a !b…): uno por persona (vale el último), porcentajes animados.
+// Empiezan de cero al recargar la fuente (POLL_SID) o con {"choky":"poll-reset"}.
+var POLL_SID = Math.random().toString(36).slice(2);
+const POLL_ANIM = {};
+const pollKey = c=>String(c.question||'')+'|'+(c.opts||[]).slice(0,4).map(o=>o.t).join('|');
+function pollCounts(c,t){ const n=(c.opts||[]).slice(0,4).length, cnt=new Array(n).fill(0);
+  if(inObs()){ const P=LIVE.poll; if(P&&P.key===pollKey(c)&&P.sid===POLL_SID) Object.values(P.v||{}).forEach(i=>{ if(i<n) cnt[i]++; }); return cnt; }
+  const q=clamp((t-1)/3); [12,7,4,2].slice(0,n).forEach((v,i)=>{ cnt[i]=Math.round(v*q); }); return cnt; }
+ELEMENTS.pregunta = { label:'Pregunta al chat', tab:'stream', live:true, chat:true, persistable:true, hint:'Pregunta con 2 a 4 opciones. El chat vota con la letra o el número (A/B/C/D, 1/2/3/4, !a…) y se ven los porcentajes en directo.',
+  defaults:{question:'¿Qué juego jugamos mañana?', opts:[{t:'Vice City'},{t:'Minecraft'},{t:'Uno de terror'}], footer:'Contesta en el chat con la letra', votes:true, dur:15, pos:'mr'},
+  fields:[{k:'question',t:'text',label:'Pregunta'},{k:'opts',t:'rows',label:'Opciones (2 a 4)',max:4,cols:[{k:'t',label:'Opción'}]},{k:'footer',t:'text',label:'Texto de abajo'},{k:'votes',t:'check',label:'Contar votos del chat (A/B/C/D, 1/2/3/4 o !a !b…; uno por persona)'},
     {k:'dur',t:'range',label:'Tiempo en pantalla',min:5,max:60,step:1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh'],['row','Cada opción','click','tick']],
-  dur:c=>Math.max(5,+c.dur||15), cues(c){ return [['in',0.02],...(c.opts||[]).slice(0,4).map((o,i)=>['row',0.6+i*0.15])]; },
+  dur:c=>c._persist?Infinity:Math.max(5,+c.dur||15), cues(c){ return [['in',0.02],...(c.opts||[]).slice(0,4).map((o,i)=>['row',0.6+i*0.15])]; },
+  onLive(c,ev,L){ if(ev.kind==='poll-reset'){ L.poll=null; return; } if(c.votes===false||ev.kind!=='chat') return;
+    const n=(c.opts||[]).slice(0,4).length, m=/^\s*!?\s*([a-d]|[1-4])\s*[.)!]*\s*$/i.exec(String(ev.message||'')); if(!m) return;
+    let i='abcd'.indexOf(m[1].toLowerCase()); if(i<0) i=+m[1]-1; if(i<0||i>=n) return;
+    const key=pollKey(c); if(!L.poll||L.poll.key!==key||L.poll.sid!==POLL_SID) L.poll={key,sid:POLL_SID,v:{}};
+    L.poll.v[(ev.platform||'')+':'+String(ev.user||'').toLowerCase()]=i; L.poll.at=Date.now(); },
   draw(ctx,W,H,t,c,alpha){ const opts=(c.opts||[]).slice(0,4), k0=unitOf(W,H)*(+c.scale||1);
     ctx.font=`800 ${26*k0}px "${c.font||'Rajdhani'}", Inter, sans-serif`; const qLines=wrapLines(ctx,c.question,370*k0,2);
     const f=streamFrame(ctx,W,H,t,c,alpha,480,70+qLines.length*30+opts.length*52+34,[0.35]); if(!f) return; const {k,x,y,w,h,F,P}=f;
     ctx.save(); ctx.translate(x+30*k,y+36*k); ctx.beginPath(); ctx.arc(0,0,20*k,0,TAU); ctx.fillStyle=P.acc; ctx.fill(); KIT_ICONS.question(ctx,12*k,lum(P.acc)>0.6?'#15121D':'#FFFFFF'); ctx.restore();
     ctx.font=`800 ${26*k}px ${F}`; ctx.fillStyle=P.ink; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; qLines.forEach((l,i)=>ctx.fillText(l,x+62*k,y+45*k+i*30*k));
-    const oy=y+58*k+qLines.length*30*k, hl=Math.floor(t/1.2)%Math.max(1,opts.length);
+    const oy=y+58*k+qLines.length*30*k, vt=c.votes!==false, cnt=vt?pollCounts(c,t):[], tot=cnt.reduce((a,b)=>a+b,0);
+    let hl=Math.floor(t/1.2)%Math.max(1,opts.length); if(vt&&tot>0) hl=cnt.indexOf(Math.max(...cnt));
+    const tg=opts.map((o,i)=>tot?cnt[i]/tot:0), ak=pollKey(c); let sh=tg; if(vt&&inObs()){ const A=POLL_ANIM[ak]=POLL_ANIM[ak]||tg.map(()=>0); sh=A.map((v,i)=>{ A[i]=v+((tg[i]||0)-v)*0.12; return A[i]; }); }
     opts.forEach((o,i)=>{ const a=easeOutBack(clamp((t-0.6-i*0.15)/0.4)); if(a<=0) return; const ry=oy+i*52*k; ctx.save(); ctx.globalAlpha*=clamp(a); ctx.translate((1-a)*30*k,0);
       rr(ctx,x+20*k,ry,w-40*k,42*k,21*k); ctx.fillStyle=i===hl&&t>1.2?rgba(P.acc,0.28):rgba(P.light?'#000000':'#FFFFFF',0.08); ctx.fill();
+      if(vt&&sh[i]>0.001){ ctx.save(); rr(ctx,x+20*k,ry,w-40*k,42*k,21*k); ctx.clip(); ctx.fillStyle=rgba(P.acc,0.38); ctx.fillRect(x+20*k,ry,(w-40*k)*sh[i],42*k); ctx.restore(); }
+      if(vt){ ctx.font=`800 ${18*k}px ${F}`; ctx.fillStyle=P.ink; ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillText(Math.round(sh[i]*100)+' %',x+w-34*k,ry+22*k); }
       ctx.beginPath(); ctx.arc(x+41*k,ry+21*k,15*k,0,TAU); ctx.fillStyle=P.acc; ctx.fill(); ctx.fillStyle=lum(P.acc)>0.6?'#15121D':'#FFFFFF'; ctx.font=`900 ${17*k}px ${F}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('ABCD'[i],x+41*k,ry+22*k);
-      ctx.textAlign='left'; const of=fitText(ctx,o.t,w-100*k,20*k,700,F); ctx.font=`700 ${of.size}px ${F}`; ctx.fillStyle=P.ink; ctx.fillText(of.txt,x+66*k,ry+22*k); ctx.restore(); });
-    ctx.font=`600 ${15*k}px ${F}`; ctx.fillStyle=P.mute; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.fillText(fitText(ctx,c.footer,w-40*k,15*k,600,F).txt,x+22*k,y+h-14*k); f.done(); },
+      ctx.textAlign='left'; const of=fitText(ctx,o.t,w-(vt?160:100)*k,20*k,700,F); ctx.font=`700 ${of.size}px ${F}`; ctx.fillStyle=P.ink; ctx.fillText(of.txt,x+66*k,ry+22*k); ctx.restore(); });
+    ctx.font=`600 ${15*k}px ${F}`; ctx.fillStyle=P.mute; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.fillText(fitText(ctx,vt?`${c.footer} · ${tot} voto${tot===1?'':'s'}`:c.footer,w-40*k,15*k,600,F).txt,x+22*k,y+h-14*k); f.done(); },
   still:c=>3, name:c=>'Pregunta' };

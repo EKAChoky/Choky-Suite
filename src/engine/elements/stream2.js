@@ -136,22 +136,27 @@ const SAL_BOTS = 'streamelements, nightbot, streamlabs, moobot, fossabot, botrix
 function salIsGreeting(msg){ let n=String(msg||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''), o=' ', last=' ', rep=0;
   for(const ch0 of n){ const ch=/\p{L}/u.test(ch0)?ch0:' '; if(ch===last){ rep++; if(rep>=2) continue; } else rep=0; if(ch===' '&&last===' ') continue; o+=ch; last=ch; }
   const t=o.trimEnd()+' '; return SAL_WORDS.some(w=>t.includes(' '+w+' ')); }
+// v4.3.1: en el .html de OBS salen hasta 3 saludos a la vez, uno debajo de otro (como tu overlay viejo). El resto espera su turno.
+const SAL_RT = {q:[], act:[], started:false, seen:(typeof WeakSet!=='undefined'?new WeakSet():{has:()=>false,add(){}})};
+const salMax = c=>Math.max(1,Math.min(3,Math.round(+c.maxOn||3)));
+const salDur = c=>Math.max(3,+c.dur||6.5);
+const salStack = c=>typeof OBS!=='undefined'&&salMax(c)>1;
 ELEMENTS.saludo = { label:'Saludo', tab:'stream', live:true, chat:true,
   hint:'El primer «hola» de cada persona en el directo sale en pantalla. Usa tu acción «Ciri - Saludos» de Streamer.bot (o lo detecta solo con los mensajes del chat).',
   obsHint:'Una sola fuente de Navegador con este .html. Si tu overlay viejo (03_Alertas) también está en la escena, los saludos saldrán dos veces: usa uno de los dos.',
   sample:{kind:'saludo', user:'ElPibeRetro', platform:'tw', message:'¡holaaa Choky!'},
-  defaults:{src:'ciri', on_tw:true, on_yt:true, on_kick:true, bots:SAL_BOTS, cooldown:2, showMsg:true, line2:'¡ha llegado a saludar a la manada!', prefix:'dice:', icon:'hand',
+  defaults:{src:'ciri', maxOn:3, on_tw:true, on_yt:true, on_kick:true, bots:SAL_BOTS, cooldown:2, showMsg:true, line2:'¡ha llegado a saludar a la manada!', prefix:'dice:', icon:'hand',
     user:'ElPibeRetro', platform:'tw', message:'¡holaaa Choky!', dur:6.5, colorMode:'mine', c1:'#6B3FA0', c2:'#7B5EF8', font:'Orbitron', pos:'tl', offY:90, scale:1.5},
   fields:[{k:'src',t:'select',label:'De dónde salen',opts:[['ciri','Mi acción «Ciri - Saludos» de Streamer.bot'],['detect','Detectarlo aquí con el chat (sin acción)'],['both','Las dos (sin repetir a nadie)']]},
     {k:'on_tw',t:'check',label:'Twitch'},{k:'on_yt',t:'check',label:'YouTube'},{k:'on_kick',t:'check',label:'Kick'},
-    {k:'bots',t:'area',label:'Ignorar (bots y cuentas, separadas por comas)'},{k:'cooldown',t:'range',label:'Espera mínima entre saludos',min:0,max:30,step:1,unit:' s'},
+    {k:'bots',t:'area',label:'Ignorar (bots y cuentas, separadas por comas)'},{k:'cooldown',t:'range',label:'Espera mínima entre saludos',min:0,max:30,step:1,unit:' s'},{k:'maxOn',t:'range',label:'Máximo a la vez',min:1,max:3,step:1},
     {k:'showMsg',t:'check',label:'Enseñar lo que escribió'},{k:'prefix',t:'text',label:'Antes del mensaje'},{k:'line2',t:'text',label:'Si no se enseña el mensaje'},
     {k:'icon',t:'select',label:'Icono',opts:[['hand','Mano que saluda'],['mascot','Mi mascota'],['none','Ninguno']]},
     {k:'colorMode',t:'select',label:'Colores',rerender:true,opts:[['mine','Los míos'],['tema','Los del tema']]},{k:'c1',t:'color',label:'Color 1',show:c=>c.colorMode!=='tema'},{k:'c2',t:'color',label:'Color 2',show:c=>c.colorMode!=='tema'},
     {k:'user',t:'text',label:'Nombre (vista previa y vídeos)'},{k:'platform',t:'select',label:'Plataforma (vista previa)',opts:[['tw','Twitch'],['yt','YouTube'],['kick','Kick']]},{k:'message',t:'text',label:'Mensaje (vista previa)'},
     {k:'dur',t:'range',label:'Tiempo en pantalla',min:3,max:15,step:0.5,unit:' s'}],
   sounds:[['in','Cae','in','whoosh'],['hit','Aterriza','click','pop']],
-  dur:c=>Math.max(3,+c.dur||6.5), cues:()=>[['in',0.02],['hit',0.55]],
+  dur:c=>salStack(c)?Infinity:salDur(c), cues:()=>[['in',0.02],['hit',0.55]], idle:()=>[0,0],
   // filtro de cada mensaje: solo una vez por persona y directo, plataforma activa, sin bots, sin comandos, con espera mínima
   onLive(c,ev,L){ if(ev.kind!=='saludo'&&ev.kind!=='chat') return; ev._sal=false;
     const src=c.src||'ciri'; if(ev.kind==='saludo'&&src==='detect') return; if(ev.kind==='chat'&&src==='ciri') return;
@@ -160,14 +165,22 @@ ELEMENTS.saludo = { label:'Saludo', tab:'stream', live:true, chat:true,
     if(ev.kind==='chat'){ const m=String(ev.message||''); if(m.startsWith('!')||!salIsGreeting(m)) return; }
     const day=streamDay(); if(!L.sal||L.sal.day!==day) L.sal={day,seen:[],last:0};
     const key=p+':'+u; if(L.sal.seen.includes(key)) return; const now=Date.now(); if(now-(L.sal.last||0)<(+c.cooldown||0)*1000*0.999&&L.sal.last) { L.sal.skip=(L.sal.skip||0)+1; return; }
-    L.sal.seen.push(key); if(L.sal.seen.length>3000) L.sal.seen.splice(0,1000); L.sal.last=now; ev._sal=true; },
-  trigger:(c,ev)=>ev._sal===true, bboxT:c=>[1.0,1.6,2.4,Math.max(1.1,elDur(c)-0.6)],
-  draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const D=elDur(c); if(t>=D) return; const ev=c._ev||{user:c.user,platform:c.platform,message:c.message};
+    L.sal.seen.push(key); if(L.sal.seen.length>3000) L.sal.seen.splice(0,1000); L.sal.last=now; ev._sal=true; if(salStack(c)){ ev._salQ=true; SAL_RT.q.push(ev); } },
+  trigger:(c,ev)=>{ if(ev._sal!==true) return false; if(!salStack(c)) return true; if(SAL_RT.started) return false; SAL_RT.started=true; return true; }, bboxT:c=>[1.0,1.6,2.4,Math.max(1.1,elDur(c)-0.6)],
+  draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const max=salMax(c), ev0=c._ev||{user:c.user,platform:c.platform,message:c.message};
+    if(c._bbm||max<2) return this.one(ctx,W,H,t,c,alpha,ev0,0);
+    if(salStack(c)){ const R=SAL_RT, now=Date.now(), D=salDur(c); R.started=true;
+      if(c._ev&&!c._ev._salQ&&!R.seen.has(c._ev)){ R.seen.add(c._ev); R.q.push(c._ev); }    // #test
+      R.act=R.act.filter(a=>now-a.t0<D*1000); while(R.act.length<max&&R.q.length) R.act.push({ev:R.q.shift(),t0:now,slot:R.act.length});
+      R.act.forEach((a,i)=>{ a.slot+=(i-a.slot)*0.18; if(Math.abs(i-a.slot)<0.01) a.slot=i; this.one(ctx,W,H,(now-a.t0)/1000,c,alpha,a.ev,a.slot); }); return; }
+    if(c._live){ [ev0,{user:'Mariana G',platform:'yt',message:'buenaaas'},{user:'kenzo_mx',platform:'kick',message:'holi'}].slice(0,max).forEach((e,i)=>this.one(ctx,W,H,t-i*0.8,c,alpha,e,i)); return; }
+    this.one(ctx,W,H,t,c,alpha,ev0,0); },
+  one(ctx,W,H,t,c,alpha,ev,slot){ const D=salDur(c); if(t>=D||t<0) return;
     const u=unitOf(W,H)*(+c.scale||1)*(H>W?1.3:1), F=`"${c.font||'Orbitron'}", Inter, sans-serif`, FB=`"Rajdhani", Inter, sans-serif`, pl=S2_PLAT[ev.platform]||S2_PLAT.tw, P=palOf(c);
     const c1=c.colorMode==='tema'&&P.T?P.acc2:(c.c1||'#6B3FA0'), c2=c.colorMode==='tema'&&P.T?P.acc:(c.c2||'#7B5EF8');
     const name=shortName(ev.user||'Alguien',22), line=c.showMsg!==false&&ev.message?((c.prefix?c.prefix+' ':'')+String(ev.message).slice(0,60)):(c.line2||'');
     ctx.font=`900 ${30*u}px ${F}`; const nw=ctx.measureText(name).width; ctx.font=`900 ${12*u}px ${F}`; const tw=ctx.measureText(pl.n).width+14*u; ctx.font=`700 ${22*u}px ${FB}`; const lw=Math.min(560*u,ctx.measureText(line).width);
-    const ic=c.icon==='none'?0:58*u, w=12*u+ic+(ic?14*u:12*u)+Math.max(Math.min(560*u,nw)+8*u+tw,lw)+26*u, h=78*u, {x,y}=place(W,H,c,w,h,60);
+    const ic=c.icon==='none'?0:58*u, w=12*u+ic+(ic?14*u:12*u)+Math.max(Math.min(560*u,nw)+8*u+tw,lw)+26*u, h=78*u, {x,y:y0}=place(W,H,c,w,h,60), y=y0+(slot||0)*(h+14*u);
     const pin=clamp(t/0.9), drop=easeOutBack(pin), out=clamp((t-(D-0.45))/0.45), vert=H>W;
     let dx=0, dy=(1-drop)*-(y+h+60*u), rot=(1-easeIO(pin))*-0.052, op=clamp(pin/0.6);
     if(out>0){ if(vert){ dy=-40*u*easeIO(out); op*=1-out; } else { dx=-(x+w)*1.2*easeIO(out); op*=1-out; } }
