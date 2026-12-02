@@ -169,3 +169,4 @@ main.wrap.fixedlay{max-width:none;height:100vh;display:flex;flex-direction:colum
 .tmprev figure{margin:0}
 .tmprev canvas{width:100%;height:auto;border-radius:8px;background:repeating-conic-gradient(#2c2838 0 25%,#221f2c 0 50%) 0 0/16px 16px}
 .tmprev figcaption{font-size:12px;opacity:.8;margin-top:2px}
+.stgtl{margin:.4rem 0}.stgtl canvas{width:100%;height:auto;background:#141020;border-radius:8px;display:block}

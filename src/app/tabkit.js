@@ -23,7 +23,7 @@ async function kitLoadImgs(c){ if(c.fontFile&&c.fontName){ try{ await registerFo
 
 function makeKit(o){
   const K={o, ub:{}}, KEY='chokyTab_'+o.tab, PKEY='chokyPresets_'+o.tab, root=document.querySelector(`[data-page="${o.tab}"]`);
-  let st={kind:o.kinds[0], cfgs:{}, exp:Object.assign({},KIT_EXP,o.tab==='contador'?{res:'1920'}:{})};   // el Contador se queda como estaba
+  let st={kind:o.kinds[0], cfgs:{}, exp:Object.assign({},KIT_EXP,o.tab==='contador'?{res:'1920'}:{},o.exp||{})};   // el Contador se queda como estaba
   try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.cfgs){ st.kind=s.kind; st.cfgs=s.cfgs; Object.assign(st.exp,s.exp||{}); } }catch(e){}
   if(!o.kinds.includes(st.kind)) st.kind=o.kinds[0];
   const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){ say(o.tab+'_st','No se pudo guardar: '+e.message); } K.dirty=true; };
@@ -175,7 +175,7 @@ function makeKit(o){
   K.fname=c=>`${elOf(c).name(c).split('_').map(s=>plain(s)).filter(Boolean).join('_')||o.tab}`;
   // las escenas con fondo propio no necesitan transparencia: van en MP4 (un MOV a pantalla completa ocuparía cientos de MB)
   $(id('exp')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0), fps=+st.exp.fps, opq=!!(elOf(c0).opaque&&elOf(c0).opaque(kitResolve(c0))), fmt=(opq||st.exp.bg!=='alpha')?'mp4':st.exp.fmt;
-    const cutTag=elOf(c0).cut?`_cut${Math.round(elOf(c0).cut(kitResolve(c0))*fps)}`:'';   // fotograma de corte del stinger (OBS / Premiere)
+    const cutTag=elOf(c0).cutName?elOf(c0).cutName(kitResolve(c0),fps):elOf(c0).cut?`_cut${Math.round(elOf(c0).cut(kitResolve(c0))*fps)}`:'';   // fotograma de corte del stinger (OBS / Premiere)
     const cropTag=(st.exp.crop&&!opq&&st.exp.bg==='alpha'&&o.tab!=='contador')?'_recorte':'';
     run(`${K.fname(c0)}${cutTag}${cropTag}_${W}x${H}_${fps}fps_${opq?'fondo.mp4':fmt==='mp4'?'croma.mp4':fmtTail(fmt)}`, async name=>{
       await K.loadAssets(); const j=K.job(fmt==='mp4'&&!opq?st.exp.bg:'alpha'); await ensureFont([j.cfg.font]); const D=elDur(j.cfg);
