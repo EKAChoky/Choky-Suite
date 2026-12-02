@@ -40,3 +40,15 @@ Trabajo autónomo. Aquí apunto cada decisión que tomé sin preguntar, lo que q
 
 ## Lo que quedó simple o sin terminar
 (se completa al final)
+
+### M6 — Editor de alertas con diseño propio
+- Nuevo bloque «Diseño propio por evento» en Alertas (debajo de la tabla). Cada evento puede usar: tu imagen PNG/WebP, un GIF animado (se reproduce fotograma a fotograma, también en OBS), un vídeo WebM/MP4 (en bucle y sin sonido; el sonido es el de la alerta) o la mascota.
+- 11 movimientos (pop, rebote, deslizar desde izquierda/derecha/abajo, giro, bamboleo, flotar, temblor, zoom, cae con rebote), con tiempos de entrada / en pantalla / salida. En reposo nunca se queda congelado (cada movimiento tiene su vaivén o una respiración suave).
+- Texto con {name} (también vale {user}), {amount}, {months}, {message}; título; fuente; tamaño; colores del título, del texto y del nombre (el de la plataforma o el tuyo); debajo / encima / sin texto; placa oscura opcional; partículas del tema sí/no.
+- El sonido es el mismo de la tabla (del tema, integrado o tu archivo): se puede cambiar desde la tabla o desde el editor.
+- «Importar mis alertas»: eliges varios archivos a la vez y el evento se adivina por el nombre (follow, sub, resub, regalo/gift, lluvia/bomb, bits/cheer, raid, superchat, sticker, miembro, kicks, propina/donación). Las imágenes/vídeos van al diseño de ese evento; los audios a su sonido. Lo que no se reconoce se avisa.
+- Límite de 40 MB por archivo (los vídeos van dentro del .html de OBS). Aviso si pasa de 8 MB.
+- «Restaurar textos y sonidos por defecto» ya no borra los diseños propios.
+- El .html de OBS (horizontal y vertical) lleva las imágenes/GIF/vídeos. Las pruebas #test-follow… y los eventos reales usan el diseño propio cuando está activado.
+- Decisión: la posición X/Y es en % del lienzo y el tamaño en % del lado corto, así el mismo diseño vale en horizontal y en vertical.
+- Simplificación: en las exportaciones a vídeo (MOV) de un diseño con WebM, el vídeo no va sincronizado fotograma a fotograma (en OBS sí se ve bien). Las alertas son para OBS, así que lo dejo así.

@@ -157,3 +157,8 @@ main.wrap.fixedlay{max-width:none;height:100vh;display:flex;flex-direction:colum
 #setArea .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}
 @media(min-width:1700px){#setArea .grid{grid-template-columns:repeat(auto-fill,minmax(480px,1fr))}}
 @media(max-width:900px){main.wrap.fixedlay{height:calc(100vh - 60px)}}
+
+/* v4.3: editor de alertas con diseño propio */
+.alxgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px}
+.alxgrid[data-off]{opacity:.55}
+#alx .sub h3{margin:0}

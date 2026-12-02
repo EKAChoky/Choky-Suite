@@ -55,7 +55,7 @@ $('alRows').addEventListener('click',e=>{ const b=e.target.closest('button[data-
 $('alSndFile').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!alFileFor) return; const r=new FileReader();
   r.onload=async()=>{ try{ const k=assetPut(r.result); alCfg.types[alFileFor]=Object.assign({},alCfg.types[alFileFor]||{},{snd:'file',file:k,fileName:f.name}); saveAl(); assetGC(); await alLoadFile(alFileFor); renderAlRows(); say('alStatus','Sonido propio puesto en '+ALERT_TYPES[alFileFor].label+'.'); }
     catch(err){ say('alStatus','No se pudo guardar el sonido: '+err.message); } }; r.readAsDataURL(f); });
-$('alReset').addEventListener('click',()=>{ if(!confirm('¿Volver a los textos, duraciones y sonidos por defecto de todas las alertas?')) return; alCfg.types={}; saveAl(); assetGC(); renderAlRows(); });
+$('alReset').addEventListener('click',()=>{ if(!confirm('¿Volver a los textos, duraciones y sonidos por defecto de todas las alertas?')) return; alCfg.types=Object.fromEntries(Object.entries(alCfg.types).filter(([k2,t])=>t&&t.cx).map(([k2,t])=>[k2,{cx:t.cx}])); saveAl(); assetGC(); renderAlRows(); });   // los diseños propios se mantienen
 function alertRefs(set){ Object.values(alCfg.types||{}).forEach(t=>t&&t.file&&set.add(t.file)); }
 
 // ---------- .html para OBS (cola de alertas + Streamer.bot) ----------
@@ -67,6 +67,9 @@ function alertPlayer(){
   try{ document.fonts.load('700 30px "'+DATA.A.font+'"'); document.fonts.load('500 30px "'+DATA.A.font+'"'); }catch(e){}
   if(DATA.mascotShape) MASCOT_SHAPE=DATA.mascotShape;
   if(DATA.mascot){ const im=new Image(); im.onload=()=>{ mascotImg=im; }; im.src=DATA.mascot; }
+  // v4.3: imágenes / GIF / vídeos de los diseños propios
+  Object.entries(DATA.media||{}).forEach(([k,m])=>{ ALX_SRC[k]=m.url; if(m.type!=='video'){ const im=new Image(); im.onload=()=>{ ASSET_IMGS[k]=im; }; im.src=m.url; } else alxVid(k); });
+  try{ Object.values(DATA.A.types||{}).forEach(t=>{ if(t&&t.cx&&t.cx.on&&t.cx.font) document.fonts.load('800 30px "'+t.cx.font+'"'); }); }catch(e){}
   let ac=null; const synthC={}, fileC={};
   const getAC=()=>{ if(!ac){ try{ ac=new AudioContext({sampleRate:SR}); }catch(e){ try{ ac=new AudioContext(); }catch(e2){} } } return ac; };
   const b64=u=>{ const b=atob(u.split(',')[1]), a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a.buffer; };
@@ -80,7 +83,7 @@ function alertPlayer(){
   async function next(){ if(playing||!queue.length) return; playing=true; skip=false;
     const ev=queue.shift(), A=Object.assign({},DATA.A,{corner}); show();
     if(DATA.dyn){ const h=holidayFor(CAL, simDate||new Date()); if(h) A.tema=h.tema; }
-    const c=alertFlat(A, ev); if(vertical) c._vert=true; const D=elDur(c), rec={kind:ev.kind,user:ev.user,platform:ev.platform,corner:c.corner,tema:c.tema,start:performance.now(),end:0,px:0};
+    const c=alertFlat(A, ev); if(vertical) c._vert=true; const D=elDur(c), rec={kind:ev.kind,design:c.kind,user:ev.user,platform:ev.platform,corner:c.corner,tema:c.tema,start:performance.now(),end:0,px:0};
     window.__alerts.push(rec);
     const a=getAC(); if(a&&a.state!=='running'){ try{ await a.resume(); }catch(e){} }
     const bufs=[]; for(const [e,t] of elCues(c)){ const b=await buf(c['s_'+e], ev.kind), v=+c['v_'+e]; if(b&&v>0) bufs.push([b,v,t]); }
@@ -90,7 +93,7 @@ function alertPlayer(){
         if(skip){ skip=false; const out=D-0.55; if(t<out){ t0=now-out*1000; t=out; srcs.forEach(s=>{ try{ s.stop(); }catch(e){} }); } }
         if(t>D){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); return res(); }
         elDraw(ctx,cv.width,cv.height,Math.max(0,t),c,true);
-        if(!rec.px && t>1.2){ const d=ctx.getImageData(0,0,cv.width,cv.height).data; let n=0; for(let i=3;i<d.length;i+=64) if(d[i]) n++; rec.px=n; }
+        if(!rec.px && t>1.2){ try{ const d=ctx.getImageData(0,0,cv.width,cv.height).data; let n=0; for(let i=3;i<d.length;i+=64) if(d[i]) n++; rec.px=n; }catch(e){ rec.px=-1; } }
         requestAnimationFrame(step); }; requestAnimationFrame(step); });
     rec.end=performance.now(); await new Promise(r=>setTimeout(r,500)); playing=false; next(); }
   function command(cmd){ log.push('comando: '+cmd.choky); show();
@@ -108,11 +111,12 @@ function alertPlayer(){
     onStatus:(s,i)=>{ window.__sb=s; window.__sbInfo=s==='connected'?('v'+i.version+(i.old?' (antigua)':'')):''; show(); },
     onRaw:p=>{ if(debug&&p&&p.event){ log.push('← '+p.event.source+'.'+p.event.type); show(); } } });
 }
-function obsAlertHTML(vert){ const A=alA(), files={};
+function obsAlertHTML(vert){ const A=alA(), files={}, media={};
+  Object.values(A.types).forEach(ty=>{ const cx=ty&&ty.cx; if(cx&&cx.on&&cx.media==='file'&&cx.file){ const u=assetGet(cx.file); if(u) media[cx.file]={url:u,type:cx.fileType||'image'}; } });
   Object.entries(A.types).forEach(([k2,ty])=>{ if(ty&&ty.snd==='file'&&ty.file){ const u=assetGet(ty.file); if(u) files[k2]=u; } });
   const fonts=document.getElementById('fonts'), core=document.getElementById('core').textContent, sbc=document.getElementById('sbclient').textContent;
   const js=x=>JSON.stringify(x).replace(/</g,'\\u003c');
-  const DATA={A, sb:{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}, mascot:profile.mascot?assetGet(profile.mascot):'', mascotShape:mascotShapeNow(), files, dyn:!!A.dyn, cal:A.dyn?cal:[], vert:!!vert};
+  const DATA={A, sb:{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||''}, mascot:profile.mascot?assetGet(profile.mascot):'', mascotShape:mascotShapeNow(), files, media, dyn:!!A.dyn, cal:A.dyn?cal:[], vert:!!vert};
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Alertas · Choky Studio</title>'+(fonts?'<style>'+fonts.textContent+'</style>':'')+
     '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}#dbg{position:fixed;left:8px;top:8px;font:13px/1.35 monospace;color:#fff;background:rgba(0,0,0,.75);padding:8px 10px;border-radius:8px;max-width:60vw;white-space:pre-wrap;display:none;z-index:2}</style></head>'+
     '<body><canvas id="c"></canvas><div id="dbg"></div><script>'+sbc+'<\/script><script>'+core+'<\/script><script>const DATA='+js(DATA)+';const CAL=DATA.cal;('+alertPlayer.toString()+')();<\/script></body></html>'; }

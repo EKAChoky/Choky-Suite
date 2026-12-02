@@ -204,6 +204,11 @@
     <input type="file" id="alSndFile" accept="audio/*" hidden>
     <button id="alReset">Restaurar textos y sonidos por defecto</button>
   </fieldset>
+  <fieldset class="wide" id="alxFs">
+    <legend>Diseño propio por evento</legend>
+    <p class="hint">Para cada evento puedes usar tu propia imagen, GIF animado o vídeo WebM (o la mascota), con su movimiento, tiempos, texto, colores, posición, tamaño y sonido. Se ve aquí en la vista previa y va dentro del .html de OBS (horizontal y vertical). Los eventos con diseño propio llevan ★.</p>
+    <div id="alx"></div>
+  </fieldset>
 </div>
 </section>
 <section class="page" data-page="stream" hidden><div class="soon"><h2>Stream</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
@@ -415,6 +420,7 @@
 //@include engine/elements/sub.js
 //@include engine/elements/alert.js
 //@include engine/kit.js
+//@include engine/elements/alertx.js
 //@include engine/elements/stream.js
 /*@vendor qrcode.js*/
 //@include engine/elements/qr.js
@@ -450,6 +456,7 @@
 //@include app/profile-ui.js
 //@include app/sb-ui.js
 //@include app/alertas.js
+//@include app/alertas-ed.js
 //@include app/tabkit.js
 //@include app/tab-stream.js
 //@include app/tab-qr.js
