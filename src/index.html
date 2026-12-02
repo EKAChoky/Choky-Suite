@@ -22,6 +22,7 @@
   <button class="tab" data-tab="stream"><span class="ti" aria-hidden="true">◉</span>Stream</button>
   <button class="tab" data-tab="rotulos"><span class="ti" aria-hidden="true">▭</span>Rótulos</button>
   <button class="tab" data-tab="intros"><span class="ti" aria-hidden="true">✸</span>Intros y escenas</button>
+  <button class="tab" data-tab="escenas"><span class="ti" aria-hidden="true">⧉</span>Escenas</button>
   <button class="tab" data-tab="finales"><span class="ti" aria-hidden="true">▣</span>Pantallas finales</button>
   <button class="tab" data-tab="contador"><span class="ti" aria-hidden="true">⏱</span>Contador</button>
   <button class="tab" data-tab="packs"><span class="ti" aria-hidden="true">▤</span>Packs</button>
@@ -208,6 +209,45 @@
 <section class="page" data-page="stream" hidden><div class="soon"><h2>Stream</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="rotulos" hidden><div class="soon"><h2>Rótulos</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="intros" hidden><div class="soon"><h2>Intros y escenas</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
+<section class="page" data-page="escenas" hidden>
+<div class="scbar">
+  <label>Escena<select id="scSel"></select></label>
+  <div class="btnrow"><button id="scNew">Nueva</button><button id="scDup">Duplicar</button><button id="scRen">Renombrar</button><button id="scDel">Borrar</button>
+    <label class="inl">Plantilla<select id="scTpl"><option value="">Crear desde plantilla…</option></select></label>
+    <button id="scImp">Importar .json</button><button id="scExpJ">Exportar .json</button></div>
+  <input type="file" id="scImpF" accept=".json,application/json" hidden>
+</div>
+<div class="sctools">
+  <div class="chips" role="group" aria-label="Orientación"><button class="chip" id="scOrH" aria-pressed="true">Horizontal</button><button class="chip" id="scOrV" aria-pressed="false">Vertical</button></div>
+  <div class="chips" role="group" aria-label="Vista"><button class="chip" id="scViewE" aria-pressed="true" title="Todas las capas visibles para colocarlas">Editar (todo visible)</button><button class="chip" id="scViewL" aria-pressed="false" title="Cada capa con su comportamiento, como en OBS">Como en directo</button></div>
+  <button id="scRestart" title="Volver al segundo 0 (vuelve a sonar «Al mostrar la escena»)">↺ Reiniciar</button>
+  <label class="inl"><input type="checkbox" id="scGuides" checked>Guías</label><label class="inl"><input type="checkbox" id="scSnap" checked>Imán</label><label class="inl"><input type="checkbox" id="scSnd">Sonido</label>
+  <span class="sep"></span>
+  <button id="scUndo" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">↶</button><button id="scRedo" title="Rehacer (Ctrl+Y)" aria-label="Rehacer">↷</button>
+  <span class="sep"></span>
+  <span class="al" role="group" aria-label="Alinear"><button data-al="l" title="Alinear a la izquierda">⇤</button><button data-al="ch" title="Centrar en horizontal">↔</button><button data-al="r" title="Alinear a la derecha">⇥</button>
+  <button data-al="t" title="Alinear arriba">⤒</button><button data-al="cv" title="Centrar en vertical">↕</button><button data-al="b" title="Alinear abajo">⤓</button><button data-al="c" title="Centrar en el lienzo">⊕</button></span>
+  <span class="time" id="scTime">0.0 s</span>
+</div>
+<div class="scstage" id="scStage"><canvas id="scCv" tabindex="0" aria-label="Lienzo de la escena: arrastra para mover, esquinas para cambiar el tamaño, el punto de arriba para girar"></canvas></div>
+<p class="hint" id="scHelp">Haz clic en una capa para elegirla. Arrastra para moverla, las esquinas para el tamaño (Mayús = mantener proporción) y el punto de arriba para girar. Flechas = mover 1 px (Mayús = 10 px). Ctrl+Z / Ctrl+Y, Ctrl+C / Ctrl+V, Supr para borrar.</p>
+<p class="warn" id="scErr" role="status"></p>
+<div class="grid scgrid">
+  <fieldset><legend>Capas</legend>
+    <label>Añadir<select id="scAdd"><option value="">Añadir una capa…</option></select></label>
+    <ul class="sclayers" id="scLayers" aria-label="Capas (la de arriba se ve encima)"></ul>
+    <h3>Guías del editor <small class="hint">(nunca se exportan)</small></h3>
+    <ul class="sclayers" id="scGuideList" aria-label="Guías"></ul>
+    <div class="btnrow"><button data-gadd="webcam">+ Webcam</button><button data-gadd="chat">+ Chat</button><button data-gadd="juego">+ Juego</button><button data-gadd="otra">+ Otra</button></div>
+    <div class="btnrow"><button id="scGSave">Guardar como «Mi distribución»</button><button id="scGLoad">Usar «Mi distribución»</button><button id="scGReset">Distribución de serie</button></div>
+  </fieldset>
+  <fieldset id="scPropFs"><legend id="scPropT">Capa</legend><div id="scProps"></div></fieldset>
+  <fieldset><legend>Escena</legend><div id="scScene"></div></fieldset>
+  <fieldset><legend>Fondo</legend><div id="scBg"></div></fieldset>
+  <fieldset class="wide"><legend>Exportar</legend><div id="scExp"></div><p class="status" id="scSt" role="status"></p></fieldset>
+</div>
+<input type="file" id="scImgF" accept="image/*" hidden><input type="file" id="scVidF" accept="video/*" hidden>
+</section>
 <section class="page" data-page="finales" hidden><div class="soon"><h2>Pantallas finales</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="contador" hidden><div class="soon"><h2>Contador</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="packs" hidden><div class="soon"><h2>Packs</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
@@ -415,6 +455,9 @@
 //@include app/tab-rotulos.js
 //@include app/tab-contador.js
 //@include app/tab-escenas.js
+//@include app/escenas-ed.js
+//@include app/escenas-tpl.js
+//@include app/escenas-exp.js
 //@include app/packs.js
 //@include app/main.js
 }

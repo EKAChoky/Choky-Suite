@@ -13,7 +13,10 @@ function assetGet(k2){ if(!k2) return ''; try{ const v=localStorage.getItem(AKEY
 function assetErr(m){ try{ say('pStatus',m); }catch(e){} console.error(m); }
 async function assetLoadFiles(){ if(!NEU_A) return; try{ for(const k of await Neutralino.storage.getKeys()) if(k.startsWith('a_')) fileAssets[k.slice(2)]=await Neutralino.storage.getData(k); }catch(e){} }
 function snapRefs(sn,set){ if(!sn) return; if(sn.cfg) cfgRefs(sn.cfg,set); if(sn.photo) set.add(sn.photo); Object.values(sn.snd||{}).forEach(v=>v&&v.k&&set.add(v.k)); }
+// archivos de las escenas (se leen del almacenamiento para no depender del orden de carga)
+function sceneRefsAll(used){ let st; try{ st=JSON.parse(localStorage.getItem('chokyScenes')||'{}')||{}; }catch(e){ throw new Error('no se pudieron leer las escenas'); } Object.values(st.scenes||{}).forEach(S=>seSceneRefs(S,used)); }
 function assetGC(){ const used=new Set(); profileRefs(used); alertRefs(used); Object.values(KIT).forEach(K=>K.refs(used)); Object.values(presets()).forEach(p=>snapRefs(p,used)); [...Object.values(lists()),list].forEach(l=>(l.rows||[]).forEach(r=>snapRefs(r.snap,used)));
+  sceneRefsAll(used);
   try{ Object.keys(localStorage).filter(k2=>k2.startsWith(AKEY)&&!used.has(k2.slice(AKEY.length))).forEach(k2=>localStorage.removeItem(k2)); }catch(e){}
   Object.keys(fileAssets).filter(k2=>!used.has(k2)).forEach(k2=>{ delete fileAssets[k2]; (Neutralino.storage.removeData?Neutralino.storage.removeData('a_'+k2):Neutralino.storage.setData('a_'+k2,null)).catch(()=>{}); }); }
 const cleanCfg = c=>{ const o=Object.assign({},c); delete o._photo; return JSON.parse(JSON.stringify(o)); };
