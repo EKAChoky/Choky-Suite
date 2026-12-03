@@ -1,5 +1,22 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.6 — 2026-12-02
+Copia completa de la v4.5.2 en `versions/v4.5.2/`. Decisiones en `NOTES_v4.6.md`.
+- **Fondo túnel (zoom infinito)** (pestaña Intros y escenas → «Fondo túnel»):
+  - Copias de una forma unas dentro de otras que salen del centro sin parar: estrella, círculo, corazón, hexágono, cuadrado, rombo, triángulo, estrella redondeada o **tu PNG** (silueta).
+  - 2–4 colores que se alternan. Con un tema se ponen solos los de su paleta; puedes cambiar cada uno a mano y «↺» lo devuelve al del tema.
+  - Ajustes: anillos, bandas rellenas o solo contorno, grosor, velocidad, hacia fuera o hacia dentro, giro lento, espiral, **pulso** (BPM o cada X ms), brillo en los bordes, degradado, profundidad, viñeta y grano.
+  - **El centro se arrastra en la vista previa** (y con los deslizadores X/Y), también a una esquina o fuera de la pantalla.
+  - **Bucle perfecto:** el último fotograma enlaza con el primero (comprobado bit a bit en 72 combinaciones y en los videos reales).
+  - Exporta MOV, ProRes 4444, WebM con alfa y MP4, a 60 fps y nítido en 4K. Para OBS: .html con «Siempre visible».
+- **Relleno para vertical** (nuevo tipo): el túnel a los lados y un hueco transparente 9:16 en medio para poner un clip vertical en un video horizontal, o al revés para Shorts (hueco 16:9 en un video 9:16). Con marco, esquinas redondeadas y sombra.
+- **El túnel como fondo en todas partes:**
+  - Exportar → Fondo → «Túnel animado» en Carteles, Contador, Intros, Pantallas finales y el resto de pestañas (también en el .html de OBS).
+  - Fondo «Túnel animado» propio en la Intro, las pantallas en bucle y las Pantallas finales.
+  - Tipo de fondo «Túnel animado» en Escenas (el centro se arrastra en el lienzo).
+  - Relleno «Túnel animado» en Stingers.
+- **Prueba nueva:** `tools/v46.test.mjs` (bucle, capturas de 3 formas × 2 temas, relleno vertical, todas las pestañas, colores, arrastrar, MOV/MP4/WebM/ProRes reales y OBS).
+
 ## v4.5.2 — 2026-12-02
 - Arreglo rápido:
   - «Cápsula animada detrás del avatar» queda apagada por defecto (Intro y fondo «Tema» de Escenas).

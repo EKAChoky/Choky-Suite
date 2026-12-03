@@ -5,7 +5,7 @@
 // Campos: {k, t:'text'|'area'|'number'|'range'|'select'|'color'|'check'|'rows'|'image'|'nets', label, min, max, step, opts:[[v,txt]],
 //          cols:[{k,label,t,opts}], max (filas), hint, show:c=>bool, unit}
 const KIT = {};
-const KIT_COMMON = Object.assign({fxSize:30, fxGlow:100, tema:'none', aspect:'16:9', pos:'c', offX:0, offY:0, scale:1, card:'dark', font:'Rajdhani'}, ANIM_DEF);
+const KIT_COMMON = Object.assign({fxSize:30, fxGlow:100, tema:'none', aspect:'16:9', pos:'c', offX:0, offY:0, scale:1, card:'dark', font:'Rajdhani'}, ANIM_DEF, TN_DEF);   // v4.6: + ajustes del túnel
 const KIT_EXP = {cw:2560, ch:1440, res:'2560', fps:'60', bg:'alpha', bgc:'#00FF00', fmt:'mov', obsEvery:10, obsFirst:2, obsShow:true, obsDyn:false, persist:false};
 const KIT_FONTS = ['Rajdhani','Inter','Roboto','Orbitron','Montserrat','Poppins'];
 const profSnap = ()=>({name:profile.name||'Choky', colors:(profile.colors||[]).slice(0,2), nets:(profile.nets||[]).filter(n=>n.on!==false).map(n=>({type:n.type,handle:n.handle,url:n.url,bar:n.bar,text:n.text,icon:n.icon||''}))});
@@ -42,6 +42,8 @@ function makeKit(o){
     if(f.t==='audio') return `<div class="imgf"><span>${lab}</span><em class="hint">${esc(c['n_'+f.k]||'ninguno')}</em><button data-aud="${f.k}">Elegir audio…</button></div>`;
     if(f.t==='fontfile') return `<div class="imgf"><span>${lab}</span><em class="hint">${esc(c.fontName||'ninguna')}</em><button data-fontup="1">Subir fuente (.ttf, .otf, .woff, .woff2)…</button></div>`;
     if(f.t==='check') return `<div class="checks"><label><input type="checkbox" ${da} ${v?'checked':''}>${lab}</label></div>`;
+    if(f.t==='tcol'){ const A=tnColsOf(kitResolve(c)), eff=v||(f.i<0?A.auto.base:A.auto.cols[f.i]);   // v4.6: vacío = el del tema
+      return `<div class="tcol"><label>${lab} <em class="hint" data-tcauto="${f.k}">${v?'(elegido)':'(del tema)'}</em><input type="color" ${da} value="${esc(tnHex(eff))}"></label><button class="mini" data-tcreset="${f.k}" ${v?'':'disabled'} title="Volver al color del tema" aria-label="${lab}: volver al color del tema">↺</button></div>`; }
     if(f.t==='select') return `<label>${lab}<select ${da}>${f.opts.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
     if(f.t==='area') return `<label>${lab}<textarea ${da} rows="${f.rows||3}">${esc(v)}</textarea></label>`;
     if(f.t==='range') return `<label>${lab}: <span data-rv="${f.k}">${esc(v)}${esc(f.unit||'')}</span><input type="range" ${da} min="${f.min}" max="${f.max}" step="${f.step||1}" value="${esc(v)}"></label>`;
@@ -59,6 +61,7 @@ function makeKit(o){
   root.innerHTML=`<div class="grid">
     ${o.kinds.length>1?`<fieldset class="wide"><legend>Tipo</legend><div class="chips" id="${id('kinds')}">${o.kinds.map(k2=>`<button class="chip" data-kind="${k2}">${esc(ELEMENTS[k2].label)}</button>`).join('')}</div><p class="hint" id="${id('khint')}"></p></fieldset>`:''}
     <fieldset><legend>Contenido</legend>${(o.tools||[]).length?`<div class="btnrow">${o.tools.map((x,i)=>`<button data-tool="${i}">${esc(x.label)}</button>`).join('')}</div>`:''}<div class="kitform" id="${id('form')}"></div><p class="hint" id="${id('info')}"></p><p class="warn" id="${id('warn')}" role="status"></p></fieldset>
+    <fieldset class="wide" id="${id('tnset')}" hidden><legend>Fondo túnel</legend><div class="kitform tnform" id="${id('tn')}"></div><p class="hint" id="${id('tninfo')}"></p></fieldset>
     <fieldset><legend>Tema</legend><div id="${id('temas')}"></div>
       <h3>Presets de ${esc(TAB_INFO[o.tab][0])}</h3><label>Mis presets<select id="${id('psel')}"></select></label>
       <div class="btnrow"><button id="${id('pload')}">Cargar</button><button id="${id('pdel')}">Borrar</button></div>
@@ -68,7 +71,7 @@ function makeKit(o){
     <fieldset class="wide"><legend>Exportar</legend>
       <div class="row3"><label>Resolución<select data-x="res"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option>${o.tab!=='contador'?'<option value="v1080">Vertical 1080 × 1920</option><option value="v1440">Vertical 1440 × 2560</option>':''}<option value="custom">Personalizado</option></select></label>
         <label>FPS<select data-x="fps">${FPS_OPTS}</select></label>
-        <label>Fondo<select data-x="bg"><option value="alpha">Transparente</option><option value="#00FF00">Pantalla verde</option><option value="#FF00FF">Pantalla morada (magenta)</option><option value="#0000FF">Pantalla azul</option><option value="custom">Otro color</option></select></label></div>
+        <label>Fondo<select data-x="bg"><option value="alpha">Transparente</option><option value="#00FF00">Pantalla verde</option><option value="#FF00FF">Pantalla morada (magenta)</option><option value="#0000FF">Pantalla azul</option><option value="custom">Otro color</option>${o.tab!=='stingers'?'<option value="tunnel">Túnel animado (ajustes en «Fondo túnel»)</option>':''}</select></label></div>
       <div class="row3" data-xs="custom"><label>Ancho (px)<input type="number" data-x="cw" min="64" max="7680" step="2"></label><label>Alto (px)<input type="number" data-x="ch" min="64" max="7680" step="2"></label><p class="hint">Personalizado: este tamaño manda sobre el formato 16:9 / 9:16 / 1:1.</p></div>
       <div class="row3"><label data-xs="bgc">Color de fondo<input type="color" data-x="bgc"></label>
         <label data-xs="fmt">Formato transparente<select data-x="fmt">${FMT_OPTS}</select></label></div>
@@ -93,6 +96,9 @@ function makeKit(o){
     $(id('form')).innerHTML=(E.fields||[]).filter(f=>!f.show||f.show(c)).map(f=>fieldHTML(f,c)+(f.hint?`<p class="hint">${esc(f.hint)}</p>`:'')).join('');
     const lc=Object.assign({},c,{posV:posV(c.pos),posH:posH(c.pos)}), lay=LAY.filter(f=>!(E.noLayout||[]).includes(f.k)&&!(o.tab==='contador'&&/^fx/.test(f.k)));
     $(id('lay')).innerHTML=lay.map(f=>fieldHTML(Object.assign({},f,{k:'L_'+f.k}),Object.fromEntries(Object.entries(lc).map(([a,b])=>['L_'+a,b])))).join('')+'<p class="hint">X/Y en píxeles de 1080p (se escalan solos a 1440p y 4K). Tamaño 100 % = el normal.</p>';
+    const tnc=Object.assign({},c,{bg:st.exp.bg}), tnOn=tnActive(tnc); $(id('tnset')).hidden=!tnOn;   // v4.6: panel del túnel solo cuando se usa
+    if(tnOn){ $(id('tn')).innerHTML=TN_FIELDS.filter(f=>!(f.k==='tn_loop'&&(c.loopLen&&c.bgMode==='tunnel'))&&(!f.show||f.show(c))).map(f=>fieldHTML(f,c)).join(''); say(id('tninfo'),tnInfo(c,c.bgMode==='tunnel'&&c.loopLen?c.loopLen:tnLoopOf(c))); }
+    root.querySelectorAll('[data-extra]').forEach(b=>{ const x=o.extra[+b.dataset.extra]; b.hidden=!!(x.show&&!x.show(c)); });
     $(id('snds')).closest('fieldset').hidden=!!E.noSoundPanel;
     $(id('snds')).innerHTML=sndHTML(c)||'<p class="hint">Este tipo no tiene sonidos.</p>';
     $(id('snds')).querySelectorAll('select[data-snd]').forEach(s=>{ s.value=c['s_'+s.dataset.snd]||'auto'; });
@@ -100,7 +106,7 @@ function makeKit(o){
     root.querySelectorAll('[data-x]').forEach(x=>{ const v=st.exp[x.dataset.x]; if(x.type==='checkbox') x.checked=!!v; else x.value=v; });
     root.querySelector('[data-xs=bgc]').hidden=st.exp.bg!=='custom'; root.querySelector('[data-xs=custom]').hidden=st.exp.res!=='custom'; root.querySelector('[data-xs=fmt]').hidden=st.exp.bg!=='alpha';
     root.querySelector('[data-xs=persist]').hidden=!E.persistable; root.querySelector('[data-xs=crop]').hidden=!!(E.full||o.tab==='contador'||st.exp.bg!=='alpha');
-    $(id('exp')).textContent=(E.opaque&&E.opaque(kitResolve(c)))?'Exportar video MP4 (con su fondo)':st.exp.bg!=='alpha'?'Exportar MP4 con fondo de color':FMT_BTN[st.exp.fmt]||'Exportar MOV transparente';
+    $(id('exp')).textContent=(E.opaque&&E.opaque(kitResolve(c)))?'Exportar video MP4 (con su fondo)':st.exp.bg==='tunnel'?'Exportar MP4 con fondo túnel':st.exp.bg!=='alpha'?'Exportar MP4 con fondo de color':FMT_BTN[st.exp.fmt]||'Exportar MOV transparente';
     qualPanel(root.querySelector('[data-qual]')); imgWarn(id('warn'),kitResolve(c),dimsK(c));
     say(id('xhint'),(E.obsHint?E.obsHint+' ':'')+'OBS: Fuente de navegador → Archivo local → ancho y alto de tu lienzo → "Controlar audio mediante OBS". Al final de la ruta, #test lo saca al instante.');
     K.listPresets(); K.dirty=true; if(curTab===o.tab){ K.prevAspect(); } };
@@ -113,13 +119,13 @@ function makeKit(o){
     for(const [e] of el().sounds||[]){ const k2=c['f_'+e]; if(c['s_'+e]==='file'&&k2&&!audCache[k2]){ try{ audCache[k2]=await getAC().decodeAudioData(await (await fetch(assetGet(k2))).arrayBuffer()); }catch(err){} } } K.dirty=true; };
   // ---------- eventos ----------
   const num=(f,v)=>f&&['number','range'].includes(f.t)?(+v||0):v;
-  const fOf=k2=>(el().fields||[]).find(f=>f.k===k2);
+  const fOf=k2=>(el().fields||[]).concat(TN_FIELDS).find(f=>f.k===k2);
   root.addEventListener('input',e=>{ const t=e.target;
     if(t.dataset.f){ const k2=t.dataset.f;
       if(k2.startsWith('L_')){ const k3=k2.slice(2); if(k3==='posV'||k3==='posH'){ const c=K.cfg(); setC('pos',posOf(k3==='posV'?t.value:posV(c.pos),k3==='posH'?t.value:posH(c.pos))); }
         else setC(k3, ['offX','offY','scale','fxSize','fxGlow','aInt','aLen'].includes(k3)?(+t.value||0):t.value); if(['aIn','aOut','aEase','aDir'].includes(k3)) replay(); if(k3==='aspect') K.prevAspect(); if(k3==='font') ensureFont([t.value]);
         const rv=root.querySelector(`[data-rv="${k2}"]`); if(rv) rv.textContent=t.value; return; }
-      const f=fOf(k2); setC(k2, f&&f.t==='check'?t.checked:num(f,t.value)); if(o.warn) say(id('warn'),o.warn(kitResolve(K.cfg()))); if(o.info) say(id('info'),o.info(kitResolve(K.cfg()))); const rv=root.querySelector(`[data-rv="${k2}"]`); if(rv) rv.textContent=t.value+(f&&f.unit||'');
+      const f=fOf(k2); setC(k2, f&&f.t==='check'?t.checked:num(f,t.value)); if(o.warn) say(id('warn'),o.warn(kitResolve(K.cfg()))); if(o.info) say(id('info'),o.info(kitResolve(K.cfg()))); if(/^tn_/.test(k2)&&$(id('tninfo'))){ const c3=K.cfg(); say(id('tninfo'),tnInfo(c3,c3.bgMode==='tunnel'&&c3.loopLen?c3.loopLen:tnLoopOf(c3))); } const rv=root.querySelector(`[data-rv="${k2}"]`); if(rv) rv.textContent=t.value+(f&&f.unit||'');
       if(f&&(f.rerender||f.t==='select'||f.t==='check')) K.render(); return; }
     if(t.dataset.rows){ const k2=t.dataset.rows, i=+t.closest('tr').dataset.ri, rows=cloneJ(K.cfg()[k2]||[]); const cl=fOf(k2).cols.find(x=>x.k===t.dataset.c);
       rows[i][t.dataset.c]=cl.t==='check'?t.checked:cl.t==='number'?(+t.value||0):t.value; setC(k2,rows); return; }
@@ -127,7 +133,8 @@ function makeKit(o){
     if(t.dataset.x){ const x=t.dataset.x; st.exp[x]=t.type==='checkbox'?t.checked:(['obsEvery','obsFirst','cw','ch'].includes(x)?+t.value:t.value); save(); if(['bg','fmt','res','cw','ch','crop'].includes(x)) K.render(); } });
   root.addEventListener('change',e=>{ const t=e.target;
     if(t.dataset.snd){ const ev=t.dataset.snd; if(t.value==='file'){ K.sndFor=ev; $(id('sfile')).click(); t.value=K.cfg()['s_'+ev]||'auto'; return; } setC('s_'+ev,t.value); K.render(); }
-    if(t.type==='checkbox'&&(t.dataset.f||t.dataset.x||t.dataset.rows)) t.dispatchEvent(new Event('input',{bubbles:true})); });
+    if(t.type==='checkbox'&&(t.dataset.f||t.dataset.x||t.dataset.rows)) t.dispatchEvent(new Event('input',{bubbles:true}));
+    if(t.type==='color'&&t.dataset.f&&(fOf(t.dataset.f)||{}).t==='tcol') K.render(); });
   root.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return;
     if(b.dataset.kind){ st.kind=b.dataset.kind; save(); K.render(); await K.loadAssets(); replay(); return; }
     if(b.dataset.t){ setC('tema',b.dataset.t); const T=THEMES[b.dataset.t]; if(T&&T.font&&KIT_FONTS.includes(T.font)) setC('font',T.font); K.render(); replay(); return; }
@@ -136,6 +143,7 @@ function makeKit(o){
       if(b.dataset.rowadd) rows.push(Object.fromEntries(f.cols.map(cl=>[cl.k,cl.t==='check'?true:cl.t==='number'?0:cl.t==='select'?cl.opts[0][0]:'']))); else if(b.dataset.rowdel) rows.splice(i,1);
       else if(b.dataset.rowup&&i>0) [rows[i-1],rows[i]]=[rows[i],rows[i-1]]; else if(b.dataset.rowdown&&i<rows.length-1) [rows[i+1],rows[i]]=[rows[i],rows[i+1]];
       setC(rk,rows); K.render(); return; }
+    if(b.dataset.tcreset){ setC(b.dataset.tcreset,''); K.render(); return; }   // v4.6: volver al color del tema
     if(b.dataset.tool!==undefined){ o.tools[+b.dataset.tool].run(K); return; }
     if(b.dataset.aud){ K.audFor=b.dataset.aud; afile.click(); return; }
     if(b.dataset.fontup){ ffile.click(); return; }
@@ -177,7 +185,7 @@ function makeKit(o){
   $(id('exp')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0), fps=+st.exp.fps, opq=!!(elOf(c0).opaque&&elOf(c0).opaque(kitResolve(c0))), fmt=(opq||st.exp.bg!=='alpha')?'mp4':st.exp.fmt;
     const cutTag=elOf(c0).cutName?elOf(c0).cutName(kitResolve(c0),fps):elOf(c0).cut?`_cut${Math.round(elOf(c0).cut(kitResolve(c0))*fps)}`:'';   // fotograma de corte del stinger (OBS / Premiere)
     const cropTag=(st.exp.crop&&!opq&&st.exp.bg==='alpha'&&o.tab!=='contador')?'_recorte':'';
-    run(`${K.fname(c0)}${cutTag}${cropTag}_${W}x${H}_${fps}fps_${opq?'fondo.mp4':fmt==='mp4'?'croma.mp4':fmtTail(fmt)}`, async name=>{
+    run(`${K.fname(c0)}${cutTag}${cropTag}_${W}x${H}_${fps}fps_${opq?'fondo.mp4':fmt==='mp4'?(st.exp.bg==='tunnel'?'tunel.mp4':'croma.mp4'):fmtTail(fmt)}`, async name=>{
       await K.loadAssets(); const j=K.job(fmt==='mp4'&&!opq?st.exp.bg:'alpha'); await ensureFont([j.cfg.font]); const D=elDur(j.cfg);
       const crop=(st.exp.crop&&fmt!=='mp4'&&o.tab!=='contador')?cropRect(j.cfg,W,H):null;
       const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps,crop});
@@ -194,7 +202,7 @@ function makeKit(o){
     return {cfg:full, photo:(el().usesPhoto&&el().usesPhoto(full)&&photoURL)?assetPut(photoURL):null, snd}; };
   $(id('list')).addEventListener('click',()=>{ try{ const sn=K.snapshot(); addRow(sn, `${TAB_INFO[o.tab][0]} · ${elOf(sn.cfg).label}`); say(id('st'),'Añadido a la Lista (pestaña Suscripción, panel Lista). Puedes mezclarlo con botones y otros elementos.'); }
     catch(e){ say(id('st'),e.message); } });
-  $(id('obs')).addEventListener('click',()=>{ const sn=K.snapshot(), c=sn.cfg, E=elOf(c);
+  $(id('obs')).addEventListener('click',()=>{ const sn=K.snapshot(), c=sn.cfg, E=elOf(c); if(st.exp.bg==='tunnel'&&!E.tunnel) c.bg='tunnel';   // v4.6: el túnel también en OBS
     run(`${K.fname(c)}_OBS.html`, async n=>{ const rows=obsRows([sn]);
       await deliver(n, obsHTML(rows,{id:'kit_'+o.tab+'_'+st.kind,mode:'order',every:+st.exp.obsEvery||0,first:+st.exp.obsFirst||0,once:false,onShow:!!st.exp.obsShow,dyn:!!st.exp.obsDyn,
         persist:!!(E.persistable&&st.exp.persist), live:!!E.live})); }); });

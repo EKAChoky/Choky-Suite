@@ -81,6 +81,9 @@ function fitOff(W,H){ const k=W+'x'+H; return FIT_OFF[k]||(FIT_OFF[k]=new Offscr
 // ventana de reposo de cada elemento: [desde, hasta] (segundos)
 function idleWin(c){ const el=elOf(c); if(el.idle) return el.idle(c); const D=el.dur(c); return [Math.min(1.8,D), D-0.6]; }
 function elDraw(ctx,W,H,t,c,alpha){ const el=elOf(c); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';   // v4.4: imágenes con buen remuestreo
+  // v4.6: fondo «Túnel animado» de la exportación: el elemento se dibuja transparente y el túnel va detrás (en su propio lienzo)
+  if(c.bg==='tunnel'&&!elOf(c).tunnel){ elDraw(ctx,W,H,t,Object.assign({},c,{bg:'alpha'}),true); const L=tnLayer(ctx.canvas.width,ctx.canvas.height,'bg'), lx=L.getContext('2d'); lx.setTransform(ctx.canvas.width/W,0,0,ctx.canvas.height/H,0,0);
+    tnDraw(lx,W,H,t,c,tnLoopOf(c)); ctx.save(); (ctx.__devSet||ctx.setTransform.bind(ctx))(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='destination-over'; ctx.drawImage(L,0,0); ctx.restore(); return; }
   if(NOFIT[c.kind]||el.full||c._nofit||(el.fullIf&&el.fullIf(c))) return el.draw(ctx,W,H,t,c,alpha);
   const f=fitPlan(c,W,H); if(!f) return el.draw(ctx,W,H,t,c,alpha);
   // v4.4: biblioteca de animaciones (entrada/salida): tiempo del elemento te y fase q (1 = en reposo)

@@ -174,3 +174,9 @@ Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4
   - La mascota de las alertas se funde al salir.
   - El sonido de entrada de los Créditos coincide con el primer texto.
 - **Copia de tu OBS:** Ajustes → «Copia de seguridad completa» guarda tus colecciones de escenas y perfiles (sin la clave de emisión). Para reinstalar Windows: `D:\ChokyStream\RESTAURAR_TODO.md`.
+
+## 8. Novedades de la v4.6 para OBS
+- **Fondo túnel** (Intros y escenas → «Fondo túnel»): «Descargar para OBS (.html)» con **«Siempre visible»** marcado → Fuente de navegador a pantalla completa. Se repite sin fin y sin saltos. No necesita Streamer.bot.
+  - Como video (Fuente multimedia en bucle): exporta en **WebM** (el más ligero) y marca «Repetir».
+- **Relleno para vertical:** exporta en WebM o ProRes con transparencia y pon la fuente **encima** de tu clip vertical (el hueco del medio es transparente).
+- **Cualquier elemento con el túnel detrás:** Exportar → Fondo → «Túnel animado». También sale así en su .html de OBS.

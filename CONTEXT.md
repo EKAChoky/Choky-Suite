@@ -133,6 +133,19 @@ by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and a
   - The originals are copied read-only into `reference/` (creditos, saludo, generador-comentarios, streamerbot-original).
   - Never touch `D:\ChokyStream\NO ACCEDAS AQUI CLAUDE`.
 
+### v4.6 systems (Fondo túnel)
+- **Engine** `engine/tunnel.js`: `tnDraw(x,W,H,t,c,L)` paints an opaque full-frame tunnel in the context's own coordinates. Settings are `tn_*` keys (+ `img_tn` for the PNG); defaults in `TN_DEF`, which is merged into `KIT_COMMON`, so every kit cfg has them.
+  - Ring at position p has scale `s0·g^p`. Ring k sits at `p = k + phase`, and its colour is `k mod n`.
+  - `tnPlan(c,L)` rounds the values so the loop is exact: rings per loop `m` = a multiple of the colour count; rotation per loop = a multiple of `TN_SYM[shape]` (otherwise a sin sway); beats per loop = an integer. `t` is taken mod L, so frame L is bit-identical to frame 0.
+  - The beat envelope `tnBeat` is 0 at both ends. The spiral depends on position. Grain is a 128 px noise tile offset per 1/24 s frame.
+  - `tnGeo` measures rho/rout by ray-marching `isPointInPath` (PNG: `stgGeo` + `tnTint` cache). Colours come from `tnColsOf(c)`: empty = `tnAuto` (theme swatch/outline/flash/grad, greedily ordered for contrast; no theme = brand + white). `tnInfo` gives the real values shown in the panel.
+- **Where:** 
+  - kinds `tunel`/`tunelv` (`engine/elements/tunel.js`, tab intros, `el.tunnel=true`). `tunelv`'s `upgrade` forces the aspect from `hueco`; `tnHole` gives the centred 9:16/16:9 hole, which is punched in a `tnLayer` canvas.
+  - Export bg `'tunnel'` (kit select, not in stingers): `elDraw` draws the element with bg alpha, then the tunnel behind (`destination-over`, from its own layer). The OBS snapshot sets `cfg.bg='tunnel'`.
+  - `sceneBg` bgMode `'tunnel'` (SCENE_BG); `scBackdrop` type `'tunnel'` (BG_FIELDS spreads `TN_FIELDS` minus `noScene`; drag on empty canvas = `seTnDrag`); stinger `relleno:'tunel'` (`stgFill` returns a pattern from a tnLayer).
+  - **UI:** tabkit fieldset `#<tab>_tnset`, shown when `tnActive(cfg+exp.bg)`. Field type `'tcol'` (empty = theme colour, ↺ `data-tcreset`; in Escenas `data-clear`). Extra buttons may have `show(c)`. `app/tunnel-ui.js` = drag on the kit preview `#cv` (−50…150 %).
+  - **Test:** `tools/v46.test.mjs`. `openPC`/`waitModal` now also live in `tools/kit-helpers.mjs` (they take `C`).
+
 ### v4.5 systems (Stingers, full backup «Mi setup», QA)
 - **Stingers** (`engine/elements/stingers.js`, `app/tab-stingers.js`, kind `stg`, tab `stingers`). Everything comes from one geometry, `stgRegion(x,W,H,c,k,t,ex)`: it paints in white the area covered at progress k (0 = nothing, 1 = whole screen).
   - **Centred shapes** (circle, star, hex, heart, blob, PNG):
@@ -337,7 +350,7 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 - Calendar: `CAL_DEFAULT` in core, user copy in localStorage `subBtnCal`. Row `{name, tema, rule, before, after, on, prio}`. Rules: `fija` (m/d, optional m2/d2, crosses the year if the end is earlier), `pascua` (days from Easter Sunday, Computus), `nth` (n-th weekday of a month, -1 = last). Overlaps: higher `prio`, then the shorter window. Editor in "Calendario de festividades" (Editar / Añadir fecha propia / Restaurar); "Simular fecha" previews.
 - Unit tests: `tools/calendar.test.mjs` (`npm run test:unit`).
 
-**Versions** — `package.json` `appVersion` (window title + UI label). Current: 4.5 (see CHANGELOG.md, NOTES_v4.5.md and QA_v4.5.md). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
+**Versions** — `package.json` `appVersion` (window title + UI label). Current: 4.6 (see CHANGELOG.md and NOTES_v4.6.md; 4.5 in NOTES_v4.5.md and QA_v4.5.md). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
 
 ## Files
 - `src/index.html` — shell (markup + include list). `src/engine/*` = core (embedded in OBS files), `src/app/*` = app script, `src/styles.css`. **Edit these.**

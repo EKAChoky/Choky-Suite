@@ -1,16 +1,25 @@
-# Choky Studio 4.5: summary for the Claude chat assistant
+# Choky Studio 4.6: summary for the Claude chat assistant
 
 Paste this into a chat so Claude can help Choky (a Spanish-speaking streamer on Twitch, YouTube and Kick) configure OBS and Streamer.bot.
 The user's UI language is Spanish; answer in Spanish.
 
 ## The app
 - **What it is:** Choky Studio («Botones y plantillas»), a Windows desktop app.
-- **Exe:** `D:\ChokyStream\Programas\botones-suscripcion-proyecto\botones-suscripcion\releases\v4.5\BotonesSuscripcion-v4.5.exe`, with the `streamerbot\` folder (C# actions + guides), `ffmpeg\` (LGPL ffmpeg for ProRes/WebM) and `after-effects\` (script that builds the .mogrt templates) next to it. Older versions stay in `releases\` and as git tags.
+- **Exe:** `D:\ChokyStream\Programas\botones-suscripcion-proyecto\botones-suscripcion\releases\v4.6\BotonesSuscripcion-v4.6.exe`, with the `streamerbot\` folder (C# actions + guides), `ffmpeg\` (LGPL ffmpeg for ProRes/WebM) and `after-effects\` (script that builds the .mogrt templates) next to it. Older versions stay in `releases\` and as git tags.
 - **Status file:** `ESTADO_OBS.md` (Spanish, next to the exe) has, for every element: whether it works in OBS, whether it needs Streamer.bot and which action, theme support, how it was tested and its limits. It also has the step-by-step setup order and performance advice.
 - **Exports:** animated overlays as MOV with alpha (Premiere), MP4, PNG, or a standalone `.html` for an OBS Browser Source.
 - **Live data:** the `.html` files connect to Streamer.bot's WebSocket Server on their own (127.0.0.1:8080, endpoint `/`) and reconnect forever. Live data (goal, last event, counters, top) is stored in the OBS browser's localStorage.
 - **Sidebar tabs:** Suscripción, QR, Redes, Alertas, Stream, Rótulos, Carteles (new in 4.4), Comentarios, Intros y escenas, Stingers (new in 4.5), Escenas, Pantallas finales, Contador, Temas (new in 4.4), Packs, Ajustes.
 - **Exports (4.4):** also ProRes 4444 with alpha (.mov, for Premiere) and WebM VP9 with alpha (for OBS media sources). Both need the PC app and ffmpeg (Ajustes → «Comprobar ffmpeg»). 24/30/60/120 fps, motion blur, 2× supersampling.
+
+## What changed in 4.6 (2026-12-02)
+- **Fondo túnel (infinite zoom background)**, in Intros y escenas: nested copies of a shape (star, circle, heart, hexagon, square, diamond, triangle, rounded star, or the user's PNG silhouette) with 2–4 alternating colours, growing out of a centre forever.
+  - The colours come from the theme automatically; each one can be overridden.
+  - The centre can be dragged on the preview, even off-screen.
+  - Options: speed, direction, slow spin, spiral, beat pulse (BPM or ms), glow, gradient, depth, vignette, grain.
+  - It always loops perfectly. Exports MOV/ProRes/WebM/MP4 at 60 fps (4K OK), plus an OBS .html with «Siempre visible».
+- **Relleno para vertical:** the tunnel on the sides with a transparent 9:16 hole (a vertical clip in a 16:9 video), or a 16:9 hole in a 9:16 Short. Export with alpha (WebM/ProRes) and put the clip under it.
+- **The tunnel as a background everywhere:** Exportar → Fondo → «Túnel animado» in any tab (also in the OBS .html); a «Túnel animado» background in Intro, loop screens, Pantallas finales and Escenas; a «Túnel animado» fill in Stingers.
 
 ## What changed in 4.5 (2026-12-02)
 - **Stingers tab:** custom scene transitions made of shapes (circle, star, hexagon, heart, wipes, bars, zigzag, liquid blob, particle burst, or the user's own PNG silhouette). The shape fully covers the screen at the cut point.

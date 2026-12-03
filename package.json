@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node build.mjs",
     "exe": "node build.mjs && cd app && neu update && cd .. && node tools/set-icon.mjs && cd app && neu build --release --embed-resources && cd .. && node tools/package-exe.mjs",
-    "test": "node build.mjs && node --test tools/calendar.test.mjs && node tools/identity.test.mjs && node tools/alerts.test.mjs && node tools/stream.test.mjs && node tools/qr.test.mjs && node tools/redes.test.mjs && node tools/rotulos.test.mjs && node tools/contador.test.mjs && node tools/escenas.test.mjs && node tools/packs.test.mjs && node tools/shapes.test.mjs && node tools/crop.test.mjs && node tools/scenes.test.mjs && node tools/scene-live.test.mjs && node tools/redes-switch.test.mjs && node tools/layout.test.mjs && node tools/saveas.test.mjs && node tools/redes-len.test.mjs && node tools/scene-screens.test.mjs && node tools/alertx.test.mjs && node tools/ciri.test.mjs && node tools/mrbeast.test.mjs && node tools/stream2.test.mjs && node tools/temas432.test.mjs && node tools/comentarios.test.mjs && node tools/edges.test.mjs && node tools/nocut.test.mjs rapido && node tools/v44.test.mjs && node tools/mogrt.test.mjs && node tools/v45.test.mjs && node tools/v451.test.mjs && node tools/v452.test.mjs && node tools/test.mjs",
+    "test": "node build.mjs && node --test tools/calendar.test.mjs && node tools/identity.test.mjs && node tools/alerts.test.mjs && node tools/stream.test.mjs && node tools/qr.test.mjs && node tools/redes.test.mjs && node tools/rotulos.test.mjs && node tools/contador.test.mjs && node tools/escenas.test.mjs && node tools/packs.test.mjs && node tools/shapes.test.mjs && node tools/crop.test.mjs && node tools/scenes.test.mjs && node tools/scene-live.test.mjs && node tools/redes-switch.test.mjs && node tools/layout.test.mjs && node tools/saveas.test.mjs && node tools/redes-len.test.mjs && node tools/scene-screens.test.mjs && node tools/alertx.test.mjs && node tools/ciri.test.mjs && node tools/mrbeast.test.mjs && node tools/stream2.test.mjs && node tools/temas432.test.mjs && node tools/comentarios.test.mjs && node tools/edges.test.mjs && node tools/nocut.test.mjs rapido && node tools/v44.test.mjs && node tools/mogrt.test.mjs && node tools/v45.test.mjs && node tools/v451.test.mjs && node tools/v452.test.mjs && node tools/v46.test.mjs && node tools/test.mjs",
     "test:unit": "node --test tools/calendar.test.mjs",
     "test:identity": "node build.mjs && node tools/identity.test.mjs",
     "test:alerts": "node build.mjs && node tools/alerts.test.mjs",
@@ -21,6 +21,6 @@
     "puppeteer": "^25.19.0",
     "resedit": "2.0.3"
   },
-  "version": "4.5.2",
-  "appVersion": "4.5.2"
+  "version": "4.6",
+  "appVersion": "4.6"
 }

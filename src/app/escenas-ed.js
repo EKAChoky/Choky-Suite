@@ -54,7 +54,7 @@ const BEH_FIELDS = [{k:'mode',t:'select',label:'Comportamiento',opts:()=>Object.
   {k:'vdur',t:'number',label:'Se ve durante (segundos)',min:1,max:600,step:0.5,show:(b,L)=>L.type!=='el'&&['every','show','loop'].includes(b.mode)},
   {k:'delay',t:'number',label:'Retraso (segundos)',min:0,max:600,step:0.1}];
 const ANIM_FIELDS = [{k:'in',t:'select',label:'Animación de entrada',opts:()=>Object.entries(SC_ANIMS)},{k:'out',t:'select',label:'Animación de salida',opts:()=>Object.entries(SC_ANIMS)},{k:'d',t:'range',label:'Duración de la animación',min:0.1,max:2,step:0.05,unit:' s'}];
-const BG_FIELDS = [{k:'type',t:'select',label:'Tipo de fondo',opts:[['none','Transparente'],['color','Color'],['grad','Degradado'],['image','Mi imagen'],['video','Mi video (en bucle)'],['theme','Animado del tema'],['screen','Una pantalla de la app (animada)']]},
+const BG_FIELDS = [{k:'type',t:'select',label:'Tipo de fondo',opts:[['none','Transparente'],['color','Color'],['grad','Degradado'],['image','Mi imagen'],['video','Mi video (en bucle)'],['theme','Animado del tema'],['tunnel','Túnel animado (zoom infinito)'],['screen','Una pantalla de la app (animada)']]},
   {k:'screen',t:'select',label:'Pantalla',opts:()=>SC_SCREENS.map(k=>[k,ELEMENTS[k]?ELEMENTS[k].label:k]),show:b=>b.type==='screen'},
   {k:'texts',t:'check',label:'Con sus textos (si no, solo el fondo animado)',show:b=>b.type==='screen'},
   {k:'h_scr',t:'h',label:'Sus textos y su tema se cambian en la capa «Fondo: …» (abajo del todo en Capas).',show:b=>b.type==='screen'},
@@ -65,6 +65,8 @@ const BG_FIELDS = [{k:'type',t:'select',label:'Tipo de fondo',opts:[['none','Tra
   {k:'fit',t:'select',label:'Encaje',opts:[['cover','Llenar (recorta los bordes)'],['contain','Entera (con bandas)']],show:b=>['image','video'].includes(b.type)},
   {k:'tema',t:'theme',label:'Tema del fondo',empty:'El de la escena',show:b=>b.type==='theme'},
   {k:'speed',t:'range',label:'Velocidad',min:0.2,max:3,step:0.1,unit:'×',show:b=>['theme','grad','image'].includes(b.type)},{k:'intensity',t:'range',label:'Intensidad',min:0.2,max:2,step:0.1,unit:'×',show:b=>b.type==='theme'},{k:'capsula',t:'check',label:'Cápsula animada detrás del avatar',show:b=>b.type==='theme'},
+  {k:'h_tn',t:'h',label:'Túnel: arrastra en el lienzo (fuera de las capas) para mover su centro',show:b=>b.type==='tunnel'},
+  ...TN_FIELDS.filter(f=>!f.noScene).map(f=>Object.assign({},f,{show:b=>b.type==='tunnel'&&(!f.show||f.show(b))})),   // v4.6
   {k:'blur',t:'range',label:'Desenfoque',min:0,max:30,step:1,unit:' px',show:b=>b.type!=='none'},{k:'dark',t:'range',label:'Oscurecer',min:0,max:0.9,step:0.05,show:b=>b.type!=='none'},
   {k:'vignette',t:'range',label:'Viñeta',min:0,max:0.9,step:0.05,show:b=>b.type!=='none'}];
 const SC_RESN = [['2560','2560 × 1440'],['1920','1920 × 1080'],['v1080','Vertical 1080 × 1920'],['v1440','Vertical 1440 × 2560'],['custom','Personalizado']];
@@ -109,6 +111,7 @@ async function seLoadLayer(L){ if(L.type==='el'){ const c=L._c; if(c){ await kit
 function sePrep(L,force){ if(L.type==='el'&&(force||!L._c||L._dirty)){ L._c=seResolveC(L); L._dirty=false; seLoadLayer(L).catch(()=>{}); }
   else if(L._dirty||force){ L._dirty=false; seLoadLayer(L).catch(()=>{}); } }
 async function seLoadBg(S){ const b=S.bg||{}; if(b.type==='image'&&b.img&&!ASSET_IMGS[b.img]){ const im=await loadImg(assetGet(b.img)); if(im) ASSET_IMGS[b.img]=im; }
+  if(b.type==='tunnel'&&b.img_tn&&!ASSET_IMGS[b.img_tn]){ const im=await loadImg(assetGet(b.img_tn)); if(im) ASSET_IMGS[b.img_tn]=im; }   // v4.6: tu PNG del túnel
   if(b.type==='video'&&b.video&&!SC_VIDEOS[b.video]){ const v=document.createElement('video'); v.muted=true; v.loop=true; v.playsInline=true; v.src=assetGet(b.video); SC_VIDEOS[b.video]=v; try{ await v.play(); }catch(e){} } }
 
 // ---------- deshacer / rehacer ----------
@@ -191,13 +194,13 @@ function seClampBox(b){ const [W,H]=seDims(), r=(+b.rot||0)*Math.PI/180, cs=Math
   const cx=clamp(b.x+b.w/2,aw/2,W-aw/2), cy=clamp(b.y+b.h/2,ah/2,H-ah/2); b.x=cx-b.w/2; b.y=cy-b.h/2; }
 const ASPECT_R = {'16:9':16/9,'4:3':4/3,'1:1':1,'9:16':9/16};
 scCv.addEventListener('pointerdown',e=>{ if(!SC.S) return; scCv.focus(); const p=seToScene(e), h=seHit(p);
-  if(!h){ SC.sel=null; seAll(); return; }
+  if(!h){ SC.sel=null; seAll(); if((SC.S.bg||{}).type==='tunnel'){ seMark('tn'); SC.drag={mode:'tn'}; seTnDrag(p); scCv.setPointerCapture(e.pointerId); } return; }   // v4.6: mover el centro del túnel
   SC.sel={kind:h.it.type?'layer':'guide',id:h.it.id}; if(h.it.lock){ seAll(); return; }
   const b=seBoxOf(h.it); seMark('drag'); SC.uKey='';
   SC.drag={mode:h.mode,it:h.it,ci:h.ci,p0:p,b0:Object.assign({},b),anchor:h.mode==='size'?seCorners(b)[(h.ci+2)%4]:null};
   scCv.setPointerCapture(e.pointerId); seAll(); });
-scCv.addEventListener('pointermove',e=>{ const p=seToScene(e), d=SC.drag;
-  if(!d){ const h=seHit(p); scCv.style.cursor=h?(h.mode==='rot'?'grab':h.mode==='size'?'nwse-resize':h.it.lock?'not-allowed':'move'):'default'; return; }
+scCv.addEventListener('pointermove',e=>{ const p=seToScene(e), d=SC.drag; if(d&&d.mode==='tn'){ seTnDrag(p); return; }
+  if(!d){ const h=seHit(p); scCv.style.cursor=h?(h.mode==='rot'?'grab':h.mode==='size'?'nwse-resize':h.it.lock?'not-allowed':'move'):((SC.S&&(SC.S.bg||{}).type==='tunnel')?'crosshair':'default'); return; }
   const b=seBoxOf(d.it), b0=d.b0;
   if(d.mode==='move'){ b.x=b0.x+p.x-d.p0.x; b.y=b0.y+p.y-d.p0.y; seSnapMove(b,d.it); seClampBox(b); }
   else if(d.mode==='rot'){ const cx=b0.x+b0.w/2, cy=b0.y+b0.h/2; let a=Math.atan2(p.x-cx,-(p.y-cy))*180/Math.PI; if(e.shiftKey) a=Math.round(a/15)*15; else if(Math.abs(a)<3) a=0; b.rot=Math.round(a*10)/10; seClampBox(b); }
@@ -206,6 +209,8 @@ scCv.addEventListener('pointermove',e=>{ const p=seToScene(e), d=SC.drag;
     const ar=d.it.type?null:ASPECT_R[d.it.aspect]; if(ar){ h=w/ar; } else if(e.shiftKey){ const s=Math.max(w/b0.w,h/b0.h); w=b0.w*s; h=b0.h*s; }
     const hx=sx*w/2, hy=sy*h/2, cx=ax+hx*Math.cos(r)-hy*Math.sin(r), cy=ay+hx*Math.sin(r)+hy*Math.cos(r); b.w=w; b.h=h; b.x=cx-w/2; b.y=cy-h/2; seClampBox(b); }
   seBoxFields(); });
+function seTnDrag(p){ const [W,H]=seDims(), b=SC.S.bg; b.tn_cx=Math.round(clamp(p.x/W*100,-50,150)); b.tn_cy=Math.round(clamp(p.y/H*100,-50,150));
+  ['tn_cx','tn_cy'].forEach(k=>{ const i=$('scBg').querySelector(`[data-sc="bg"][data-k="${k}"]`), r=$('scBg').querySelector(`[data-rv="bg.${k}"]`); if(i) i.value=b[k]; if(r) r.textContent=b[k]+' %'; }); }
 const seEndDrag=()=>{ if(!SC.drag) return; SC.drag=null; SC.lines=[]; seSave(); seAll(); };
 scCv.addEventListener('pointerup',seEndDrag); scCv.addEventListener('pointercancel',seEndDrag);
 
@@ -231,6 +236,8 @@ function seThemeSel(v,empty){ return (empty?`<option value="" ${!v?'selected':''
 function seField(sc,f,o,L){ if(f.show&&!f.show(o,L)) return ''; const v=o[f.k], lab=esc(f.label||f.k), da=`data-sc="${sc}" data-k="${f.k}"`;
   if(f.t==='h') return `<h3>${lab}</h3>`;
   if(f.t==='check') return `<div class="checks"><label><input type="checkbox" ${da} ${v?'checked':''}>${lab}</label></div>`;
+  if(f.t==='tcol'){ const A=tnColsOf(Object.assign({brand:(profile.colors||[])[1],brand2:(profile.colors||[])[0]},o,{tema:o.tema||SC.S.tema})).auto, eff=v||(f.i<0?A.base:A.cols[f.i]);   // v4.6: vacío = el del tema
+    return `<div class="tcol"><label>${lab} <em class="hint">${v?'(elegido)':'(del tema)'}</em><input type="color" ${da} value="${esc(tnHex(eff))}"></label><button class="mini" data-clear="1" ${da} ${v?'':'disabled'} title="Volver al color del tema" aria-label="${lab}: volver al color del tema">↺</button></div>`; }
   if(f.t==='select') return `<label>${lab}<select ${da}>${seOpts(f).map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
   if(f.t==='theme') return `<label>${lab}<select ${da}>${seThemeSel(v,f.empty)}</select></label>`;
   if(f.t==='area') return `<label>${lab}<textarea ${da} rows="${f.rows||3}">${esc(v)}</textarea></label>`;
@@ -307,7 +314,7 @@ function seAll(){ if(!SC.S) return; const S=SC.S;
   $('scViewE').setAttribute('aria-pressed',!SC.live); $('scViewL').setAttribute('aria-pressed',SC.live);
   $('scUndo').disabled=!SC.undo.length; $('scRedo').disabled=!SC.redo.length;
   $('scLayers').innerHTML=seLayersHTML(); $('scGuideList').innerHTML=seGuidesHTML(); seProps(); seScenePanel();
-  $('scBg').innerHTML=seForm('bg',BG_FIELDS,Object.assign({type:'none',speed:1,intensity:1,blur:0,dark:0,vignette:(S.bg||{}).type==='theme'?0.45:0,gtype:'linear',fit:'cover'},S.bg));
+  $('scBg').innerHTML=seForm('bg',BG_FIELDS,Object.assign({},TN_DEF,{type:'none',speed:1,intensity:1,blur:0,dark:0,vignette:(S.bg||{}).type==='theme'?0.45:0,gtype:'linear',fit:'cover'},S.bg));
   if(typeof seExpPanel==='function') seExpPanel(); seFitStage(); }
 
 // ---------- cambios desde los formularios ----------
@@ -432,7 +439,7 @@ $('scImpF').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.v
       S.id=seUid('S'); if(scStore.scenes[S.id]) S.id=seUid('S'); scStore.scenes[S.id]=S; seOpen(S.id); say('scSt',`Escena «${S.name}» importada.`); }
     catch(err){ modal('err','No se pudo importar la escena: '+err.message); } }; r.readAsText(f); });
 // archivos que usa una escena (para la copia de seguridad, el .json y la limpieza de archivos)
-function seSceneRefs(S,set){ const b=S.bg||{}; if(b.img) set.add(b.img); if(b.video) set.add(b.video);
+function seSceneRefs(S,set){ const b=S.bg||{}; if(b.img) set.add(b.img); if(b.video) set.add(b.video); if(b.img_tn) set.add(b.img_tn);
   (S.layers||[]).forEach(L=>{ if(L.c) cfgRefs(L.c,set); if(L.p&&L.p.img) set.add(L.p.img); }); }
 TAB_HOOKS.escenas=()=>{ if(!SC.S){ SC.S=seCur(); SC.S.layers.forEach(L=>L._dirty=true); seLoadBg(SC.S).catch(()=>{}); } seAll(); };
 TAB_READY.add('escenas');

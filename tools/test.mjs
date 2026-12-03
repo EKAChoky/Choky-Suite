@@ -67,7 +67,7 @@ async function exp(btn, label, multi = 1) {
   const title = await page.$eval('#mTitle', e => e.textContent), msg = await page.$eval('#mMsg', e => e.textContent), pth = await page.$eval('#mPath', e => e.textContent);
   await page.click('#mClose');
   const fresh = () => fs.readdirSync(DL).filter(n => !n.endsWith('.crdownload') && (!before.has(n) || mt(n) !== before.get(n)));
-  let fsNew = []; for (let i = 0; i < 150 && fsNew.length < multi; i++) { await sleep(200); fsNew = fresh(); }
+  let fsNew = []; for (let i = 0; i < 900 && fsNew.length < multi; i++) { await sleep(200); fsNew = fresh(); }   // v4.6: hasta 3 min (Chrome tarda en escribir 237 MB)
   await sleep(300); fsNew = fresh().sort();
   const sizes = fsNew.map(f => fs.statSync(path.join(DL, f)).size);
   check(title === 'Guardado ✓' && fsNew.length >= multi && sizes.every(s => s > 0), `${label}: ${title} | ${msg} ${pth} | ${fsNew.map((f, i) => f + ' ' + sizes[i]).join(', ')} | ${((Date.now() - t0) / 1000).toFixed(1)} s`);

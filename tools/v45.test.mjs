@@ -130,7 +130,7 @@ if (PART === 'todo' || PART === 'backup') {
     C.check(['manifest.json', 'app/almacen.json', 'app/copia_presets.json', 'LEEME.txt'].every(n => lst.includes(n)), 'El .zip lleva manifest.json, app/almacen.json, app/copia_presets.json y LEEME.txt: ' + lst.join(', '));
     const ux = path.join(OUT, 'bk', 'unz'); fs.mkdirSync(ux, { recursive: true }); execFileSync(TAR, ['-xf', z[0], '-C', ux]);
     const alm = JSON.parse(fs.readFileSync(path.join(ux, 'app', 'almacen.json'), 'utf8')), man = JSON.parse(fs.readFileSync(path.join(ux, 'manifest.json'), 'utf8'));
-    C.check(Object.keys(SEED).every(k => alm.localStorage[k] !== undefined) && man.version === '4.5' && man.files.length === 2 && /navegador/.test(man.avisos.join(' ')), `Almacén completo (${Object.keys(alm.localStorage).length} datos: temas, calidad, presets, archivos) + manifiesto v${man.version} con aviso de «solo datos del programa»`);
+    C.check(Object.keys(SEED).every(k => alm.localStorage[k] !== undefined) && man.version === JSON.parse(fs.readFileSync('package.json', 'utf8')).appVersion && man.files.length === 2 && /navegador/.test(man.avisos.join(' ')), `Almacén completo (${Object.keys(alm.localStorage).length} datos: temas, calidad, presets, archivos) + manifiesto v${man.version} con aviso de «solo datos del programa»`);
     await page.evaluate(() => { localStorage.clear(); }); await page.reload(); await sleep(900); await page.click('.tab[data-tab="ajustes"]'); await sleep(300);
     const before = await page.evaluate(() => localStorage.getItem('chokyThemes'));
     await page.click('#setupRestore'); const inp = await page.$('input[type=file][accept=".zip,application/zip"]'); await inp.uploadFile(z[0]);

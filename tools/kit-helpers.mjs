@@ -2,7 +2,7 @@
 import puppeteer from 'puppeteer';
 import fs from 'fs';
 import path from 'path';
-import { execFileSync } from 'child_process';
+import { execFileSync, execSync } from 'child_process';
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const fileUrl = p => 'file:///' + path.resolve(p).split(path.sep).join('/');
 export const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
@@ -39,3 +39,32 @@ export async function exportBtn(page, DL, sel, C, label, multi = 1) {
 export const kitSet = (page, tab, attr, key, v) => page.evaluate((tab, attr, key, v) => { const el = document.querySelector(`[data-page="${tab}"] [${attr}="${key}"]`); if (!el) throw new Error('no existe ' + attr + '=' + key);
   if (el.type === 'checkbox') el.checked = !!v; else el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, tab, attr, key, v);
 export const kitKind = async (page, tab, kind) => { await page.click(`[data-page="${tab}"] [data-kind="${kind}"]`); await sleep(250); };
+
+// v4.6: programa de PC simulado (Neutralino falso con disco y ffmpeg reales), copiado de v45.test.mjs para otras pruebas
+export async function openPC(dir, label, C, env = {}) { const VIDEO = path.join(dir, 'Videos'), TMP = path.join(dir, 'tmp'); fs.rmSync(dir, { recursive: true, force: true }); [VIDEO, TMP].forEach(d => fs.mkdirSync(d, { recursive: true }));
+  const b2 = await puppeteer.launch({ headless: true, executablePath: exe, protocolTimeout: 1800000 }); const pg = await b2.newPage(); await pg.setViewport({ width: 1300, height: 1000 }); pg.on('dialog', d => d.accept()); pg.on('pageerror', e => C.errors.push(label + ': ' + e.message));
+  await pg.exposeFunction('__fsStat', p => { try { const s = fs.statSync(p); return { size: s.size, isFile: s.isFile(), isDirectory: s.isDirectory() }; } catch (e) { return null; } });
+  await pg.exposeFunction('__fsMkdir', p => { fs.mkdirSync(p, { recursive: true }); return true; });
+  await pg.exposeFunction('__fsWrite', (p, b64, app) => { const b = Buffer.from(b64, 'base64'); if (app) fs.appendFileSync(p, b); else fs.writeFileSync(p, b); return true; });
+  await pg.exposeFunction('__fsRead', p => fs.readFileSync(p).toString('base64'));
+  await pg.exposeFunction('__fsList', p => { try { return fs.readdirSync(p, { withFileTypes: true }).map(e => ({ entry: e.name, type: e.isDirectory() ? 'DIRECTORY' : 'FILE' })); } catch (e) { return null; } });
+  await pg.exposeFunction('__fsRm', p => { fs.rmSync(p, { force: true }); return true; });
+  await pg.exposeFunction('__fsMove', (a, b) => { fs.renameSync(a, b); return true; });
+  await pg.exposeFunction('__exec', cmd => { try { const o = execSync(cmd, { maxBuffer: 1 << 26 }).toString(); return { exitCode: 0, stdOut: o, stdErr: '' }; } catch (e) { return { exitCode: e.status || 1, stdOut: String(e.stdout || ''), stdErr: String(e.stderr || e.message) }; } });
+  await pg.evaluateOnNewDocument((VIDEO, TMP, ENV) => { window.__picks = []; window.NL_PORT = 1; window.NL_OS = 'Windows'; window.NL_PATH = VIDEO;
+    const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
+    const unb = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+    window.Neutralino = { init() {}, events: { on() {} }, app: { exit() {} },
+      os: { getPath: async n => n === 'temp' ? TMP : VIDEO, showSaveDialog: async (t, o) => o.defaultPath, showFolderDialog: async (t, o) => window.__picks.length ? window.__picks.shift() : o.defaultPath, getEnv: async n => ENV[n] || '', showOpenDialog: async () => window.__openPick || [], open: async () => {}, execCommand: async cmd => window.__exec(cmd) },
+      storage: { getKeys: async () => [], getData: async () => { throw { code: 'NE_ST_NOSTKEX' }; }, setData: async () => {}, removeData: async () => {} },
+      filesystem: { getStats: async p => { const r = await window.__fsStat(p); if (!r) throw { code: 'NE_FS_NOPATHE', message: 'no existe' }; return r; }, createDirectory: p => window.__fsMkdir(p),
+        readBinaryFile: async p => unb(await window.__fsRead(p)), readFile: async p => new TextDecoder().decode(unb(await window.__fsRead(p))),
+        readDirectory: async p => { const r = await window.__fsList(p); if (!r) throw { code: 'NE_FS_NOPATHE', message: 'no existe' }; return r; },
+        writeFile: async (p, s) => window.__fsWrite(p, b64(new TextEncoder().encode(s)), false),
+        writeBinaryFile: async (p, buf) => window.__fsWrite(p, b64(buf), false), appendBinaryFile: async (p, buf) => window.__fsWrite(p, b64(buf), true), remove: async p => window.__fsRm(p), move: async (a, b) => window.__fsMove(a, b), copy: async () => { throw new Error('no'); } } };
+  }, VIDEO, TMP, env);
+  await pg.goto(fileUrl(process.env.APP_HTML || 'dist/BotonesSuscripcion.html')); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await sleep(1200);
+  return { b2, pg, VIDEO, TMP }; }
+export const waitModal = async (pg, sel) => { await pg.bringToFront(); await pg.click(sel);
+  await pg.waitForFunction(() => !document.getElementById('modal').hidden && document.getElementById('mTitle').textContent !== 'Exportando…', { timeout: 1800000, polling: 300 });
+  const r = await pg.evaluate(() => [document.getElementById('mTitle').textContent, document.getElementById('mPath').textContent, document.getElementById('mMsg').textContent]); await pg.click('#mClose'); return r; };

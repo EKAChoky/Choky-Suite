@@ -44,6 +44,7 @@ function scBackdrop(ctx,W,H,S,t,o){ const bg=S.bg||{}, ty=bg.type||'none'; if(ty
     const iw=im&&(im.videoWidth||im.width), ih=im&&(im.videoHeight||im.height);
     if(iw&&ih){ const z=bg.anim&&ty==='image'?1.06+0.04*Math.sin(TAU*tt/scPer(30,o)):1, s=(bg.fit==='contain'?Math.min(W/iw,H/ih):Math.max(W/iw,H/ih))*z;
       try{ x.drawImage(im,W/2-iw*s/2,H/2-ih*s/2,iw*s,ih*s); }catch(e){} } }
+  else if(ty==='tunnel') tnDraw(x,W,H,t,Object.assign({tema:bg.tema||S.tema},bg),(o&&o.loopL)||+S.loopL||tnLoopOf(bg));   // v4.6 (la velocidad ya es la del túnel)
   else if(ty==='theme') scThemeBack(x,W,H,THEMES[bg.tema||S.tema]||THEMES.manada,tt,o,clamp(+bg.intensity||1,0,2),S,bg);
   if(L){ x0.save(); x0.setTransform(1,0,0,1,0,0); x0.filter=`blur(${blur*k}px)`;
     x0.drawImage(L,o&&o._ox||0,o&&o._oy||0); x0.restore(); }

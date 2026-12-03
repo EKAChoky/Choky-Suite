@@ -3,6 +3,7 @@
 // Fondos a pantalla completa (tema, tu marca o transparente) que se repiten sin cortes (todo es periódico en L segundos).
 const TAUL = (t,L,n)=>Math.sin(TAU*n*t/L);
 function sceneBg(ctx,W,H,c,t,L,alpha){ kitClear(ctx,W,H,c,alpha); const mode=c.bgMode||'theme'; if(mode==='none') return;
+  if(mode==='tunnel'){ tnDraw(ctx,W,H,t,c,c.loopLen?L:tnLoopOf(c)); return; }   // v4.6: fondo túnel (en los bucles, el del video)
   const T=themeFor(c,alpha), P=palOf(c), g=ctx.createLinearGradient(0,0,W*0.4,H);
   const stops=mode==='brand'||!T?[[0,c.brand2||'#6B3FA0'],[1,'#120A24']]:(T.grad2||T.grad);
   stops.forEach(([o,col])=>g.addColorStop(o,col)); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
@@ -25,7 +26,7 @@ function socialsRow(ctx,c,cx,y,maxW,u,a){ const nets=((c._prof||{}).nets||[]).fi
     row.forEach(([n,w],i)=>{ const aa=clamp(a*row.length*1.2-i); if(aa<=0){ x+=w+gap; return; } ctx.save(); ctx.globalAlpha*=aa; ctx.translate(0,(1-aa)*20*u);
       ctx.beginPath(); ctx.arc(x+R,yy,R,0,TAU); ctx.fillStyle='#FFFFFF'; ctx.fill(); drawNetIcon(ctx,n,x+R,yy,R*0.88,n.icon?imgOf(n.icon):null);
       const tf=fitText(ctx,n.handle,w-2*R-12*u,22*u,800,F); ctx.font=`800 ${tf.size}px ${F}`; ctx.fillStyle='#FFFFFF'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(tf.txt,x+2*R+12*u,yy+1*u); ctx.restore(); x+=w+gap; }); }); }
-const SCENE_BG = {k:'bgMode',t:'select',label:'Fondo',opts:[['theme','Del tema (o de tu marca sin tema)'],['brand','Mis colores de marca'],['none','Transparente (encima de tu escena)']]};
+const SCENE_BG = {k:'bgMode',t:'select',label:'Fondo',opts:[['theme','Del tema (o de tu marca sin tema)'],['brand','Mis colores de marca'],['tunnel','Túnel animado (ajustes en «Fondo túnel»)'],['none','Transparente (encima de tu escena)']],rerender:true};
 
 // ---------- INTRO (3–6 s): tu nombre + foto o mascota; termina en un fotograma limpio ----------
 ELEMENTS.intro = { full:true, label:'Intro', tab:'intros', hint:'Entrada de 3 a 6 segundos con tu nombre, tu foto o mascota y el tema. El fondo se mueve hasta el último fotograma; si necesitas un final quieto para cortar, usa «Final quieto».',

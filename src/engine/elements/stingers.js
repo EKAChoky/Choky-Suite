@@ -100,7 +100,8 @@ function stgMask(cv,W,H,c,t,mode){ const x=cv.getContext('2d'), D=elDur(c), cut=
   else { x.fillStyle='#FFFFFF'; x.fillRect(0,0,W,H); x.globalCompositeOperation='destination-out'; stgRegion(x,W,H,c,q,t); x.globalCompositeOperation='source-over'; }
   return cv; }
 // relleno: del tema, un color o un degradado propio
-function stgFill(x,W,H,c,alpha){ const T=themeFor(c,alpha), P=palOf(c);
+function stgFill(x,W,H,c,alpha,t){ const T=themeFor(c,alpha), P=palOf(c);
+  if(c.relleno==='tunel'){ const L=tnLayer(W,H,'stg'); tnDraw(L.getContext('2d'),W,H,t||0,c,tnLoopOf(c)); return x.createPattern(L,'no-repeat'); }   // v4.6
   if(c.relleno==='color') return c.col1||P.acc;
   if(c.relleno==='degradado'||!T){ const g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,c.col1||P.acc); g.addColorStop(1,c.col2||c.brand2||'#6B3FA0'); return g; }
   const g=x.createLinearGradient(0,0,W*0.6,H); (T.grad2||T.grad||[[0,P.acc],[1,P.acc2]]).forEach(([o,col])=>g.addColorStop(o,col)); return g; }
@@ -113,7 +114,7 @@ function stgDilate(mask,W,H,bw){ const dc=stgCv('d',W,H), dx=dc.getContext('2d')
 function stgFrame(ctx,W,H,t,c,alpha,out){ const D=elDur(c); if(t>D+1e-6||t<0) { if(out==='matte'){ ctx.fillStyle=t>D?'#FFFFFF':'#000000'; ctx.fillRect(0,0,W,H); } return; }
   const cut=stgCut(c), u=Math.min(W,H)/1080, tm=out!=='classic', M=stgMask(stgCv('m',W,H),W,H,c,t,tm?'tm':'classic');
   if(out==='matte'){ ctx.save(); ctx.fillStyle='#000000'; ctx.fillRect(0,0,W,H); stgTint(ctx,M,'#FFFFFF',W,H,1); ctx.restore(); return; }
-  const L=stgCv('L',W,H), lx=L.getContext('2d'), fill=stgFill(lx,W,H,c,alpha), edge=stgEdge(c,alpha), bw=clamp(+c.borde||0,0,60)*u, ne=Math.round(clamp(+c.estela||0,0,5));
+  const L=stgCv('L',W,H), lx=L.getContext('2d'), fill=stgFill(lx,W,H,c,alpha,t), edge=stgEdge(c,alpha), bw=clamp(+c.borde||0,0,60)*u, ne=Math.round(clamp(+c.estela||0,0,5));
   // estela: ecos de la forma un poco por delante (al tapar) o por detrás (al destapar), más claros y transparentes
   for(let j=ne;j>=1;j--){ const s=(tm||t<cut)?1:-1, te=clamp(t+s*j*0.035*Math.max(0.6,D/1.2),0,D), E=stgMask(stgCv('e',W,H),W,H,c,te,tm?'tm':'classic');
     stgTint(lx,E,j===1&&bw>0?edge:fill,W,H,(j===1&&bw>0?0.55:0.45)*(1-(j-1)/(ne+1))); }
@@ -155,8 +156,8 @@ ELEMENTS.stg = { full:true, label:'Stinger a medida', tab:'stingers',
     {k:'escalonado',t:'range',label:'Escalonado (unas copias después de otras)',min:0,max:80,step:5,unit:' %',show:c=>stgN(c)>1||c.forma==='bars'||c.forma==='burst'},
     {k:'estela',t:'range',label:'Estela (ecos)',min:0,max:5,step:1},
     {k:'h_col',t:'h',label:'Color'},
-    {k:'relleno',t:'select',label:'Relleno',opts:[['tema','Del tema'],['color','Un color'],['degradado','Degradado propio']]},
-    {k:'col1',t:'color',label:'Color 1',show:c=>c.relleno!=='tema'},{k:'col2',t:'color',label:'Color 2',show:c=>c.relleno==='degradado'},
+    {k:'relleno',t:'select',label:'Relleno',opts:[['tema','Del tema'],['color','Un color'],['degradado','Degradado propio'],['tunel','Túnel animado (ajustes en «Fondo túnel»)']],rerender:true},
+    {k:'col1',t:'color',label:'Color 1',show:c=>c.relleno==='color'||c.relleno==='degradado'},{k:'col2',t:'color',label:'Color 2',show:c=>c.relleno==='degradado'},
     {k:'borde',t:'range',label:'Contorno',min:0,max:60,step:2,unit:' px'},{k:'colBorde',t:'color',label:'Color del contorno (vacío = el del tema)',show:c=>+c.borde>0||+c.estela>0},
     {k:'sombra',t:'check',label:'Sombra'},{k:'particulas',t:'check',label:'Partículas del tema en el corte'},
     {k:'logo',t:'select',label:'En el medio',opts:[['mascot','Mi mascota'],['name','Mi nombre'],['img','Mi logo (imagen)'],['none','Nada']]},
