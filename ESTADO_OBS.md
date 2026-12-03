@@ -1,4 +1,4 @@
-# Estado de los elementos para OBS (Choky Studio 4.4)
+# Estado de los elementos para OBS (Choky Studio 4.5)
 
 Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4.3.2. Las filas de Saludo y Créditos ya cuentan lo que añade la v4.3.2.
 
@@ -163,3 +163,14 @@ Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4
   - Un tema propio con muchas partículas PNG (más de 40) o con fondo «bokeh» cuesta algo más en una fuente «Siempre visible». Si notas tirones a 2560 × 1440, baja la cantidad.
   - El desenfoque de movimiento y la nitidez 2× **solo se aplican a los vídeos exportados**. En OBS no gastan nada.
 
+## 7. Novedades de la v4.5 para OBS
+- **Stingers a medida** (pestaña Stingers). Para cada tipo hay ajustes exactos en `GUIA_STINGERS.md`.
+  - **Clásico:** Transiciones de escena → **+** → **Stinger** → el .webm → *Tipo de punto de transición: Tiempo (milisegundos)* → el número de `corteNNNms` del nombre del archivo.
+  - **Track Matte** (la escena nueva aparece dentro de la forma): el .webm `…_TrackMatte_…` → marca «Usar una máscara de pista» → «Mismo archivo (lado a lado)».
+  - Los stingers son vídeos: no necesitan Streamer.bot.
+- **Arreglos que se notan en OBS.** Hay que **volver a descargar los .html** para tenerlos.
+  - A 1440p y 4K, los elementos con brillo (Saludo, alertas, Stream…) ya no salen más pequeños ni movidos respecto a 1080p.
+  - Los Rótulos con tema funden su decoración al salir.
+  - La mascota de las alertas se funde al salir.
+  - El sonido de entrada de los Créditos coincide con el primer texto.
+- **Copia de tu OBS:** Ajustes → «Copia de seguridad completa» guarda tus colecciones de escenas y perfiles (sin la clave de emisión). Para reinstalar Windows: `D:\ChokyStream\RESTAURAR_TODO.md`.

@@ -113,7 +113,7 @@ ELEMENTS.shoutout = { label:'Shoutout', tab:'stream', live:true, hint:'Tarjeta p
   obsHint:'Sale con !so NOMBRE (acción choky_shoutout.cs) o con un raid si está marcado. Prueba con #test.',
   sample:{kind:'shoutout', user:'StreamerAmigo', platform:'tw'},
   defaults:{title:'¡SHOUTOUT!', text:'¡Vayan a seguirle!', user:'StreamerAmigo', platform:'tw', onRaid:true, dur:8, pos:'c'},
-  fields:[{k:'title',t:'text',label:'Título'},{k:'text',t:'text',label:'Texto'},{k:'user',t:'text',label:'Nombre (para la vista previa y los videos)'},
+  fields:[{k:'title',t:'text',label:'Título'},{k:'text',t:'text',label:'Texto'},{k:'user',t:'text',label:'Nombre (para la vista previa y los vídeos)'},
     {k:'platform',t:'select',label:'Plataforma',opts:[['tw','Twitch'],['kick','Kick'],['yt','YouTube'],['tt','TikTok']]},{k:'onRaid',t:'check',label:'En OBS, salir también al recibir un raid'},
     {k:'dur',t:'range',label:'Tiempo en pantalla',min:4,max:20,step:1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh'],['hit','Golpe','bell','chime']],

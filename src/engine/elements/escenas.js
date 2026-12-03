@@ -114,7 +114,7 @@ ELEMENTS.cuenta = { idle:()=>[0,0], label:'Cuenta regresiva', tab:'intros', hint
 // Zonas (16:9): 2 vídeos a los lados y el círculo de suscribirse centrado abajo. Las guías solo salen en la vista previa.
 function endZones(W,H){ const vw=W*0.36, vh=vw*9/16, y=H*0.24; return {v1:{x:W*0.06,y,w:vw,h:vh}, v2:{x:W*0.58,y,w:vw,h:vh}, sub:{cx:W*0.5,cy:H*0.78,r:H*0.11}}; }
 ELEMENTS.endscreen = { full:true, label:'Pantalla final de YouTube', tab:'finales', hint:'20 s con huecos exactamente donde YouTube pone los elementos: 2 vídeos y el círculo de suscribirse. Las guías discontinuas solo se ven aquí, no en el vídeo.',
-  defaults:{title:'¡MIRA ESTE VIDEO!', title2:'O ESTE OTRO', subTxt:'¡Suscríbete!', dur:20, bgMode:'theme', tema:'manada', guides:true},
+  defaults:{title:'¡MIRA ESTE VÍDEO!', title2:'O ESTE OTRO', subTxt:'¡Suscríbete!', dur:20, bgMode:'theme', tema:'manada', guides:true},
   fields:[{k:'title',t:'text',label:'Texto sobre el vídeo 1'},{k:'title2',t:'text',label:'Texto sobre el vídeo 2'},{k:'subTxt',t:'text',label:'Texto junto al círculo'},{k:'guides',t:'check',label:'Ver guías en la vista previa'},SCENE_BG,
     {k:'dur',t:'range',label:'Duración',min:5,max:20,step:1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh']], dur:c=>Math.min(20,Math.max(5,+c.dur||20)), cues:()=>[['in',0.05]], noLayout:['card','posV','posH','offX','offY','scale'],

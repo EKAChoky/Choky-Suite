@@ -38,7 +38,7 @@ function refresh(){
   const stage = $('stage'); stage.style.backgroundImage = cfg.bg==='alpha'?'':'none';
   const tl = timeline(+cfg.dur, cfg.bell); $('scrub').max = tl.D;
   $('fmtWrap').hidden = cfg.bg!=='alpha'; $('cropWrap').hidden = cfg.bg!=='alpha';
-  $('export').textContent = cfg.bg!=='alpha' ? 'Exportar video MP4 con fondo de color' : (FMT_BTN[cfg.fmt]||'Exportar MOV transparente');
+  $('export').textContent = cfg.bg!=='alpha' ? 'Exportar vídeo MP4 con fondo de color' : (FMT_BTN[cfg.fmt]||'Exportar MOV transparente');
   $('hint').textContent = cfg.bg==='alpha'
     ? (cfg.fmt==='prores' ? 'ProRes 4444 con alfa (necesita el programa de PC y ffmpeg): más ligero y fluido en Premiere que QuickTime Animation, mismo canal alfa.' : cfg.fmt==='webm' ? 'WebM VP9 con alfa (programa de PC + ffmpeg): ideal como fuente multimedia en OBS (marca «Repetir»).' : cfg.fmt==='mov' ? 'MOV QuickTime Animation con canal alfa y sonido: arrástralo a Premiere y ya sale transparente. Si alguna vez saliera con fondo negro: clic derecho → Modificar → Interpretar material → Canal alfa.'
        : 'En Premiere: descomprime el .zip, Importar → elige el primer PNG → marca "Secuencia de imágenes". El .wav del sonido va incluido.')

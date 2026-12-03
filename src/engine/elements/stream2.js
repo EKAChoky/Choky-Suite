@@ -215,7 +215,10 @@ ELEMENTS.creditos = { label:'Créditos', tab:'stream', live:true, autoplay:true,
   sounds:[['in','Empieza','in','whoosh'],['end','Llega el cierre','bell','chime']],
   // en OBS el rollo dura lo que mida en esa pantalla (no se corta nunca); en la app / vídeos, según el formato (16:9 o 9:16)
   dur(c){ if(c._live&&typeof inObs==='function'&&inObs()) return Infinity; const [W,H]=c.aspect==='9:16'?[1080,1920]:[1920,1080]; return crTimes(c,W,H).D; },
-  cues(c){ const [W,H]=c.aspect==='9:16'?[1080,1920]:[1920,1080], tm=crTimes(c,W,H); return [['in',0.3],['end',Math.max(0.5,tm.roll-0.4)]]; },
+  cues(c){ const [W,H]=c.aspect==='9:16'?[1080,1920]:[1920,1080], tm=crTimes(c,W,H);
+    /* v4.5 (QA): «Empieza» suena cuando entra el primer texto (antes a 0,3 s, con la pantalla aún vacía) */
+    let tin=0.3; try{ const P=crPlan(c,W,H), s0=P.segs[0]; if(s0) tin=s0.type==='roll'&&s0.ops.length?s0.t0+crTimeAt(s0,Math.min(...s0.ops.map(o=>o.y))+H*0.04)-0.1:s0.t0; }catch(e){}
+    return [['in',clamp(tin,0.02,Math.max(0.3,tm.roll-1))],['end',Math.max(0.5,tm.roll-0.4)]]; },
   usesPhoto:c=>c.who==='photo', noLayout:['card','posV','posH','offX','offY','font'],
   draw(ctx,W,H,t,c,alpha){ drawCreditos(ctx,W,H,t,c,alpha); }, still:c=>3, idle:()=>[0,0], name:c=>'Creditos',
   obsHead(c){ const p=String(c.dataPath||'').trim(), u=p?'file:///'+p.replace(/\\/g,'/').replace(/^\/+/,'').split('/').map(encodeURIComponent).join('/').replace(/^([A-Za-z])%3A/,'$1:'):'';

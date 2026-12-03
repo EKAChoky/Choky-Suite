@@ -1118,7 +1118,7 @@ main.wrap.fixedlay{max-width:none;height:100vh;display:flex;flex-direction:colum
       <h3>Premiere</h3>
       <div class="row3">
         <label>Formato<select id="lFmt"><option value="mov">MOV con transparencia</option><option value="prores">ProRes 4444 con alfa</option><option value="webm">WebM VP9 con alfa</option><option value="mp4">MP4 con fondo de color (croma)</option><option value="zip">Secuencia PNG (.zip)</option></select></label>
-        <div class="checks"><label><input type="checkbox" id="lSingle">Un solo video con toda la lista</label></div>
+        <div class="checks"><label><input type="checkbox" id="lSingle">Un solo vídeo con toda la lista</label></div>
         <button class="go" id="lExport">Exportar lista para Premiere</button>
       </div>
       <p class="hint">Cada fila activa sale como archivo numerado (01_YouTube_Navidad.mov, 02_Twitch_Navidad.mov…) dentro de una carpeta con el nombre de la lista. Usa la resolución, los FPS y el color de croma de "Animación y exportar". En el video único, la separación entre botones queda transparente (o del color de croma).</p>
@@ -4054,7 +4054,7 @@ function drawAlert(ctx, W, H, t, c, alpha){
   // tema: paisaje y partículas DETRÁS de todo (mascota incluida)
   if (T && bsc>0.01){ ctx.save(); ctx.globalAlpha=1-out; themeBack(ctx,T,G); ctx.restore(); }
   // mascota
-  ctx.save(); if(center) ctx.globalAlpha*=clamp(t/0.25)*(1-out); const mY=by+mh*(center?0.25:1)*(1-rise)+mh*(center?0.2:1.1)*out+bob; const sq=1+0.08*energy*Math.max(0,Math.sin(clamp(t/0.5)*Math.PI))*(1-out);
+  ctx.save(); if(center) ctx.globalAlpha*=clamp(t/0.25)*(1-out); else ctx.globalAlpha*=clamp(t/0.2)*clamp(1-out*1.25);   /* v4.5: con «nada se corta» ya no se esconde tras el borde: se funde al entrar y al salir */ const mY=by+mh*(center?0.25:1)*(1-rise)+mh*(center?0.2:1.1)*out+bob; const sq=1+0.08*energy*Math.max(0,Math.sin(clamp(t/0.5)*Math.PI))*(1-out);
   ctx.translate(mx,mY); ctx.scale(right?-1/sq:1/sq, sq); drawMascot(ctx,0,0,mh,t,'peek'); ctx.restore();
   // bocadillo
   if(bsc<=0.01) return;
@@ -4415,7 +4415,7 @@ ELEMENTS.shoutout = { label:'Shoutout', tab:'stream', live:true, hint:'Tarjeta p
   obsHint:'Sale con !so NOMBRE (acción choky_shoutout.cs) o con un raid si está marcado. Prueba con #test.',
   sample:{kind:'shoutout', user:'StreamerAmigo', platform:'tw'},
   defaults:{title:'¡SHOUTOUT!', text:'¡Vayan a seguirle!', user:'StreamerAmigo', platform:'tw', onRaid:true, dur:8, pos:'c'},
-  fields:[{k:'title',t:'text',label:'Título'},{k:'text',t:'text',label:'Texto'},{k:'user',t:'text',label:'Nombre (para la vista previa y los videos)'},
+  fields:[{k:'title',t:'text',label:'Título'},{k:'text',t:'text',label:'Texto'},{k:'user',t:'text',label:'Nombre (para la vista previa y los vídeos)'},
     {k:'platform',t:'select',label:'Plataforma',opts:[['tw','Twitch'],['kick','Kick'],['yt','YouTube'],['tt','TikTok']]},{k:'onRaid',t:'check',label:'En OBS, salir también al recibir un raid'},
     {k:'dur',t:'range',label:'Tiempo en pantalla',min:4,max:20,step:1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh'],['hit','Golpe','bell','chime']],
@@ -4690,7 +4690,10 @@ ELEMENTS.creditos = { label:'Créditos', tab:'stream', live:true, autoplay:true,
   sounds:[['in','Empieza','in','whoosh'],['end','Llega el cierre','bell','chime']],
   // en OBS el rollo dura lo que mida en esa pantalla (no se corta nunca); en la app / vídeos, según el formato (16:9 o 9:16)
   dur(c){ if(c._live&&typeof inObs==='function'&&inObs()) return Infinity; const [W,H]=c.aspect==='9:16'?[1080,1920]:[1920,1080]; return crTimes(c,W,H).D; },
-  cues(c){ const [W,H]=c.aspect==='9:16'?[1080,1920]:[1920,1080], tm=crTimes(c,W,H); return [['in',0.3],['end',Math.max(0.5,tm.roll-0.4)]]; },
+  cues(c){ const [W,H]=c.aspect==='9:16'?[1080,1920]:[1920,1080], tm=crTimes(c,W,H);
+    /* v4.5 (QA): «Empieza» suena cuando entra el primer texto (antes a 0,3 s, con la pantalla aún vacía) */
+    let tin=0.3; try{ const P=crPlan(c,W,H), s0=P.segs[0]; if(s0) tin=s0.type==='roll'&&s0.ops.length?s0.t0+crTimeAt(s0,Math.min(...s0.ops.map(o=>o.y))+H*0.04)-0.1:s0.t0; }catch(e){}
+    return [['in',clamp(tin,0.02,Math.max(0.3,tm.roll-1))],['end',Math.max(0.5,tm.roll-0.4)]]; },
   usesPhoto:c=>c.who==='photo', noLayout:['card','posV','posH','offX','offY','font'],
   draw(ctx,W,H,t,c,alpha){ drawCreditos(ctx,W,H,t,c,alpha); }, still:c=>3, idle:()=>[0,0], name:c=>'Creditos',
   obsHead(c){ const p=String(c.dataPath||'').trim(), u=p?'file:///'+p.replace(/\\/g,'/').replace(/^\/+/,'').split('/').map(encodeURIComponent).join('/').replace(/^([A-Za-z])%3A/,'$1:'):'';
@@ -7455,7 +7458,7 @@ const ROT_DUR = {k:'dur',t:'range',label:'Tiempo en pantalla',min:3,max:20,step:
 function wipeFrame(ctx,W,H,t,c,alpha,w,h){ kitClear(ctx,W,H,c,alpha); const D=elDur(c); if(t>=D) return null;
   const T=themeFor(c,alpha), P=palOf(c), u=unitOf(W,H), k=u*(+c.scale||1), bw=w*k, bh=h*k, {x,y}=place(W,H,c,bw,bh,70), fromR=posH(c.pos)==='r';
   const a=easeIO(clamp((t-0.15)/0.55)), o=c._persist?0:easeIO(clamp((t-(D-0.55))/0.45)), op=1-o, rev=Math.max(0,a-o);
-  const G=kitG(x,y,bw,bh,k,t,[0.6,null],c,op), F=G.F; ctx.save(); ctx.globalAlpha=op; if(T&&t<D-0.3) themeBack(ctx,T,G);
+  const G=kitG(x,y,bw,bh,k,t,[0.6,null],c,op), F=G.F; ctx.save(); ctx.globalAlpha=op; if(T&&t<D-0.3){ ctx.save(); ctx.globalAlpha=op*clamp((D-0.3-t)/0.3); themeBack(ctx,T,G); ctx.restore(); }   /* v4.5: la decoración del tema se funde (antes desaparecía de golpe) */
   // franja de acento
   const sw=easeOutBack(clamp(t/0.35))*(1-o), sx=fromR?x+bw-8*k:x; ctx.save(); ctx.fillStyle=P.acc; rr(ctx,sx,y,8*k,bh*Math.max(0,sw),4*k); ctx.fill(); ctx.restore();
   // panel que se abre
@@ -7572,7 +7575,7 @@ function thumbIcon(ctx,s,col){ ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(-s
   ctx.beginPath(); ctx.moveTo(-s*0.15,-s*0.05); ctx.lineTo(s*0.05,-s*0.6); ctx.quadraticCurveTo(s*0.25,-s*0.65,s*0.22,-s*0.35); ctx.lineTo(s*0.15,-s*0.1); ctx.lineTo(s*0.5,-s*0.1);
   ctx.quadraticCurveTo(s*0.68,-s*0.08,s*0.62,s*0.12); ctx.lineTo(s*0.5,s*0.5); ctx.quadraticCurveTo(s*0.45,s*0.6,s*0.32,s*0.6); ctx.lineTo(-s*0.15,s*0.6); ctx.closePath(); ctx.fill(); }
 function bellIcon(ctx,s,col,fill){ ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=s*0.12; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(-s*0.45,s*0.3); ctx.lineTo(-s*0.45,-s*0.05); ctx.arc(0,-s*0.05,s*0.45,Math.PI,0); ctx.lineTo(s*0.45,s*0.3); ctx.lineTo(s*0.58,s*0.45); ctx.lineTo(-s*0.58,s*0.45); ctx.closePath(); fill?ctx.fill():ctx.stroke(); ctx.beginPath(); ctx.arc(0,s*0.6,s*0.13,0,Math.PI); ctx.fill(); }
-ELEMENTS.recordatorio = { label:'Recordatorio Like / Suscribe', tab:'rotulos', hint:'Versión mini para mitad del video: like, suscribirse y campana se "pulsan" uno tras otro.',
+ELEMENTS.recordatorio = { label:'Recordatorio Like / Suscribe', tab:'rotulos', hint:'Versión mini para mitad del vídeo: like, suscribirse y campana se "pulsan" uno tras otro.',
   defaults:{like:'Like', sub:'Suscríbete', subDone:'Suscrito', bell:true, dur:5, pos:'bc', btnColor:'#FF0033'},
   fields:[{k:'like',t:'text',label:'Texto del like'},{k:'sub',t:'text',label:'Texto del botón'},{k:'subDone',t:'text',label:'Texto después del clic'},{k:'btnColor',t:'color',label:'Color del botón'},{k:'bell',t:'check',label:'Campana'},ROT_DUR],
   sounds:[['in','Entrada','in','pop'],['click','Clics','click','mouse'],['bell','Campana','bell','bell']], dur:c=>Math.max(3,+c.dur||5),
@@ -7940,7 +7943,7 @@ ELEMENTS.cuenta = { idle:()=>[0,0], label:'Cuenta regresiva', tab:'intros', hint
 // Zonas (16:9): 2 vídeos a los lados y el círculo de suscribirse centrado abajo. Las guías solo salen en la vista previa.
 function endZones(W,H){ const vw=W*0.36, vh=vw*9/16, y=H*0.24; return {v1:{x:W*0.06,y,w:vw,h:vh}, v2:{x:W*0.58,y,w:vw,h:vh}, sub:{cx:W*0.5,cy:H*0.78,r:H*0.11}}; }
 ELEMENTS.endscreen = { full:true, label:'Pantalla final de YouTube', tab:'finales', hint:'20 s con huecos exactamente donde YouTube pone los elementos: 2 vídeos y el círculo de suscribirse. Las guías discontinuas solo se ven aquí, no en el vídeo.',
-  defaults:{title:'¡MIRA ESTE VIDEO!', title2:'O ESTE OTRO', subTxt:'¡Suscríbete!', dur:20, bgMode:'theme', tema:'manada', guides:true},
+  defaults:{title:'¡MIRA ESTE VÍDEO!', title2:'O ESTE OTRO', subTxt:'¡Suscríbete!', dur:20, bgMode:'theme', tema:'manada', guides:true},
   fields:[{k:'title',t:'text',label:'Texto sobre el vídeo 1'},{k:'title2',t:'text',label:'Texto sobre el vídeo 2'},{k:'subTxt',t:'text',label:'Texto junto al círculo'},{k:'guides',t:'check',label:'Ver guías en la vista previa'},SCENE_BG,
     {k:'dur',t:'range',label:'Duración',min:5,max:20,step:1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh']], dur:c=>Math.min(20,Math.max(5,+c.dur||20)), cues:()=>[['in',0.05]], noLayout:['card','posV','posH','offX','offY','scale'],
@@ -8946,6 +8949,11 @@ function fitPlan(c,W,H){ const key=fitKey(c,W,H); if(_bb[key]!==undefined) retur
   const el=elOf(c); let D=el.dur(c); if(!isFinite(D)) D=Math.max(6,+c.loopLen||12);
   const q=Math.max(2,Math.ceil(Math.max(W,H)/420)), BW=Math.ceil(2*W/q), BH=Math.ceil(2*H/q), cv=new OffscreenCanvas(BW,BH), x=cv.getContext('2d',{willReadFrequently:true});
   const base=new DOMMatrix([1/q,0,0,1/q,W/(2*q),H/(2*q)]), c2=Object.assign({},c,{bg:'alpha',_bbm:true});
+  // v4.5 (QA): las sombras/brillos (shadowBlur, shadowOffset) y filter:blur() NO se escalan con la matriz: en este lienzo de medida
+  // (1/q) salían q veces más grandes, y a 4K el elemento se encogía sin necesidad (el Saludo al 93 %). Aquí se dividen entre q.
+  const xp=Object.getPrototypeOf(x);
+  for(const k of ['shadowBlur','shadowOffsetX','shadowOffsetY']){ const d=Object.getOwnPropertyDescriptor(xp,k); if(d&&d.set) Object.defineProperty(x,k,{configurable:true,get(){ return d.get.call(this)*q; },set(v){ d.set.call(this,(+v||0)/q); }}); }
+  { const d=Object.getOwnPropertyDescriptor(xp,'filter'); if(d&&d.set) Object.defineProperty(x,'filter',{configurable:true,get(){ return d.get.call(this); },set(v){ d.set.call(this,String(v).replace(/blur\(([\d.]+)px\)/g,(m,n)=>`blur(${(+n/q).toFixed(3)}px)`)); }}); }
   const box=(t,cc)=>{ x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,BW,BH); try{ withMatrix(x,base,()=>el.draw(x,W,H,t,cc||c2,true)); }catch(e){ return null; }
     const d=new Uint32Array(x.getImageData(0,0,BW,BH).data.buffer); let x0=1e9,y0=1e9,x1=-1,y1=-1;
     for(let yy=0;yy<BH;yy++){ const r=yy*BW; let a=-1; for(let xx=0;xx<BW;xx++) if(d[r+xx]>0x03FFFFFF){ a=xx; break; } if(a<0) continue;
@@ -9580,7 +9588,7 @@ function refresh(){
   const stage = $('stage'); stage.style.backgroundImage = cfg.bg==='alpha'?'':'none';
   const tl = timeline(+cfg.dur, cfg.bell); $('scrub').max = tl.D;
   $('fmtWrap').hidden = cfg.bg!=='alpha'; $('cropWrap').hidden = cfg.bg!=='alpha';
-  $('export').textContent = cfg.bg!=='alpha' ? 'Exportar video MP4 con fondo de color' : (FMT_BTN[cfg.fmt]||'Exportar MOV transparente');
+  $('export').textContent = cfg.bg!=='alpha' ? 'Exportar vídeo MP4 con fondo de color' : (FMT_BTN[cfg.fmt]||'Exportar MOV transparente');
   $('hint').textContent = cfg.bg==='alpha'
     ? (cfg.fmt==='prores' ? 'ProRes 4444 con alfa (necesita el programa de PC y ffmpeg): más ligero y fluido en Premiere que QuickTime Animation, mismo canal alfa.' : cfg.fmt==='webm' ? 'WebM VP9 con alfa (programa de PC + ffmpeg): ideal como fuente multimedia en OBS (marca «Repetir»).' : cfg.fmt==='mov' ? 'MOV QuickTime Animation con canal alfa y sonido: arrástralo a Premiere y ya sale transparente. Si alguna vez saliera con fondo negro: clic derecho → Modificar → Interpretar material → Canal alfa.'
        : 'En Premiere: descomprime el .zip, Importar → elige el primer PNG → marca "Secuencia de imágenes". El .wav del sonido va incluido.')
@@ -9970,7 +9978,7 @@ const NEU = !!(window.Neutralino && window.NL_PORT);
 let saveTo=null, saved=null, batchDir=null;
 if (NEU){ try{ Neutralino.init(); Neutralino.events.on('windowClose',()=>Neutralino.app.exit()); }catch(e){} }
 const extOf=n=>n.split('.').pop().toLowerCase();
-const KIND={webm:'Video WebM',mov:'Video MOV',mp4:'Video MP4',zip:'Archivo ZIP',png:'Imagen PNG',wav:'Audio WAV',html:'Página para OBS',json:'Copia de seguridad',svg:'Imagen SVG'};
+const KIND={webm:'Vídeo WebM',mov:'Vídeo MOV',mp4:'Vídeo MP4',zip:'Archivo ZIP',png:'Imagen PNG',wav:'Audio WAV',html:'Página para OBS',json:'Copia de seguridad',svg:'Imagen SVG'};
 const WIN = (window.NL_OS||'')==='Windows';
 const fix = p => WIN ? String(p).replace(/\//g,'\\') : String(p);
 const join = (d,f) => fix(String(d).replace(/[\\/]+$/,'') + '/' + f);
@@ -10234,7 +10242,7 @@ $('lExport').addEventListener('click',()=>{ const rows=list.rows.filter(r=>r.on)
     run(`${plain(lname)||'Lista'}_completa_${W}x${H}_${fps}fps.${ext}`, async name=>{
       const jobs=await listJobs(rows), gap=Math.max(0,+list.gap||0); let t=0;
       const segs=jobs.map((j,i)=>{ const D=elDur(j.cfg), s={job:j,t0:t,D}; t+=D+(i<jobs.length-1?gap:0); return s; });
-      const blob=await renderVideo(name,segs,t,fmt,(i,N)=>{ const s=segs.findIndex(x=>i/fps<x.t0+x.D)+1; prog(i/N); status(`Video único · botón ${Math.max(1,s)} de ${segs.length} · fotograma ${i+1} de ${N}…`); });
+      const blob=await renderVideo(name,segs,t,fmt,(i,N)=>{ const s=segs.findIndex(x=>i/fps<x.t0+x.D)+1; prog(i/N); status(`Vídeo único · botón ${Math.max(1,s)} de ${segs.length} · fotograma ${i+1} de ${N}…`); });
       if(cancel||!blob) return; await deliver(name, blob); });
   } else {
     run(`${lname.replace(/[\\/:*?"<>|]+/g,'_')||'Lista'}`, async ()=>{
@@ -10707,7 +10715,7 @@ function makeKit(o){
       <div class="row3"><label data-xs="bgc">Color de fondo<input type="color" data-x="bgc"></label>
         <label data-xs="fmt">Formato transparente<select data-x="fmt">${FMT_OPTS}</select></label></div>
       <div class="qrow" data-qual="1"></div>
-      <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button><button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${(o.extra||[]).map((x,i)=>`<button data-extra="${i}">${esc(x.label)}</button>`).join('')}</div>
+      <div class="btnrow"><button class="go" id="${id('exp')}">Exportar vídeo</button><button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${(o.extra||[]).map((x,i)=>`<button data-extra="${i}">${esc(x.label)}</button>`).join('')}</div>
       <h3>OBS</h3>
       <div class="row3"><label>Repetir cada (min)<input type="number" data-x="obsEvery" min="0" max="180"></label><label>Primera vez a los (min)<input type="number" data-x="obsFirst" min="0" max="180" step="0.5"></label>
         <div class="checks"><label data-xs="crop"><input type="checkbox" data-x="crop">Recortar al contenido (MOV / PNG): solo la caja del elemento, sin lienzo vacío</label><label><input type="checkbox" data-x="obsShow">Salir al hacer visible la fuente</label><label><input type="checkbox" data-x="obsDyn">Temas dinámicos</label><label data-xs="persist"><input type="checkbox" data-x="persist">Siempre visible</label></div></div>

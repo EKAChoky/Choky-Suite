@@ -6,7 +6,7 @@ const ROT_DUR = {k:'dur',t:'range',label:'Tiempo en pantalla',min:3,max:20,step:
 function wipeFrame(ctx,W,H,t,c,alpha,w,h){ kitClear(ctx,W,H,c,alpha); const D=elDur(c); if(t>=D) return null;
   const T=themeFor(c,alpha), P=palOf(c), u=unitOf(W,H), k=u*(+c.scale||1), bw=w*k, bh=h*k, {x,y}=place(W,H,c,bw,bh,70), fromR=posH(c.pos)==='r';
   const a=easeIO(clamp((t-0.15)/0.55)), o=c._persist?0:easeIO(clamp((t-(D-0.55))/0.45)), op=1-o, rev=Math.max(0,a-o);
-  const G=kitG(x,y,bw,bh,k,t,[0.6,null],c,op), F=G.F; ctx.save(); ctx.globalAlpha=op; if(T&&t<D-0.3) themeBack(ctx,T,G);
+  const G=kitG(x,y,bw,bh,k,t,[0.6,null],c,op), F=G.F; ctx.save(); ctx.globalAlpha=op; if(T&&t<D-0.3){ ctx.save(); ctx.globalAlpha=op*clamp((D-0.3-t)/0.3); themeBack(ctx,T,G); ctx.restore(); }   /* v4.5: la decoración del tema se funde (antes desaparecía de golpe) */
   // franja de acento
   const sw=easeOutBack(clamp(t/0.35))*(1-o), sx=fromR?x+bw-8*k:x; ctx.save(); ctx.fillStyle=P.acc; rr(ctx,sx,y,8*k,bh*Math.max(0,sw),4*k); ctx.fill(); ctx.restore();
   // panel que se abre
@@ -123,7 +123,7 @@ function thumbIcon(ctx,s,col){ ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(-s
   ctx.beginPath(); ctx.moveTo(-s*0.15,-s*0.05); ctx.lineTo(s*0.05,-s*0.6); ctx.quadraticCurveTo(s*0.25,-s*0.65,s*0.22,-s*0.35); ctx.lineTo(s*0.15,-s*0.1); ctx.lineTo(s*0.5,-s*0.1);
   ctx.quadraticCurveTo(s*0.68,-s*0.08,s*0.62,s*0.12); ctx.lineTo(s*0.5,s*0.5); ctx.quadraticCurveTo(s*0.45,s*0.6,s*0.32,s*0.6); ctx.lineTo(-s*0.15,s*0.6); ctx.closePath(); ctx.fill(); }
 function bellIcon(ctx,s,col,fill){ ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=s*0.12; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(-s*0.45,s*0.3); ctx.lineTo(-s*0.45,-s*0.05); ctx.arc(0,-s*0.05,s*0.45,Math.PI,0); ctx.lineTo(s*0.45,s*0.3); ctx.lineTo(s*0.58,s*0.45); ctx.lineTo(-s*0.58,s*0.45); ctx.closePath(); fill?ctx.fill():ctx.stroke(); ctx.beginPath(); ctx.arc(0,s*0.6,s*0.13,0,Math.PI); ctx.fill(); }
-ELEMENTS.recordatorio = { label:'Recordatorio Like / Suscribe', tab:'rotulos', hint:'Versión mini para mitad del video: like, suscribirse y campana se "pulsan" uno tras otro.',
+ELEMENTS.recordatorio = { label:'Recordatorio Like / Suscribe', tab:'rotulos', hint:'Versión mini para mitad del vídeo: like, suscribirse y campana se "pulsan" uno tras otro.',
   defaults:{like:'Like', sub:'Suscríbete', subDone:'Suscrito', bell:true, dur:5, pos:'bc', btnColor:'#FF0033'},
   fields:[{k:'like',t:'text',label:'Texto del like'},{k:'sub',t:'text',label:'Texto del botón'},{k:'subDone',t:'text',label:'Texto después del clic'},{k:'btnColor',t:'color',label:'Color del botón'},{k:'bell',t:'check',label:'Campana'},ROT_DUR],
   sounds:[['in','Entrada','in','pop'],['click','Clics','click','mouse'],['bell','Campana','bell','bell']], dur:c=>Math.max(3,+c.dur||5),

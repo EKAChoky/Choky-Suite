@@ -36,6 +36,11 @@ function fitPlan(c,W,H){ const key=fitKey(c,W,H); if(_bb[key]!==undefined) retur
   const el=elOf(c); let D=el.dur(c); if(!isFinite(D)) D=Math.max(6,+c.loopLen||12);
   const q=Math.max(2,Math.ceil(Math.max(W,H)/420)), BW=Math.ceil(2*W/q), BH=Math.ceil(2*H/q), cv=new OffscreenCanvas(BW,BH), x=cv.getContext('2d',{willReadFrequently:true});
   const base=new DOMMatrix([1/q,0,0,1/q,W/(2*q),H/(2*q)]), c2=Object.assign({},c,{bg:'alpha',_bbm:true});
+  // v4.5 (QA): las sombras/brillos (shadowBlur, shadowOffset) y filter:blur() NO se escalan con la matriz: en este lienzo de medida
+  // (1/q) salían q veces más grandes, y a 4K el elemento se encogía sin necesidad (el Saludo al 93 %). Aquí se dividen entre q.
+  const xp=Object.getPrototypeOf(x);
+  for(const k of ['shadowBlur','shadowOffsetX','shadowOffsetY']){ const d=Object.getOwnPropertyDescriptor(xp,k); if(d&&d.set) Object.defineProperty(x,k,{configurable:true,get(){ return d.get.call(this)*q; },set(v){ d.set.call(this,(+v||0)/q); }}); }
+  { const d=Object.getOwnPropertyDescriptor(xp,'filter'); if(d&&d.set) Object.defineProperty(x,'filter',{configurable:true,get(){ return d.get.call(this); },set(v){ d.set.call(this,String(v).replace(/blur\(([\d.]+)px\)/g,(m,n)=>`blur(${(+n/q).toFixed(3)}px)`)); }}); }
   const box=(t,cc)=>{ x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,BW,BH); try{ withMatrix(x,base,()=>el.draw(x,W,H,t,cc||c2,true)); }catch(e){ return null; }
     const d=new Uint32Array(x.getImageData(0,0,BW,BH).data.buffer); let x0=1e9,y0=1e9,x1=-1,y1=-1;
     for(let yy=0;yy<BH;yy++){ const r=yy*BW; let a=-1; for(let xx=0;xx<BW;xx++) if(d[r+xx]>0x03FFFFFF){ a=xx; break; } if(a<0) continue;

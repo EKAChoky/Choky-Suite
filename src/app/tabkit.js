@@ -73,7 +73,7 @@ function makeKit(o){
       <div class="row3"><label data-xs="bgc">Color de fondo<input type="color" data-x="bgc"></label>
         <label data-xs="fmt">Formato transparente<select data-x="fmt">${FMT_OPTS}</select></label></div>
       <div class="qrow" data-qual="1"></div>
-      <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button><button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${(o.extra||[]).map((x,i)=>`<button data-extra="${i}">${esc(x.label)}</button>`).join('')}</div>
+      <div class="btnrow"><button class="go" id="${id('exp')}">Exportar vídeo</button><button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${(o.extra||[]).map((x,i)=>`<button data-extra="${i}">${esc(x.label)}</button>`).join('')}</div>
       <h3>OBS</h3>
       <div class="row3"><label>Repetir cada (min)<input type="number" data-x="obsEvery" min="0" max="180"></label><label>Primera vez a los (min)<input type="number" data-x="obsFirst" min="0" max="180" step="0.5"></label>
         <div class="checks"><label data-xs="crop"><input type="checkbox" data-x="crop">Recortar al contenido (MOV / PNG): solo la caja del elemento, sin lienzo vacío</label><label><input type="checkbox" data-x="obsShow">Salir al hacer visible la fuente</label><label><input type="checkbox" data-x="obsDyn">Temas dinámicos</label><label data-xs="persist"><input type="checkbox" data-x="persist">Siempre visible</label></div></div>

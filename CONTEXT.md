@@ -122,6 +122,44 @@ by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and a
   - The originals are copied read-only into `reference/` (creditos, saludo, generador-comentarios, streamerbot-original).
   - Never touch `D:\ChokyStream\NO ACCEDAS AQUI CLAUDE`.
 
+### v4.5 systems (Stingers, full backup «Mi setup», QA)
+- **Stingers** (`engine/elements/stingers.js`, `app/tab-stingers.js`, kind `stg`, tab `stingers`). Everything comes from one geometry, `stgRegion(x,W,H,c,k,t,ex)`: it paints in white the area covered at progress k (0 = nothing, 1 = whole screen).
+  - **Centred shapes** (circle, star, hex, heart, blob, PNG):
+    - They grow around the centre of their inscribed circle. `stgGeo` measures it once on a 128 px raster with a chamfer distance transform and then takes the exact Euclidean radius.
+    - At k=1 the size is `Rneed/rho` (Rneed = farthest corner from the copy position), so the screen is always fully covered, rotated or not, with the user's PNG too.
+    - `pts` (boundary points) + `stgExt` give the directional reach used for the "sweep" start and the "sigue" exit.
+  - **Wipes** (diag, bars, zigzag) are drawn in local left→right coordinates with a transform per direction. **Burst** = a grid of growing dots.
+  - **Masks:** `stgMask` builds classic (cover until `stgCut`, then hueco = full minus region(q) / encoge / sigue) or tm (Track Matte: region(E(t/0.9D))).
+  - **Outputs** (`stgFrame`):
+    - `classic`: fill + raster outline (24-offset dilation) + echoes + shadow + particles + logo;
+    - `tmColor`: outline/echoes only, with the region punched out, no logo;
+    - `matte`: opaque B/W;
+    - `sbs`: tmColor on the left + matte on the right, in a 2W×H canvas.
+  - **Choosing the output:** `c.stgOut` forces it. The preview (`c._live`) uses `c.vista`. Every other export is classic.
+  - **Exports:**
+    - the kit button gives the classic one, with `el.cutName` → `_corte600ms_f36`;
+    - `stgTrackMatte` gives 2W×H in an alpha format;
+    - `stgPremiere` gives a folder with classic + tmColor (ProRes/MOV) + matte MP4 (muted with `stgMute`) + LEEME.
+  - **Timeline:** canvas `#stingers_tl`, wrapped around `K.render`, with the playhead from the preview's `tt`. tabkit now accepts `o.exp` (default export state per tab) and `el.cutName`.
+  - **Test:** `tools/v45.test.mjs stingers`.
+- **Full backup «Mi setup»** (`app/setup-backup.js`, Ajustes fieldset `#setupSet`, config in localStorage `chokySetup`):
+  - **Zip layout:**
+    - `manifest.json`;
+    - `app/almacen.json`: the whole localStorage + `fileAssets` (.storage);
+    - `app/copia_presets.json`: `bkData()`, the old .json backup, refactored out of backup.js;
+    - PC only: `Stream/…`, `Exportados/…`, `OBS/escenas`, `OBS/perfiles` (never `service*.json`) and `Fuentes/…`;
+    - `LEEME.txt`.
+  - **External files are read-only:** Neutralino `readDirectory`/`readBinaryFile`/`os.getEnv`, with a 400 MB cap.
+  - **Restore:**
+    - `setupUnzip` handles stored and deflate entries (DecompressionStream) and strips the folder prefix of Windows-made zips. A folder can be read with `setupReadDir`.
+    - `setupApply` asks for confirmation. On the PC it first writes the external files plus `antes_de_restaurar/app/almacen.json` into a new folder with `run({folder:true})`.
+    - Then it writes the storage, puts a summary in `sessionStorage.chokyRestored` and reloads.
+  - **Guides:** `restaurar/RESTAURAR_TODO.md` + `restaurar/RESTAURAR.bat` are copied to the release and to `D:\ChokyStream`.
+    - The .bat runs its own tail as PowerShell after the `#INICIO-POWERSHELL` marker.
+    - `/prueba` = dry run.
+  - **Test:** `tools/v45.test.mjs backup`. It uses a fake OBS/fonts/Streamer.bot tree and checks it is unchanged.
+- **QA** (`tools/qa.mjs`, `tools/qa-shots.mjs`, `QA_v4.5.md`). Fix learned there: `fitPlan` measures on a 1/q canvas, but `shadowBlur`, `shadowOffset*` and `filter: blur()` ignore the CTM. They are now divided by q on that measuring context; before, glows made elements shrink at 4K.
+
 ### v4.4 systems (never-cut everywhere, animation/quality engine, Carteles, .mogrt, theme editor)
 - **Never cut** (`engine/fit.js`):
   - `fitPlan(c,W,H)` replaces the old 14-sample bbox. It samples the whole animation:
@@ -288,7 +326,7 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 - Calendar: `CAL_DEFAULT` in core, user copy in localStorage `subBtnCal`. Row `{name, tema, rule, before, after, on, prio}`. Rules: `fija` (m/d, optional m2/d2, crosses the year if the end is earlier), `pascua` (days from Easter Sunday, Computus), `nth` (n-th weekday of a month, -1 = last). Overlaps: higher `prio`, then the shorter window. Editor in "Calendario de festividades" (Editar / Añadir fecha propia / Restaurar); "Simular fecha" previews.
 - Unit tests: `tools/calendar.test.mjs` (`npm run test:unit`).
 
-**Versions** — `package.json` `appVersion` (window title + UI label). Current: 4.4 (see CHANGELOG.md and NOTES_v4.4.md). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
+**Versions** — `package.json` `appVersion` (window title + UI label). Current: 4.5 (see CHANGELOG.md, NOTES_v4.5.md and QA_v4.5.md). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
 
 ## Files
 - `src/index.html` — shell (markup + include list). `src/engine/*` = core (embedded in OBS files), `src/app/*` = app script, `src/styles.css`. **Edit these.**

@@ -1,5 +1,38 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.5 — 2026-12-02
+Versión grande en 3 etapas, cada una con su prueba automática. La copia completa de la v4.4 está en `versions/v4.4/`; las decisiones, en `NOTES_v4.5.md`; la revisión de calidad, en `QA_v4.5.md`.
+- **Pestaña Stingers** (nueva): transiciones a medida sin After Effects.
+  - **Formas:** círculo, estrella, hexágono, corazón, barrido diagonal, barras, zigzag, mancha líquida, explosión de partículas o **tu PNG** como silueta (por ejemplo, una palmera).
+  - **Movimiento:** crece desde el centro o cruza la pantalla, con copias, tamaño, giro, estela, escalonado y dirección.
+  - **Para descubrir la escena nueva:** hueco con la misma forma (iris), encoger o seguir y salir.
+  - **Capas:** relleno del tema, de un color o en degradado, contorno, sombra, partículas, mascota/nombre/logo en el medio y 3 sonidos (o tu archivo).
+  - **Tiempo:** duración, **punto de corte en una línea de tiempo**, curva, desenfoque de movimiento y 60 fps.
+  - En el punto de corte la pantalla queda tapada al 100 %. Está comprobado en 192 combinaciones y también con un PNG.
+  - **Exporta:**
+    1. **stinger clásico para OBS** (WebM/MOV con alfa; el nombre lleva el corte en ms y en fotogramas);
+    2. **Track Matte para OBS**: color + máscara lado a lado (3840×1080 / 5120×1440), con la escena nueva DENTRO de la forma;
+    3. **clip para Premiere**: clásico + color y máscara para «Mate de seguimiento», con LEEME.
+  - Guía con los ajustes exactos de OBS: `GUIA_STINGERS.md`.
+- **Copia de seguridad completa «Mi setup»** (Ajustes): un .zip o una carpeta con su manifiesto.
+  - **Contenido:** todo el programa (ajustes, presets, listas, escenas, temas con tus PNG y sonidos, Mi perfil, archivos).
+  - **Desde el programa de PC**, además, en solo lectura:
+    - tus escenas y perfiles de OBS (nunca la clave de emisión);
+    - las fuentes que instalaste;
+    - los .cs y guías de Streamer.bot (nunca sus datos privados);
+    - alertas, overlays, créditos y los .html de OBS.
+  - **«Restaurar copia»:** lee el .zip (también uno comprimido por Windows) o la carpeta y lo pone todo en su sitio. Los archivos de fuera van a una carpeta nueva, junto con una copia de cómo estaba todo antes. Nunca borra nada.
+- **Reinstalar Windows:** `D:\ChokyStream\RESTAURAR_TODO.md` (pasos en orden) y `RESTAURAR.bat`.
+  - El .bat instala tus fuentes solo para tu usuario, crea accesos directos, comprueba OBS, Voicemod, WebView2, .NET y Python, y abre las guías.
+  - Con `/prueba` solo dice lo que haría. Nunca borra.
+- **Revisión de calidad de toda la app** (`QA_v4.5.md`, capturas en `test-out/qa/`):
+  - Todo lo que tenía brillo o sombra ya no sale más pequeño en 4K. La medida de «nada se corta» no escalaba `shadowBlur` y `blur()`.
+  - La decoración del tema de los Rótulos ya no desaparece de golpe.
+  - La mascota de las alertas se funde al salir.
+  - El sonido de los Créditos suena cuando entra el primer texto.
+  - «vídeo» con tilde en toda la interfaz.
+- **Pruebas nuevas:** `tools/v45.test.mjs` (Stingers y copia completa con un programa de PC simulado y ffmpeg real) y `tools/qa.mjs` + `tools/qa-shots.mjs` (revisión de calidad).
+
 ## v4.4 — 2026-12-02
 Versión grande (5 etapas, con su prueba automática cada una). Copia completa de la v4.3.2 en `versions/v4.3.2/`. Decisiones y pendientes en `NOTES_v4.4.md`.
 - **Nada se corta nunca (todas las pestañas):** cada elemento se mide durante toda su animación (zoom, golpes, rebotes, temblor, brillos, sombras, partículas, giros) y, si en algún momento se saldría del **margen de seguridad** (5 %, deslizador en Ajustes), se encoge o se limita el zoom.

@@ -65,7 +65,7 @@ function drawAlert(ctx, W, H, t, c, alpha){
   // tema: paisaje y partículas DETRÁS de todo (mascota incluida)
   if (T && bsc>0.01){ ctx.save(); ctx.globalAlpha=1-out; themeBack(ctx,T,G); ctx.restore(); }
   // mascota
-  ctx.save(); if(center) ctx.globalAlpha*=clamp(t/0.25)*(1-out); const mY=by+mh*(center?0.25:1)*(1-rise)+mh*(center?0.2:1.1)*out+bob; const sq=1+0.08*energy*Math.max(0,Math.sin(clamp(t/0.5)*Math.PI))*(1-out);
+  ctx.save(); if(center) ctx.globalAlpha*=clamp(t/0.25)*(1-out); else ctx.globalAlpha*=clamp(t/0.2)*clamp(1-out*1.25);   /* v4.5: con «nada se corta» ya no se esconde tras el borde: se funde al entrar y al salir */ const mY=by+mh*(center?0.25:1)*(1-rise)+mh*(center?0.2:1.1)*out+bob; const sq=1+0.08*energy*Math.max(0,Math.sin(clamp(t/0.5)*Math.PI))*(1-out);
   ctx.translate(mx,mY); ctx.scale(right?-1/sq:1/sq, sq); drawMascot(ctx,0,0,mh,t,'peek'); ctx.restore();
   // bocadillo
   if(bsc<=0.01) return;

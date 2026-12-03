@@ -1,16 +1,42 @@
-# Choky Studio 4.4: summary for the Claude chat assistant
+# Choky Studio 4.5: summary for the Claude chat assistant
 
 Paste this into a chat so Claude can help Choky (a Spanish-speaking streamer on Twitch, YouTube and Kick) configure OBS and Streamer.bot.
 The user's UI language is Spanish; answer in Spanish.
 
 ## The app
 - **What it is:** Choky Studio («Botones y plantillas»), a Windows desktop app.
-- **Exe:** `D:\ChokyStream\Programas\botones-suscripcion-proyecto\botones-suscripcion\releases\v4.4\BotonesSuscripcion-v4.4.exe`, with the `streamerbot\` folder (C# actions + guides), `ffmpeg\` (LGPL ffmpeg for ProRes/WebM) and `after-effects\` (script that builds the .mogrt templates) next to it. Older versions stay in `releases\` and as git tags.
+- **Exe:** `D:\ChokyStream\Programas\botones-suscripcion-proyecto\botones-suscripcion\releases\v4.5\BotonesSuscripcion-v4.5.exe`, with the `streamerbot\` folder (C# actions + guides), `ffmpeg\` (LGPL ffmpeg for ProRes/WebM) and `after-effects\` (script that builds the .mogrt templates) next to it. Older versions stay in `releases\` and as git tags.
 - **Status file:** `ESTADO_OBS.md` (Spanish, next to the exe) has, for every element: whether it works in OBS, whether it needs Streamer.bot and which action, theme support, how it was tested and its limits. It also has the step-by-step setup order and performance advice.
 - **Exports:** animated overlays as MOV with alpha (Premiere), MP4, PNG, or a standalone `.html` for an OBS Browser Source.
 - **Live data:** the `.html` files connect to Streamer.bot's WebSocket Server on their own (127.0.0.1:8080, endpoint `/`) and reconnect forever. Live data (goal, last event, counters, top) is stored in the OBS browser's localStorage.
-- **Sidebar tabs:** Suscripción, QR, Redes, Alertas, Stream, Rótulos, Carteles (new in 4.4), Comentarios, Intros y escenas, Escenas, Pantallas finales, Contador, Temas (new in 4.4), Packs, Ajustes.
+- **Sidebar tabs:** Suscripción, QR, Redes, Alertas, Stream, Rótulos, Carteles (new in 4.4), Comentarios, Intros y escenas, Stingers (new in 4.5), Escenas, Pantallas finales, Contador, Temas (new in 4.4), Packs, Ajustes.
 - **Exports (4.4):** also ProRes 4444 with alpha (.mov, for Premiere) and WebM VP9 with alpha (for OBS media sources). Both need the PC app and ffmpeg (Ajustes → «Comprobar ffmpeg»). 24/30/60/120 fps, motion blur, 2× supersampling.
+
+## What changed in 4.5 (2026-12-02)
+- **Stingers tab:** custom scene transitions made of shapes (circle, star, hexagon, heart, wipes, bars, zigzag, liquid blob, particle burst, or the user's own PNG silhouette). The shape fully covers the screen at the cut point.
+  - **OBS classic stinger:** WebM/MOV with alpha. The file name holds the cut point, e.g. `_corte600ms_f36`.
+    - Transition «Stinger» → Transition Point Type «Time (milliseconds)» → that number.
+    - Audio fade style: «Fade out to transition point then fade in».
+  - **OBS Track Matte stinger:** one file with colour and matte side by side, 3840×1080 (or 5120×1440).
+    - Tick «Use a Track Matte», layout «Same file (side-by-side)», «Invert matte channels» unticked.
+    - The new scene appears inside the shape.
+  - **Premiere:** a folder with the classic clip, the colour clip and a B/W matte MP4. Use Track Matte Key → Matte: the matte track, Composite using: Matte Luma.
+  - Full Spanish guide: `GUIA_STINGERS.md`.
+- **Full backup «Mi setup»** (Ajustes → «Copia de seguridad completa»):
+  - One .zip or folder with all the app data, plus (from the PC app, read-only):
+    - OBS scene collections and profiles (the stream key, `service.json`, is never copied);
+    - user-installed fonts;
+    - Streamer.bot .cs files and guides;
+    - alerts, overlays, credits and the exported .html files.
+  - «Restaurar copia» brings it all back.
+  - Reinstalling Windows: `D:\ChokyStream\RESTAURAR_TODO.md` (ordered steps: OBS → Streamer.bot portable → Voicemod → fonts → Choky Studio → OBS scenes) and `D:\ChokyStream\RESTAURAR.bat`.
+- **Quality review** (`QA_v4.5.md`):
+  - Elements with glows no longer shrink at 4K.
+  - Lower-third theme decoration fades out instead of popping.
+  - The alert mascot fades.
+  - The credits' «Empieza» sound now plays when the first text appears.
+  - «vídeo» spelling everywhere.
+  - Re-download the OBS .html files to get the fixes.
 
 ## What changed in 4.4 (2026-12-02)
 - **Nothing is ever cut:**
