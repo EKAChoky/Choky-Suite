@@ -394,6 +394,19 @@
     <p class="status" id="sbStatus" role="status"></p>
     <p class="hint" id="sbLast"></p>
   </fieldset>
+  <fieldset class="wide" id="obsSet">
+    <legend>OBS (WebSocket) · para la Mascota reactiva</legend>
+    <p class="hint">La Mascota reactiva lee el nivel de tu micro desde OBS. En OBS: Herramientas → Ajustes del servidor WebSocket → marca «Habilitar servidor WebSocket» (puerto 4455) y, si pones contraseña, escríbela aquí. Guía: GUIA_MASCOTA_REACTIVA.md.</p>
+    <div class="row3">
+      <label>Dirección (host)<input type="text" id="obsHost" placeholder="127.0.0.1"></label>
+      <label>Puerto<input type="number" id="obsPort" min="1" max="65535" placeholder="4455"></label>
+      <label>Contraseña<input type="password" id="obsPass" autocomplete="off"></label>
+    </div>
+    <div class="btnrow"><button id="obsTest">Conectar y ver mis entradas de audio</button></div>
+    <p class="status" id="obsStatus" role="status"></p>
+    <p class="hint" id="obsInputs"></p>
+    <datalist id="obsInputsDL"></datalist>
+  </fieldset>
   <fieldset id="setFolder">
     <legend>Carpeta de guardado</legend>
     <p class="hint" id="setDirNote">En el programa de PC todo se guarda directamente en esta carpeta. En el navegador se usa la carpeta de Descargas.</p>
@@ -453,6 +466,9 @@
 //@include engine/elements/alertx.js
 //@include engine/elements/stream.js
 //@include engine/elements/stream2.js
+//@include engine/obsws.js
+//@include engine/elements/reactiva.js
+//@include engine/elements/directo48.js
 /*@vendor qrcode.js*/
 //@include engine/elements/qr.js
 //@include engine/elements/redes.js
@@ -499,6 +515,7 @@
 //@include app/alertas-ed.js
 //@include app/tabkit.js
 //@include app/tab-stream.js
+//@include app/reactiva-ui.js
 //@include app/tab-qr.js
 //@include app/tab-redes.js
 //@include app/tab-rotulos.js

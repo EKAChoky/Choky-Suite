@@ -1,16 +1,28 @@
-# Choky Studio 4.7: summary for the Claude chat assistant
+# Choky Studio 4.8: summary for the Claude chat assistant
 
 Paste this into a chat so Claude can help Choky (a Spanish-speaking streamer on Twitch, YouTube and Kick) configure OBS and Streamer.bot.
 The user's UI language is Spanish; answer in Spanish.
 
 ## The app
 - **What it is:** Choky Studio («Botones y plantillas»), a Windows desktop app.
-- **Exe:** `D:\ChokyStream\Programas\botones-suscripcion-proyecto\botones-suscripcion\releases\v4.7\BotonesSuscripcion-v4.7.exe`, with the `streamerbot\` folder (C# actions + guides), `ffmpeg\` (LGPL ffmpeg for ProRes/WebM) and `after-effects\` (script that builds the .mogrt templates) next to it. Older versions stay in `releases\` and as git tags.
+- **Exe:** `D:\ChokyStream\Programas\botones-suscripcion-proyecto\botones-suscripcion\releases\v4.8\BotonesSuscripcion-v4.8.exe`, with the `streamerbot\` folder (C# actions + guides), `ffmpeg\` (LGPL ffmpeg for ProRes/WebM) and `after-effects\` (script that builds the .mogrt templates) next to it. Older versions stay in `releases\` and as git tags.
 - **Status file:** `ESTADO_OBS.md` (Spanish, next to the exe) has, for every element: whether it works in OBS, whether it needs Streamer.bot and which action, theme support, how it was tested and its limits. It also has the step-by-step setup order and performance advice.
 - **Exports:** animated overlays as MOV with alpha (Premiere), MP4, PNG, or a standalone `.html` for an OBS Browser Source.
 - **Live data:** the `.html` files connect to Streamer.bot's WebSocket Server on their own (127.0.0.1:8080, endpoint `/`) and reconnect forever. Live data (goal, last event, counters, top) is stored in the OBS browser's localStorage.
 - **Sidebar tabs:** Suscripción, QR, Redes, Alertas, Stream, Rótulos, Carteles (new in 4.4), Comentarios, Intros y escenas, Stingers (new in 4.5), Escenas, Pantallas finales, Contador, Temas (new in 4.4), Packs, Ajustes.
 - **Exports (4.4):** also ProRes 4444 with alpha (.mov, for Premiere) and WebM VP9 with alpha (for OBS media sources). Both need the PC app and ffmpeg (Ajustes → «Comprobar ffmpeg»). 24/30/60/120 fps, motion blur, 2× supersampling.
+
+## What changed in 4.8 (2026-12-03)
+- **Mascota reactiva (PNGTuber)**, in the Stream tab and as an Escenas layer: the dog (or the drawn mascot, or any image) reacts to the voice.
+  - Styles: bounce, pulse, mouth image, glow, shake and particles on a shout, tilt, hop.
+  - Settings: sensitivity, noise gate, attack/release, max intensity, shout threshold.
+  - In OBS it reads the mic level through **obs-websocket v5**. In OBS: Herramientas → Ajustes del servidor WebSocket → enable, port 4455, password. In Choky Studio: Ajustes → OBS (WebSocket), where «Conectar y ver mis entradas de audio» lists the inputs.
+  - Without OBS it stays idle.
+  - «Exportar con mi audio» makes a video that reacts to a WAV/MP3/MP4 recording (the audio is included).
+  - Guide: GUIA_MASCOTA_REACTIVA.md.
+- **Lluvia de emotes:** chat emotes (images from Streamer.bot) and emoji fall with physics; `!lluvia` command (`choky_lluvia.cs`, mods only); events trigger a big rain.
+- **Lista de eventos** (last N events, resets at 6:00), **Jarra de apoyos** (coins) and **Temporizador subathon** (`!subathon +10 / -5 / pausa / sigue / reinicia`, `choky_subathon.cs`).
+- These 5 new elements are always visible in OBS (no checkbox needed).
 
 ## What changed in 4.7 (2026-12-03)
 - **The mascot is Choky's real dog** (a photo), in every tab and every OBS .html.

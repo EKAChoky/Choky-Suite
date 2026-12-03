@@ -18,11 +18,11 @@ const SC_ADD = [
   ['De tus pestañas',[['el:sub','Suscripción'],['el:qr','QR'],['el:red','Redes: una red'],['el:redes_seq','Redes: secuencia'],['el:redes_barra','Redes: barra'],['el:redes_rot','Redes: rotador'],
     ['el:sc_alertas','Zona de alertas'],['el:comandos','Comandos'],['el:pausa','Pausa / Hidratación'],['el:meta','Meta'],['el:ultimo','Último evento'],['el:shoutout','Zona de shoutout'],['el:pregunta','Pregunta al chat'],
     ['el:contador','Contador'],['el:cuenta','Cuenta regresiva (mm:ss)'],['el:sc_clock','Cuenta atrás hasta una hora'],
-    ['el:saludo','Saludo (primer «hola»)'],['el:retos','Contador de retos'],['el:top','Top del directo'],['el:hype','Barra de hype'],['el:comentario','Comentario (YouTube, TikTok…)']]],
+    ['el:saludo','Saludo (primer «hola»)'],['el:mascota_rx','Mascota reactiva (PNGTuber)'],['el:emotes','Lluvia de emotes'],['el:eventos','Lista de eventos'],['el:jarra','Jarra de apoyos'],['el:subathon','Temporizador subathon'],['el:retos','Contador de retos'],['el:top','Top del directo'],['el:hype','Barra de hype'],['el:comentario','Comentario (YouTube, TikTok…)']]],
   ['Rótulos',['inferior','ubicacion','noticia','ficha','nota','comparativa','llamada','recordatorio','capitulo'].map(k=>['el:'+k,ELEMENTS[k]?ELEMENTS[k].label:k])],
   ['Pantallas listas (animadas)',SC_SCREENS.map(k=>['el:'+k,ELEMENTS[k]?ELEMENTS[k].label:k])]
 ];
-const SC_DEFMODE = {redes_seq:'loop',redes_barra:'loop',redes_rot:'loop',sc_alertas:'events',shoutout:'events',pausa:'every',saludo:'events',retos:'fixed',top:'fixed',hype:'fixed',intro:'loop',stinger:'loop',endscreen:'loop',gracias:'loop'};
+const SC_DEFMODE = {mascota_rx:'loop',emotes:'loop',eventos:'loop',jarra:'loop',subathon:'loop',redes_seq:'loop',redes_barra:'loop',redes_rot:'loop',sc_alertas:'events',shoutout:'events',pausa:'every',saludo:'events',retos:'fixed',top:'fixed',hype:'fixed',intro:'loop',stinger:'loop',endscreen:'loop',gracias:'loop'};
 const SUB_FIELDS = [{k:'plat',t:'select',label:'Plataforma',opts:Object.entries(PLAT).map(([k,v])=>[k,v.name||k])},{k:'name',t:'text',label:'Nombre'},{k:'sub',t:'text',label:'Texto pequeño'},
   {k:'b1',t:'text',label:'Texto del botón'},{k:'b2',t:'text',label:'Texto al pulsarlo'},{k:'verified',t:'check',label:'Verificado'},{k:'cursor',t:'check',label:'Cursor que hace clic'},
   {k:'curFrom',t:'select',label:'El cursor llega desde',opts:[['br','Abajo a la derecha'],['bl','Abajo a la izquierda'],['t','Arriba'],['r','La derecha'],['l','La izquierda']],show:c=>c.cursor!==false},

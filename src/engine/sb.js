@@ -39,7 +39,18 @@ function sbNormalize(kind, src, d){ d=d||{};
   const msg = sbPick(d,['message','text','comment','userMessage','user_message'],2); if(msg!==undefined && typeof msg==='string') ev.message=sbText(msg,160);
   const av = sbPick(d,['profileImageUrl','profile_image_url','avatar','avatarUrl','profilePicture','profile_picture'],2); if(typeof av==='string'&&/^https?:\/\//.test(av)) ev.avatar=av;
   if (ev.amount!==undefined) ev.amount=sbText(ev.amount,24); if (ev.months!==undefined) ev.months=+ev.months||undefined;
+  if (kind==='chat'){ const em=sbEmotes(d,msg); if(em.length) ev.emotes=em; }   /* v4.8: emotes del chat (Lluvia de emotes) */
+  if (kind==='supersticker'){ const im=sbPick(d,['stickerImageUrl','sticker_image_url','imageUrl','image_url','image'],3); if(typeof im==='string'&&/^https:\/\//.test(im)) ev.image=im; }
   return ev; }
+// v4.8: emotes de un mensaje: las listas «emotes» que manda Streamer.bot (Twitch, Kick, YouTube: imageUrl…) y los [emote:id:nombre] de Kick.
+// Solo direcciones https (nunca otra cosa). Máximo 30 por mensaje.
+function sbEmotes(d,msg){ const out=[], seen=new Set(), add=(name,url)=>{ url=String(url||''); if(!/^https:\/\/[^\s"'<>]+$/.test(url)||out.length>=30) return; out.push({name:sbText(name||'',40),url}); };
+  const walk=(o,dep)=>{ if(!o||typeof o!=='object'||dep>3||seen.has(o)) return; seen.add(o);
+    for(const [k,v] of Object.entries(o)){ if(Array.isArray(v)&&/^emotes?$/i.test(k)) v.forEach(e=>{ if(e&&typeof e==='object'){ const u=e.imageUrl||e.imageURL||e.image_url||e.url||e.image||(e.images&&(e.images.url_2x||e.images.url_1x)); add(e.name||e.code||e.text,u); } });
+      else if(v&&typeof v==='object'&&!Array.isArray(v)) walk(v,dep+1); } };
+  walk(d,0);
+  if(typeof msg==='string') for(const m of msg.matchAll(/\[emote:(\d+):([^\]]{1,40})\]/g)) add(m[2],'https://files.kick.com/emotes/'+m[1]+'/fullsize');
+  return out; }   /* cada aparición cuenta: un emote repetido cae varias veces */
 // regalos sueltos que forman parte de una "bomba" de regalos: no se muestran por separado
 const SB_BOMB_KEYS=['fromsubbomb','fromgiftbomb','from_sub_bomb','from_gift_bomb','isfromgiftbomb','frommassgift','is_from_mass_gift'];
 function sbFromBomb(d,depth=2){ if(!d||typeof d!=='object') return false; for(const [k,v] of Object.entries(d)){ if(SB_BOMB_KEYS.includes(k.toLowerCase()) && (v===true||v==='true'||v===1)) return true;

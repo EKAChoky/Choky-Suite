@@ -1,4 +1,4 @@
-# Guía del directo: Alertas, Stream y Streamer.bot (Choky Studio v4.7)
+# Guía del directo: Alertas, Stream y Streamer.bot (Choky Studio v4.8)
 
 > **Novedades de la 4.3 para el directo**
 > - Pestaña Stream: Créditos (tu rollo de siempre, con tus datos), Saludo, Contador de retos (`!muerte`), Top del directo y Barra de hype.
@@ -277,4 +277,16 @@ Lo que no cabe se hace más pequeño: **nunca se corta**. Pruébalo en la vista 
 - **Directos largos:** probado con 6 horas simuladas. La memoria no crece y no hace falta refrescar nada a mitad del directo.
 - **Si Streamer.bot se reinicia:** los .html se reconectan solos, igual que antes.
 - **`choky_alerta_propia.cs`:** si la pegaste antes de la v4.7 y no compilaba, pégala otra vez.
+
+## 10. Novedades de la v4.8 en el directo
+- **Mascota reactiva:** tu perrita reacciona a tu voz.
+  - Activa el servidor WebSocket de OBS (Herramientas → Ajustes del servidor WebSocket, puerto 4455) y pon la contraseña en Ajustes → OBS (WebSocket).
+  - Detalles en **GUIA_MASCOTA_REACTIVA.md**.
+- **Lluvia de emotes:**
+  - Ponla a pantalla completa encima de todo.
+  - Para el comando, crea `!lluvia` en Streamer.bot con `choky_lluvia.cs`: solo tú y tus moderadores.
+  - Los emotes de Twitch y Kick caen con su imagen. Si alguno no carga, cae una estrella del tema.
+- **Lista de eventos:** los últimos follows, subs, regalos, bits, Kicks, Super Chats y raids. Empieza de cero cada día a las 6:00.
+- **Jarra de apoyos y Temporizador subathon:** para el subathon, crea `!subathon` con `choky_subathon.cs`. Por ejemplo `!subathon +10`, `!subathon pausa`, `!subathon sigue`.
+- **No hace falta marcar «Siempre visible»** en estos cinco: ya sale así.
 

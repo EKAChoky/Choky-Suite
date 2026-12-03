@@ -18,7 +18,7 @@ cp(exe, 'BotonesSuscripcion.exe');
 for (const f of fs.readdirSync('vendor-bin/ffmpeg')) cp('vendor-bin/ffmpeg/' + f, 'ffmpeg/' + f);
 cpText('vendor/fonts/LICENSES.txt', 'fuentes/LICENCIAS_FUENTES.txt');
 for (const f of fs.readdirSync('streamerbot')) cpText('streamerbot/' + f, 'streamerbot/' + f);
-for (const f of ['GUIA_STREAM.md', 'GUIA_CARTELES.md', 'GUIA_STINGERS.md']) cpText(f, f);
+for (const f of ['GUIA_STREAM.md', 'GUIA_CARTELES.md', 'GUIA_STINGERS.md', 'GUIA_MASCOTA_REACTIVA.md']) cpText(f, f);
 fs.writeFileSync(path.join(DIR, 'LEEME.txt'), `CHOKY STUDIO v${VER} — edición para compartir
 =========================================
 
@@ -63,7 +63,7 @@ const T = fs.mkdtempSync(path.join(os.tmpdir(), 'chokyshare-')); const fails = [
 execFileSync('powershell', ['-NoProfile', '-Command', `Expand-Archive -Path '${path.resolve(ZIP)}' -DestinationPath '${T}'`]);
 const root = path.join(T, NAME), walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 const files = walk(root).map(f => path.relative(root, f).replace(/\\/g, '/')); console.log('Archivos:', files.join(', '));
-for (const need of ['BotonesSuscripcion.exe', 'ffmpeg/ffmpeg.exe', 'ffmpeg/LICENSE.txt', 'fuentes/LICENCIAS_FUENTES.txt', 'LEEME.txt', 'GUIA_STREAM.md', 'GUIA_CARTELES.md', 'GUIA_STINGERS.md', 'streamerbot/LEEME_Streamerbot.md']) if (!files.includes(need)) fails.push('falta ' + need);
+for (const need of ['BotonesSuscripcion.exe', 'ffmpeg/ffmpeg.exe', 'ffmpeg/LICENSE.txt', 'fuentes/LICENCIAS_FUENTES.txt', 'LEEME.txt', 'GUIA_STREAM.md', 'GUIA_CARTELES.md', 'GUIA_STINGERS.md', 'GUIA_MASCOTA_REACTIVA.md', 'streamerbot/LEEME_Streamerbot.md']) if (!files.includes(need)) fails.push('falta ' + need);
 if (!files.some(f => /^streamerbot\/.*\.cs$/.test(f))) fails.push('faltan las acciones .cs');
 for (const bad of ['reference/', 'test-out/', 'versions/', '.git/', 'assets/', '.storage/', 'backup', '.json']) if (files.some(f => f.toLowerCase().includes(bad))) fails.push('no debería ir: ' + bad);
 // datos personales: en los textos y DENTRO del .exe (los recursos van incrustados, sin comprimir)

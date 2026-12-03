@@ -193,3 +193,12 @@ Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4
   - **Conclusión:** no hace falta refrescar las fuentes a mitad del directo.
 - **Acciones de Streamer.bot:** todas compilan. Si pegaste `choky_alerta_propia.cs` antes y te daba error al compilar, vuelve a pegarla.
 
+## 10. Novedades de la v4.8 para OBS
+| Elemento | En OBS | Necesita | Probado |
+|---|---|---|---|
+| Mascota reactiva | Fuente de navegador 1920×1080. Siempre visible | obs-websocket de OBS (Herramientas → Ajustes del servidor WebSocket, puerto 4455). Sin él, se queda en reposo | OBS falso con contraseña: elige el micro, reacciona, sin OBS se queda en reposo y se reconecta sola |
+| Lluvia de emotes | A pantalla completa, encima de todo. Siempre visible | Streamer.bot (chat y eventos). `!lluvia` con `choky_lluvia.cs` | Emotes falsos de Twitch y Kick, emoji, imagen rota → estrella, 600 a la vez |
+| Lista de eventos | Una esquina. Siempre visible | Streamer.bot | Orden, recarga de la fuente, día nuevo a las 6:00 |
+| Jarra de apoyos | Una esquina. Siempre visible | Streamer.bot | Monedas por bits, subs y Kicks |
+| Temporizador subathon | Una esquina. Siempre visible | Streamer.bot. `!subathon` con `choky_subathon.cs` | Suma tiempo, pausa, sigue, +10, se guarda al recargar |
+

@@ -80,7 +80,7 @@ async function renderVideo(name, segs, total, fmt, onProg, o){
       if(pendB>48e6){ parts.push(new Blob(pend)); pend=[]; pendB=0; }   // pasa los fotogramas a un Blob para liberar memoria (4K)
       if(i%3===0){ onProg(i,N); await tick(); } }
     if(pend.length) parts.push(new Blob(pend)); pend=null;
-    status('Armando el MOV…'); const mixed=await mixAudio(segs,total);
+    status('Armando el MOV…'); const mixed=await mixAudio(segs,total,o&&o.extraAudio);
     const pcm = mixed ? new Uint8Array(await toWav(mixed).arrayBuffer(),44) : null;
     return movMux(CW,CH,fps,sizes,parts,pcm);
   }
@@ -89,7 +89,7 @@ async function renderVideo(name, segs, total, fmt, onProg, o){
     for(let i=0;i<N;i++){ if(cancel) return null; if(BF) await BF(i/fps); frame(c2,i,true); if(cc){ const x3=cc.getContext('2d'); x3.clearRect(0,0,CW,CH); x3.drawImage(oc,cx0,cy0,CW,CH,0,0,CW,CH); } const b=await (cc||oc).convertToBlob({type:'image/png'});
       files.push({name:`${base}_${String(i).padStart(4,'0')}.png`, blob:b, size:b.size, crc:crc32(new Uint8Array(await b.arrayBuffer()))});
       onProg(i,N); }
-    const mixed=await mixAudio(segs,total); if(mixed) files.push({name:`${base}_audio.wav`,data:new Uint8Array(await toWav(mixed).arrayBuffer())});
+    const mixed=await mixAudio(segs,total,o&&o.extraAudio); if(mixed) files.push({name:`${base}_audio.wav`,data:new Uint8Array(await toWav(mixed).arrayBuffer())});
     status('Empaquetando .zip…'); return makeZip(files);
   }
   if (!('VideoEncoder' in window)) throw new Error('este navegador no puede crear MP4. Usa Chrome o Edge.');
@@ -99,7 +99,7 @@ async function renderVideo(name, segs, total, fmt, onProg, o){
     const c={codec,width:W,height:H,bitrate:br,framerate:fps,avc:{format:'avc'}};
     try{ if((await VideoEncoder.isConfigSupported(c)).supported){ conf=c; break; } }catch(e){} }
   if (!conf) throw new Error('tu equipo no soporta H.264 a esta resolución; prueba 1080p.');
-  const mixed=await mixAudio(segs,total), aConf={codec:'mp4a.40.2',sampleRate:SR,numberOfChannels:2,bitrate:192000}; let aOK=false;
+  const mixed=await mixAudio(segs,total,o&&o.extraAudio), aConf={codec:'mp4a.40.2',sampleRate:SR,numberOfChannels:2,bitrate:192000}; let aOK=false;
   if (mixed && 'AudioEncoder' in window){ try{ aOK=(await AudioEncoder.isConfigSupported(aConf)).supported; }catch(e){} }
   const mo={target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:fps},fastStart:'in-memory'};
   if (aOK) mo.audio={codec:'aac',numberOfChannels:2,sampleRate:SR};

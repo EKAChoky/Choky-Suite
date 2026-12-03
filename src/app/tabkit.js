@@ -54,7 +54,7 @@ function makeKit(o){
         :cl.t==='check'?`<input type="checkbox" data-rows="${f.k}" data-c="${cl.k}" ${r[cl.k]?'checked':''}>`
         :`<input type="${cl.t==='number'?'number':'text'}" ${cl.t==='number'?'step="any"':''} data-rows="${f.k}" data-c="${cl.k}" value="${esc(r[cl.k]??'')}">`}</td>`).join('')}<td class="acts"><button data-rowup="${f.k}" aria-label="Subir">↑</button><button data-rowdown="${f.k}" aria-label="Bajar">↓</button><button data-rowdel="${f.k}" aria-label="Quitar">✕</button></td></tr>`).join('')}</tbody></table></div>
         ${rows.length<(f.max||6)?`<button data-rowadd="${f.k}">Añadir fila</button>`:''}</div>`; }
-    return `<label>${lab}<input type="${f.t==='number'?'number':f.t==='color'?'color':'text'}" ${da} value="${esc(v)}" ${f.min!==undefined?`min="${f.min}"`:''} ${f.max!==undefined?`max="${f.max}"`:''} ${f.step?`step="${f.step}"`:''}></label>`; };
+    return `<label>${lab}<input type="${f.t==='number'?'number':f.t==='color'?'color':'text'}" ${da} value="${esc(v)}" ${f.list?`list="${f.list}"`:''} ${f.min!==undefined?`min="${f.min}"`:''} ${f.max!==undefined?`max="${f.max}"`:''} ${f.step?`step="${f.step}"`:''}></label>`; };
   const sndHTML=c=>(el().sounds||[]).map(([e,lab])=>`<div class="snd"><label>${esc(lab)}<select data-snd="${e}"><option value="auto">Del tema</option>${sndOpts}</select></label>
       <label>Volumen<input type="range" data-vol="${e}" min="0" max="1.5" step="0.05" value="${+c['v_'+e]}"></label><button class="mini" data-ptest="${e}" aria-label="Probar ${esc(lab)}">▶</button>
       <p class="fn">${c['s_'+e]==='file'?'Archivo: '+esc(c['n_'+e]||'propio'):''}</p></div>`).join('');
@@ -205,7 +205,7 @@ function makeKit(o){
   $(id('obs')).addEventListener('click',()=>{ const sn=K.snapshot(), c=sn.cfg, E=elOf(c); if(st.exp.bg==='tunnel'&&!E.tunnel) c.bg='tunnel';   // v4.6: el túnel también en OBS
     run(`${K.fname(c)}_OBS.html`, async n=>{ const rows=obsRows([sn]);
       await deliver(n, obsHTML(rows,{id:'kit_'+o.tab+'_'+st.kind,mode:'order',every:+st.exp.obsEvery||0,first:+st.exp.obsFirst||0,once:false,onShow:!!st.exp.obsShow,dyn:!!st.exp.obsDyn,
-        persist:!!(E.persistable&&st.exp.persist), live:!!E.live})); }); });
+        persist:!!(E.persistable&&(st.exp.persist||E.alwaysOn)), live:!!E.live})); }); });
   K.hook=async()=>{ K.prevAspect(); await K.loadAssets(); ensureFont([K.cfg().font]); };
   KIT[o.tab]=K; window.__kit=Object.assign(Object.create(KIT),{KIT,kitResolve}); TAB_HOOKS[o.tab]=K.hook; TAB_READY.add(o.tab); TAB_PREVIEW.add(o.tab); TAB_LISTA.add(o.tab); TAB_CAL.add(o.tab);
   K.render(); return K;

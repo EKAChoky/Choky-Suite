@@ -7,8 +7,8 @@ function bufFor(c,ub,e){ const name=c['s_'+e]; if(!name||name==='none') return n
 const curJob = ()=> curTab==='alertas' ? alertJob() : (typeof KIT!=='undefined'&&KIT[curTab]) ? KIT[curTab].job() : ({cfg:Object.assign({},cfg,{_photoShape:photoShapeNow()}), ub:userBuf});
 function events(job){ const c=job.cfg, ev=elCues(c).map(([e,t,rate])=>({e,t,rate:rate||1})); return ev.map(o=>({...o,buf:bufFor(c,job.ub,o.e),vol:+c['v_'+o.e]})).filter(o=>o.buf&&o.vol>0); }
 function playNow(buf,vol,rate){ const a=getAC(); if(a.state!=='running') return; const s=a.createBufferSource(), g=a.createGain(); s.buffer=buf; if(rate&&rate!==1) s.playbackRate.value=rate; g.gain.value=vol; s.connect(g).connect(a.destination); s.start(); }
-async function mixAudio(segs,total){ // segs = [{job, t0}] → AudioBuffer estéreo 48 kHz (o null si no hay sonidos)
-  const all=[]; segs.forEach(s=>events(s.job).forEach(x=>all.push({...x,t:x.t+s.t0}))); if(!all.length) return null;
+async function mixAudio(segs,total,extra){ // segs = [{job, t0}] → AudioBuffer estéreo 48 kHz (o null si no hay sonidos); extra = un audio entero desde 0 s (v4.8: «Exportar con mi audio»)
+  const all=[]; segs.forEach(s=>events(s.job).forEach(x=>all.push({...x,t:x.t+s.t0}))); if(extra) all.push({buf:extra,vol:1,t:0,rate:1}); if(!all.length) return null;
   const o=new OfflineAudioContext(2,Math.ceil(total*SR),SR);
   all.forEach(x=>{ const s=o.createBufferSource(), g=o.createGain(); s.buffer=x.buf; if(x.rate&&x.rate!==1) s.playbackRate.value=x.rate; g.gain.value=x.vol; s.connect(g).connect(o.destination); s.start(x.t); });
   return o.startRendering(); }

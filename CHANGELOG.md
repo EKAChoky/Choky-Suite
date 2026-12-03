@@ -1,5 +1,29 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.8 — 2026-12-03
+Copia completa de la v4.7 en `versions/v4.7/`. Decisiones en `NOTES_v4.8.md`, revisión en `QA_v4.8.md`, guía en `GUIA_MASCOTA_REACTIVA.md`.
+- **Mascota reactiva (PNGTuber)** (Stream y capa de Escenas): tu perrita, la mascota dibujada o cualquier imagen reacciona a tu voz.
+  - **Estilos combinables:** rebote, pulso, boca (imagen «hablando»), brillo del tema, temblor y partículas al gritar, inclinación y saltito al empezar a hablar.
+  - **Ajustes de la voz:** sensibilidad, umbral, ataque/caída, intensidad máxima y grito.
+  - **En reposo:** respira, parpadea y la perrita saluda con la pata.
+  - **En OBS:** lee tu micro con obs-websocket v5 (Ajustes → OBS (WebSocket): contraseña y lista de entradas) y se reconecta sola. Sin OBS, se queda en reposo.
+  - **Vista previa:** «Probar con mi micrófono».
+  - **«Exportar con mi audio»:** WAV/MP3/MP4 → MOV/ProRes/WebM/MP4 que reacciona fotograma a fotograma, con tu audio dentro.
+- **Lluvia de emotes:**
+  - Caen los emotes del chat (las imágenes de Twitch, Kick y YouTube que manda Streamer.bot) y los emoji, con física: gravedad, rebote, choques opcionales, giro y desvanecido.
+  - Modos: lluvia, explosión, fuente y tornado.
+  - **!lluvia** (`choky_lluvia.cs`, solo tú y tus moderadores).
+  - Los eventos dan una lluvia grande con tu mascota o con las partículas del tema.
+  - Si una imagen no carga, cae una estrella del tema. Va fluida con 600 a la vez.
+- **Lista de eventos:**
+  - Los últimos N follows, subs, regalos, bits, Kicks, Super Chats y raids, con su plataforma y cantidad. El nuevo entra deslizando.
+  - Estilos: panel, cápsulas o texto.
+  - Se guarda al recargar y empieza de cero a las 6:00.
+- **Jarra de apoyos:** las monedas caen y rebotan, con meta.
+- **Temporizador subathon:** cada evento suma tiempo; **!subathon** +N / -N / pausa / sigue / reinicia (`choky_subathon.cs`).
+- Los 5 elementos nuevos salen en OBS «Siempre visible» sin tener que marcarlo.
+- **Pruebas nuevas:** `tools/v48.test.mjs` y el OBS falso `tools/fake-obs.mjs`. `cs.test.mjs` comprueba también los permisos de moderador.
+
 ## v4.7 — 2026-12-03
 Copia completa de la v4.6.1 en `versions/v4.6.1/`. Decisiones en `NOTES_v4.7.md`, revisión en `QA_v4.7.md` e inventario en `INVENTARIO_v4.7.md`.
 - **La mascota es tu perrita** (foto real) en todas partes: Saludo, Alertas, Intros, pantallas, Pantalla final, Créditos, QR, Stingers, Escenas, Mi perfil y todos los .html de OBS.

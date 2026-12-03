@@ -59,6 +59,9 @@ function obsPlayer(){
   // Streamer.bot: actualiza los datos en vivo y dispara los elementos que reaccionan a eventos (shoutout…)
   function live(ev){ ROWS.forEach((r,i)=>{ const el=elOf(r.cfg); if(el.onLive) el.onLive(r.cfg,ev,LIVE); if(el.trigger&&el.trigger(r.cfg,ev)) playRow(i,ev); }); saveLive(); }
   window.__sb='off';
+  // v4.8: Mascota reactiva → nivel del micro desde OBS (obs-websocket v5); sin OBS se queda en reposo
+  if (OBS.obsws){ const want=ROWS.map(r=>r.cfg).find(c=>elOf(c).obsAudio)||{}; window.__obsws='off';
+    obsConnect(OBS.obsws,{ onLevels:ins=>{ const p=obsPickInput(ins,want.rx_input); if(p) rxFeed(p.mul,'obs'); window.__obsLv=p?p.mul:0; }, onStatus:s=>{ window.__obsws=s; } }); }
   if (OBS.live && typeof StreamerbotClient!=='undefined') sbConnect(OBS.sb||{}, { onEvent:ev=>live(ev),
     onCommand:cmd=>{ live(Object.assign({},cmd,{kind:cmd.choky,user:sbText(cmd.user||'',60)})); },
     onStatus:s=>{ window.__sb=s; } });
@@ -74,7 +77,8 @@ function obsHTML(rows, o){
   extra.mascotShape=mascotShapeNow(); extra.fonts={}; rows.forEach(r=>{ if(r.cfg.fontFile&&r.cfg.fontName){ const u=assetGet(r.cfg.fontFile); if(u) extra.fonts[r.cfg.fontName]=u; } });
   if(rows.some(r=>r.cfg.kind&&r.cfg.kind!=='sub')) Object.assign(extra,mascotExport());
   const live=!!o.live || rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).live);
-  const O=Object.assign({},o,{live, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto',chat:rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).chat)}:undefined});
+  const obsws=rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).obsAudio)?Object.assign({},obsCfg):undefined;
+  const O=Object.assign({},o,{live, obsws, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto',chat:rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).chat)}:undefined});
   const extraHead=[...new Set(rows.map(r=>{ const E=ELEMENTS[r.cfg.kind]; try{ return E&&E.obsHead?E.obsHead(r.cfg):''; }catch(e){ return ''; } }))].join('');
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Choky Studio · OBS</title>'+head+extraHead+
     '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}</style></head><body><canvas id="c"></canvas>'+

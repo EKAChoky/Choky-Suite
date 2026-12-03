@@ -133,6 +133,33 @@ by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and a
   - The originals are copied read-only into `reference/` (creditos, saludo, generador-comentarios, streamerbot-original).
   - Never touch `D:\ChokyStream\NO ACCEDAS AQUI CLAUDE`.
 
+### v4.8 systems (Mascota reactiva, Lluvia de emotes, Lista de eventos, Jarra, Subathon)
+- **`engine/obsws.js`:** `obsConnect(o,{onLevels,onStatus})` is an obs-websocket v5 client.
+  - Hello → Identify (SHA-256 auth in pure JS: `obsSha256B64`) → subscribes to InputVolumeMeters (1<<16).
+  - It reconnects forever and exposes `request` and `inputs()` (GetInputList).
+  - `obsPickInput(ins,name)` picks the mic input.
+- **`engine/elements/reactiva.js`:** `ELEMENTS.mascota_rx` (`obsAudio:true`, `alwaysOn:true`).
+  - Level sources: `RX_LIVE` (fed by `rxFeed(mul,src)` from OBS or the mic) or `c._env={r:100,v:[peaks]}` for videos (smoothed once per audio and settings in `rxSmoothEnv`: frame-exact). Without either, `rxDemoMul(t)` in the preview and 0 in OBS.
+  - `rxAt(c,t)` returns `{lvl, raw, talk, shout}`. The styles are `rx_*` checkboxes.
+  - The dog's paw waves on its own every ~11 s while silent (`rxPaw`); blinking is `rxBlink`.
+- **OBS players:**
+  - `obsHTML` adds `OBS.obsws=obsCfg` when any row is `obsAudio`, and `obsPlayer` connects with it.
+  - `sceneObsHTML` adds `DATA.obsws`, and `scenePlayer` connects with it.
+  - The status is in `window.__obsws`.
+- **App side** (`app/reactiva-ui.js`):
+  - Ajustes → «OBS (WebSocket)» (`chokyOBSWS` in localStorage), with a test that lists the inputs plus their dB (`#obsInputsDL` datalist; kit text fields accept `list`).
+  - The mic preview is `rxMicToggle`.
+  - `rxExportFile(K,file)` decodes the audio, builds the envelope and calls `renderVideo` with `o.extraAudio` (`mixAudio(segs,total,extra)` mixes it in).
+- **`engine/elements/directo48.js`:**
+  - `emotes`: `full:true`. Physics in H units, fixed step 1/120. The sim is keyed by settings in `EMO_SIMS`. Live requests go into the `EMO_Q` queue (filled by `onLive`). `EMO_IMG` caches the images (ok −1 means the fallback star); `EMO_NAMES` maps emote name to url for `!lluvia Kappa`. `window.__emoN` is the live count.
+  - `eventos`: `LIVE.evl` with the day, resets at 6:00 (`evlItems`).
+  - `jarra`: `LIVE.jar`.
+  - `subathon`: `LIVE.sbt` `{end, paused, rem, last}`; commands `{choky:'subathon', op:'suma'|'pausa'|'sigue'|'reinicia', min}`.
+- **`sbNormalize`:** chat events now carry `emotes` (`sbEmotes`: arrays named emote/emotes, plus Kick `[emote:id:name]` tokens; https only, max 30). `supersticker` events carry `image`.
+- **Kit:** an element with `alwaysOn:true` exports its OBS .html as persistent («Siempre visible»).
+- **New .cs actions:** `choky_lluvia.cs` and `choky_subathon.cs` (both broadcaster/moderators only).
+- **Tests:** `tools/fake-obs.mjs` (fake OBS) and `tools/v48.test.mjs`.
+
 ### v4.7 systems (real mascot, share edition, QA tools)
 - **Mascot** (`engine/profile.js` + `app/mascot.js`):
   - Globals `mascotImg` (static image) and `mascotParts` `{body, paw, px, py, w, h}`. `mascotLoad(D)` takes `{mascot}`, `{mascotParts:{body,paw,piv}}` or `{}` (the drawn dog). Every OBS runtime calls it with its DATA/EXTRA.
@@ -374,7 +401,7 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 - Calendar: `CAL_DEFAULT` in core, user copy in localStorage `subBtnCal`. Row `{name, tema, rule, before, after, on, prio}`. Rules: `fija` (m/d, optional m2/d2, crosses the year if the end is earlier), `pascua` (days from Easter Sunday, Computus), `nth` (n-th weekday of a month, -1 = last). Overlaps: higher `prio`, then the shorter window. Editor in "Calendario de festividades" (Editar / Añadir fecha propia / Restaurar); "Simular fecha" previews.
 - Unit tests: `tools/calendar.test.mjs` (`npm run test:unit`).
 
-**Versions** — `package.json` `appVersion` (window title + UI label). Current: 4.7 (see CHANGELOG.md, NOTES_v4.7.md, QA_v4.7.md, INVENTARIO_v4.7.md; 4.6 in NOTES_v4.6.md; 4.5 in NOTES_v4.5.md and QA_v4.5.md). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
+**Versions** — `package.json` `appVersion` (window title + UI label). Current: 4.8 (see CHANGELOG.md, NOTES_v4.8.md, QA_v4.8.md, INVENTARIO_v4.8.md; 4.7 in NOTES_v4.7.md; 4.6 in NOTES_v4.6.md; 4.5 in NOTES_v4.5.md and QA_v4.5.md). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
 
 ## Files
 - `src/index.html` — shell (markup + include list). `src/engine/*` = core (embedded in OBS files), `src/app/*` = app script, `src/styles.css`. **Edit these.**

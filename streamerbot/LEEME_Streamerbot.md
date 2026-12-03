@@ -75,6 +75,8 @@ cambiar la esquina, saltar la alerta que está saliendo, sacar una alerta de pru
 | `choky_retos.cs` | Pestaña **Stream → Contador de retos**: `!muerte` (+1), `!muerte -1`, `!muerte 7`, `!muerte reset`; `!reto` para «RETOS». Misma variable que los botones «Ciri - Contador». | Comandos `!muerte` y `!reto` (tú y moderadores) |
 | `choky_meta.cs` | Pestaña **Stream → Meta**: `!meta 135` pone el número actual; `!meta 135 200` también el objetivo. | Comando `!meta` (solo tú) |
 | `choky_alerta_propia.cs` | Saca una alerta con el nombre y la cantidad que le pases (por ejemplo desde otra acción). | Argumentos `user`, `type`, `amount` |
+| `choky_lluvia.cs` (v4.8) | Pestaña **Stream → Lluvia de emotes**: `!lluvia` (estrellas del tema), `!lluvia 🎉`, `!lluvia Kappa` (si ese emote ya salió en el chat, cae su imagen), `!lluvia Kappa 100` (cuántos). Solo tú y tus moderadores. | Comando `!lluvia` |
+| `choky_subathon.cs` (v4.8) | Pestaña **Stream → Temporizador subathon**: `!subathon +10` (suma 10 min), `!subathon -5`, `!subathon pausa`, `!subathon sigue`, `!subathon reinicia 120`. Solo tú y tus moderadores. | Comando `!subathon` |
 
 > Estas acciones mandan un pequeño mensaje JSON por el WebSocket (`CPH.WebsocketBroadcastJson`). Las alertas de
 > Choky Studio lo reciben como evento *General → Custom*. No hace falta configurar nada más.
