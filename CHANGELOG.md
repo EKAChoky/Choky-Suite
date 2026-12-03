@@ -1,5 +1,8 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.5.1 — 2026-12-02
+- Arreglo rápido: Stream tiene la nueva **«Último evento · Cápsula»**, una etiqueta de una línea con icono, nombre y «x 56» que cambia con giro o deslizando al llegar un evento. El Saludo con 3 a la vez se mide entero (abajo se apila hacia arriba) y nunca se corta. Se comprobó el ffmpeg incluido (ProRes 4444 y VP9 con alfa). La compilación se niega a pisar una versión ya publicada (`releases/vX/` con su .exe).
+
 ## v4.5 — 2026-12-02
 Versión grande en 3 etapas, cada una con su prueba automática. La copia completa de la v4.4 está en `versions/v4.4/`; las decisiones, en `NOTES_v4.5.md`; la revisión de calidad, en `QA_v4.5.md`.
 - **Pestaña Stingers** (nueva): transiciones a medida sin After Effects.

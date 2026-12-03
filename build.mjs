@@ -16,6 +16,10 @@ if (out.includes('/*@vendor')) throw new Error('build: vendor file not inlined')
 if (!out.includes('<style id="fonts">') || out.includes('cdn.jsdelivr.net/npm/mp4-muxer')) throw new Error('build: could not inline fonts or mp4-muxer');
 // v4.4: «node build.mjs --solo RUTA» escribe solo ese .html (para probar mientras otras pruebas usan dist/)
 const soloI = process.argv.indexOf('--solo'); if (soloI > 0) { fs.writeFileSync(process.argv[soloI + 1], out); console.log('OK (solo) ' + process.argv[soloI + 1]); process.exit(0); }
+// v4.5.1: NUNCA se pisa una versión ya publicada. Si releases/v<versión>/ ya tiene su .exe, primero hay que subir el número
+// en package.json (appVersion). «--forzar» solo si de verdad se quiere rehacer (no se usa en el flujo normal).
+if (fs.existsSync(`releases/v${VER}/BotonesSuscripcion-v${VER}.exe`) && !process.argv.includes('--forzar')) {
+  console.error(`build: releases/v${VER}/ ya está publicada (tiene su .exe). Sube la versión en package.json antes de compilar.`); process.exit(1); }
 fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/BotonesSuscripcion.html', out);
 const exeHtml = out.replace('<script id="core">', () => '<script src="/js/neutralino.js"></script>\n<script id="core">');

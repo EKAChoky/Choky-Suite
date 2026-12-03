@@ -273,7 +273,9 @@ ELEMENTS.saludo = { label:'Saludo', tab:'stream', live:true, chat:true,
     L.sal.seen.push(key); if(L.sal.seen.length>3000) L.sal.seen.splice(0,1000); L.sal.last=now; ev._sal=true; if(salStack(c)){ ev._salQ=true; SAL_RT.q.push(ev); } },
   trigger:(c,ev)=>{ if(ev._sal!==true) return false; if(!salStack(c)) return true; if(SAL_RT.started) return false; SAL_RT.started=true; return true; }, bboxT:c=>[1.0,1.6,2.4,Math.max(1.1,elDur(c)-0.6)],
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const max=salMax(c), ev0=c._ev||{user:c.user,platform:c.platform,message:c.message};
-    if(c._bbm||max<2) return this.one(ctx,W,H,t,c,alpha,ev0,0);
+    if(max<2) return this.one(ctx,W,H,t,c,alpha,ev0,0);
+    /* v4.5.1: al medir «nada se corta» se dibujan TODOS los huecos de la pila (antes solo uno) */
+    if(c._bbm){ for(let i=0;i<max;i++) this.one(ctx,W,H,t,c,alpha,ev0,i); return; }
     if(salStack(c)){ const R=SAL_RT, now=Date.now(), D=salDur(c); R.started=true;
       if(c._ev&&!c._ev._salQ&&!R.seen.has(c._ev)){ R.seen.add(c._ev); R.q.push(c._ev); }    // #test
       R.act=R.act.filter(a=>now-a.t0<D*1000); while(R.act.length<max&&R.q.length){ R.act.push({ev:R.q.shift(),t0:now,slot:R.act.length}); if((R.n=(R.n||0)+1)>1&&c._cue) c._cue(); }
@@ -287,7 +289,7 @@ ELEMENTS.saludo = { label:'Saludo', tab:'stream', live:true, chat:true,
     const c1=TT?P.acc2:(c.c1||'#6B3FA0'), c2=TT?P.acc:(c.c2||'#7B5EF8');
     const name=shortName(ev.user||'Alguien',22), line=c.showMsg!==false&&ev.message?((c.prefix?c.prefix+' ':'')+String(ev.message).slice(0,60)):(c.line2||'');
     ctx.font=`900 ${30*u}px ${F}`; const nw=ctx.measureText(name).width; ctx.font=`900 ${12*u}px ${F}`; const tw=ctx.measureText(pl.n).width+14*u; ctx.font=`700 ${22*u}px ${FB}`; const lw=Math.min(560*u,ctx.measureText(line).width);
-    const ic=c.icon==='none'?0:58*u, w=12*u+ic+(ic?14*u:12*u)+Math.max(Math.min(560*u,nw)+8*u+tw,lw)+26*u, h=78*u, {x,y:y0}=place(W,H,c,w,h,60), y=y0+(slot||0)*(h+14*u);
+    const ic=c.icon==='none'?0:58*u, w=12*u+ic+(ic?14*u:12*u)+Math.max(Math.min(560*u,nw)+8*u+tw,lw)+26*u, h=78*u, {x,y:y0}=place(W,H,c,w,h,60), y=y0+(posV(c.pos)==='b'?-1:1)*(slot||0)*(h+14*u);
     const mo=salMotion(c), pin=clamp(t/0.9), drop=easeOutBack(pin), out=clamp((t-(D-0.45))/0.45), vert=H>W, fromR=x+w/2>W/2;
     let dx=0, dy=0, rot=0, op=clamp(pin/0.6), sc=1, skew=0;
     if(mo==='drop'){ dy=(1-drop)*-(y+h+60*u); rot=(1-easeIO(pin))*-0.052; }

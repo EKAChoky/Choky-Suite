@@ -93,7 +93,7 @@ ELEMENTS.ultimo = { label:'Último evento', tab:'stream', live:true, persistable
     {k:'dur',t:'range',label:'Tiempo en pantalla',min:4,max:30,step:1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh']],
   dur:c=>c._persist?Infinity:Math.max(4,+c.dur||10), cues:()=>[['in',0.02]],
-  onLive(c,ev,L){ const g=LAST_GROUP[ev.kind]; if(g){ L.last=L.last||{}; L.last[g]={user:ev.user,amount:ev.amount,at:Date.now()}; } },
+  onLive(c,ev,L){ capStore(c,ev,L); },   /* v4.5.1: guarda también meses y tipo (para la Cápsula) */
   draw(ctx,W,H,t,c,alpha){ const items=(c.show==='all'?['follow','sub','raid']:c.show==='all4'?['follow','sub','raid','tip']:[c.show]), lab={follow:'Último follow',sub:'Última sub',raid:'Último raid',tip:'Último apoyo'};
     const f=streamFrame(ctx,W,H,t,c,alpha,380,24+items.length*46,[0.35]); if(!f) return; const {k,x,y,w,F,P}=f;
     items.forEach((g,i)=>{ const a=clamp((t-0.3-i*0.1)/0.3), live=(LIVE.last||{})[g], v=live?live.user:(inObs()?c.fallback:c['ej_'+g]);
@@ -103,6 +103,86 @@ ELEMENTS.ultimo = { label:'Último evento', tab:'stream', live:true, persistable
       const vf=fitText(ctx,v2,w-44*k,22*k,800,F); ctx.font=`800 ${vf.size}px ${F}`; ctx.fillStyle=recent&&Math.floor(Date.now()/250)%2?P.ink:P.acc; ctx.fillText(vf.txt,x+22*k,ry+12*k); });
     f.done(); },
   still:c=>2, name:c=>'UltimoEvento' };
+
+// v4.5.1: ÚLTIMO EVENTO · CÁPSULA — etiqueta compacta de una línea para el directo: icono a la izquierda (sub, follow, apoyo, raid),
+// el nombre y la cantidad a la derecha («x 56» meses, «x 500» bits, «x 23» del raid…), borde en degradado y brillo del tema.
+// Cuando llega un evento nuevo cambia con una animación suave (giro o deslizar). Modos: un tipo fijo, el más reciente o rotar cada X s.
+// Vista previa y vídeos: rota entre ejemplos por tiempo (determinista). En OBS: datos de Streamer.bot (LIVE.last, se guardan al recargar).
+const CAP_GROUPS = ['sub','follow','tip','raid'], CAP_LAB = {sub:'Sub',follow:'Follow',tip:'Apoyo',raid:'Raid'};
+const CAP_EJ = {sub:[['Laurita',56,'resub'],['kenzo_mx',3,'resub']], follow:[['Pepito'],['Mariana G']], tip:[['BitsMan',500,'bits'],['Ana_Kick',120,'kicks']], raid:[['AmigoStreamer',23,'raid']]};
+const CAP_RT = new Map();   // estado de la animación de cambio en OBS (por cápsula)
+// icono genérico de cada tipo (dibujado, nunca imágenes de marcas)
+function capIcon(x,g,kind,s,col){ x.save(); x.fillStyle=col; x.strokeStyle=col; x.lineJoin='round'; x.lineCap='round';
+  if(g==='follow'){ x.beginPath(); x.moveTo(0,s*0.75); x.bezierCurveTo(-s*1.15,-s*0.05,-s*0.55,-s*0.95,0,-s*0.35); x.bezierCurveTo(s*0.55,-s*0.95,s*1.15,-s*0.05,0,s*0.75); x.fill(); }
+  else if(g==='sub'){ x.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, r=i%2?s*0.42:s*0.95; x.lineTo(Math.cos(a)*r,Math.sin(a)*r); } x.closePath(); x.fill(); }
+  else if(g==='raid'){ x.lineWidth=s*0.26; for(const o of [-0.38,0.3]){ x.beginPath(); x.moveTo(o*s-s*0.3,-s*0.6); x.lineTo(o*s+s*0.3,0); x.lineTo(o*s-s*0.3,s*0.6); x.stroke(); } }
+  else if(kind==='bits'){ x.beginPath(); x.moveTo(0,-s*0.9); x.lineTo(s*0.75,-s*0.15); x.lineTo(0,s*0.9); x.lineTo(-s*0.75,-s*0.15); x.closePath(); x.fill(); x.globalAlpha=0.35; x.fillStyle='#000'; x.beginPath(); x.moveTo(0,-s*0.9); x.lineTo(s*0.75,-s*0.15); x.lineTo(0,-s*0.15); x.closePath(); x.fill(); }
+  else { x.beginPath(); x.arc(0,0,s*0.85,0,TAU); x.fill(); x.globalCompositeOperation='destination-out'; x.font=`900 ${s*1.2}px Inter, sans-serif`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(kind==='kicks'?'K':'$',0,s*0.06); }
+  x.restore(); }
+// «x 56», «x 500», «x 23»; los importes con símbolo se enseñan tal cual («5,00 €»)
+function capAmount(it){ if(!it) return ''; const g=it.g, v=g==='sub'?(it.months>1?it.months:(it.amount!==undefined&&+it.amount>1?it.amount:'')):it.amount;
+  if(v===undefined||v===null||v==='') return ''; const s=String(v).trim(); return /^[\d.,]+$/.test(s)?'x '+s:s; }
+// lo que se enseña ahora y lo de antes (para la animación de cambio): {cur, prev, p (0→1)}
+function capState(c,t){ const per=Math.max(2,+c.rotS||8), mode=c.show||'sub', live=inObs()&&!c._bbm;
+  if(!live){ const gs=mode==='rot'||mode==='reciente'?CAP_GROUPS:[mode], L=[]; gs.forEach(g=>{ const ex=CAP_EJ[g]; L.push(ex[0]); }); if(gs.length===1) L.push(CAP_EJ[gs[0]][1]||CAP_EJ[gs[0]][0]);
+    const mk=(e,i)=>{ const g=gs.length===1?gs[0]:gs[i%gs.length], nm=(c['ej_'+g]&&i<gs.length)?c['ej_'+g]:e[0]; return {g,user:nm,amount:g==='sub'?undefined:e[1],months:g==='sub'?e[1]:undefined,kind:e[2]||g}; };
+    const P=gs.length===1?3.5:Math.min(per,3.5), idx=Math.floor(Math.max(0,t-0.6)/P), i0=idx%L.length; return {cur:mk(L[i0],i0), prev:idx>0?mk(L[(idx-1)%L.length],(idx-1)%L.length):null, p:idx>0?clamp((t-0.6-idx*P)/0.55):1}; }
+  const last=(typeof LIVE!=='undefined'&&LIVE.last)||{}, have=CAP_GROUPS.filter(g=>last[g]);
+  let g=mode; if(mode==='reciente') g=have.sort((a,b)=>(last[b].at||0)-(last[a].at||0))[0]||'sub'; else if(mode==='rot'){ const gs=have.length?have:CAP_GROUPS; g=gs[Math.floor(Date.now()/1000/per)%gs.length]; }
+  const d=last[g], cur=d?{g,user:d.user,amount:d.amount,months:d.months,kind:d.kind||g,at:d.at}:{g,user:c.fallback||'—',kind:g,empty:true};
+  const key=g+'|'+cur.user+'|'+(cur.at||0); let R=CAP_RT.get(c); if(!R){ R={key,cur,prev:null,t0:0}; CAP_RT.set(c,R); }
+  if(R.key!==key){ R.prev=R.cur; R.cur=cur; R.key=key; R.t0=Date.now(); if(cur.at&&Date.now()-cur.at<5000&&c._cue) try{ c._cue(); }catch(e){} }
+  return {cur:R.cur, prev:R.prev, p:R.prev?clamp((Date.now()-R.t0)/550):1}; }
+const capStore = (c,ev,L)=>{ const g=LAST_GROUP[ev.kind]; if(g){ L.last=L.last||{}; L.last[g]={user:ev.user,amount:ev.amount,months:ev.months,kind:ev.kind,at:Date.now()}; } };
+ELEMENTS.capsula = { label:'Último evento · Cápsula', tab:'stream', live:true, persistable:true,
+  hint:'Etiqueta pequeña de una línea para una esquina del directo: icono, nombre y cantidad («x 56» meses, «x 500» bits). Cambia con una animación suave cuando llega un evento nuevo (Streamer.bot).',
+  defaults:{show:'sub', rotS:8, anim:'flip', fallback:'—', ej_sub:'Laurita', ej_follow:'Pepito', ej_tip:'BitsMan', ej_raid:'AmigoStreamer', colores:'tema', c1:'#7B5EF8', c2:'#FF3D7F', dur:12, pos:'bl', scale:1, glow:true, etiqueta:false},
+  fields:[{k:'show',t:'select',label:'Qué enseñar',rerender:true,opts:[['sub','Última sub'],['follow','Último follow'],['tip','Último apoyo (bits, Kicks, Super Chat, propinas)'],['raid','Último raid'],['reciente','El evento más reciente (de cualquier tipo)'],['rot','Rotar entre todos']]},
+    {k:'rotS',t:'range',label:'Cambiar cada',min:3,max:30,step:1,unit:' s',show:c=>c.show==='rot'},
+    {k:'anim',t:'select',label:'Animación al cambiar',opts:[['flip','Giro (flip)'],['slide','Deslizar hacia arriba']]},
+    {k:'etiqueta',t:'check',label:'Poner el tipo antes del nombre («SUB · Laurita»)'},
+    {k:'colores',t:'select',label:'Colores',rerender:true,opts:[['tema','Los del tema'],['mios','Los míos']]},{k:'c1',t:'color',label:'Color 1',show:c=>c.colores==='mios'},{k:'c2',t:'color',label:'Color 2',show:c=>c.colores==='mios'},
+    {k:'glow',t:'check',label:'Brillo suave alrededor'},
+    {k:'fallback',t:'text',label:'Texto si aún no hay ninguno'},{k:'ej_sub',t:'text',label:'Ejemplo (vista previa): sub'},{k:'ej_follow',t:'text',label:'Ejemplo: follow'},{k:'ej_tip',t:'text',label:'Ejemplo: apoyo'},{k:'ej_raid',t:'text',label:'Ejemplo: raid'},
+    {k:'dur',t:'range',label:'Tiempo en pantalla (si no es «Siempre visible»)',min:4,max:60,step:1,unit:' s'}],
+  sounds:[['in','Entrada','in','whoosh'],['upd','Evento nuevo','click','pop']],
+  dur:c=>c._persist?Infinity:Math.max(4,+c.dur||12),
+  cues:c=>{ const q=[['in',0.02]]; if(!inObs()){ const P=c.show==='rot'||c.show==='reciente'?Math.min(Math.max(2,+c.rotS||8),3.5):3.5, D=c._persist?12:Math.max(4,+c.dur||12); for(let t=0.6+P;t<D-0.6;t+=P) q.push(['upd',t]); } return q; },
+  onLive(c,ev,L){ capStore(c,ev,L); },
+  peakT:c=>[0.6,1.2,4.1,4.4,7.6],
+  draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const D=elDur(c); if(t>=D) return;
+    const T=themeFor(c,alpha), P=palOf(c), u=unitOf(W,H)*(+c.scale||1)*(H>W?1.25:1), F=`"${c.font||'Rajdhani'}", Inter, sans-serif`;
+    const cA=c.colores==='mios'?(c.c1||'#7B5EF8'):((P.outline&&P.outline[0])||P.acc), cB=c.colores==='mios'?(c.c2||'#FF3D7F'):((P.outline&&P.outline[1])||P.acc2||P.acc), acc=c.colores==='mios'?cB:P.acc;
+    const S=capState(c,t), h=52*u, ic=h-12*u, pad=14*u, gap=10*u;
+    const txt=it=>{ const lab=c.etiqueta?CAP_LAB[it.g].toUpperCase()+' · ':''; return {lab, name:shortName(String(it.user||'—'),22), amt:capAmount(it)}; };
+    const widthOf=it=>{ const q=txt(it); ctx.font=`700 ${15*u}px ${F}`; const lw=q.lab?ctx.measureText(q.lab).width:0; ctx.font=`800 ${22*u}px ${F}`; const nw=Math.min(300*u,ctx.measureText(q.name).width); ctx.font=`900 ${21*u}px ${F}`; const aw=q.amt?ctx.measureText(q.amt).width+gap*1.4:0;
+      return 6*u+ic+gap+lw+nw+aw+pad+4*u; };
+    const wc=widthOf(S.cur), wp=S.prev?widthOf(S.prev):wc, e=easeIO(S.p), w=lerp(wp,wc,e), {x,y}=place(W,H,c,w,h,40);
+    // entrada (pop) y salida (fundido) si no es «Siempre visible»
+    const pin=easeOutBack(clamp(t/0.5)), op=clamp(t/0.2)*(c._persist?1:1-clamp((t-(D-0.4))/0.4)); if(op<=0.003) return;
+    ctx.save(); ctx.globalAlpha=op; const cx=x+w/2, cy=y+h/2; ctx.translate(cx,cy); ctx.scale(Math.max(0.01,pin),Math.max(0.01,pin)); ctx.translate(-cx,-cy);
+    // brillo y fondo
+    const r=h/2; if(c.glow!==false){ ctx.save(); ctx.shadowColor=rgba(T?T.flash:acc,0.55); ctx.shadowBlur=18*u; rr(ctx,x,y,w,h,r); ctx.fillStyle=rgba(P.bg,0.92); ctx.fill(); ctx.restore(); }
+    rr(ctx,x,y,w,h,r); const bg=ctx.createLinearGradient(x,y,x,y+h); bg.addColorStop(0,mix(P.bg,'#FFFFFF',0.08)); bg.addColorStop(1,P.bg); ctx.fillStyle=bg; ctx.fill();
+    const gb=ctx.createLinearGradient(x,y,x+w,y+h); gb.addColorStop(0,cA); gb.addColorStop(1,cB); ctx.strokeStyle=gb; ctx.lineWidth=2.4*u; rr(ctx,x+1.2*u,y+1.2*u,w-2.4*u,h-2.4*u,r-1.2*u); ctx.stroke();
+    // contenido (con la animación de cambio): anterior sale, nuevo entra
+    ctx.save(); rr(ctx,x+2*u,y+2*u,w-4*u,h-4*u,r-2*u); ctx.clip();
+    const one=(it,ph)=>{ const q=txt(it); let dy=0, sy=1, a=1;
+      if(ph!==0){ if(c.anim==='slide'){ const k=ph<0?e:1-e; dy=(ph<0?-1:1)*k*h*0.9; a=1-k; } else { const k=ph<0?clamp(e*2):clamp(2-2*e); sy=Math.max(0.001,Math.cos(k*Math.PI/2)); a=k>=0.999?0:1-k*0.5; } }   /* giro: el anterior se pliega y después se despliega el nuevo */
+      if(a<=0.01) return; ctx.save(); ctx.globalAlpha*=a; ctx.translate(0,cy+dy); ctx.scale(1,sy); ctx.translate(0,-cy);
+      const icx=x+6*u+ic/2; const ig=ctx.createLinearGradient(icx-ic/2,y,icx+ic/2,y+h); ig.addColorStop(0,cA); ig.addColorStop(1,cB); ctx.beginPath(); ctx.arc(icx,cy,ic/2,0,TAU); ctx.fillStyle=ig; ctx.fill();
+      ctx.translate(icx,cy); capIcon(ctx,it.g,it.kind,ic*0.3,lum(cA)>0.6?'#15121D':'#FFFFFF'); ctx.translate(-icx,-cy);
+      let tx=icx+ic/2+gap; ctx.textBaseline='middle'; ctx.textAlign='left';
+      if(q.lab){ ctx.font=`700 ${15*u}px ${F}`; ctx.fillStyle=P.mute; ctx.fillText(q.lab,tx,cy+1*u); tx+=ctx.measureText(q.lab).width; }
+      const right=x+w-pad; ctx.font=`900 ${21*u}px ${F}`; const aw=q.amt?ctx.measureText(q.amt).width:0;
+      const nf=fitText(ctx,q.name,Math.max(20*u,right-tx-(aw?aw+gap*1.4:0)),22*u,800,F); ctx.font=`800 ${nf.size}px ${F}`; ctx.fillStyle=it.empty?P.mute:P.ink; ctx.fillText(nf.txt,tx,cy+1*u);
+      if(q.amt){ ctx.font=`900 ${21*u}px ${F}`; ctx.textAlign='right'; ctx.fillStyle=acc; ctx.fillText(q.amt,right,cy+1*u); }
+      ctx.restore(); };
+    if(S.prev&&S.p<1) one(S.prev,-1); one(S.cur,S.prev&&S.p<1?1:0);
+    // brillo que cruza justo después de cambiar
+    const sh=S.prev?clamp((S.p-0.6)/0.4):0; if(sh>0&&sh<1){ const sx=x-w*0.3+sh*w*1.6, g=ctx.createLinearGradient(sx-w*0.15,y,sx+w*0.15,y+h); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(0.5,'rgba(255,255,255,.28)'); g.addColorStop(1,'rgba(255,255,255,0)'); ctx.fillStyle=g; ctx.fillRect(x,y,w,h); }
+    ctx.restore(); ctx.restore(); },
+  still:c=>2.5, name:c=>'Capsula_'+(c.show||'sub') };
 
 // 5) Shoutout (con !so NOMBRE desde Streamer.bot, y opcionalmente al recibir un raid)
 const SO_IMGS = {};

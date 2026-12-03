@@ -1,6 +1,6 @@
 
 // ---------- PESTAÑA STREAM ----------
-makeKit({tab:'stream', kinds:['comandos','pausa','meta','ultimo','shoutout','pregunta','creditos','saludo','retos','top','hype'],
+makeKit({tab:'stream', kinds:['comandos','pausa','meta','ultimo','capsula','shoutout','pregunta','creditos','saludo','retos','top','hype'],
   extra:[{label:'Créditos: ver mis datos reales en la vista previa', run:(K,c)=>crLoadReal(K,c)}]});
 // v4.3: Créditos → lee tu creditos-data.js (lo escribe «Créditos - Registrar») para verlo en la vista previa y en los vídeos
 async function crLoadReal(K,c){ if(c.kind!=='creditos'){ say('stream_st','Elige primero el tipo «Créditos».'); return; }
