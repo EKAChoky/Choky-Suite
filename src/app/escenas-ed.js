@@ -11,7 +11,7 @@ function seSave(){ try{ localStorage.setItem(SCK,JSON.stringify(scStore,seClean)
 
 // ---------- lo que se puede añadir ----------
 // v4.3: pantallas listas de la app (Intros y escenas, Pantallas finales) que se pueden usar de fondo o como capa
-const SC_SCREENS = ['empezando','vuelvo','findirecto','intro','stinger','endscreen','gracias'];
+const SC_SCREENS = ['empezando','vuelvo','findirecto','intro','stinger','endscreen','gracias','parallax'];
 const SC_ADD = [
   ['Básicos',[['text','Título / texto'],['image','Imagen / PNG'],['el:sc_mascot','Mi mascota'],['shape:rounded','Forma: rectángulo redondeado'],['shape:rect','Forma: rectángulo'],['shape:circle','Forma: círculo'],
     ['shape:line','Forma: línea'],['shape:glass','Forma: cristal (desenfoque)'],['shape:frame','Marco'],['shape:divider','Divisor']]],

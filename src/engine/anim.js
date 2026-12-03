@@ -53,7 +53,8 @@ function animComposite(ctx,src,W,H,c,a,q,B,t){ if(q>=1){ ctx.drawImage(src,0,0);
     case 'pop': { const e2=c.aEase==='elastic'?easeOutElastic(q,k):easeOutBackK(q,1.70158*({smooth:0.45,snappy:0.8,bouncy:1.35}[c.aEase]??0.8)*Math.max(0.2,k)), s=Math.max(0.001,e2); put(0,0,s,clamp(q*4)); break; }   // la curva cambia el rebote
     case 'elastic': put(0,0,Math.max(0.001,easeOutElastic(q,k)),clamp(q*4)); break;
     case 'bounce': { const b=easeOutBounce(q), d=0.22*k*bh; put(0,-(1-b)*d*(dvy||1),1,clamp(q*4)); break; }
-    case 'flip': { const ang=(1-e)*Math.PI/2, sx=Math.max(0.002,Math.cos(ang)); put(0,0,{x:sx,y:1-0.08*Math.sin(ang)},clamp(q*2.5),()=>ctx.transform(1,0.12*Math.sin(ang)*(dvx||1),0,1,0,0)); break; }
+    case 'flip': { if(typeof gl3dDraw==='function'&&gl3dDraw(ctx,src,src.width,src.height,{x:B.x0,y:B.y0,w:bw,h:bh},{ry:(1-e)*Math.PI/2*(dvx<0?-1:1)*Math.min(1.2,k),rx:(1-e)*0.12,depth:10,alpha:clamp(q*2.5)})) break;   /* v4.9: perspectiva de verdad */
+      const ang=(1-e)*Math.PI/2, sx=Math.max(0.002,Math.cos(ang)); put(0,0,{x:sx,y:1-0.08*Math.sin(ang)},clamp(q*2.5),()=>ctx.transform(1,0.12*Math.sin(ang)*(dvx||1),0,1,0,0)); break; }
     case 'blur': { const r=(1-e)*28*k*Math.max(W,H)/1920; ctx.save(); if(r>0.3) ctx.filter=`blur(${r.toFixed(1)}px)`; ctx.globalAlpha=clamp(q*1.6); ctx.translate(cx,cy); const s=lerp(1.08,1,e); ctx.scale(s,s); ctx.translate(-cx,-cy); ctx.drawImage(src,0,0); ctx.restore(); break; }
     case 'wipe': { const w=e*(dvx?PW:PH); if(dvx>0) clipDraw(X1-w,Y0,X1,Y1,1); else if(dvx<0) clipDraw(X0,Y0,X0+w,Y1,1); else if(dvy>0) clipDraw(X0,Y1-w,X1,Y1,1); else clipDraw(X0,Y0,X1,Y0+w,1);
       if(q<1){ const lx=dvx>0?X1-w:dvx<0?X0+w:null, ly=dvy>0?Y1-w:dvy<0?Y0+w:null; ctx.save(); ctx.globalAlpha=0.6*(1-q); ctx.fillStyle='#FFFFFF'; const lw=Math.max(2,Math.min(W,H)*0.004);

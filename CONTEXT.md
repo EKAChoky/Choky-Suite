@@ -133,6 +133,29 @@ by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and a
   - The originals are copied read-only into `reference/` (creditos, saludo, generador-comentarios, streamerbot-original).
   - Never touch `D:\ChokyStream\NO ACCEDAS AQUI CLAUDE`.
 
+### v4.9 systems (Efectos tab, Premiere presets, 3D)
+- **`app/premiere.js`:** `prAll()` → `{clips, adj, test}` .prfpset XML strings.
+  - The structure is a 1:1 copy of Adobe's Factory Presets: Tree → Root → «Presets» bin with `HandlerEffects.EffectItemTree.PresetsBin` → bins → TreeItem → FilterPresetItem → FilterPreset → VideoFilterComponent → params.
+  - Only effects with factory samples: AE.ADBE Motion, AE.ADBE Fast Blur, and PR.ADBE Convolution Kernel New (its Offset param is the flash).
+  - Keyframes: `ticks,value,0,2,…` (point: `x:y`, plus `5,4,…`), with 254016000000 ticks/s and anchor 914456685542400. Eases are sampled at 30 keys/s.
+  - `tools/prfpset-check.mjs` compares every param with the factory file in `reference/premiere/` (copied from the Premiere install; never modify the original).
+- **`engine/elements/efectos.js`:** 15 `fx_*` kinds via `fxDef()`, all `full:true`. The list is `FX_KINDS`.
+- **`app/tab-efectos.js`:** `makeKit({tab:'efectos'})` with extras for the presets folder, `fxPack` (24 `FX_PACK` stinger configs; the PNG comes from the Stingers kit) and a preview CSS background (`fxBg`).
+  - Test hooks: `window.__fx` and `window.__t49`.
+- **Stingers:** new forms. `rect` and `tinta` are centered unit paths (`STG_CENTER`); `pixeles`, `reloj`, `glitch`, `desliz`, `cortinas` and `persiana` live in `stgRegion`.
+- **`engine/gl3d.js`:** a tiny WebGL perspective quad with layered thickness.
+  - `gl3dDraw(ctx,srcCanvas,W,H,rect,{rx,ry,rz,depth,alpha})` returns false when WebGL is missing (the caller draws flat).
+  - `d3Angles(c,t)` handles the `c.d3` modes `flip|tilt|persp|spin|float`. They are applied at the top of `elDraw` (element → offscreen `fitOff(W,H,'d3')` → gl3d).
+  - The anim library's `flip` uses gl3d.
+  - Kit LAY fields `d3` and `d3Int`; `alertFlat` takes `A.d3`; sub `DEF.d3`, with selects `#alD3` and `#d3`.
+- **`vendor/three.js`:** three r170, converted by `tools/vendor-three.mjs` into a non-module `window.THREE` (plus `THREE.RoomEnvironment`). It is inlined as `<script id="three">`.
+- **`engine/elements/three3d.js`:**
+  - `texto3d` and `logo3d` (`full:true`, tab efectos). Their `obsHead` injects three.js into the OBS .html.
+  - Contours come from `t3Contours` (subpixel marching squares, Douglas-Peucker, hole nesting by containment), extruded with `ExtrudeGeometry` and cached in `T3.geo`.
+  - One shared `WebGLRenderer` on an OffscreenCanvas (alpha, MSAA, PCF soft shadows, ACES, PMREM env).
+  - The camera distance comes from the bounding sphere, so the object is never cut.
+- **`ELEMENTS.parallax`** (tab intros, also in `SC_SCREENS`): perspective-projected layers (theme or `img_p1..4`), loop-exact.
+
 ### v4.8 systems (Mascota reactiva, Lluvia de emotes, Lista de eventos, Jarra, Subathon)
 - **`engine/obsws.js`:** `obsConnect(o,{onLevels,onStatus})` is an obs-websocket v5 client.
   - Hello → Identify (SHA-256 auth in pure JS: `obsSha256B64`) → subscribes to InputVolumeMeters (1<<16).
@@ -401,7 +424,7 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 - Calendar: `CAL_DEFAULT` in core, user copy in localStorage `subBtnCal`. Row `{name, tema, rule, before, after, on, prio}`. Rules: `fija` (m/d, optional m2/d2, crosses the year if the end is earlier), `pascua` (days from Easter Sunday, Computus), `nth` (n-th weekday of a month, -1 = last). Overlaps: higher `prio`, then the shorter window. Editor in "Calendario de festividades" (Editar / Añadir fecha propia / Restaurar); "Simular fecha" previews.
 - Unit tests: `tools/calendar.test.mjs` (`npm run test:unit`).
 
-**Versions** — `package.json` `appVersion` (window title + UI label). Current: 4.8 (see CHANGELOG.md, NOTES_v4.8.md, QA_v4.8.md, INVENTARIO_v4.8.md; 4.7 in NOTES_v4.7.md; 4.6 in NOTES_v4.6.md; 4.5 in NOTES_v4.5.md and QA_v4.5.md). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
+**Versions** — `package.json` `appVersion` (window title + UI label). Current: 4.9 (see CHANGELOG.md, NOTES_v4.9.md, QA_v4.9.md, INVENTARIO_v4.9.md; 4.8 in NOTES_v4.8.md; 4.7 in NOTES_v4.7.md; 4.6 in NOTES_v4.6.md; 4.5 in NOTES_v4.5.md and QA_v4.5.md). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
 
 ## Files
 - `src/index.html` — shell (markup + include list). `src/engine/*` = core (embedded in OBS files), `src/app/*` = app script, `src/styles.css`. **Edit these.**

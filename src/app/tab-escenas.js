@@ -1,6 +1,6 @@
 
 // ---------- PESTAÑAS INTROS Y ESCENAS + PANTALLAS FINALES ----------
-makeKit({tab:'intros', kinds:['intro','stinger','empezando','vuelvo','findirecto','cuenta','tunel','tunelv'],
+makeKit({tab:'intros', kinds:['intro','stinger','empezando','vuelvo','findirecto','cuenta','tunel','tunelv','parallax'],
   extra:[{label:'Exportar MP4 (bucle del túnel)', show:c=>c.kind==='tunel', run:K=>tnExportMP4(K)}],   // v4.6: además del MOV / ProRes / WebM de «Exportar»
   info:c=>c.kind==='tunel'?'«Exportar» = MOV, ProRes o WebM (elige el formato abajo). «Exportar MP4 (bucle del túnel)» = MP4 normal. Para OBS: «Descargar para OBS» con «Siempre visible».':
     c.kind==='tunelv'?'Exporta con transparencia (MOV, ProRes o WebM) y pon tu clip DEBAJO en Premiere u OBS. Con pantalla verde, el hueco sale verde.':

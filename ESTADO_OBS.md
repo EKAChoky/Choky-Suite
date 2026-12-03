@@ -202,3 +202,11 @@ Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4
 | Jarra de apoyos | Una esquina. Siempre visible | Streamer.bot | Monedas por bits, subs y Kicks |
 | Temporizador subathon | Una esquina. Siempre visible | Streamer.bot. `!subathon` con `choky_subathon.cs` | Suma tiempo, pausa, sigue, +10, se guarda al recargar |
 
+## 11. Novedades de la v4.9 para OBS
+- **Texto 3D y Logo 3D:**
+  - Su `.html` lleva three.js dentro (~2,5 MB en total) y funciona sin internet.
+  - En OBS, usa la fuente de navegador a 1920×1080 y deja activada la aceleración por hardware del navegador (OBS → Ajustes → Avanzado).
+- **Opción «3D»** (Diseño, Suscripción, Alertas): sale igual en OBS, en perspectiva real con WebGL. Si el PC no tuviera WebGL, se ve plano, sin errores.
+- **Fondo con parallax:** fuente de navegador con «Siempre visible» o como fondo de una Escena. Es ligero.
+- **Los efectos de la pestaña Efectos y el pack de transiciones** son para Premiere, pero los clips con alfa también sirven en OBS como fuente multimedia o stinger.
+

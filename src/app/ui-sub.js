@@ -8,7 +8,7 @@ $('snds').innerHTML = EVS.map(([e,l])=>`<div class="snd"><label>${l}<select id="
   <label>Volumen<input type="range" id="v_${e}" min="0" max="1.5" step="0.05"></label>
   <button class="mini" data-test="${e}" aria-label="Probar sonido ${l}">▶</button>
   <input type="file" id="f_${e}" accept="audio/*" hidden><p class="fn" id="n_${e}"></p></div>`).join('');
-const ids = ['name','sub','btn1','btn2','theme','font','accent','dur','scale','pos','bg','bgc','res','fps','s_in','s_click','s_bell','v_in','v_click','v_bell','fmt','obsEvery','obsFirst','hito','aspect','offX','offY','fxSize','fxGlow','cw','ch'];
+const ids = ['d3','name','sub','btn1','btn2','theme','font','accent','dur','scale','pos','bg','bgc','res','fps','s_in','s_click','s_bell','v_in','v_click','v_bell','fmt','obsEvery','obsFirst','hito','aspect','offX','offY','fxSize','fxGlow','cw','ch'];
 const keyOf = {btn1:'b1',btn2:'b2'};
 const checks = ['crop','verified','bell','cursor','confetti','shadow','prevSnd','obsShow','obsDyn','countdown'];
 $('plats').innerHTML = Object.entries(PLAT).map(([k2,v])=>`<button class="chip" data-p="${k2}" aria-pressed="false">${v.label}</button>`).join('');

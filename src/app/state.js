@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const VERSION = '__VERSION__';
-const DEF = {obsEvery:10,obsFirst:2,obsShow:true,obsDyn:false,fmt:'mov',s_in:'whoosh',s_click:'mouse',s_bell:'bell',v_in:0.6,v_click:1,v_bell:0.8,prevSnd:true,plat:'yt',name:'Choky',verified:true,cursor:true,confetti:true,shadow:true,dur:5,scale:1.3,pos:'c',bg:'alpha',bgc:'#00FF00',res:'2560',cw:2560,ch:1440,fxSize:30,fxGlow:100,fps:'60',accent:'#7B5EF8',tema:'none',hito:'1K',countdown:true,aspect:'16:9',offX:0,offY:0};
+const DEF = {d3:'none',obsEvery:10,obsFirst:2,obsShow:true,obsDyn:false,fmt:'mov',s_in:'whoosh',s_click:'mouse',s_bell:'bell',v_in:0.6,v_click:1,v_bell:0.8,prevSnd:true,plat:'yt',name:'Choky',verified:true,cursor:true,confetti:true,shadow:true,dur:5,scale:1.3,pos:'c',bg:'alpha',bgc:'#00FF00',res:'2560',cw:2560,ch:1440,fxSize:30,fxGlow:100,fps:'60',accent:'#7B5EF8',tema:'none',hito:'1K',countdown:true,aspect:'16:9',offX:0,offY:0};
 let cfg = Object.assign({}, DEF, platDefaults('yt'));
 let photoURL = '';
 try { const s = JSON.parse(localStorage.getItem('subBtnCfg')||'null'); if (s) Object.assign(cfg, s); photoURL = localStorage.getItem('subBtnPhoto')||''; } catch(e) {}

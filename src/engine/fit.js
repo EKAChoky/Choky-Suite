@@ -90,13 +90,18 @@ function fitTr(f,t){ const tr=f.tr; if(!tr) return null; let lo=0, hi=tr.length-
 // ¿hay alguna muestra con desplazamiento a menos de 0,15 s?
 function fitNear(f,t){ for(const r of f.tr) if(Math.abs(r[0]-t)<0.15&&(r[1]||r[2]||r[3]<1||r[4]<1)) return true; return false; }
 const FIT_OFF = {};
-function fitOff(W,H){ const k=W+'x'+H; return FIT_OFF[k]||(FIT_OFF[k]=new OffscreenCanvas(W,H)); }
+function fitOff(W,H,n){ const k=W+'x'+H+(n||''); return FIT_OFF[k]||(FIT_OFF[k]=new OffscreenCanvas(W,H)); }
 // ventana de reposo de cada elemento: [desde, hasta] (segundos)
 function idleWin(c){ const el=elOf(c); if(el.idle) return el.idle(c); const D=el.dur(c); return [Math.min(1.8,D), D-0.6]; }
 function elDraw(ctx,W,H,t,c,alpha){ const el=elOf(c); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';   // v4.4: imágenes con buen remuestreo
   // v4.6: fondo «Túnel animado» de la exportación: el elemento se dibuja transparente y el túnel va detrás (en su propio lienzo)
   if(c.bg==='tunnel'&&!elOf(c).tunnel){ elDraw(ctx,W,H,t,Object.assign({},c,{bg:'alpha'}),true); const L=tnLayer(ctx.canvas.width,ctx.canvas.height,'bg'), lx=L.getContext('2d'); lx.setTransform(ctx.canvas.width/W,0,0,ctx.canvas.height/H,0,0);
     tnDraw(lx,W,H,t,c,tnLoopOf(c)); ctx.save(); (ctx.__devSet||ctx.setTransform.bind(ctx))(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='destination-over'; ctx.drawImage(L,0,0); ctx.restore(); return; }
+  // v4.9: opción «3D» de Diseño: el elemento se dibuja plano en su lienzo y se pinta como tarjeta 3D (perspectiva real, con grosor)
+  if(c.d3&&c.d3!=='none'&&!c._d3in&&typeof gl3dDraw==='function'){ const A=d3Angles(c,t); if(A){ const o=fitOff(W,H,'d3'), ox=o.getContext('2d'); ox.setTransform(1,0,0,1,0,0); ox.clearRect(0,0,W,H);
+    elDraw(ox,W,H,t,Object.assign({},c,{_d3in:true,bg:'alpha'}),true); let r={x:0,y:0,w:W,h:H}; if(!A.full){ const f=fitPlan(c,W,H); if(f){ const b=f.b; r={x:b.x0*f.s+f.dx,y:b.y0*f.s+f.dy,w:(b.x1-b.x0)*f.s,h:(b.y1-b.y0)*f.s}; } }
+    ctx.save(); (ctx.__devSet||ctx.setTransform.bind(ctx))(1,0,0,1,0,0); ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height); if(!alpha&&c.bg&&c.bg!=='alpha'){ ctx.fillStyle=c.bg==='custom'?c.bgc:c.bg; ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height); } ctx.restore();
+    if(!gl3dDraw(ctx,o,W,H,r,A)){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(o,0,0); ctx.restore(); } return; } }
   if(NOFIT[c.kind]||el.full||c._nofit||(el.fullIf&&el.fullIf(c))) return el.draw(ctx,W,H,t,c,alpha);
   const f=fitPlan(c,W,H); if(!f) return el.draw(ctx,W,H,t,c,alpha);
   // v4.4: biblioteca de animaciones (entrada/salida): tiempo del elemento te y fase q (1 = en reposo)

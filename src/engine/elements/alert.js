@@ -105,11 +105,11 @@ ELEMENTS.alert = { label:'Alerta', tab:'alertas',
   name:c=>`Alerta_${(c._ev&&c._ev.kind)||'follow'}` };
 // Ajustes de alertas (A) + un evento → cfg lista para dibujar y sonar (la usan la app y el .html de OBS)
 // A.types[tipo] = {on, title, text, dur, snd:'auto'|nombre|'file', vol}. 'auto' = sonidos del tema (o pop/chime sin tema).
-const ALERT_DEF = {vres:'1080x1920', vw:1080, vh:1920, fxSize:30, fxGlow:100, tema:'none', corner:'c', sizeH:18, sizeV:60, offX:0, offY:0, card:'dark', accent:'plat', font:'Rajdhani', showMsg:true, dyn:false, preview:'16:9', types:{}};
+const ALERT_DEF = {d3:'none', vres:'1080x1920', vw:1080, vh:1920, fxSize:30, fxGlow:100, tema:'none', corner:'c', sizeH:18, sizeV:60, offX:0, offY:0, card:'dark', accent:'plat', font:'Rajdhani', showMsg:true, dyn:false, preview:'16:9', types:{}};
 function alertType(A, kind){ const base=ALERT_TYPES[kind]||ALERT_TYPES.follow; return Object.assign({on:true, snd:'auto', vol:0.8}, base, (A.types||{})[kind]||{}); }
 function alertFlat(A, ev){ const kind=ALERT_TYPES[ev.kind]?ev.kind:'follow', base=ALERT_TYPES[kind], ty=alertType(A,kind), T=THEMES[A.tema]||{}, ts=T.sounds||{}, vol=+ty.vol;
   return { kind:'alert', tema:THEMES[A.tema]?A.tema:'none', corner:A.corner==='r'?'r':A.corner==='l'?'l':'c', sizeH:+A.sizeH||18, sizeV:+A.sizeV||60, offX:+A.offX||0, offY:+A.offY||0,
-    fxSize:A.fxSize??30, fxGlow:A.fxGlow??100, card:A.card, accent:A.accent, brand:A.brand||'#7B5EF8', font:A.font||'Rajdhani', showMsg:A.showMsg!==false, bg:'alpha',
+    fxSize:A.fxSize??30, fxGlow:A.fxGlow??100, d3:A.d3||'none', card:A.card, accent:A.accent, brand:A.brand||'#7B5EF8', font:A.font||'Rajdhani', showMsg:A.showMsg!==false, bg:'alpha',
     _ev:Object.assign({}, ev, {kind}), _type:{title:ty.title, text:ty.text, dur:+ty.dur||base.dur, big:!!base.big, msg:!!base.msg},
     s_in:ts.in||'whoosh', v_in:vol*0.45, s_hit:ty.snd==='auto'?(ts.click||'pop'):ty.snd, v_hit:vol, s_big:base.big?(ty.snd==='auto'?(ts.bell||'chime'):'none'):'none', v_big:vol*0.8,
     ...(ty.cx&&ty.cx.on&&typeof ELEMENTS!=='undefined'&&ELEMENTS.alertx?{kind:'alertx', _cx:ty.cx}:{}) }; }   // v4.3: diseño propio del evento

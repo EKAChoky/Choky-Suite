@@ -10,8 +10,9 @@
 // Las formas con centro se agrandan desde el centro de su círculo inscrito (medido una vez en una rejilla de 128 px con una
 // transformada de distancia), así que al llegar a k = 1 la pantalla queda tapada SIEMPRE, también con tu PNG y girando.
 const STG_FORMAS = [['circle','Círculo'],['star','Estrella'],['hex','Hexágono'],['heart','Corazón'],['diag','Barrido diagonal'],['bars','Barras'],
-  ['zigzag','Zigzag'],['blob','Mancha líquida'],['burst','Explosión de partículas'],['png','Mi PNG (silueta)']];
-const STG_CENTER = {circle:1, star:1, hex:1, heart:1, blob:1, png:1};
+  ['zigzag','Zigzag'],['blob','Mancha líquida'],['burst','Explosión de partículas'],['png','Mi PNG (silueta)'],
+  ['tinta','Mancha de tinta'],['rect','Cuadrado (zoom)'],['pixeles','Píxeles'],['glitch','Glitch (cortes)'],['desliz','Deslizamiento con desenfoque'],['reloj','Giro (barrido de reloj)'],['cortinas','Cortinas'],['persiana','Persianas']];   /* v4.9: las 8 últimas */
+const STG_CENTER = {circle:1, star:1, hex:1, heart:1, blob:1, png:1, tinta:1, rect:1};
 const STG_EASE = {io:easeIO, out:x=>1-Math.pow(1-x,3), in:x=>x*x*x, back:x=>x<=0?0:easeOutBack(Math.min(1,x)), lin:x=>x};
 const STG_VISTAS = {clasico:'classic', matte:'tmColor', mascara:'matte', lado:'sbs'};
 // caminos de unidad (radio 1)
@@ -21,6 +22,10 @@ const STG_UNIT = {
   star:x=>{ for(let i=0;i<10;i++){ const a=TAU*i/10-Math.PI/2, r=i%2?0.5:1; if(i) x.lineTo(r*Math.cos(a),r*Math.sin(a)); else x.moveTo(r*Math.cos(a),r*Math.sin(a)); } x.closePath(); },
   heart:x=>{ x.moveTo(0,0.95); x.bezierCurveTo(-0.55,0.55,-1,0.2,-1,-0.25); x.bezierCurveTo(-1,-0.75,-0.45,-0.95,0,-0.5);
     x.bezierCurveTo(0.45,-0.95,1,-0.75,1,-0.25); x.bezierCurveTo(1,0.2,0.55,0.55,0,0.95); x.closePath(); },
+  rect:x=>{ x.roundRect(-1,-1,2,2,0.18); },
+  tinta:x=>{ const N=96; for(let i=0;i<=N;i++){ const a=TAU*i/N, r=0.86+0.09*Math.sin(5*a+1.3)+0.06*Math.sin(11*a+0.4)+0.04*Math.sin(23*a+2)+(Math.abs(Math.sin(3*a+0.7))>0.985?0.22:0);
+    if(i) x.lineTo(r*Math.cos(a),r*Math.sin(a)); else x.moveTo(r*Math.cos(a),r*Math.sin(a)); } x.closePath();
+    for(const [a,d,s] of [[1.9,1.05,0.1],[4.4,1.08,0.08],[0.3,1.1,0.06]]){ x.moveTo(Math.cos(a)*d+s,Math.sin(a)*d); x.arc(Math.cos(a)*d,Math.sin(a)*d,s,0,TAU); } },
   blob:(x,t)=>{ for(let i=0;i<=72;i++){ const a=TAU*i/72, r=1+0.1*Math.sin(3*a+2.1*t)+0.07*Math.sin(5*a-3.3*t)+0.05*Math.sin(7*a+1.3*t);
     if(i) x.lineTo(r*Math.cos(a),r*Math.sin(a)); else x.moveTo(r*Math.cos(a),r*Math.sin(a)); } x.closePath(); } };
 const stgImg = c=>c.forma==='png'&&c.img_forma&&ASSET_IMGS[c.img_forma]&&(ASSET_IMGS[c.img_forma].naturalWidth||ASSET_IMGS[c.img_forma].width)?ASSET_IMGS[c.img_forma]:null;
@@ -72,6 +77,10 @@ function stgRegion(x,W,H,c,k,t,ex){ if(k<=0&&!ex) return; const f=c.forma||'circ
       if(S<=0.5) continue; x.save(); x.translate(px,py); x.rotate(rotK*Math.min(ki,1.2)+(p.i?p.i*0.7:0)); x.scale(S,S); x.translate(-G.ax,-G.ay); stgPaint(x,c,t); x.restore(); }
     return; }
   x.fillStyle='#FFFFFF';
+  // v4.9: píxeles (cuadros que se encienden al azar) y reloj (barrido circular desde arriba)
+  if(f==='pixeles'){ const cell=Math.max(8,Math.min(W,H)/12), cols=Math.ceil(W/cell), rows=Math.ceil(H/cell);
+    for(let j=0;j<rows;j++) for(let i=0;i<cols;i++){ const th=hr(i*53+j,731)*0.85; if(k>th){ const g=clamp((k-th)/0.15); x.globalAlpha=g; x.fillRect(i*cell-0.5,j*cell-0.5,cell+1,cell+1); } } x.globalAlpha=1; return; }
+  if(f==='reloj'){ const R=Math.hypot(W,H), a0=-Math.PI/2+(+c.giro||0)*Math.PI/180*0; x.beginPath(); x.moveTo(W/2,H/2); x.arc(W/2,H/2,R,a0,a0+TAU*Math.min(1,k)*1.0001); x.closePath(); x.fill(); return; }
   if(f==='burst'){ const cell=Math.min(W,H)/5, cols=Math.ceil(W/cell)+1, rows=Math.ceil(H/cell)+1, cx=W/2, cy=H/2, md=Math.hypot(W,H)/2, st=clamp((+c.escalonado||0)/100,0,0.85);
     for(let j=0;j<rows;j++) for(let i=0;i<cols;i++){ const gx=i*cell+(hr(i*31+j,721)-0.5)*cell*0.16, gy=j*cell+(hr(i*31+j,722)-0.5)*cell*0.16, d=Math.hypot(gx-cx,gy-cy)/md*st;
       const ki=stgStag(k,d); if(ki<=0) continue; const e=1-Math.pow(1-Math.min(ki,1),3), X=lerp(cx,gx,e), Y=lerp(cy,gy,e), R=cell*0.86*Math.min(ki,1.15)+(ki>1?cell*(ki-1):0);
@@ -83,6 +92,11 @@ function stgRegion(x,W,H,c,k,t,ex){ if(k<=0&&!ex) return; const f=c.forma||'circ
   if(f==='bars'){ const n=stgN(c)<2?6:stgN(c), st=clamp((+c.escalonado||0)/100,0,0.85);
     for(let i=0;i<n;i++){ const ki=stgStag(k,st*i/Math.max(1,n-1)); if(ki<=0) continue; const L=(w+4)*Math.min(ki,1.05), y0=i*h/n-1;
       if(i%2) x.fillRect(w-L+2,y0,L,h/n+2); else x.fillRect(-2,y0,L,h/n+2); } }
+  else if(f==='glitch'){ const n=14; for(let i=0;i<n;i++){ const d=hr(i,741)*0.45, ki=clamp((k-d)/0.55), jit=(hr(i,742+Math.floor(k*12))-0.5)*w*0.08*(ki>0&&ki<1?1:0); if(ki<=0) continue;
+      const hh=h/n, L=(w+4)*Math.min(ki,1); x.fillRect(-2+jit,i*hh-1,L,hh+2); } }
+  else if(f==='desliz'){ const blur=w*0.35, lead=lerp(-blur-2,w+2,k); x.fillRect(-10,-2,Math.max(0,lead+10),h+4); const g=x.createLinearGradient(lead,0,lead+blur,0); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(lead,-2,blur,h+4); }
+  else if(f==='cortinas'){ const L=(w/2+2)*Math.min(k,1); x.fillRect(-2,-2,L,h+4); x.fillRect(w-L+2,-2,L,h+4); }
+  else if(f==='persiana'){ const n=Math.max(4,stgN(c)<2?8:stgN(c)), hh=h/n; for(let i=0;i<n;i++){ const ki=stgStag(k,clamp((+c.escalonado||0)/100,0,0.85)*i/Math.max(1,n-1)); if(ki>0) x.fillRect(-2,i*hh-1,w+4,(hh+2)*Math.min(ki,1)); } }
   else if(f==='zigzag'){ const amp=w*0.035, per=h/6, lead=lerp(-2*amp-2,w+2,k); x.beginPath(); x.moveTo(-10,-2);
     for(let y=0;y<=h+per;y+=per/2){ const tri=(Math.round(y/(per/2))%2)?1:0; x.lineTo(lead+amp*2*tri,Math.min(y,h+2)); } x.lineTo(-10,h+2); x.closePath(); x.fill(); }
   else { const sk=h*0.35, lead=lerp(-sk-2,w+2,k); x.beginPath(); x.moveTo(-10,-2); x.lineTo(lead+sk,-2); x.lineTo(lead,h+2); x.lineTo(-10,h+2); x.closePath(); x.fill(); }

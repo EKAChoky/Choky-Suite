@@ -17,8 +17,9 @@ const cpText = (a, b) => { fs.mkdirSync(path.dirname(path.join(DIR, b)), { recur
 cp(exe, 'BotonesSuscripcion.exe');
 for (const f of fs.readdirSync('vendor-bin/ffmpeg')) cp('vendor-bin/ffmpeg/' + f, 'ffmpeg/' + f);
 cpText('vendor/fonts/LICENSES.txt', 'fuentes/LICENCIAS_FUENTES.txt');
+cpText('vendor/three-LICENSE.txt', 'licencias/three.js_LICENSE.txt');   /* v4.9: three.js (MIT), va dentro del .exe */
 for (const f of fs.readdirSync('streamerbot')) cpText('streamerbot/' + f, 'streamerbot/' + f);
-for (const f of ['GUIA_STREAM.md', 'GUIA_CARTELES.md', 'GUIA_STINGERS.md', 'GUIA_MASCOTA_REACTIVA.md']) cpText(f, f);
+for (const f of ['GUIA_STREAM.md', 'GUIA_CARTELES.md', 'GUIA_STINGERS.md', 'GUIA_MASCOTA_REACTIVA.md', 'GUIA_EFECTOS.md']) cpText(f, f);
 fs.writeFileSync(path.join(DIR, 'LEEME.txt'), `CHOKY STUDIO v${VER} — edición para compartir
 =========================================
 

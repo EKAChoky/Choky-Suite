@@ -1,5 +1,23 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.9 — 2026-12-03
+Copia completa de la v4.8 en `versions/v4.8/`. Decisiones en `NOTES_v4.9.md`, revisión en `QA_v4.9.md`, guía en `GUIA_EFECTOS.md`.
+- **Pestaña nueva «Efectos» (efectos en un clic):**
+  - **Presets de Premiere (.prfpset):**
+    - zoom de golpe 110/120/140 %, zoom lento, sacudida suave/fuerte/terremoto, golpe + flash, rebote de escala, inclinación dramática, entrada/salida con desenfoque de movimiento, entrada/salida deslizando y congelado con zoom;
+    - otro archivo para capa de ajuste;
+    - un archivo de prueba de importación.
+    - Misma estructura que los presets de fábrica de Premiere 2026 (comprobado parámetro a parámetro).
+  - **15 efectos con transparencia** (MOV con alfa / ProRes 4444 / WebM, hasta 4K): destello, fuga de luz, glitch, líneas de velocidad, impacto de cómic, viñeta que late, marco REC, partículas del tema, confeti, humo, polvo, chispas, círculo de enfoque, flechas y emojis.
+  - **Pack de 24 transiciones para Premiere:** clip con alfa + máscara, corte en el nombre, LEEME y hoja. Ocho formas nuevas en Stingers: tinta, cuadrado, píxeles, glitch, deslizamiento con desenfoque, reloj, cortinas y persianas.
+  - **Vista previa** sobre una imagen de ejemplo, tu imagen o un fotograma de tu video.
+- **3D de verdad:**
+  - **Texto 3D y Logo 3D** con three.js (incluido, sin internet): extruidos con bisel; metal, plástico, neón, cromo y vidrio; luces, sombras y reflejos; cámara que gira, se acerca u orbita. 4K con antialias y nunca cortados.
+  - **«3D (perspectiva real)»** en Diseño de todas las pestañas del kit: gira al entrar, inclinación con grosor, perspectiva tipo créditos, giro suave y flotando.
+  - El **«Giro 3D»** de la biblioteca ahora tiene perspectiva real. Hay selector 3D en **Suscripción** y **Alertas**.
+  - **Fondo con parallax** (Intros y escenas, y fondo de Escenas): bucle sin saltos.
+- **Pruebas nuevas:** `tools/v49.test.mjs` y `tools/prfpset-check.mjs`.
+
 ## v4.8 — 2026-12-03
 Copia completa de la v4.7 en `versions/v4.7/`. Decisiones en `NOTES_v4.8.md`, revisión en `QA_v4.8.md`, guía en `GUIA_MASCOTA_REACTIVA.md`.
 - **Mascota reactiva (PNGTuber)** (Stream y capa de Escenas): tu perrita, la mascota dibujada o cualquier imagen reacciona a tu voz.

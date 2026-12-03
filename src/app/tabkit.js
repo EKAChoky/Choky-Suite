@@ -5,7 +5,7 @@
 // Campos: {k, t:'text'|'area'|'number'|'range'|'select'|'color'|'check'|'rows'|'image'|'nets', label, min, max, step, opts:[[v,txt]],
 //          cols:[{k,label,t,opts}], max (filas), hint, show:c=>bool, unit}
 const KIT = {};
-const KIT_COMMON = Object.assign({fxSize:30, fxGlow:100, tema:'none', aspect:'16:9', pos:'c', offX:0, offY:0, scale:1, card:'dark', font:'Rajdhani'}, ANIM_DEF, TN_DEF);   // v4.6: + ajustes del túnel
+const KIT_COMMON = Object.assign({fxSize:30, fxGlow:100, tema:'none', aspect:'16:9', pos:'c', offX:0, offY:0, scale:1, card:'dark', font:'Rajdhani', d3:'none', d3Int:100}, ANIM_DEF, TN_DEF);   // v4.6: + ajustes del túnel
 const KIT_EXP = {cw:2560, ch:1440, res:'2560', fps:'60', bg:'alpha', bgc:'#00FF00', fmt:'mov', obsEvery:10, obsFirst:2, obsShow:true, obsDyn:false, persist:false};
 const KIT_FONTS = ['Rajdhani','Inter','Roboto','Orbitron','Montserrat','Poppins'];
 const profSnap = ()=>({name:profile.name||'Choky', colors:(profile.colors||[]).slice(0,2), nets:(profile.nets||[]).filter(n=>n.on!==false).map(n=>({type:n.type,handle:n.handle,url:n.url,bar:n.bar,text:n.text,icon:n.icon||''}))});
@@ -87,6 +87,7 @@ function makeKit(o){
     {k:'offX',t:'number',label:'Mover en X (px)',step:1},{k:'offY',t:'number',label:'Mover en Y (px)',step:1},{k:'scale',t:'range',label:'Tamaño',min:0.4,max:2.5,step:0.05},
     {k:'fxSize',t:'range',label:'Tamaño de los efectos',min:0,max:100,step:5,unit:' %'},{k:'fxGlow',t:'range',label:'Intensidad del brillo/aura',min:0,max:150,step:5,unit:' %'},
     {k:'card',t:'select',label:'Tarjeta',opts:[['dark','Oscura'],['light','Clara']]},{k:'font',t:'select',label:'Fuente',opts:KIT_FONTS.map(f=>[f,f])},
+    {k:'d3',t:'select',label:'3D (perspectiva real)',opts:D3_MODES},{k:'d3Int',t:'range',label:'Intensidad del 3D',min:20,max:200,step:5,unit:' %'},
     {k:'h_anim',t:'h',label:'Animación de entrada y salida'},{k:'aIn',t:'select',label:'Entrada',opts:ANIM_IN},{k:'aOut',t:'select',label:'Salida (la misma al revés)',opts:ANIM_IN},
     {k:'aEase',t:'select',label:'Curva',opts:ANIM_EASE},{k:'aDir',t:'select',label:'Dirección',opts:ANIM_DIR},{k:'aInt',t:'range',label:'Intensidad',min:0,max:200,step:5,unit:' %'},{k:'aLen',t:'range',label:'Duración de la entrada/salida',min:0.2,max:2,step:0.05,unit:' s'}];
   // ---------- pintar / rellenar ----------

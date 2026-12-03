@@ -1,16 +1,29 @@
-# Choky Studio 4.8: summary for the Claude chat assistant
+# Choky Studio 4.9: summary for the Claude chat assistant
 
 Paste this into a chat so Claude can help Choky (a Spanish-speaking streamer on Twitch, YouTube and Kick) configure OBS and Streamer.bot.
 The user's UI language is Spanish; answer in Spanish.
 
 ## The app
 - **What it is:** Choky Studio («Botones y plantillas»), a Windows desktop app.
-- **Exe:** `D:\ChokyStream\Programas\botones-suscripcion-proyecto\botones-suscripcion\releases\v4.8\BotonesSuscripcion-v4.8.exe`, with the `streamerbot\` folder (C# actions + guides), `ffmpeg\` (LGPL ffmpeg for ProRes/WebM) and `after-effects\` (script that builds the .mogrt templates) next to it. Older versions stay in `releases\` and as git tags.
+- **Exe:** `D:\ChokyStream\Programas\botones-suscripcion-proyecto\botones-suscripcion\releases\v4.9\BotonesSuscripcion-v4.9.exe`, with the `streamerbot\` folder (C# actions + guides), `ffmpeg\` (LGPL ffmpeg for ProRes/WebM) and `after-effects\` (script that builds the .mogrt templates) next to it. Older versions stay in `releases\` and as git tags.
 - **Status file:** `ESTADO_OBS.md` (Spanish, next to the exe) has, for every element: whether it works in OBS, whether it needs Streamer.bot and which action, theme support, how it was tested and its limits. It also has the step-by-step setup order and performance advice.
 - **Exports:** animated overlays as MOV with alpha (Premiere), MP4, PNG, or a standalone `.html` for an OBS Browser Source.
 - **Live data:** the `.html` files connect to Streamer.bot's WebSocket Server on their own (127.0.0.1:8080, endpoint `/`) and reconnect forever. Live data (goal, last event, counters, top) is stored in the OBS browser's localStorage.
 - **Sidebar tabs:** Suscripción, QR, Redes, Alertas, Stream, Rótulos, Carteles (new in 4.4), Comentarios, Intros y escenas, Stingers (new in 4.5), Escenas, Pantallas finales, Contador, Temas (new in 4.4), Packs, Ajustes.
 - **Exports (4.4):** also ProRes 4444 with alpha (.mov, for Premiere) and WebM VP9 with alpha (for OBS media sources). Both need the PC app and ffmpeg (Ajustes → «Comprobar ffmpeg»). 24/30/60/120 fps, motion blur, 2× supersampling.
+
+## What changed in 4.9 (2026-12-03)
+- **New «Efectos» tab:**
+  - **Premiere effect presets (.prfpset):** zoom punches, slow zoom, shakes, hit + flash, bounce, dramatic tilt, motion-blur in/out, slides, freeze zoom; an adjustment-layer file and an import test file.
+    - Import: Efectos panel → right-click «Ajustes preestablecidos» → Importar ajustes preestablecidos.
+  - **15 transparent overlay effects** for Premiere: flash, light leak, glitch, speed lines, comic impact, vignette, REC frame, particles, confetti, smoke, dust, sparks, focus circle, arrows, emojis.
+  - **A pack of 24 transitions:** each with an alpha clip, a matte, the cut point in the file name, and a LEEME.
+  - Live preview over a sample image or a frame of the user's video.
+  - Guide: GUIA_EFECTOS.md.
+- **Real 3D:**
+  - **Texto 3D** and **Logo 3D** (three.js, offline): metal, plastic, neon, chrome and glass, with shadows, reflections and camera moves.
+  - A **«3D»** option in Diseño for every kit tab (flip in, tilt with thickness, film-credits perspective, slow spin, floating), plus 3D flips for Suscripción and Alertas.
+  - **Parallax backgrounds** for Intros and Escenas.
 
 ## What changed in 4.8 (2026-12-03)
 - **Mascota reactiva (PNGTuber)**, in the Stream tab and as an Escenas layer: the dog (or the drawn mascot, or any image) reacts to the voice.
