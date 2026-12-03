@@ -66,6 +66,19 @@ function fitPlan(c,W,H){ const key=fitKey(c,W,H); if(_bb[key]!==undefined) retur
   // entradas/salidas: lo exacto de cada fotograma se mide al dibujarlo (entre dos muestras se movería demasiado)
   const exact=tr?(t,cc)=>{ const b=box(t,Object.assign({},cc,{bg:'alpha',_bbm:true})); return b?inside(t,b).r:[t,0,0,1,1,0,0]; }:null;
   return _bb[key]={s,dx,dy,b:U,m,tr,all:A,exact}; }
+// v4.6.1: caja del CUERPO del elemento (tarjeta, botón…) sin el recorrido de su animación (cursor, chispas, brillos):
+// la usan las Escenas para que la selección se ajuste a lo que se ve. el.body(c,W,H) si el elemento la sabe; si no, lo opaco en reposo.
+const _bd = {}; let _bdN = 0;
+function elBodyBox(c,W,H){ const el=elOf(c); if(el.full) return {x0:0,y0:0,x1:W,y1:H}; const key=fitKey(c,W,H); if(_bd[key]!==undefined) return _bd[key];
+  if(++_bdN>150){ for(const k in _bd) delete _bd[k]; _bdN=0; }
+  let t=0; try{ t=el.still?el.still(c):(()=>{ const w=idleWin(c); return (w[0]+w[1])/2; })(); }catch(e){} if(!isFinite(t)) t=1;
+  const q=Math.max(2,Math.ceil(Math.max(W,H)/420)), BW=Math.ceil(2*W/q), BH=Math.ceil(2*H/q), cv=new OffscreenCanvas(BW,BH), x=cv.getContext('2d',{willReadFrequently:true});
+  const out={}, c2=Object.assign({},c,{bg:'alpha',_bbm:true,_bodyOut:out});
+  try{ withMatrix(x,new DOMMatrix([1/q,0,0,1/q,W/(2*q),H/(2*q)]),()=>el.draw(x,W,H,t,c2,true)); }catch(e){ return _bd[key]=null; }
+  if(out.r) return _bd[key]=out.r;
+  const d=x.getImageData(0,0,BW,BH).data; let x0=1e9,y0=1e9,x1=-1,y1=-1;
+  for(let yy=0;yy<BH;yy++) for(let xx=0;xx<BW;xx++) if(d[(yy*BW+xx)*4+3]>140){ if(xx<x0)x0=xx; if(xx>x1)x1=xx; if(yy<y0)y0=yy; if(yy>y1)y1=yy; }
+  return _bd[key]=x1<0?null:{x0:x0*q-W/2, y0:y0*q-H/2, x1:(x1+1)*q-W/2, y1:(y1+1)*q-H/2}; }
 // caja (en el lienzo, sin encajar) del elemento: la usan las Escenas para colocar cada capa
 function elBBox(c,W,H){ const p=fitPlan(c,W,H); return p?p.b:null; }
 // compatibilidad: {s,dx,dy,b} o null

@@ -1,5 +1,8 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.6.1 — 2026-12-02 (arreglo rápido)
+- Escenas: capas libres (pueden salir del borde y se cortan en él, opción «Permitir que salga del borde»); la caja de selección se ajusta a la tarjeta y la animación entera se ve punteada; Suscripción: ocultar el cursor o elegir desde dónde llega y su distancia; «Recortar» por lados; las capas de antes se convierten sin cambiar lo que se ve (`tools/v461.test.mjs`).
+
 ## v4.6 — 2026-12-02
 Copia completa de la v4.5.2 en `versions/v4.5.2/`. Decisiones en `NOTES_v4.6.md`.
 - **Fondo túnel (zoom infinito)** (pestaña Intros y escenas → «Fondo túnel»):

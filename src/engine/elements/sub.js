@@ -37,6 +37,7 @@ function draw(ctx, W, H, t, c, alpha){
   if (W<=H && M.cardW>fitW){ k *= fitW/M.cardW; M = measure(k); }
   const {pad,av,gap,cardH,btnH,bellD,w1,w2,maxB,textW,cardW} = M;
   const {x, y} = place(W,H,c,cardW,cardH);
+  if (c._bodyOut) c._bodyOut.r = {x0:x, y0:y, x1:x+cardW, y1:y+cardH};   // v4.6.1: cuerpo = la tarjeta (para las Escenas)
 
   // entrada / salida
   let sc = easeOutBack(clamp(t/0.55)), op = clamp(t/0.25);
@@ -131,8 +132,11 @@ function draw(ctx, W, H, t, c, alpha){
   // cursor (fuera de la escala de la tarjeta para que se mueva libre)
   ctx.restore(); ctx.save(); ctx.globalAlpha = op;
   if (c.cursor){
-    const home = {x:x+cardW+170*k, y:y+cardH+190*k};
     const bP = {x:bcx+bw*0.15, y:cy+8*k}, lP = {x:bellX+4*k, y:cy+8*k};
+    // v4.6.1: de dónde llega el cursor y desde qué distancia (100 % = como siempre)
+    const f = clamp((c.curDist===undefined||c.curDist==='')?1:(+c.curDist||0)/100,0.1,2), cf = c.curFrom||'br';
+    const home = cf==='bl'?{x:x-170*k*f, y:y+cardH+190*k*f} : cf==='t'?{x:bP.x, y:y-260*k*f} : cf==='r'?{x:x+cardW+260*k*f, y:bP.y} : cf==='l'?{x:x-260*k*f, y:bP.y}
+      : {x:x+cardW+170*k*f, y:y+cardH+190*k*f};
     let p = home, a = clamp((t-0.7)/0.2);
     const seg=(A,B,t0,t1)=>{const e=easeIO(clamp((t-t0)/(t1-t0)));return {x:lerp(A.x,B.x,e),y:lerp(A.y,B.y,e)};};
     if (t<1.45) p = seg(home,bP,0.75,1.45); else p = bP;

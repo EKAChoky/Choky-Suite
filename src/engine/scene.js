@@ -204,6 +204,16 @@ function scPrepC(L,c){ c=Object.assign({},c,{bg:'alpha',pos:'c',offX:0,offY:0});
 // ---------- DIBUJAR UNA CAPA ----------
 // v4.3: las pantallas a pantalla completa (Empezando, Pausa, Fin, Intro, Pantalla final…) ocupan su caja entera; con c.scBgOnly solo su fondo animado.
 function scLayerBBox(c,RW,RH){ if(elOf(c).full) return {x0:0,y0:0,x1:RW,y1:RH}; const s=c._bbc||c; return elBBox(s,RW,RH)||{x0:-RW*0.1,y0:-RH*0.1,x1:RW*1.1,y1:RH*1.1}; }
+// v4.6.1: capas «libres» (L.bx='body'): la caja es el CUERPO del elemento (tarjeta/botón) y la animación entera (cursor, chispas…)
+// se dibuja alrededor, aunque se salga de la caja o del lienzo (lo que sale del lienzo se corta en el borde, como en OBS).
+function scLayerBody(c,RW,RH){ const F=scLayerBBox(c,RW,RH); if(elOf(c).full) return F; const B=elBodyBox(c._bbc||c,RW,RH); if(!B) return F;
+  const r={x0:Math.max(F.x0,B.x0),y0:Math.max(F.y0,B.y0),x1:Math.min(F.x1,B.x1),y1:Math.min(F.y1,B.y1)}; return (r.x1-r.x0>2&&r.y1-r.y0>2)?r:F; }
+// rectángulo donde se dibuja la capa, relativo al centro de su caja (unidades de la escena)
+function scDrawRect(L,c,box){ const leg={x:-box.w/2,y:-box.h/2,w:box.w,h:box.h};
+  if(!L||L.type!=='el'||L.bx!=='body'||!c||elOf(c).full) return leg; const RW=L._RW||1920, RH=L._RH||1080;
+  const F=scLayerBBox(c,RW,RH), B=scLayerBody(c,RW,RH), bw=B.x1-B.x0, bh=B.y1-B.y0, s=Math.min(box.w/Math.max(1,bw),box.h/Math.max(1,bh)), bcx=(B.x0+B.x1)/2, bcy=(B.y0+B.y1)/2;
+  return {x:(F.x0-bcx)*s,y:(F.y0-bcy)*s,w:(F.x1-F.x0)*s,h:(F.y1-F.y0)*s}; }
+const scLayerDR = (S,L,o,box)=>{ const [RW,RH]=scRef(S,o); L._RW=RW; L._RH=RH; return scDrawRect(L,L._c,box); };
 function scScreenOnlyBg(x,W,H,t,c,alpha){ kitClear(x,W,H,c,alpha); const L=Math.max(4,+c.loopLen||12); sceneBg(x,W,H,c,((t%L)+L)%L,L,alpha); }
 function scDrawElInto(x,ow,oh,c,te,RW,RH){ const el=elOf(c), b=scLayerBBox(c,RW,RH), bw=b.x1-b.x0, bh=b.y1-b.y0, full=!!el.full, s=Math.min(ow/bw,oh/bh), sx=full?ow/bw:s, sy=full?oh/bh:s, dx=full?0:(ow-bw*s)/2-b.x0*s, dy=full?0:(oh-bh*s)/2-b.y0*s;
   const fn=(full&&c.scBgOnly&&c.kind!=='scene')?scScreenOnlyBg:el.draw.bind(el);
@@ -221,9 +231,9 @@ function scIdleFx(x,ow,oh,hold,c,ram,o,S){ if(ram<=0) return; const P=scPer(4.5,
   x.restore(); }
 function scDrawLayer(ctx,S,L,t,o,k,ox,oy){ if(L.vis===false||L.type==='guide') return null; const box=L.bgScreen?(()=>{ const [W0,H0]=scDims(S,o); return {x:0,y:0,w:W0,h:H0,rot:0}; })():scBox(L,o);   // fondo = pantalla de la app: siempre a pantalla completa if(!box||box.w<2||box.h<2) return null;
   const inst=scInst(L,t,o); if(!inst||inst.a<=0) return null;
-  const ow=box.w*k, oh=box.h*k; if(ow<1||oh<1) return null; const key=(L.id||'x')+(o&&o.vert?'v':'');
+  const [RW,RH]=scRef(S,o); L._RW=RW; L._RH=RH; const dr=scDrawRect(L,L.type==='el'?inst.item:null,box);
+  const ow=dr.w*k, oh=dr.h*k; if(ow<1||oh<1) return null; const key=(L.id||'x')+(o&&o.vert?'v':'');
   const off=scOff(key,ow,oh), x=off.getContext('2d'), W2=off.width, H2=off.height; x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,W2,H2);
-  const [RW,RH]=scRef(S,o);
   if(L.type==='el'){ let c=inst.item; if(c.kind==='sc_clock') c=Object.assign({},c,{_now:o&&o.now?+o.now:undefined,_st:t});
     if(inst.te2!==undefined){ const o2=scOff(key+'_b',W2,H2), x2=o2.getContext('2d'); scDrawElInto(x2,W2,H2,c,inst.te2,RW,RH);
       const o1=scOff(key+'_a',W2,H2), x1=o1.getContext('2d'); scDrawElInto(x1,W2,H2,c,inst.te,RW,RH);
@@ -251,7 +261,10 @@ function scDrawLayer(ctx,S,L,t,o,k,ox,oy){ if(L.vis===false||L.type==='guide') r
     ctx.globalAlpha=al; ctx.filter=`blur(${Math.max(2,(+P.blur||16)*k)}px)`; try{ ctx.drawImage(ctx.canvas,0,0); }catch(err){} ctx.restore(); }
   ctx.globalAlpha=al; if(blur>0) ctx.filter=`blur(${blur}px)`;
   ctx.translate(ox+(box.x+box.w/2)*k+dx,oy+(box.y+box.h/2)*k+dy); ctx.rotate((+box.rot||0)*Math.PI/180); ctx.scale(sc,sc);
-  ctx.drawImage(off,-W2/2,-H2/2); ctx.restore(); return inst; }
+  const cr=L.crop; if(cr&&(cr.l>0||cr.r>0||cr.t>0||cr.b>0)){ const bw=box.w*k, bh=box.h*k, G=1e5, x0=cr.l>0?-bw/2+bw*cr.l/100:-G, x1=cr.r>0?bw/2-bw*cr.r/100:G,   // v4.6.1: Recortar (% de la caja)
+      y0=cr.t>0?-bh/2+bh*cr.t/100:-G, y1=cr.b>0?bh/2-bh*cr.b/100:G; ctx.beginPath(); ctx.rect(x0,y0,Math.max(0,x1-x0),Math.max(0,y1-y0)); ctx.clip(); }
+  if(W2===Math.max(1,Math.ceil(ow))&&H2===Math.max(1,Math.ceil(oh))) ctx.drawImage(off,dr.x*k+(L.bx==='body'?0:(ow-W2)/2),dr.y*k+(L.bx==='body'?0:(oh-H2)/2));
+  else ctx.drawImage(off,dr.x*k,dr.y*k,ow,oh); ctx.restore(); return inst; }
 
 // ---------- DIBUJAR LA ESCENA ----------
 // La escena se ajusta al lienzo de salida (W×H) sin deformarse; fuera de la escena queda transparente.
@@ -261,7 +274,10 @@ function sceneDraw(ctx,W,H,S,t,o){ o=o||{}; const [SW,SH]=scDims(S,o), k=Math.mi
   ctx.save(); ctx.setTransform(k,0,0,k,ox,oy); ctx.beginPath(); ctx.rect(0,0,SW,SH); ctx.clip();
   try{ scBackdrop(ctx,SW,SH,S,t,Object.assign({},o,{_ox:ox,_oy:oy})); }catch(e){ if(o.onErr) o.onErr('Fondo: '+e.message); }
   ctx.restore();
+  // v4.6.1: las capas pueden salir del lienzo: lo que queda fuera se corta en el borde de la escena (como en OBS)
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.beginPath(); ctx.rect(ox,oy,SW*k,SH*k); ctx.clip();
   const shown=[]; (S.layers||[]).forEach(L=>{ try{ const inst=scDrawLayer(ctx,S,L,t,o,k,ox,oy); if(inst) shown.push(L.id); }catch(e){ if(o.onErr) o.onErr((L.name||'Capa')+': '+e.message); } });
+  ctx.restore();
   if(o.editor&&o.guides!==false) scDrawGuides(ctx,S,o,k,ox,oy);
   return shown; }
 // guías (cámara, chat, juego…): solo en el editor
@@ -273,8 +289,10 @@ function scDrawGuides(ctx,S,o,k,ox,oy){ const gs=(o.vert&&S.v?S.v.guides:S.guide
   ctx.restore(); }
 // caja (en píxeles de la escena) que ocupan las capas visibles: para "Recortar al contenido"
 function sceneContentBox(S,o){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; const [W,H]=scDims(S,o);
-  (S.layers||[]).forEach(L=>{ if(L.vis===false) return; const b=scBox(L,o); if(!b) return; const r=(+b.rot||0)*Math.PI/180, cs=Math.abs(Math.cos(r)), sn=Math.abs(Math.sin(r)), w=b.w*cs+b.h*sn, h=b.w*sn+b.h*cs, cx=b.x+b.w/2, cy=b.y+b.h/2;
-    x0=Math.min(x0,cx-w/2); y0=Math.min(y0,cy-h/2); x1=Math.max(x1,cx+w/2); y1=Math.max(y1,cy+h/2); });
+  (S.layers||[]).forEach(L=>{ if(L.vis===false) return; const b=scBox(L,o); if(!b) return; let dr; try{ dr=scLayerDR(S,L,o,b); }catch(e){ dr={x:-b.w/2,y:-b.h/2,w:b.w,h:b.h}; }
+    const r=(+b.rot||0)*Math.PI/180, co=Math.cos(r), si=Math.sin(r), cx=b.x+b.w/2, cy=b.y+b.h/2;   // v4.6.1: toda la animación de la capa, no solo su caja
+    [[dr.x,dr.y],[dr.x+dr.w,dr.y],[dr.x,dr.y+dr.h],[dr.x+dr.w,dr.y+dr.h]].forEach(([a,c])=>{ const X=cx+a*co-c*si, Y=cy+a*si+c*co; x0=Math.min(x0,X); y0=Math.min(y0,Y); x1=Math.max(x1,X); y1=Math.max(y1,Y); }); });
+  x0=Math.max(0,x0); y0=Math.max(0,y0); x1=Math.min(W,x1); y1=Math.min(H,y1);
   if(x1<x0) return null; const m=Math.round(Math.min(W,H)*0.01); x0=Math.max(0,Math.floor((x0-m)/2)*2); y0=Math.max(0,Math.floor((y0-m)/2)*2); x1=Math.min(W,Math.ceil((x1+m)/2)*2); y1=Math.min(H,Math.ceil((y1+m)/2)*2);
   return {x:x0,y:y0,w:Math.max(2,x1-x0),h:Math.max(2,y1-y0)}; }
 
