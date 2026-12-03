@@ -241,7 +241,7 @@ function scDrawLayer(ctx,S,L,t,o,k,ox,oy){ if(L.vis===false||L.type==='guide') r
     else scDrawElInto(x,W2,H2,c,inst.te,RW,RH); }
   else if(L.type==='text') scTextDraw(x,L.p||{},W2,H2,inst.te,k,S);
   else if(L.type==='shape') scShapeDraw(x,L.p||{},W2,H2,inst.te,k,S,o);
-  else if(L.type==='image') scImageDraw(x,L.p||{},L._img||imgOf((L.p||{}).img),W2,H2,k);
+  else if(L.type==='image'){ const ik=(L.p||{}).img; if(ASSET_ANIM[ik]) IMG_T=inst.te; scImageDraw(x,L.p||{},(ASSET_ANIM[ik]?imgOf(ik):null)||L._img||imgOf(ik),W2,H2,k); }
   const ram=(L.idle!==false&&inst.hold>0&&inst.end===null)?clamp(inst.hold/0.8):0;
   if(ram>0) scIdleFx(x,W2,H2,inst.hold,inst.item,ram,o,S);
   // composición: entrada / salida, respiración del reposo, rotación y opacidad

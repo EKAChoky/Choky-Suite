@@ -2,7 +2,19 @@
 // ---------- KIT DE DIBUJO común para las pestañas nuevas (Stream, QR, Redes, Rótulos, Contador, Intros, Finales) ----------
 // Imágenes de los archivos guardados (portadas, iconos…) por clave, y datos en vivo de Streamer.bot (solo en OBS).
 var ASSET_IMGS = {};
-const imgOf = k=>k ? (ASSET_IMGS[k]||null) : null;
+// v4.9.1: imágenes ANIMADAS (GIF / APNG / WebP): todos los fotogramas con su tiempo (ImageDecoder). imgOf(k) devuelve el fotograma
+// del instante IMG_T (lo pone elDraw con el tiempo del elemento: vista previa, OBS y videos dan lo mismo). Sin ImageDecoder: el primero.
+var ASSET_ANIM = {}; var IMG_T = 0;
+function imgOf(k){ if(!k) return null; const A=ASSET_ANIM[k]; if(A&&A.frames.length>1){ const m=(((IMG_T||0)*1000)%A.total+A.total)%A.total; let i=0, acc=0; while(i<A.frames.length-1&&acc+A.durs[i]<=m){ acc+=A.durs[i]; i++; } return A.frames[i]; } return ASSET_IMGS[k]||null; }
+async function animDecode(url,maxPx){ if(typeof ImageDecoder==='undefined'||!url) return null; const mt=/^data:([^;,]+)/.exec(url), type=mt?mt[1]:''; if(!/image\/(gif|webp|png|apng)/.test(type)) return null;
+  try{ if(!(await ImageDecoder.isTypeSupported(type))) return null; const buf=await (await fetch(url)).arrayBuffer(), dec=new ImageDecoder({data:buf,type}); await dec.tracks.ready; const tr=dec.tracks.selectedTrack;
+    if(!tr||tr.frameCount<2){ dec.close(); return null; } const n=Math.min(tr.frameCount,400), frames=[], durs=[]; let s=1;
+    for(let i=0;i<n;i++){ const {image}=await dec.decode({frameIndex:i}); const w=image.displayWidth, h=image.displayHeight;
+      if(i===0) s=Math.min(1,(maxPx||1024)/Math.max(w,h),Math.sqrt(160e6/(n*w*h)));   /* tope de memoria: ~160 Mpx entre todos los fotogramas */
+      const cv=new OffscreenCanvas(Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s))); cv.getContext('2d').drawImage(image,0,0,cv.width,cv.height); durs.push(Math.max(20,(image.duration||100000)/1000)); image.close(); frames.push(cv); }
+    dec.close(); return {frames,durs,total:durs.reduce((a,b)=>a+b,0)}; }
+  catch(e){ return null; } }
+async function animLoad(k,url,maxPx){ if(!k||ASSET_ANIM[k]!==undefined) return ASSET_ANIM[k]; ASSET_ANIM[k]=null; const a=await animDecode(url,maxPx); if(a) ASSET_ANIM[k]=a; return a; }
 var LIVE = {last:{}, goal:null};
 // paleta: con tema usa sus colores; sin tema, los de tu marca sobre tarjeta oscura o clara
 function palOf(c){ const light=c.card==='light', brand=c.brand||'#7B5EF8', brand2=c.brand2||'#6B3FA0', T=c.tema&&c.tema!=='none'?THEMES[c.tema]:null;

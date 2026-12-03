@@ -146,36 +146,83 @@ function jarAdd(c,ev){ const k=ev.kind, a=parseFloat(String(ev.amount||'').repla
 // posición de la moneda i dentro de la jarra (de abajo arriba, en filas que se tocan)
 function jarPos(i,jw,jh,r){ const per=Math.max(1,Math.floor((jw-r*0.5)/(r*2))), row=Math.floor(i/per), col=i%per, off=row%2?r:0;
   return [-jw/2+r+col*2*r+off*(col<per-1?1:0)+(hr(i,3)-0.5)*r*0.4, -r-row*r*1.72]; }
+// v4.9.1: «solo cuando hay apoyo» (por defecto): escondida; con cada apoyo entra (zoom suave, desde abajo, desde su lado o fundido),
+// las monedas caen UNA A UNA y la jarra las recoge (rebote, tintineo, «bote» de la jarra, chispas del tema), enseña quién y cuánto,
+// se queda X s y se va por donde vino (o se desvanece como un fantasma). Lo que llega mientras se ve se suma a la cola (nunca se pisa).
+// El nivel de la jarra se guarda entre apariciones (de cero cada día a las 6:00). «Siempre visible» sigue como opción.
+const JAR_T = {enter:650, fall:900, gap:140, exit:700};
+const JAR_SND = {landed:-1, ac:null};
+function jarClink(c){ if(!(typeof inObs==='function'&&inObs())) return; window.__jarClinks=(window.__jarClinks||0)+1; const name=c.s_coin||'moneda', vol=c.v_coin===undefined?0.6:+c.v_coin; if(!vol||name==='none') return;
+  try{ const a=JAR_SND.ac||(JAR_SND.ac=new AudioContext({sampleRate:SR})); if(a.state!=='running') a.resume(); const d=synth(name), b=a.createBuffer(1,d.length,SR); b.copyToChannel(d,0);
+    const s=a.createBufferSource(), g=a.createGain(); s.buffer=b; s.playbackRate.value=0.94+Math.random()*0.12; g.gain.value=vol; s.connect(g).connect(a.destination); s.start(); }catch(e){} }
+// episodios (cuándo se ve): las monedas que caen seguidas forman uno; termina «quieto» s después de la última
+function jarEpisodes(times,stay){ const eps=[]; let e=null; for(const t of times){ if(!e||t-JAR_T.enter>e.end){ e={start:t-JAR_T.enter,end:t+JAR_T.fall+stay,first:t}; eps.push(e); } else e.end=Math.max(e.end,t+JAR_T.fall+stay); } return eps; }
 ELEMENTS.jarra = { label:'Jarra de apoyos', tab:'stream', live:true, persistable:true, alwaysOn:true,
-  hint:'Una jarra que se llena de monedas con los bits, Kicks, subs y Super Chats (las monedas caen y rebotan). Con meta. Empieza de cero cada día a las 6:00.',
-  obsHint:'En OBS siempre está visible (no hace falta marcar nada). Para vaciarla a mano: una acción que mande {"choky":"jarra-reset"}.',
-  defaults:{title:'JARRA DE APOYOS', meta:200, porSub:5, porDolar:2, porFollow:0, pos:'bl', scale:1, dur:12},
+  hint:'Una jarra que se llena de monedas con los bits, Kicks, subs y Super Chats. Por defecto solo aparece cuando llega un apoyo: entra, recoge las monedas una a una (con tintineo), enseña quién fue, se queda unos segundos y se va. Con meta. Empieza de cero cada día a las 6:00.',
+  obsHint:'En OBS siempre está activa (no hace falta marcar nada): en el modo «Solo cuando hay apoyo» no se ve hasta que llega uno. Para vaciarla a mano: una acción que mande {"choky":"jarra-reset"}.',
+  defaults:{title:'JARRA DE APOYOS', meta:200, porSub:5, porDolar:2, porFollow:0, modo:'apoyo', entrada:'zoom', salida:'mismo', quieto:6, pos:'bl', scale:1, dur:16, s_coin:'moneda', v_coin:0.6},
   fields:[{k:'title',t:'text',label:'Título'},{k:'meta',t:'range',label:'Meta (monedas)',min:20,max:500,step:10},
+    {k:'modo',t:'select',label:'Cuándo se ve',rerender:true,opts:[['apoyo','Solo cuando hay apoyo (entra, recoge y se va)'],['siempre','Siempre visible']]},
+    {k:'entrada',t:'select',label:'Cómo entra',opts:[['zoom','Zoom suave'],['abajo','Desde abajo'],['lado','Desde su lado (izquierda o derecha, según dónde esté)'],['fundido','Fundido']],show:c=>c.modo!=='siempre'},
+    {k:'salida',t:'select',label:'Cómo se va',opts:[['mismo','Por donde vino'],['fantasma','Se desvanece como un fantasma']],show:c=>c.modo!=='siempre'},
+    {k:'quieto',t:'range',label:'Tiempo en pantalla después de la última moneda',min:2,max:20,step:0.5,unit:' s',show:c=>c.modo!=='siempre'},
     {k:'porSub',t:'range',label:'Monedas por sub / regalo',min:1,max:20,step:1},{k:'porDolar',t:'range',label:'Monedas por cada dólar de Super Chat',min:1,max:10,step:1},
     {k:'porFollow',t:'range',label:'Monedas por follow',min:0,max:5,step:1},{k:'dur',t:'range',label:'Duración (videos)',min:4,max:60,step:1,unit:' s'}],
-  sounds:[['in','Entrada','in','whoosh'],['coin','Moneda','click','pop']], dur:c=>c._persist?Infinity:Math.max(4,+c.dur||12), cues:()=>[['in',0.02]], idle:()=>[0,0], still:c=>9,
+  sounds:[['in','Entrada','in','whoosh'],['coin','Moneda','click','moneda']], dur:c=>c._persist?Infinity:Math.max(4,+c.dur||16),
+  cues:c=>{ const q=[['in',c.modo==='siempre'?0.02:0.3]]; if(!inObs()){ const D=Math.max(4,+c.dur||16); for(let i=0;i<10;i++){ const t=1.3+i*JAR_T.gap/1000+JAR_T.fall*0.6/1000; if(t<D) q.push(['coin',t]); } } return q; },
+  idle:()=>[0,0], still:c=>c.modo==='siempre'?9:4,
   onLive(c,ev,L){ if(ev.kind==='jarra-reset'){ L.jar={day:streamDay(),n:0,times:[]}; return; } const n=jarAdd(c,ev); if(!n) return;
-    if(!L.jar||L.jar.day!==streamDay()) L.jar={day:streamDay(),n:0,times:[]}; const now=Date.now(); for(let i=0;i<Math.min(n,60);i++) L.jar.times.push(now+i*90); L.jar.n+=n; if(L.jar.times.length>80) L.jar.times.splice(0,L.jar.times.length-80); },
-  draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const D=elDur(c); if(t>=D) return; const live=typeof inObs==='function'&&inObs()&&!c._bbm, meta=Math.max(1,+c.meta||200);
-    const J=live?(LIVE.jar&&LIVE.jar.day===streamDay()?LIVE.jar:{n:0,times:[]}):null, now=Date.now(), n=live?J.n:Math.floor(Math.min(meta*0.8,(t%30)*6)), T=themeFor(c,alpha), P=palOf(c), u=unitOf(W,H)*(+c.scale||1), F=`"${c.font||'Rajdhani'}", Inter, sans-serif`;
-    const jw=230*u, jh=280*u, w=jw+60*u, h=jh+90*u, {x,y}=place(W,H,c,w,h,40), op=clamp(t/0.25)*(c._persist?1:1-clamp((t-(D-0.4))/0.4)); if(op<=0.003) return;
-    const cx=x+w/2, by=y+h-20*u, r=13*u, acc=(T&&T.flash)||P.acc, ol=(T&&T.outline)||[P.acc,P.acc2||P.acc];
-    ctx.save(); ctx.globalAlpha=op; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font=`900 ${20*u}px ${F}`; ctx.fillStyle=P.acc; ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=6*u; ctx.fillText(String(c.title||'').toUpperCase(),cx,y+16*u);
-    ctx.font=`800 ${18*u}px ${F}`; ctx.fillStyle='#FFFFFF'; ctx.fillText(`${Math.min(n,99999).toLocaleString('es')} / ${meta}`,cx,y+42*u); ctx.shadowColor='transparent';
-    // jarra (vidrio)
+    if(!L.jar||L.jar.day!==streamDay()) L.jar={day:streamDay(),n:0,times:[]}; const J=L.jar, now=Date.now(), stay=clamp(+c.quieto||6,2,20)*1000, last=J.times.length?J.times[J.times.length-1]:-1e15;
+    const visible=c.modo!=='siempre'&&now<last+JAR_T.fall+stay;   /* se está viendo: a la cola; si no, primero entra la jarra */
+    let t0=c.modo==='siempre'?Math.max(now,last+JAR_T.gap):visible?Math.max(now,last+JAR_T.gap):now+JAR_T.enter; const m=Math.min(n,60);
+    for(let i=0;i<m;i++) J.times.push(t0+i*JAR_T.gap); J.n+=n; if(J.times.length>120) J.times.splice(0,J.times.length-120);
+    const amt=ev.amount!==undefined&&ev.amount!==''?String(ev.amount):''; J.last={user:ev.user||'',kind:ev.kind,amt,n,at:t0}; },
+  draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const D=elDur(c); if(t>=D) return; const live=typeof inObs==='function'&&inObs()&&!c._bbm, meta=Math.max(1,+c.meta||200), apoyo=c.modo!=='siempre';
+    const stay=clamp(+c.quieto||6,2,20)*1000; let now, times, total, lastEv;
+    if(live){ const J=LIVE.jar&&LIVE.jar.day===streamDay()?LIVE.jar:{n:0,times:[]}; now=Date.now(); times=J.times; total=J.n; lastEv=J.last; }
+    else if(apoyo){ const P=Math.max(8000,stay+5000), q=(t*1000)%P; now=q; times=Array.from({length:10},(_,i)=>1300+i*JAR_T.gap); total=40+10; lastEv={user:'BitsMan',amt:'1000',kind:'bits',at:1300}; }
+    else { now=t*1000; times=[]; total=Math.floor(Math.min(meta*0.8,(t%30)*6)); }
+    // ¿se ve? (modo «solo cuando hay apoyo»)
+    let pin=1, pout=0; if(apoyo){ const E=jarEpisodes(times,stay).filter(e=>e.start<=now&&now<=e.end+JAR_T.exit).pop(); if(!E){ window.__jar={visible:false, landed:total}; return; } pin=clamp((now-E.start)/JAR_T.enter); pout=clamp((now-E.end)/JAR_T.exit); }
+    const T=themeFor(c,alpha), P=palOf(c), u=unitOf(W,H)*(+c.scale||1), F=`"${c.font||'Rajdhani'}", Inter, sans-serif`;
+    const jw=230*u, jh=280*u, w=jw+60*u, h=jh+90*u, {x,y}=place(W,H,c,w,h,40), cx=x+w/2, by=y+h-20*u, r=13*u, acc=(T&&T.flash)||P.acc, ol=(T&&T.outline)||[P.acc,P.acc2||P.acc];
+    // monedas: las viejas ya están dentro; las de la cola caen una a una
+    const recent=times.length, old=Math.max(0,total-recent); let landed=old, bump=0; const coins=[], sparks=[];
+    for(let j=0;j<recent;j++){ const ti=times[j], i=old+j; if(now<ti) continue; const age=now-ti; if(age>=JAR_T.fall){ landed++; coins.push([i,1]); const land=ti+JAR_T.fall*0.62, da=now-land; if(da<380){ bump+=Math.exp(-da/120); sparks.push([i,da/380]); } } else coins.push([i,age/JAR_T.fall]); }
+    if(!live&&!apoyo) for(let i=0;i<total;i++) coins.push([i,1]); else for(let i=0;i<old;i++) coins.unshift([i,1]);
+    if(live&&apoyo&&landed!==JAR_SND.landed){ if(JAR_SND.landed>=0&&landed>JAR_SND.landed) jarClink(c); JAR_SND.landed=landed; }
+    const shown=live||apoyo?landed:total;
+    // entrada / salida
+    const eIn=easeOutBack(pin), side=String(c.pos||'').includes('r')?1:-1, ent=c.entrada||'zoom', ghost=c.salida==='fantasma';
+    let dx=0, dy=0, sc=1, al=1; const k1=1-eIn, k2=ghost?0:easeIO(pout);
+    if(apoyo){ const kk=Math.max(k1,k2); if(ent==='abajo') dy=kk*(H-y+40*u); else if(ent==='lado') dx=side*kk*(side>0?W-x:x+w); else if(ent==='zoom'){ sc=Math.max(0.01,1-0.45*kk); al=clamp(1-kk*1.3); } else al=clamp(1-kk);
+      if(ghost&&pout>0){ al*=1-pout; dy-=pout*50*u; } al*=clamp(pin*3); }
+    if(al<=0.003) return;
+    ctx.save(); ctx.globalAlpha=al; if(ghost&&pout>0) ctx.filter=`blur(${(pout*6*u).toFixed(1)}px)`;
+    ctx.translate(cx+dx,by+dy); ctx.scale(sc*(1+0.025*bump),sc*(1-0.045*bump)); ctx.translate(-cx,-by);   /* «bote» de la jarra con cada moneda */
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font=`900 ${20*u}px ${F}`; ctx.fillStyle=P.acc; ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=6*u; ctx.fillText(String(c.title||'').toUpperCase(),cx,y+16*u);
+    ctx.font=`800 ${18*u}px ${F}`; ctx.fillStyle='#FFFFFF'; ctx.fillText(`${Math.min(shown,99999).toLocaleString('es')} / ${meta}`,cx,y+42*u); ctx.shadowColor='transparent';
     const jarPath=()=>{ ctx.beginPath(); ctx.moveTo(cx-jw/2+14*u,by-jh); ctx.lineTo(cx-jw/2,by-jh+30*u); ctx.lineTo(cx-jw/2,by-18*u); ctx.quadraticCurveTo(cx-jw/2,by,cx-jw/2+18*u,by); ctx.lineTo(cx+jw/2-18*u,by); ctx.quadraticCurveTo(cx+jw/2,by,cx+jw/2,by-18*u); ctx.lineTo(cx+jw/2,by-jh+30*u); ctx.lineTo(cx+jw/2-14*u,by-jh); ctx.closePath(); };
-    jarPath(); ctx.fillStyle='rgba(255,255,255,.08)'; ctx.fill(); ctx.save(); jarPath(); ctx.clip();
-    const shown=Math.min(n,Math.floor(meta*1.1)), times=live?J.times:[], recent=times.length;
-    for(let i=0;i<shown;i++){ const [px,py]=jarPos(i,jw-16*u,jh,r); let yy=by-6*u+py, fall=1;
-      const ti=live?times[recent-(shown-i)]:undefined, age=live?(ti!==undefined?(now-ti)/1000:9):((t%30)*6-i)/6;   /* edad de la moneda: cae y rebota al llegar */
-      if(age<0) continue; if(age<0.9){ const q=age/0.9; fall=q<0.6?(q/0.6)**2:1-Math.abs(Math.sin((q-0.6)/0.4*Math.PI))*0.12; yy=by-jh-r+(yy-(by-jh-r))*fall; }
-      const g=ctx.createRadialGradient(cx+px-r*0.3,yy-r*0.3,r*0.1,cx+px,yy,r); g.addColorStop(0,'#FFF3B0'); g.addColorStop(0.6,'#F5C33B'); g.addColorStop(1,'#B07A10');
-      ctx.beginPath(); ctx.arc(cx+px,yy,r,0,TAU); ctx.fillStyle=g; ctx.fill(); ctx.lineWidth=1.6*u; ctx.strokeStyle=ol[i%ol.length]; ctx.stroke(); }
-    ctx.restore(); jarPath(); ctx.lineWidth=4*u; const gb=ctx.createLinearGradient(cx-jw/2,by-jh,cx+jw/2,by); ol.forEach((col,i,a)=>gb.addColorStop(i/Math.max(1,a.length-1),col)); ctx.strokeStyle=gb; ctx.shadowColor=rgba(acc,0.6); ctx.shadowBlur=14*u; ctx.stroke();
-    ctx.shadowBlur=0; ctx.fillStyle='rgba(255,255,255,.18)'; rr(ctx,cx-jw/2+14*u,by-jh+40*u,10*u,jh*0.6,5*u); ctx.fill();
-    if(n>=meta){ ctx.font=`900 ${24*u}px ${F}`; ctx.fillStyle=acc; ctx.globalAlpha=op*(0.7+0.3*Math.sin(t*6)); ctx.fillText('¡META!',cx,by-jh/2); }
-    ctx.restore(); },
+    jarPath(); ctx.fillStyle='rgba(255,255,255,.08)'; ctx.fill();
+    const lim=Math.floor(meta*1.1), drawCoin=(px,py)=>{ const g=ctx.createRadialGradient(px-r*0.3,py-r*0.3,r*0.1,px,py,r); g.addColorStop(0,'#FFF3B0'); g.addColorStop(0.6,'#F5C33B'); g.addColorStop(1,'#B07A10'); ctx.beginPath(); ctx.arc(px,py,r,0,TAU); ctx.fillStyle=g; ctx.fill(); ctx.lineWidth=1.6*u; ctx.strokeStyle=ol[0]; ctx.stroke(); };
+    // las que caen: desde arriba de la jarra (fuera del vidrio) hasta su sitio, con un rebote pequeño
+    ctx.save(); for(const [i,p] of coins){ if(i>=lim) continue; const [px,py]=jarPos(i,jw-16*u,jh,r); const yEnd=by-6*u+py, yTop=by-jh-70*u; let yy=yEnd;
+      if(p<1){ if(p<0.62) yy=yTop+(yEnd-yTop)*(p/0.62)**2; else { const b=(p-0.62)/0.38; yy=yEnd-Math.abs(Math.sin(b*Math.PI))*(1-b)*16*u; } }
+      if(p>=1){ ctx.save(); jarPath(); ctx.clip(); drawCoin(cx+px,yy); ctx.restore(); } else drawCoin(cx+px,yy); }
+    ctx.restore();
+    jarPath(); ctx.lineWidth=4*u; const gb=ctx.createLinearGradient(cx-jw/2,by-jh,cx+jw/2,by); ol.forEach((col,i,a)=>gb.addColorStop(i/Math.max(1,a.length-1),col)); ctx.strokeStyle=gb; ctx.shadowColor=rgba(acc,0.6); ctx.shadowBlur=14*u; ctx.stroke(); ctx.shadowBlur=0;
+    ctx.fillStyle='rgba(255,255,255,.18)'; rr(ctx,cx-jw/2+14*u,by-jh+40*u,10*u,jh*0.6,5*u); ctx.fill();
+    // chispas del tema donde cae cada moneda
+    const sp=T&&(T.particles||[]).find(q=>q.shape&&SHAPES[q.shape]); for(const [i,q] of sparks){ const [px,py]=jarPos(i,jw-16*u,jh,r); for(let s=0;s<5;s++){ const a=TAU*hr(i*7+s,301), d=(10+28*q)*u;
+      ctx.save(); ctx.globalAlpha*=1-q; ctx.translate(cx+px+Math.cos(a)*d,by-6*u+py+Math.sin(a)*d-12*u*q); if(sp) SHAPES[sp.shape](ctx,u*0.8,sp.colors[s%sp.colors.length],{age:q,u:j=>hr(i,j+310),G:{t,F:'Inter'}}); else { ctx.fillStyle=s%2?'#FFFFFF':acc; star4(ctx,0,0,6*u); } ctx.restore(); } }
+    // quién fue y cuánto (unos segundos)
+    if(lastEv&&apoyo){ const la=now-lastEv.at; if(la>-JAR_T.enter&&la<4200){ const a2=clamp(Math.min((la+JAR_T.enter)/300,(4200-la)/500)); const lab=lastEv.amt?`+${lastEv.amt}${/^[\d.,]+$/.test(lastEv.amt)?' '+({bits:'bits',kicks:'Kicks'}[lastEv.kind]||''):''}`:`+${lastEv.n||''}`;
+      ctx.save(); ctx.globalAlpha*=a2; ctx.font=`900 ${22*u}px ${F}`; const txt=`${lab} · ${shortName(String(lastEv.user||''),18)}`, tw=ctx.measureText(txt).width+28*u; rr(ctx,cx-tw/2,by-jh-58*u,tw,36*u,18*u); ctx.fillStyle=rgba(P.bg||'#15121D',0.9); ctx.fill(); ctx.strokeStyle=acc; ctx.lineWidth=2*u; ctx.stroke();
+      ctx.fillStyle='#FFFFFF'; ctx.fillText(txt,cx,by-jh-40*u); ctx.restore(); } }
+    if(shown>=meta){ ctx.font=`900 ${24*u}px ${F}`; ctx.fillStyle=acc; ctx.globalAlpha*=(0.7+0.3*Math.sin(t*6)); ctx.fillText('¡META!',cx,by-jh/2); }
+    ctx.restore(); window.__jar={visible:true, landed, al}; },
   name:c=>'JarraDeApoyos' };
+
 
 // ======================= TEMPORIZADOR SUBATHON =======================
 // Cuenta atrás que crece con cada evento (segundos por sub, regalo, bits, Kicks, Super Chat, raid, follow). Se guarda al recargar.

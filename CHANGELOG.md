@@ -1,5 +1,8 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.9.1 — 2026-12-03 (arreglo rápido)
+- Jarra de apoyos «solo cuando hay apoyo» (por defecto): entra con un efecto suave, recoge las monedas una a una (rebote, tintineo, bote de la jarra, chispas del tema), enseña quién fue, se queda X s y se va por donde vino o como un fantasma; lo que llega mientras se ve va a la cola («Siempre visible» sigue como opción). Imágenes animadas GIF / APNG / WebP (todos los fotogramas con su tiempo) en la vista previa, OBS y videos (`tools/v491.test.mjs`).
+
 ## v4.9 — 2026-12-03
 Copia completa de la v4.8 en `versions/v4.8/`. Decisiones en `NOTES_v4.9.md`, revisión en `QA_v4.9.md`, guía en `GUIA_EFECTOS.md`.
 - **Pestaña nueva «Efectos» (efectos en un clic):**

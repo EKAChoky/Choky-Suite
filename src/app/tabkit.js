@@ -18,7 +18,12 @@ function kitResolve(c0){ const c=Object.assign({},c0), el=elOf(c), T=THEMES[c.te
 function cfgRefs(c,set){ Object.entries(c||{}).forEach(([k,v])=>{ if((/^img_/.test(k)||/^f_/.test(k)||k==='fontFile')&&v&&typeof v==='string') set.add(v); }); }
 const fontsDone={};
 async function registerFont(name,url){ if(!name||!url||fontsDone[name]) return; const ff=new FontFace(name,`url(${url})`); await ff.load(); document.fonts.add(ff); fontsDone[name]=1; }
-async function kitLoadImgs(c){ if(c.fontFile&&c.fontName){ try{ await registerFont(c.fontName,assetGet(c.fontFile)); }catch(e){} } for(const [k,v] of Object.entries(c)) if(/^img_/.test(k)&&v&&!ASSET_IMGS[v]){ const im=await loadImg(assetGet(v)); if(im) ASSET_IMGS[v]=im; }
+// v4.9.1: imagen subida → asset. Si es un GIF / APNG / WebP ANIMADO se guarda el original (todos sus fotogramas); si no, PNG reducido
+async function imgFileAsset(f,maxPx){ if(/^image\/(gif|webp|png|apng)$/.test(f.type)&&f.size<12e6){ const url=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(new Error('no se pudo leer el archivo')); r.readAsDataURL(f); });
+    const a=await animDecode(url,maxPx||1600); if(a){ const k=assetPut(url); ASSET_ANIM[k]=a; ASSET_IMGS[k]=await loadImg(url); return {k,url,anim:a}; } }
+  const im=await readImage(f), url=shrinkPNG(im,maxPx||1024), k=assetPut(url); ASSET_IMGS[k]=await loadImg(url); return {k,url}; }
+window.__imgFileAsset=imgFileAsset;   /* para las pruebas */
+async function kitLoadImgs(c){ if(c.fontFile&&c.fontName){ try{ await registerFont(c.fontName,assetGet(c.fontFile)); }catch(e){} } for(const [k,v] of Object.entries(c)) if(/^img_/.test(k)&&v){ if(!ASSET_IMGS[v]){ const im=await loadImg(assetGet(v)); if(im) ASSET_IMGS[v]=im; } await animLoad(v,assetGet(v),1600); }
   for(const n of profile.nets||[]) if(n.icon&&!ASSET_IMGS[n.icon]&&netIconImgs[n.icon]) ASSET_IMGS[n.icon]=netIconImgs[n.icon]; }
 
 function makeKit(o){
@@ -163,7 +168,7 @@ function makeKit(o){
     r.onload=async()=>{ try{ const name=f.name.replace(/\.[^.]+$/,'').replace(/["\\]/g,''), k2=assetPut(r.result); await registerFont(name,r.result); setC('fontFile',k2); setC('fontName',name); setC('fuente',name); assetGC(); K.render(); }
       catch(err){ say(id('st'),'No se pudo usar esa fuente: '+err.message); } }; r.readAsDataURL(f); });
   ifile.addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!K.imgFor) return;
-    try{ const im=await readImage(f), url=shrinkPNG(im,(fOf(K.imgFor)||{}).maxPx||1024), k2=assetPut(url); ASSET_IMGS[k2]=await loadImg(url); setC(K.imgFor,k2); assetGC(); K.render(); }
+    try{ const r=await imgFileAsset(f,(fOf(K.imgFor)||{}).maxPx||1024); setC(K.imgFor,r.k); assetGC(); K.render(); if(r.anim) say(id('st'),`Imagen animada: ${r.anim.frames.length} fotogramas (${(r.anim.total/1000).toFixed(1)} s en bucle).`); }
     catch(err){ say(id('st'),'No se pudo usar esa imagen: '+err.message); } });
   $(id('sfile')).addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!K.sndFor) return; const r=new FileReader();
     r.onload=async()=>{ try{ const k2=assetPut(r.result); setC('f_'+K.sndFor,k2); setC('n_'+K.sndFor,f.name); setC('s_'+K.sndFor,'file'); assetGC(); await K.loadAssets(); K.render(); }

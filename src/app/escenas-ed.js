@@ -109,7 +109,7 @@ async function seLoadLayer(L){ if(L.type==='el'){ const c=L._c; if(c){ await kit
     const ln=L.beh&&L.beh.list; if(ln&&['every','loop'].includes(L.beh.mode)){ const rows=((lists()[ln]||{}).rows||[]).filter(r=>r.on); const key=ln+'|'+rows.map(r=>r.id).join(',');
       if(!seListCache[key]){ const items=[]; for(const r of rows){ try{ const j=await jobFrom(r.snap); items.push(scPrepC(L,j.cfg)); }catch(e){} } seListCache[key]=items; }
       L._items=seListCache[key]; } else L._items=null; }
-  if(L.type==='image'){ const k2=(L.p||{}).img; if(k2&&!ASSET_IMGS[k2]){ const im=await loadImg(assetGet(k2)); if(im) ASSET_IMGS[k2]=im; } L._img=k2?ASSET_IMGS[k2]||null:null; }
+  if(L.type==='image'){ const k2=(L.p||{}).img; if(k2) animLoad(k2,assetGet(k2),2560); if(k2&&!ASSET_IMGS[k2]){ const im=await loadImg(assetGet(k2)); if(im) ASSET_IMGS[k2]=im; } L._img=k2?ASSET_IMGS[k2]||null:null; }
   if(L.type==='text') ensureFont([(L.p||{}).font||'Rajdhani']); }
 function sePrep(L,force){ if(L.type==='el'&&(force||!L._c||L._dirty)){ L._c=seResolveC(L); L._dirty=false; seLoadLayer(L).catch(()=>{}); }
   else if(L._dirty||force){ L._dirty=false; seLoadLayer(L).catch(()=>{}); }
@@ -413,7 +413,7 @@ function seApplyTheme(tema){ const S=SC.S; seMark(); S.tema=tema; const T=THEMES
   if(S.bg&&S.bg.type==='theme') S.bg.tema=''; seSave(); seAll(); say('scSt',`Tema «${(T||{}).label||'Ninguno'}» aplicado a toda la escena.`); }
 // archivos (imagen / video)
 $('scImgF').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!SC.pickFor) return;
-  try{ const im=await readImage(f), url=shrinkPNG(im,2560), k2=assetPut(url); ASSET_IMGS[k2]=await loadImg(url); seSet(SC.pickFor.sc,SC.pickFor.k,k2); const L=seSelL(); if(L) L._dirty=true; assetGC(); seAll(); }
+  try{ const r=await imgFileAsset(f,2560), k2=r.k; seSet(SC.pickFor.sc,SC.pickFor.k,k2); const L=seSelL(); if(L) L._dirty=true; assetGC(); seAll(); }
   catch(err){ say('scSt','No se pudo usar esa imagen: '+err.message); } });
 $('scVidF').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!SC.pickFor) return;
   if(f.size>200e6){ say('scSt','Ese video pesa más de 200 MB: usa uno más corto o más ligero (se mete dentro del .html de OBS).'); return; }

@@ -68,7 +68,7 @@ function scenePlayer(){
   // fiestas del calendario (temas dinámicos)
   if(S.dyn&&DATA.cal){ const h=holidayFor(DATA.cal,simDate||new Date()); if(h){ S.tema=h.tema; S.layers.forEach(L=>{ if(L._c&&L._c.kind!=='sc_alertas') L._c=applyHoliday(L._c,h); }); } }
   S.layers.forEach(L=>{ if(L._c) L._c=scPrepC(L,L._c); if(L._items) L._items=L._items.map(c=>scPrepC(L,c)); });
-  Object.entries(DATA.imgs||{}).forEach(([k,u])=>{ const im=new Image(); im.onload=()=>{ ASSET_IMGS[k]=im; S.layers.forEach(L=>{ if(L.p&&L.p.img===k) L._img=im; }); }; im.src=u; });
+  Object.entries(DATA.imgs||{}).forEach(([k,u])=>{ const im=new Image(); im.onload=()=>{ ASSET_IMGS[k]=im; S.layers.forEach(L=>{ if(L.p&&L.p.img===k) L._img=im; }); }; im.src=u; animLoad(k,u,1600); });
   if(DATA.photo){ const im=new Image(); im.onload=()=>{ photo=im; S.layers.forEach(L=>{ if(L._c) L._c._photo=im; (L._items||[]).forEach(c=>{ c._photo=im; }); }); }; im.src=DATA.photo; }
   Object.entries(DATA.fonts||{}).forEach(([n,u])=>{ try{ const ff=new FontFace(n,'url('+u+')'); ff.load().then(f2=>document.fonts.add(f2)).catch(()=>{}); }catch(e){} });
   if(DATA.mascotShape) MASCOT_SHAPE=DATA.mascotShape; mascotLoad(DATA);

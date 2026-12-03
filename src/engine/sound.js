@@ -7,6 +7,7 @@ const bellp=(t,f,dec)=> t<0?0 : [1,2,2.76,5.4,8.9].reduce((s,m,j)=>s+Math.sin(TA
 const smooth=(t,a,b)=>t<a||t>b?0:Math.min(1,(t-a)/.005,(b-t)/.012);
 // SND[nombre] = [duración s, fábrica(rnd) → función(t) → muestra, etiqueta en la interfaz]
 const SND = {
+  moneda:[.45, r=>t=>(Math.sin(TAU*2600*t)*.6+Math.sin(TAU*3900*t)*.35+Math.sin(TAU*5200*t)*.15)*env(t,.002,14)*.8+(t>.06?Math.sin(TAU*3100*(t-.06))*env(t-.06,.002,16)*.35:0), 'Moneda (tintineo, v4.9.1)'],
   vc_hit:[1.1,null,'Golpe synthwave (Vice City)'], vc_chime:[1.7,null,'Campanita neón (Vice City)'],
   oc_melody:[1.5,null,'Melodía de flauta (Ocarina)'], oc_chime:[1.9,null,'Campanita mágica (Ocarina)'],
   cs_click:[.9, r=>{let ph=0; return t=>{ ph+=TAU*200*Math.pow(6,Math.min(1,t/.35))/SR; return Math.sin(ph)*env(t,.01,4)*.7 + r()*env(t,.001,300)*.4 + Math.sin(TAU*2400*t)*env(t-.3,.005,6)*.3; };}, 'Encendido verde (Verde Consola)'],
