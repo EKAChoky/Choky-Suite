@@ -1,5 +1,12 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.5.2 — 2026-12-02
+- Arreglo rápido:
+  - «Cápsula animada detrás del avatar» queda apagada por defecto (Intro y fondo «Tema» de Escenas).
+  - El «3D pro» del Contador ya alinea la cara con la extrusión (con «nada se corta» salía doble).
+  - La Intro y la Cuenta regresiva ya no se congelan al final; hay un «Final quieto (para cortar)» opcional de 0–2 s.
+  - Toda la app está en español latinoamericano («video», «celular»).
+
 ## v4.5.1 — 2026-12-02
 - Arreglo rápido: Stream tiene la nueva **«Último evento · Cápsula»**, una etiqueta de una línea con icono, nombre y «x 56» que cambia con giro o deslizando al llegar un evento. El Saludo con 3 a la vez se mide entero (abajo se apila hacia arriba) y nunca se corta. Se comprobó el ffmpeg incluido (ProRes 4444 y VP9 con alfa). La compilación se niega a pisar una versión ya publicada (`releases/vX/` con su .exe).
 

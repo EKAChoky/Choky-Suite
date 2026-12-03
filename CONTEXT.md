@@ -5,6 +5,17 @@ lower thirds, intros, counters… exported for Adobe Premiere Pro (MOV with alph
 UI language: **Spanish**. Target: **Windows 10/11**. The exe keeps the name `BotonesSuscripcion.exe` (same WebView2
 storage → presets/lists survive). Plan and milestone status: `PLAN.md` + `git log`.
 
+## Language rule (user, 2026-12-02, v4.5.2)
+The user's audience is Latin American. Every UI string, on-screen text and user guide uses **Latin American Spanish** spelling and vocabulary:
+- «video», never «vídeo»;
+- «celular», never «móvil»;
+- «mouse», never «ratón»;
+- «tomar», never «coger»;
+- «ve por algo», never «ve a por algo»;
+- no vosotros forms.
+
+Do not "correct" these into Spain Spanish. The v4.5 QA pass did that and had to be reverted.
+
 ## Release modes (user rule — follow it)
 **QUICK FIX MODE** — when the user says "quick fix":
 - No full copy into `versions/`. Just a git commit + tag (e.g. `v4.1.1`) so we can go back anytime.

@@ -54,17 +54,17 @@ const BEH_FIELDS = [{k:'mode',t:'select',label:'Comportamiento',opts:()=>Object.
   {k:'vdur',t:'number',label:'Se ve durante (segundos)',min:1,max:600,step:0.5,show:(b,L)=>L.type!=='el'&&['every','show','loop'].includes(b.mode)},
   {k:'delay',t:'number',label:'Retraso (segundos)',min:0,max:600,step:0.1}];
 const ANIM_FIELDS = [{k:'in',t:'select',label:'Animación de entrada',opts:()=>Object.entries(SC_ANIMS)},{k:'out',t:'select',label:'Animación de salida',opts:()=>Object.entries(SC_ANIMS)},{k:'d',t:'range',label:'Duración de la animación',min:0.1,max:2,step:0.05,unit:' s'}];
-const BG_FIELDS = [{k:'type',t:'select',label:'Tipo de fondo',opts:[['none','Transparente'],['color','Color'],['grad','Degradado'],['image','Mi imagen'],['video','Mi vídeo (en bucle)'],['theme','Animado del tema'],['screen','Una pantalla de la app (animada)']]},
+const BG_FIELDS = [{k:'type',t:'select',label:'Tipo de fondo',opts:[['none','Transparente'],['color','Color'],['grad','Degradado'],['image','Mi imagen'],['video','Mi video (en bucle)'],['theme','Animado del tema'],['screen','Una pantalla de la app (animada)']]},
   {k:'screen',t:'select',label:'Pantalla',opts:()=>SC_SCREENS.map(k=>[k,ELEMENTS[k]?ELEMENTS[k].label:k]),show:b=>b.type==='screen'},
   {k:'texts',t:'check',label:'Con sus textos (si no, solo el fondo animado)',show:b=>b.type==='screen'},
   {k:'h_scr',t:'h',label:'Sus textos y su tema se cambian en la capa «Fondo: …» (abajo del todo en Capas).',show:b=>b.type==='screen'},
   {k:'color',t:'color',label:'Color',show:b=>b.type==='color'},{k:'gtype',t:'select',label:'Degradado',opts:[['linear','Lineal'],['radial','Radial']],show:b=>b.type==='grad'},
   {k:'c1',t:'color',label:'Color 1',show:b=>b.type==='grad'},{k:'c2',t:'color',label:'Color 2',show:b=>b.type==='grad'},{k:'angle',t:'range',label:'Ángulo',min:0,max:360,step:5,unit:'°',show:b=>b.type==='grad'&&b.gtype!=='radial'},
   {k:'anim',t:'check',label:'Animado (se mueve despacio)',show:b=>['grad','image'].includes(b.type)},
-  {k:'img',t:'image',label:'Imagen de fondo',show:b=>b.type==='image'},{k:'video',t:'video',label:'Vídeo de fondo',show:b=>b.type==='video'},
+  {k:'img',t:'image',label:'Imagen de fondo',show:b=>b.type==='image'},{k:'video',t:'video',label:'Video de fondo',show:b=>b.type==='video'},
   {k:'fit',t:'select',label:'Encaje',opts:[['cover','Llenar (recorta los bordes)'],['contain','Entera (con bandas)']],show:b=>['image','video'].includes(b.type)},
   {k:'tema',t:'theme',label:'Tema del fondo',empty:'El de la escena',show:b=>b.type==='theme'},
-  {k:'speed',t:'range',label:'Velocidad',min:0.2,max:3,step:0.1,unit:'×',show:b=>['theme','grad','image'].includes(b.type)},{k:'intensity',t:'range',label:'Intensidad',min:0.2,max:2,step:0.1,unit:'×',show:b=>b.type==='theme'},
+  {k:'speed',t:'range',label:'Velocidad',min:0.2,max:3,step:0.1,unit:'×',show:b=>['theme','grad','image'].includes(b.type)},{k:'intensity',t:'range',label:'Intensidad',min:0.2,max:2,step:0.1,unit:'×',show:b=>b.type==='theme'},{k:'capsula',t:'check',label:'Cápsula animada detrás del avatar',show:b=>b.type==='theme'},
   {k:'blur',t:'range',label:'Desenfoque',min:0,max:30,step:1,unit:' px',show:b=>b.type!=='none'},{k:'dark',t:'range',label:'Oscurecer',min:0,max:0.9,step:0.05,show:b=>b.type!=='none'},
   {k:'vignette',t:'range',label:'Viñeta',min:0,max:0.9,step:0.05,show:b=>b.type!=='none'}];
 const SC_RESN = [['2560','2560 × 1440'],['1920','1920 × 1080'],['v1080','Vertical 1080 × 1920'],['v1440','Vertical 1440 × 2560'],['custom','Personalizado']];
@@ -173,7 +173,7 @@ function seFrame(now){ if(!SC.S) return; const t=(now-SC.t0)/1000, v=seView(); l
 function seLoop(now){ if(curTab==='escenas'&&!busy){ try{ seFrame(now); }catch(e){ try{ say('scErr','Aviso de la vista previa: '+e.message); }catch(_){} } } requestAnimationFrame(seLoop); }
 requestAnimationFrame(seLoop);
 
-// ---------- ratón: mover, cambiar tamaño, girar, imán ----------
+// ---------- mouse: mover, cambiar tamaño, girar, imán ----------
 function seHit(p){ const v=SC.view, it=seSelItem();
   if(it&&!it.lock){ const b=seBoxOf(it), [rx,ry]=seRotHandle(b), tol=10*v.dpr/v.k; if(Math.hypot(p.x-rx,p.y-ry)<tol*1.3&&it.type) return {it,mode:'rot'};
     const ci=seCorners(b).findIndex(([a,c])=>Math.abs(p.x-a)<tol&&Math.abs(p.y-c)<tol); if(ci>=0) return {it,mode:'size',ci}; }
@@ -236,7 +236,7 @@ function seField(sc,f,o,L){ if(f.show&&!f.show(o,L)) return ''; const v=o[f.k], 
   if(f.t==='area') return `<label>${lab}<textarea ${da} rows="${f.rows||3}">${esc(v)}</textarea></label>`;
   if(f.t==='range') return `<label>${lab}: <span data-rv="${sc}.${f.k}">${esc(v??'')}${esc(f.unit||'')}</span><input type="range" ${da} min="${f.min}" max="${f.max}" step="${f.step||1}" value="${esc(v??f.min)}"></label>`;
   if(f.t==='image') return `<div class="imgf"><span>${lab}</span>${v?`<img src="${esc(assetGet(v))}" alt="">`:'<em class="hint">ninguna</em>'}<button data-pick="img" data-sc="${sc}" data-k="${f.k}">Elegir imagen…</button>${v?`<button data-clear="1" ${da}>Quitar</button>`:''}</div>`;
-  if(f.t==='video') return `<div class="imgf"><span>${lab}</span><em class="hint">${v?'elegido':'ninguno'}</em><button data-pick="vid" data-sc="${sc}" data-k="${f.k}">Elegir vídeo…</button></div>`;
+  if(f.t==='video') return `<div class="imgf"><span>${lab}</span><em class="hint">${v?'elegido':'ninguno'}</em><button data-pick="vid" data-sc="${sc}" data-k="${f.k}">Elegir video…</button></div>`;
   if(f.t==='rows'){ const rows=Array.isArray(v)?v:[]; return `<div class="kitrows"><span class="hint">${lab}</span><div class="scroll"><table class="tbl"><thead><tr>${f.cols.map(cl=>`<th>${esc(cl.label)}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr data-ri="${i}">${f.cols.map(cl=>`<td>${cl.t==='select'
       ?`<select data-sc="${sc}" data-rows="${f.k}" data-c="${cl.k}">${cl.opts.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(r[cl.k])?'selected':''}>${esc(b)}</option>`).join('')}</select>`
       :cl.t==='check'?`<input type="checkbox" data-sc="${sc}" data-rows="${f.k}" data-c="${cl.k}" ${r[cl.k]?'checked':''}>`
@@ -300,7 +300,7 @@ function seScenePanel(){ const S=SC.S, res=SC_RES[S.res]?S.res:'custom';
     <div class="checks"><label><input type="checkbox" data-sc="S" data-k="dyn" ${S.dyn?'checked':''}>Temas dinámicos (en las fiestas del calendario se pone su tema)</label></div>
     <div class="two"><label>Línea de tiempo (s)<input type="number" data-sc="S" data-k="dur" value="${+S.dur||15}" min="1" max="3600" step="0.5"></label>
     <label>Duración del loop (s)<input type="number" data-sc="S" data-k="loopL" value="${+S.loopL||12}" min="2" max="120" step="0.5"></label></div>
-    <p class="hint">La línea de tiempo es para vídeos de intro (capas «En línea de tiempo»). El loop es para vídeos que se repiten sin cortes en OBS o Premiere.</p>`; }
+    <p class="hint">La línea de tiempo es para videos de intro (capas «En línea de tiempo»). El loop es para videos que se repiten sin cortes en OBS o Premiere.</p>`; }
 function seAll(){ if(!SC.S) return; const S=SC.S;
   $('scSel').innerHTML=Object.values(scStore.scenes).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.id}" ${x.id===S.id?'selected':''}>${esc(x.name)} · ${x.W}×${x.H}${x.v?' + vertical':''}</option>`).join('');
   $('scOrH').setAttribute('aria-pressed',!SC.edV); $('scOrV').setAttribute('aria-pressed',SC.edV); $('scOrV').disabled=!S.v; $('scOrV').title=S.v?'':'Activa «También en vertical» en el panel Escena';
@@ -381,14 +381,14 @@ function seApplyTheme(tema){ const S=SC.S; seMark(); S.tema=tema; const T=THEMES
   S.layers.forEach(L=>{ if(L.type==='el'&&L.c&&L.c.kind!=='sc_alertas'){ if(L.c.kind==='sub') L.c.tema=tema; else { L.c.tema=tema; if(T&&T.font&&KIT_FONTS.includes(T.font)) L.c.font=T.font; } L._dirty=true; }
     if((L.type==='text'||L.type==='shape')&&L.p&&tema!=='none') L.p.colorMode='tema'; });
   if(S.bg&&S.bg.type==='theme') S.bg.tema=''; seSave(); seAll(); say('scSt',`Tema «${(T||{}).label||'Ninguno'}» aplicado a toda la escena.`); }
-// archivos (imagen / vídeo)
+// archivos (imagen / video)
 $('scImgF').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!SC.pickFor) return;
   try{ const im=await readImage(f), url=shrinkPNG(im,2560), k2=assetPut(url); ASSET_IMGS[k2]=await loadImg(url); seSet(SC.pickFor.sc,SC.pickFor.k,k2); const L=seSelL(); if(L) L._dirty=true; assetGC(); seAll(); }
   catch(err){ say('scSt','No se pudo usar esa imagen: '+err.message); } });
 $('scVidF').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!SC.pickFor) return;
-  if(f.size>200e6){ say('scSt','Ese vídeo pesa más de 200 MB: usa uno más corto o más ligero (se mete dentro del .html de OBS).'); return; }
-  const r=new FileReader(); r.onload=async()=>{ try{ const k2=assetPut(r.result); seSet(SC.pickFor.sc,SC.pickFor.k,k2); await seLoadBg(SC.S); seAll(); if(f.size>60e6) say('scSt','Vídeo guardado. Pesa bastante: el .html de OBS será grande.'); }
-    catch(err){ say('scSt','No se pudo guardar el vídeo: '+err.message); } }; r.onerror=()=>say('scSt','No se pudo leer el vídeo.'); r.readAsDataURL(f); });
+  if(f.size>200e6){ say('scSt','Ese video pesa más de 200 MB: usa uno más corto o más ligero (se mete dentro del .html de OBS).'); return; }
+  const r=new FileReader(); r.onload=async()=>{ try{ const k2=assetPut(r.result); seSet(SC.pickFor.sc,SC.pickFor.k,k2); await seLoadBg(SC.S); seAll(); if(f.size>60e6) say('scSt','Video guardado. Pesa bastante: el .html de OBS será grande.'); }
+    catch(err){ say('scSt','No se pudo guardar el video: '+err.message); } }; r.onerror=()=>say('scSt','No se pudo leer el video.'); r.readAsDataURL(f); });
 // capas: arrastrar para cambiar el orden
 let seDragId=null;
 $('scLayers').addEventListener('dragstart',e=>{ const li=e.target.closest('li[data-id]'); if(!li) return; seDragId=li.dataset.id; e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain',seDragId); }catch(_){} });

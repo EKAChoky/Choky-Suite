@@ -18,7 +18,7 @@ const PACK_EXAMPLES = {
     pi('capitulo','Capitulo_1',{num:'1',title:'El lago'}),pi('capitulo','Capitulo_2',{num:'2',title:'La cumbre'}),pi('sub','Suscribete_YouTube',{plat:'yt'}),pi('redes_seq','Redes'),pi('endscreen','PantallaFinal')]},
   'Vlog Cueva':{tema:'cueva', items:[pi('intro','Intro',{sub:'Explorando'}),pi('ubicacion','Ubicacion',{place:'Cueva del Viento',region:'Tenerife',extra:'17 km de galerías'}),pi('capitulo','Capitulo_1',{num:'1',title:'La entrada'}),
     pi('sub','Suscribete_YouTube',{plat:'yt'}),pi('gracias','GraciasPorVer')]},
-  'Carteles de vídeo (Amarillo)':{tema:'amarillo', items:[pi('cartel_capitulo','Capitulo_1',{num:1,total:3,texto:'INTRODUCCIÓN'}),pi('cartel_consejo','Consejo',{texto:'*No actualices* todavía'}),
+  'Carteles de video (Amarillo)':{tema:'amarillo', items:[pi('cartel_capitulo','Capitulo_1',{num:1,total:3,texto:'INTRODUCCIÓN'}),pi('cartel_consejo','Consejo',{texto:'*No actualices* todavía'}),
     pi('cartel_dato','Dato',{texto:'8 AÑOS',texto2:'ROCKSTAR NO QUIERE ESPERAR TANTO'}),pi('cartel_paso','Paso_1',{num:1,texto:'Abre los *ajustes*'}),pi('cartel_palabra','Ojo',{texto:'¡OJO!'}),pi('cartel_sub','Subtitulo',{texto:'Esto *lo cambia todo*'})]},
   'Noticias gaming':{tema:'arcade', items:[pi('intro','Intro',{sub:'Noticias de la semana'}),pi('noticia','Noticia_1'),pi('ficha','Ficha_juego'),pi('nota','Nota',{score:8.5}),pi('comparativa','Comparativa'),pi('sub','Suscribete_YouTube',{plat:'yt'}),pi('endscreen','PantallaFinal')]}
 };
@@ -78,10 +78,10 @@ function packCfg(it,P){ if(it.kind==='sub'){ const plat=PLAT[it.cfg.plat]?it.cfg
   const c=kitResolve(Object.assign({kind:it.kind},KIT_COMMON,cloneJ((ELEMENTS[it.kind]||{}).defaults||{}),{tema:P.tema||'none'},it.cfg)); c._photo=photo; c._photoShape=photoShapeNow(); return c; }
 function packReadme(P,lines,W,H,fps,stamp){ return [`PACK: ${P.name}`,`Creado con Choky Studio v${VERSION} el ${stamp}`,`Tema: ${(THEMES[P.tema]||THEMES.none).label} · ${W}×${H} · ${fps} fps`,'',
   'ARCHIVOS',...lines,'','CÓMO USARLOS',
-  '- MOV: QuickTime Animation con transparencia y sonido. Arrástralos a Premiere encima de tu vídeo (si alguna vez sale con fondo negro: clic derecho → Modificar → Interpretar material → Canal alfa).',
+  '- MOV: QuickTime Animation con transparencia y sonido. Arrástralos a Premiere encima de tu video (si alguna vez sale con fondo negro: clic derecho → Modificar → Interpretar material → Canal alfa).',
   '- MP4: las escenas con su propio fondo (intro, pantalla final, gracias…), o con pantalla verde si elegiste croma (efecto Ultra Key).',
   '- Stinger: "cutNN" en el nombre = fotograma de corte (cambia de escena ahí). En OBS: transición Stinger, punto de transición en milisegundos.',
-  '- Pantalla final: en YouTube Studio pon los 2 vídeos y el botón de suscribirse sobre los huecos.',''].join('\r\n'); }
+  '- Pantalla final: en YouTube Studio pon los 2 videos y el botón de suscribirse sobre los huecos.',''].join('\r\n'); }
 $('pkExport').addEventListener('click',()=>{ const items=pack.items.filter(it=>it.on!==false&&(it.kind==='sub'||ELEMENTS[it.kind])); if(!items.length){ say('pkStatus','El pack no tiene elementos activos.'); return; }
   const P=cloneJ(pack), d=new Date(), stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, folder=`Packs/${(P.name||'Pack').replace(/[\\/:*?"<>|]+/g,'_')} - ${stamp}`;
   const [W,H]=canvasDims(P.res||'1920','16:9'), fps=+P.fps||30;

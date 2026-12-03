@@ -25,7 +25,7 @@ const SC_TPL = {
   pausa:{label:'Pausa / Vuelvo enseguida', make(S,V){ tplHideGuides(S); S.bg={type:'theme',speed:0.8,intensity:1.1,blur:2,dark:0.15,vignette:0.5};
     S.layers.push(tplShape(S,'rounded',V?0.06:0.2,V?0.28:0.24,V?0.88:0.6,V?0.34:0.46,{fill:'glass',blur:18,radius:12},'Panel de cristal'));
     S.layers.push(tplText(S,'VUELVO\nENSEGUIDA',V?0.1:0.24,V?0.3:0.27,V?0.8:0.52,V?0.2:0.28,{outline:true,glow:true,fill:'grad',colorMode:'tema'},'Título'));
-    S.layers.push(tplText(S,'Ve a por agua, ¡ahora seguimos!',V?0.1:0.26,V?0.52:0.56,V?0.8:0.48,V?0.06:0.08,{weight:700,shadow:true,glow:false,outline:false},'Subtítulo',{in:'fade'}));
+    S.layers.push(tplText(S,'Ve por agua, ¡ahora seguimos!',V?0.1:0.26,V?0.52:0.56,V?0.8:0.48,V?0.06:0.08,{weight:700,shadow:true,glow:false,outline:false},'Subtítulo',{in:'fade'}));
     S.layers.push(tplEl(S,'redes_rot',{},{mode:'loop'},0.5,V?0.8:0.84,V?0.6:0.28,'Rotador de redes'));
     S.layers.push(tplEl(S,'sc_mascot',{pose:'peek'},{mode:'fixed'},V?0.5:0.86,V?0.68:0.7,V?0.3:0.13,'Mascota',{in:'slide-b'})); }},
   fin:{label:'Fin del directo', make(S,V){ tplHideGuides(S); S.bg={type:'theme',speed:1,intensity:1,blur:0,dark:0.1,vignette:0.45};

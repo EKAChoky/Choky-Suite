@@ -122,7 +122,7 @@ Tu overlay viejo **ya enseña** los saludos de «Ciri - Saludos». Elige **una**
 
 ### 4.3 Alertas
 - **Recomendado ahora:** no cambiar. El overlay viejo y «Ciri - Alertas» siguen como siempre. El `Alertas_OBS.html` de Choky Studio no va en OBS.
-- **Si quieres pasarte a las alertas de Choky Studio** (diseño propio por evento, imágenes, GIF, vídeos y sonidos tuyos):
+- **Si quieres pasarte a las alertas de Choky Studio** (diseño propio por evento, imágenes, GIF, videos y sonidos tuyos):
   1. Choky Studio → **Alertas**. Haz tus diseños («Diseño propio por evento»; puedes importar tus archivos de golpe con «Importar mis alertas»).
   2. Pulsa **Descargar alertas para OBS** (y la vertical si la usas).
   3. En OBS, **oculta o borra la fuente del overlay viejo** y pon la nueva: Navegador, Archivo local, tamaño del lienzo, «Controlar audio mediante OBS».

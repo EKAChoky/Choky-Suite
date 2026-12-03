@@ -23,7 +23,7 @@ $('lExport').addEventListener('click',()=>{ const rows=list.rows.filter(r=>r.on)
     run(`${plain(lname)||'Lista'}_completa_${W}x${H}_${fps}fps.${ext}`, async name=>{
       const jobs=await listJobs(rows), gap=Math.max(0,+list.gap||0); let t=0;
       const segs=jobs.map((j,i)=>{ const D=elDur(j.cfg), s={job:j,t0:t,D}; t+=D+(i<jobs.length-1?gap:0); return s; });
-      const blob=await renderVideo(name,segs,t,fmt,(i,N)=>{ const s=segs.findIndex(x=>i/fps<x.t0+x.D)+1; prog(i/N); status(`Vídeo único · botón ${Math.max(1,s)} de ${segs.length} · fotograma ${i+1} de ${N}…`); });
+      const blob=await renderVideo(name,segs,t,fmt,(i,N)=>{ const s=segs.findIndex(x=>i/fps<x.t0+x.D)+1; prog(i/N); status(`Video único · botón ${Math.max(1,s)} de ${segs.length} · fotograma ${i+1} de ${N}…`); });
       if(cancel||!blob) return; await deliver(name, blob); });
   } else {
     run(`${lname.replace(/[\\/:*?"<>|]+/g,'_')||'Lista'}`, async ()=>{

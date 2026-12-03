@@ -93,7 +93,7 @@ function cntDrawText(x,W,cx,cy,L,sc,col,k,F,c){ const {cells,total,size,sp}=L;
     if(c.pro3d){ const g=f.createLinearGradient(0,-size*0.45,0,size*0.45); g.addColorStop(0,'rgba(255,255,255,.42)'); g.addColorStop(0.45,'rgba(255,255,255,0)'); g.addColorStop(0.62,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.32)'); f.fillStyle=g; f.fillRect(x0-size,-size,total+2*size,2*size);
       f.lineJoin='round'; f.lineWidth=size*0.035; f.strokeStyle='rgba(255,255,255,.55)'; paintOn(f,true,-size*0.022,-size*0.03); f.strokeStyle='rgba(0,0,0,.35)'; paintOn(f,true,size*0.022,size*0.03); }
     if(c.innerGlow){ f.lineJoin='round'; f.lineWidth=size*0.09; f.strokeStyle=c.igColor||'#FFF3B0'; f.shadowColor=c.igColor||'#FFF3B0'; f.shadowBlur=size*0.18*(1+0.8*(F.decay||0)); paintOn(f,true); f.shadowColor='transparent'; f.shadowBlur=0; }
-    f.globalCompositeOperation='source-over'; x.save(); x.setTransform(1,0,0,1,0,0); x.drawImage(o,0,0); x.restore(); };
+    f.globalCompositeOperation='source-over'; x.save(); (x.__devSet||x.setTransform.bind(x))(1,0,0,1,0,0); x.drawImage(o,0,0); x.restore(); };   /* v4.5.2: matriz REAL del lienzo (con «nada se corta» la cara salía desplazada respecto a la extrusión) */
   if(c.stOn){ if(!ex) sh(); x.lineJoin='round'; x.lineWidth=(+c.stW||0)*2*k; x.strokeStyle=c.stColor; paint(true); noSh(); faceFill(); }
   else { if(!ex&&!(c.rgbOn||F.glitch>0)) sh(); if(face){ x.fillStyle=fill; paint(); noSh(); } faceFill(); noSh(); }
   if(F.sweep>0&&F.sweep<1){ x.save(); x.globalCompositeOperation='source-atop'; const sx=x0-size+F.sweep*(total+2*size), g=x.createLinearGradient(sx-size*0.5,0,sx+size*0.5,0);
@@ -176,7 +176,7 @@ function cntRender(x,W,H,c,S){ const k=Math.min(W,H)/1080*(+c.scale||1), T=theme
 // ---------- elemento ----------
 const CNT_HOLD = c=>Math.max(0,+c.hold||0);
 function cntPlan(c){ const endT=cntEndMs(c), loopMs=c.loop?1200:0; return {endT, total:endT+CNT_HOLD(c)*1000, cycle:endT+loopMs}; }
-function cntAt(c,tSec){ // segundo del vídeo → estado del contador (con "Repetir" en OBS siempre visible)
+function cntAt(c,tSec){ // segundo del video → estado del contador (con "Repetir" en OBS siempre visible)
   let e=tSec*1000; const pl=cntPlan(c); if(c._persist&&c.loop&&pl.cycle>0) e=e%(Math.max(pl.endT+CNT_HOLD(c)*1000,pl.cycle));
   const ended=e>=pl.endT&&!(c.clock&&c._live), st=cntState(c,e,ended); return {...st, e, sinceEnd:ended?e-pl.endT:(st.ended?0:-1)}; }
 ELEMENTS.contador = { label:'Contador', tab:'contador', persistable:true, noLayout:['font','card'],

@@ -55,7 +55,7 @@ function drawQR(ctx,x,y,S,c,shown,cols){ const {n,m}=qrMatrix(qrLink(c),qrEC(c))
   ctx.restore(); return {n,cell,ox,oy}; }
 const qrTimes = c=>{ const D=Math.max(5,+c.dur||10); return {D, frame:0.45, b0:0.35, b1:1.35, scan:1.45, done:2.15}; };
 ELEMENTS.qr = { label:'QR', tab:'qr', hint:'Código QR animado y escaneable. Primero se piensa en que se lea bien: oscuro sobre claro, con margen y con corrección de errores alta si lleva imagen.',
-  defaults:{src:'linktree', link:'https://linktr.ee/ELChoky', title:'Todas mis redes', sub:'Escanéame con el móvil', frame:true, style:'rounded', eyes:'rounded', colMode:'theme', col1:'#1A1033', col2:'#5A2DA0',
+  defaults:{src:'linktree', link:'https://linktr.ee/ELChoky', title:'Todas mis redes', sub:'Escanéame con el celular', frame:true, style:'rounded', eyes:'rounded', colMode:'theme', col1:'#1A1033', col2:'#5A2DA0',
     invert:false, center:'mascot', centerSize:'m', ec:'auto', build:'wave', dur:10, pos:'c', glow:true, qrPx:480},
   fields:[{k:'src',t:'select',label:'Enlace',opts:[['linktree','Linktree (de Mi perfil)'],['discord','Discord (de Mi perfil)'],['yt','YouTube (de Mi perfil)'],['tw','Twitch (de Mi perfil)'],['kick','Kick (de Mi perfil)'],['tt','TikTok (de Mi perfil)'],['ig','Instagram (de Mi perfil)'],['custom','Otro enlace…']],rerender:true},
     {k:'link',t:'text',label:'Enlace propio',show:c=>c.src==='custom'},
@@ -63,7 +63,7 @@ ELEMENTS.qr = { label:'QR', tab:'qr', hint:'Código QR animado y escaneable. Pri
     {k:'style',t:'select',label:'Módulos',opts:[['square','Cuadrados'],['rounded','Redondeados'],['dots','Puntos']]},{k:'eyes',t:'select',label:'Ojos',opts:[['rounded','Redondeados'],['square','Cuadrados'],['circle','Círculos']]},
     {k:'colMode',t:'select',label:'Colores del QR',opts:[['theme','Del tema (o negro sin tema)'],['custom','Elegir colores']],rerender:true},
     {k:'col1',t:'color',label:'Color 1',show:c=>c.colMode==='custom'},{k:'col2',t:'color',label:'Color 2 (degradado)',show:c=>c.colMode==='custom'},
-    {k:'invert',t:'check',label:'Invertido (claro sobre oscuro) — algunos móviles no lo leen'},
+    {k:'invert',t:'check',label:'Invertido (claro sobre oscuro) — algunos celulares no lo leen'},
     {k:'center',t:'select',label:'Imagen en el centro',opts:[['none','Ninguna'],['mascot','Mi mascota'],['photo','Mi foto'],['upload','Subir una imagen']],rerender:true},
     {k:'img_center',t:'image',label:'Imagen del centro',show:c=>c.center==='upload',maxPx:512},
     {k:'centerSize',t:'select',label:'Tamaño de la imagen',opts:[['s','Pequeña (más fácil de leer)'],['m','Mediana'],['l','Grande (máximo seguro)']],show:c=>c.center!=='none'},

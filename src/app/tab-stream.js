@@ -2,7 +2,7 @@
 // ---------- PESTAÑA STREAM ----------
 makeKit({tab:'stream', kinds:['comandos','pausa','meta','ultimo','capsula','shoutout','pregunta','creditos','saludo','retos','top','hype'],
   extra:[{label:'Créditos: ver mis datos reales en la vista previa', run:(K,c)=>crLoadReal(K,c)}]});
-// v4.3: Créditos → lee tu creditos-data.js (lo escribe «Créditos - Registrar») para verlo en la vista previa y en los vídeos
+// v4.3: Créditos → lee tu creditos-data.js (lo escribe «Créditos - Registrar») para verlo en la vista previa y en los videos
 async function crLoadReal(K,c){ if(c.kind!=='creditos'){ say('stream_st','Elige primero el tipo «Créditos».'); return; }
   const use=txt=>{ const d=crParse(txt); if(!d){ say('stream_st','No entiendo ese archivo: tiene que ser el creditos-data.js que escribe «Créditos - Registrar».'); return; }
     CR_DATA=d; replay(); const n=Object.values(d).filter(Array.isArray).reduce((a,b)=>a+b.length,0); say('stream_st',`Datos reales cargados (${n} nombres${d.fecha?', '+d.fecha:''}). Para volver al ejemplo, recarga la app.`); };

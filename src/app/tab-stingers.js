@@ -1,6 +1,6 @@
 // ---------- PESTAÑA STINGERS (v4.5 M1): transiciones a medida sin After Effects ----------
-// «Exportar vídeo» (el del kit) = stinger CLÁSICO para OBS (WebM/MOV con alfa; el nombre lleva el corte en ms y en fotogramas).
-// Extras: Track Matte de OBS (color + máscara lado a lado en el mismo vídeo: 3840×1080 / 5120×1440) y clip para Premiere
+// «Exportar video» (el del kit) = stinger CLÁSICO para OBS (WebM/MOV con alfa; el nombre lleva el corte en ms y en fotogramas).
+// Extras: Track Matte de OBS (color + máscara lado a lado en el mismo video: 3840×1080 / 5120×1440) y clip para Premiere
 // (clásico + color y máscara por separado para «Mate de seguimiento»). Línea de tiempo con el punto de corte y los sonidos.
 const STG_ALPHA = f=>['mov','prores','webm'].includes(f)?f:'webm';
 const stgTag = (c,fps)=>`_corte${Math.round(stgCut(c)*1000)}ms_f${Math.round(stgCut(c)*fps)}`;
@@ -23,7 +23,7 @@ function stgPremiere(K){ const st=K.state(), c0=kitResolve(K.cfg()), [W,H]=K.dim
       'A) Transición normal: pon 01 en la pista de encima, centrado en el corte entre los dos clips (el corte del montaje en el fotograma indicado).',
       'B) Con mate de seguimiento (la escena nueva aparece DENTRO de la forma):',
       '   V1 = clip anterior · V2 = clip nuevo, empezando donde empieza la transición · V3 = 03 (máscara) · V4 = 02 (color).',
-      '   En V2: Efectos → Claves → «Mate de seguimiento» (Track Matte Key) → Mate: Vídeo 3 · Composición con: Luma del mate. Oculta el ojo de V3.',
+      '   En V2: Efectos → Claves → «Mate de seguimiento» (Track Matte Key) → Mate: Video 3 · Composición con: Luma del mate. Oculta el ojo de V3.',
       '   Blanco = se ve el clip nuevo; negro = se ve el anterior.','','Guía completa: GUIA_STINGERS.md (junto al programa).'].join('\r\n')],{type:'text/plain'})); },{folder:true}); }
 // línea de tiempo: tapar → corte → descubrir, los sonidos y la posición de la vista previa
 function stgTimeline(K){ const box=document.getElementById('stingers_tl'); if(!box) return; const c=kitResolve(K.cfg()), D=elDur(c), cut=stgCut(c), fps=+K.state().exp.fps;

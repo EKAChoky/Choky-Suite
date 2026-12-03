@@ -71,7 +71,7 @@ const THEMES = {
     particles:[{shape:'paw',motion:'pop',count:6,bellCount:4,life:2.2,stagger:0.12,jitter:0.05,colors:['#C9B8FF','#FFFFFF','#7B5EF8']},
       {shape:'spark',motion:'burst',count:10,life:1.2,size:.7,colors:['#FFFFFF','#C9B8FF']}],
     sounds:{in:'swoosh',click:'ma_click',bell:'ma_bell'}, font:'Rajdhani'},
-  // v4.4: «Amarillo» = el look de los carteles de los vídeos (negro + amarillo), por defecto en Carteles
+  // v4.4: «Amarillo» = el look de los carteles de los videos (negro + amarillo), por defecto en Carteles
   amarillo:{label:'Amarillo', group:'marca', swatch:['#111214','#FFD400','#FFFFFF'],
     card0:'#121316', grad:[[0,'#2A2410'],[1,'#121316']], grad2:[[0,'#FFD400'],[0.5,'#B89600'],[1,'#2A2410']],
     ink:'#FFFFFF', mute:'#E6E1C8', flash:'#FFD400', done:'#FFD400', doneTxt:'#111111',

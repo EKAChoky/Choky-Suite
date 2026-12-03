@@ -1,4 +1,4 @@
-// ---------- PESTAÑA CARTELES (v4.4 M2): llamadas de texto animadas para los vídeos ----------
+// ---------- PESTAÑA CARTELES (v4.4 M2): llamadas de texto animadas para los videos ----------
 // Exportar: MOV/ProRes/WebM con alfa, MP4 croma, PNG, OBS, Lista y presets (los pone el kit). Extra: «Exportar serie numerada»
 // (Pasos 1–10, Capítulos 1–7…): escribes los textos una vez (uno por línea) y sale un archivo numerado por línea.
 function crtSerie(K){ const st=K.state(), c0=K.cfg(), kind=st.kind;

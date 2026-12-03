@@ -107,7 +107,7 @@ ELEMENTS.ultimo = { label:'Último evento', tab:'stream', live:true, persistable
 // v4.5.1: ÚLTIMO EVENTO · CÁPSULA — etiqueta compacta de una línea para el directo: icono a la izquierda (sub, follow, apoyo, raid),
 // el nombre y la cantidad a la derecha («x 56» meses, «x 500» bits, «x 23» del raid…), borde en degradado y brillo del tema.
 // Cuando llega un evento nuevo cambia con una animación suave (giro o deslizar). Modos: un tipo fijo, el más reciente o rotar cada X s.
-// Vista previa y vídeos: rota entre ejemplos por tiempo (determinista). En OBS: datos de Streamer.bot (LIVE.last, se guardan al recargar).
+// Vista previa y videos: rota entre ejemplos por tiempo (determinista). En OBS: datos de Streamer.bot (LIVE.last, se guardan al recargar).
 const CAP_GROUPS = ['sub','follow','tip','raid'], CAP_LAB = {sub:'Sub',follow:'Follow',tip:'Apoyo',raid:'Raid'};
 const CAP_EJ = {sub:[['Laurita',56,'resub'],['kenzo_mx',3,'resub']], follow:[['Pepito'],['Mariana G']], tip:[['BitsMan',500,'bits'],['Ana_Kick',120,'kicks']], raid:[['AmigoStreamer',23,'raid']]};
 const CAP_RT = new Map();   // estado de la animación de cambio en OBS (por cápsula)
@@ -193,7 +193,7 @@ ELEMENTS.shoutout = { label:'Shoutout', tab:'stream', live:true, hint:'Tarjeta p
   obsHint:'Sale con !so NOMBRE (acción choky_shoutout.cs) o con un raid si está marcado. Prueba con #test.',
   sample:{kind:'shoutout', user:'StreamerAmigo', platform:'tw'},
   defaults:{title:'¡SHOUTOUT!', text:'¡Vayan a seguirle!', user:'StreamerAmigo', platform:'tw', onRaid:true, dur:8, pos:'c'},
-  fields:[{k:'title',t:'text',label:'Título'},{k:'text',t:'text',label:'Texto'},{k:'user',t:'text',label:'Nombre (para la vista previa y los vídeos)'},
+  fields:[{k:'title',t:'text',label:'Título'},{k:'text',t:'text',label:'Texto'},{k:'user',t:'text',label:'Nombre (para la vista previa y los videos)'},
     {k:'platform',t:'select',label:'Plataforma',opts:[['tw','Twitch'],['kick','Kick'],['yt','YouTube'],['tt','TikTok']]},{k:'onRaid',t:'check',label:'En OBS, salir también al recibir un raid'},
     {k:'dur',t:'range',label:'Tiempo en pantalla',min:4,max:20,step:1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh'],['hit','Golpe','bell','chime']],
@@ -216,7 +216,7 @@ ELEMENTS.shoutout = { label:'Shoutout', tab:'stream', live:true, hint:'Tarjeta p
   still:c=>2.5, name:c=>'Shoutout' };
 
 // 6) Pregunta al chat (solo para mostrar; el chat contesta con la letra)
-// v4.3.1: votos del chat (A/B/C/D, 1/2/3/4 o !a !b…): uno por persona (vale el último), porcentajes animados.
+// v4.3.1: votos del chat (A/B/C/D, 1/2/3/4 o !a !b…): uno por persona (cuenta el último), porcentajes animados.
 // Empiezan de cero al recargar la fuente (POLL_SID) o con {"choky":"poll-reset"}.
 var POLL_SID = Math.random().toString(36).slice(2);
 const POLL_ANIM = {};

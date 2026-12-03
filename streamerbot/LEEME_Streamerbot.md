@@ -29,7 +29,7 @@ Streamer.bot (pestaña *Platforms*).
 ## 3. Poner las alertas en OBS
 
 1. Choky Studio → **Alertas** → elige tema, esquina, tamaño, textos y sonidos.
-2. Pulsa **Descargar alertas para OBS (.html)**. Se guarda en tu carpeta (por defecto `Vídeos\Botones de suscripcion`).
+2. Pulsa **Descargar alertas para OBS (.html)**. Se guarda en tu carpeta (por defecto `Videos\Botones de suscripcion`).
 3. En OBS, en tu **escena de alertas**: **+** → **Navegador** → nombre *"Alertas Choky"* → Aceptar.
 4. Marca **Archivo local** y elige `Alertas_OBS.html`.
 5. **Ancho y alto = tu lienzo** (por ejemplo 2560 × 1440; en vertical 1080 × 1920).

@@ -21,9 +21,9 @@ try {
   await kitKind(page, 'intros', 'stinger'); await sleep(300);
   const [stg] = await exportBtn(page, DL, '#intros_exp', C, 'MOV stinger'); C.check(/_cut18_1920x1080_30fps/.test(path.basename(stg)) && isMov(stg), 'Nombre con el fotograma de corte (1,2 s a 30 fps → cut18): ' + path.basename(stg)); fs.rmSync(stg);
   C.check(/18|600 ms|0\.60/.test(await page.$eval('#intros_info', e => e.textContent)), 'La pestaña dice el punto de corte para OBS: ' + await page.$eval('#intros_info', e => e.textContent));
-  console.log('\n2) Intro: termina en un fotograma limpio');
+  console.log('\n2) Intro: el fondo se mueve hasta el final (v4.5.2; antes se congelaba)');
   const still = await probeEl('intro', { tema: 'vice' }, (c, mk, diff) => { const D = ELEMENTS.intro.dur(c); return diff(mk(D - 0.6), mk(D - 0.05)); });
-  C.check(still < 0.5, `Los últimos 0,6 s no se mueve (diferencia ${still.toFixed(3)})`);
+  C.check(still > 0.5, `Los últimos 0,6 s siguen en movimiento (diferencia ${still.toFixed(3)}); el «Final quieto» opcional lo prueba v452`);
   await kitKind(page, 'intros', 'intro'); const [intro] = await exportBtn(page, DL, '#intros_exp', C, 'Intro (MP4 con fondo)'); C.check(/_fondo.mp4$/.test(intro) && (/h264/.test(probe(intro)) && /aac/.test(probe(intro))) && Math.abs(durOf(intro) - 4.5) < 0.1, 'Intro con fondo → MP4 h264 + aac de 4,5 s (' + (fs.statSync(intro).size / 1048576).toFixed(1) + ' MB)'); fs.rmSync(intro);
   console.log('\n3) Escenas en bucle sin corte');
   for (const kind of ['empezando', 'vuelvo', 'findirecto']) { const r = await probeEl(kind, {}, (c, mk, diff) => { const L = c.loopLen, dt = 1 / 30; return { seam: diff(mk(L - dt), mk(0)), step: diff(mk(0), mk(dt)) }; });

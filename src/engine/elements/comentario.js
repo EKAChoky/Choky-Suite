@@ -88,7 +88,7 @@ function drawComentario(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const tm=
   if(L.dark){ comRR(ctx,m+.5,m+.5,L.W-1,L.H-1,16); ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.lineWidth=1; ctx.stroke(); }
   L.draw(ctx,m,m,likes,likeOn,pop); ctx.restore(); }
 ELEMENTS.comentario = { label:'Comentario', tab:'comentarios', persistable:true,
-  hint:'Comentario de YouTube, TikTok, Instagram o X para tus vídeos (como tu Generador de comentarios). PNG transparente, MOV con alfa, OBS o la Lista.',
+  hint:'Comentario de YouTube, TikTok, Instagram o X para tus videos (como tu Generador de comentarios). PNG transparente, MOV con alfa, OBS o la Lista.',
   defaults:{plat:'yt', name:'ElGamerDeLaEsquina', text:'Choky, ¿cuándo sale el video de GTA VI? Ya vi todos los de tu canal y quiero más 🔥', time:'', likes:'1,2 K',
     theme:'dark', width:520, fit:true, liked:false, verified:false, shadow:true, img_avatar:'', anim:'pop', likesAnim:true, likeHit:true, dur:6, tema:'none'},
   fields:[{k:'plat',t:'select',label:'Red social',opts:[['yt','YouTube'],['tt','TikTok'],['ig','Instagram'],['x','X']],rerender:true},

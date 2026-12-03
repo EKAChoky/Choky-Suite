@@ -7,8 +7,8 @@ function qrCenterURL(c){ if(c.center==='upload') return assetGet(c.img_center)||
   return ''; }
 makeKit({tab:'qr', kinds:['qr'],
   warn(c){ const cols=qrColors(c), m=[];
-    if(cols.ratio<4.5) m.push(`Poco contraste (${cols.ratio.toFixed(1)}:1): algunos móviles no lo leerán. Usa colores más oscuros sobre el fondo claro.`);
-    if(c.invert) m.push('Invertido: no todos los móviles leen QR claros sobre oscuro. Pruébalo con tu móvil antes de usarlo.');
+    if(cols.ratio<4.5) m.push(`Poco contraste (${cols.ratio.toFixed(1)}:1): algunos celulares no lo leerán. Usa colores más oscuros sobre el fondo claro.`);
+    if(c.invert) m.push('Invertido: no todos los celulares leen QR claros sobre oscuro. Pruébalo con tu celular antes de usarlo.');
     if(c.center!=='none' && c.centerSize==='l') m.push('Imagen grande: sigue siendo legible (corrección H), pero la mediana es más segura.');
     return m.join(' '); },
   extra:[

@@ -213,7 +213,7 @@
   </fieldset>
   <fieldset class="wide" id="alxFs">
     <legend>Diseño propio por evento</legend>
-    <p class="hint">Para cada evento puedes usar tu propia imagen, GIF animado o vídeo WebM (o la mascota), con su movimiento, tiempos, texto, colores, posición, tamaño y sonido. Se ve aquí en la vista previa y va dentro del .html de OBS (horizontal y vertical). Los eventos con diseño propio llevan ★.</p>
+    <p class="hint">Para cada evento puedes usar tu propia imagen, GIF animado o video WebM (o la mascota), con su movimiento, tiempos, texto, colores, posición, tamaño y sonido. Se ve aquí en la vista previa y va dentro del .html de OBS (horizontal y vertical). Los eventos con diseño propio llevan ★.</p>
     <div id="alx"></div>
   </fieldset>
 </div>
@@ -296,7 +296,7 @@
       <h3>Premiere</h3>
       <div class="row3">
         <label>Formato<select id="lFmt"><option value="mov">MOV con transparencia</option><option value="prores">ProRes 4444 con alfa</option><option value="webm">WebM VP9 con alfa</option><option value="mp4">MP4 con fondo de color (croma)</option><option value="zip">Secuencia PNG (.zip)</option></select></label>
-        <div class="checks"><label><input type="checkbox" id="lSingle">Un solo vídeo con toda la lista</label></div>
+        <div class="checks"><label><input type="checkbox" id="lSingle">Un solo video con toda la lista</label></div>
         <button class="go" id="lExport">Exportar lista para Premiere</button>
       </div>
       <p class="hint">Cada fila activa sale como archivo numerado (01_YouTube_Navidad.mov, 02_Twitch_Navidad.mov…) dentro de una carpeta con el nombre de la lista. Usa la resolución, los FPS y el color de croma de "Animación y exportar". En el video único, la separación entre botones queda transparente (o del color de croma).</p>
@@ -403,9 +403,9 @@
     <p class="hint">Con esto activado, cada exportación abre la ventana «Guardar como» de Windows en la última carpeta que usaste para ese tipo de archivo. Si no, todo va directo a la carpeta de arriba.</p>
   </fieldset>
   <fieldset class="wide" id="qualSet">
-    <legend>Calidad, márgenes y vídeo</legend>
+    <legend>Calidad, márgenes y video</legend>
     <label>Margen de seguridad: <b id="qMarginV">5 %</b><input type="range" id="qMargin" min="0" max="15" step="0.5"></label>
-    <p class="hint">Nada se corta nunca: cada elemento se mide durante toda su animación (zoom, golpes, rebotes, brillos, sombras, partículas) y, si en algún momento se saldría de este margen, se encoge o se limita el zoom. Es el % del lado corto del lienzo (5 % = 72 px en 2560 × 1440). Afecta a la vista previa, a los vídeos y a los .html de OBS que descargues a partir de ahora.</p>
+    <p class="hint">Nada se corta nunca: cada elemento se mide durante toda su animación (zoom, golpes, rebotes, brillos, sombras, partículas) y, si en algún momento se saldría de este margen, se encoge o se limita el zoom. Es el % del lado corto del lienzo (5 % = 72 px en 2560 × 1440). Afecta a la vista previa, a los videos y a los .html de OBS que descargues a partir de ahora.</p>
     <div id="qualMore"></div>
     <div class="btnrow"><button id="qFF">Comprobar ffmpeg (ProRes / WebM)</button></div><p class="status" id="qFFst" role="status"></p>
   </fieldset>

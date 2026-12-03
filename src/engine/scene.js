@@ -2,7 +2,7 @@
 // Una escena = lienzo (W×H) + fondo + capas (de abajo arriba) + guías (solo en el editor, nunca se exportan).
 // Va dentro del .html de OBS igual que el resto del motor: no toca el DOM ni el estado de la app.
 //
-// S = {id, name, W, H, tema, dyn, dur (línea de tiempo, s), loopL (bucle de vídeo, s), bg:{…}, layers:[L…], guides:[G…],
+// S = {id, name, W, H, tema, dyn, dur (línea de tiempo, s), loopL (bucle de video, s), bg:{…}, layers:[L…], guides:[G…],
 //      v:null | {W, H, guides:[…]}   ← versión vertical opcional (cada capa guarda su caja vertical en L.vbox)}
 // L = {id, name, type:'el'|'text'|'image'|'shape', vis, lock, op (0–1), snd (sonidos sí/no),
 //      box:{x,y,w,h,rot}  (píxeles de la escena, rot en grados), vbox (igual, en la versión vertical),
@@ -19,7 +19,7 @@ const SC_MODES = {fixed:'Fijo (siempre visible)', loop:'Loop (se repite sin para
 var SC_VIDEOS = {};          // clave del archivo → <video> (lo rellena la app o el .html de OBS)
 const _scOff = {};           // lienzos de trabajo por capa
 
-const scPer = (p,o)=>{ const L=o&&o.loopL; return L ? L/Math.max(1,Math.round(L/p)) : p; };   // periodo que encaja en el bucle del vídeo
+const scPer = (p,o)=>{ const L=o&&o.loopL; return L ? L/Math.max(1,Math.round(L/p)) : p; };   // periodo que encaja en el bucle del video
 const scEase = x=>1-(1-clamp(x))**3;
 function scOff(key,w,h){ w=Math.max(1,Math.min(4096,Math.ceil(w))); h=Math.max(1,Math.min(4096,Math.ceil(h)));
   let c=_scOff[key]; if(!c||c.width!==w||c.height!==h){ c=_scOff[key]=new OffscreenCanvas(w,h); } return c; }
@@ -44,7 +44,7 @@ function scBackdrop(ctx,W,H,S,t,o){ const bg=S.bg||{}, ty=bg.type||'none'; if(ty
     const iw=im&&(im.videoWidth||im.width), ih=im&&(im.videoHeight||im.height);
     if(iw&&ih){ const z=bg.anim&&ty==='image'?1.06+0.04*Math.sin(TAU*tt/scPer(30,o)):1, s=(bg.fit==='contain'?Math.min(W/iw,H/ih):Math.max(W/iw,H/ih))*z;
       try{ x.drawImage(im,W/2-iw*s/2,H/2-ih*s/2,iw*s,ih*s); }catch(e){} } }
-  else if(ty==='theme') scThemeBack(x,W,H,THEMES[bg.tema||S.tema]||THEMES.manada,tt,o,clamp(+bg.intensity||1,0,2),S);
+  else if(ty==='theme') scThemeBack(x,W,H,THEMES[bg.tema||S.tema]||THEMES.manada,tt,o,clamp(+bg.intensity||1,0,2),S,bg);
   if(L){ x0.save(); x0.setTransform(1,0,0,1,0,0); x0.filter=`blur(${blur*k}px)`;
     x0.drawImage(L,o&&o._ox||0,o&&o._oy||0); x0.restore(); }
   const dark=+bg.dark||0; if(dark>0){ ctx.fillStyle=`rgba(0,0,0,${clamp(dark)})`; ctx.fillRect(0,0,W,H); }
@@ -53,7 +53,7 @@ function scBackdrop(ctx,W,H,S,t,o){ const bg=S.bg||{}, ty=bg.type||'none'; if(ty
 
 // fondo animado de un tema, a pantalla completa: cielo, luces, efectos de fondo del tema (sol, rayos, palmeras, montañas, niebla…),
 // su decoración (rayas, escaneo…) y sus partículas, que salen sin parar.
-function scThemeBack(x,W,H,T,tt,o,I,S){ const u=Math.min(W,H)/1080, vert=H>W;
+function scThemeBack(x,W,H,T,tt,o,I,S,bg){ const u=Math.min(W,H)/1080, vert=H>W;
   const stops=T.grad2||T.grad||[[0,'#2A1650'],[1,'#0B0716']], g=x.createLinearGradient(0,0,W*0.3,H); stops.forEach(([a,col])=>g.addColorStop(a,col)); x.fillStyle=g; x.fillRect(0,0,W,H);
   x.fillStyle='rgba(0,0,0,.28)'; x.fillRect(0,0,W,H);
   const acc=T.flash||'#FFFFFF', P=scPer(26,o);
@@ -62,7 +62,8 @@ function scThemeBack(x,W,H,T,tt,o,I,S){ const u=Math.min(W,H)/1080, vert=H>W;
   // tarjeta virtual grande: los efectos del tema se colocan alrededor de ella como en los botones, pero a escala de escena
   const cw=vert?W*0.86:W*0.62, ch=vert?H*0.11:H*0.2, G={x:(W-cw)/2,y:vert?H*0.6:H*0.55,cardW:cw,cardH:ch,k:u*1.4,op:1,t:30+tt,tl:{click:0,bellT:null},F:'Inter, sans-serif',c:{}};
   G.cx=G.x+cw/2; G.cy=G.y+ch/2; G.bcx=G.cx; G.bellX=G.cx;
-  x.save(); x.globalAlpha=clamp(I,0,1); try{ themeBackRaw(x,T,G); }catch(e){} x.restore();
+  /* v4.5.2: la cápsula animada del botón (detrás del avatar) solo si se marca */
+  if(bg&&bg.capsula){ x.save(); x.globalAlpha=clamp(I,0,1); try{ themeBackRaw(x,T,G); }catch(e){} x.restore(); }
   x.save(); x.globalAlpha=0.55*clamp(I,0,1); try{ themeLayer(x,(T.deco||[]).filter(n=>!['lights','bignum','countdown'].includes(n)),FX_DECO,T,Object.assign({},G,{x:0,y:0,cardW:W,cardH:H,cx:W/2,cy:H/2}),1); }catch(e){} x.restore();
   // partículas del tema sin parar: cada una vuelve a nacer al acabar su vida
   (T.particles||[]).forEach((sp,si)=>{ const life=sp.life&&isFinite(sp.life)?sp.life:null; if(!life) return;
@@ -135,11 +136,11 @@ ELEMENTS.sc_mascot = { label:'Mi mascota', tab:'escenas', persistable:false, hin
 function scClockLeft(c){ const now=c._now?new Date(c._now):null, m=/^(\d{1,2}):(\d{2})$/.exec(String(c.at||'20:00').trim()); if(!m) return 0;
   if(!now) return (+c.sample||10)*60;
   const tg=new Date(now); tg.setHours(+m[1],+m[2],0,0); let d=(tg-now)/1000; if(d<-3600*2) d+=86400; return Math.max(0,d); }
-ELEMENTS.sc_clock = { label:'Cuenta atrás hasta una hora', tab:'escenas', hint:'Cuenta los minutos que faltan para la hora que pongas (con el reloj del PC). En el vídeo exportado empieza en los minutos de "muestra".',
+ELEMENTS.sc_clock = { label:'Cuenta atrás hasta una hora', tab:'escenas', hint:'Cuenta los minutos que faltan para la hora que pongas (con el reloj del PC). En el video exportado empieza en los minutos de "muestra".',
   defaults:{at:'20:00', title:'EMPEZAMOS EN', done:'¡EMPEZAMOS!', sample:10, tema:'none', card:'dark'},
   fields:[{k:'at',t:'text',label:'Hora de empezar (HH:MM)'},{k:'title',t:'text',label:'Texto de arriba'},{k:'done',t:'text',label:'Texto al llegar a cero'},
-    {k:'sample',t:'number',label:'Minutos que se ven en la vista previa / vídeo',min:1,max:180,step:1}], sounds:[],
-  dur:()=>6, cues:()=>[], idle:()=>[1.2,5.4], still:()=>2, name:c=>'Cuenta_'+String(c.at||'').replace(':','h'),
+    {k:'sample',t:'number',label:'Minutos que se ven en la vista previa / video',min:1,max:180,step:1}], sounds:[],
+  dur:()=>6, cues:()=>[], idle:()=>[1.2,Infinity],   /* v4.5.2: respira hasta el último fotograma (antes se quedaba quieta los últimos 0,6 s) */ still:()=>2, name:c=>'Cuenta_'+String(c.at||'').replace(':','h'),
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const u=unitOf(W,H)*(+c.scale||1), T=themeFor(c,alpha), P=palOf(c), F=`"${c.font||'Rajdhani'}", Inter, sans-serif`;
     const left=Math.max(0,scClockLeft(c)-(c._now?0:(c._st??t))), mm=Math.floor(left/60), ss=Math.floor(left%60), hh=Math.floor(mm/60);
     const txt=left<=0?(c.done||'¡YA!'):(hh>0?`${hh}:${String(mm%60).padStart(2,'0')}:${String(ss).padStart(2,'0')}`:`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`);
@@ -293,7 +294,7 @@ function sceneCues(S,tA,tB,o){ const out=[];
       ((o&&o.trig&&o.trig[L.id])||[]).forEach(x=>add(x.t0,pick(x.k||0))); } });
   return out; }
 
-// ---------- la escena como un "elemento" (para exportar vídeo/PNG con las mismas funciones que el resto) ----------
+// ---------- la escena como un "elemento" (para exportar video/PNG con las mismas funciones que el resto) ----------
 // c = {kind:'scene', _S (escena resuelta), _o (opciones), _D (duración), _T0 (desde qué segundo), _cf (fundido final del bucle), s_*/v_* (sonidos aplanados)}
 ELEMENTS.scene = { label:'Escena', tab:'escenas', full:true, sounds:[], dur:c=>c._D||10, still:c=>c._still||2, name:c=>(c._S&&c._S.name)||'Escena',
   cues:c=>c._cues||[],

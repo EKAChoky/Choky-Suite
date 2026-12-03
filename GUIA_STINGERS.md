@@ -27,7 +27,7 @@ En la pestaña **Stingers** eliges la forma, cómo se mueve, los colores y el so
 7. **Exportar → FPS:** déjalo en **60**.
    - Para un movimiento más suave activa «Desenfoque de movimiento» (obturador 180°).
 
-Con «Vista previa» puedes ver el stinger clásico, el vídeo de color del Track Matte, la máscara o los dos lado a lado.
+Con «Vista previa» puedes ver el stinger clásico, el video de color del Track Matte, la máscara o los dos lado a lado.
 
 ## 2. Stinger clásico para OBS («Exportar»)
 - Formato transparente: **WebM VP9 con alfa** (el más ligero para OBS) o MOV.
@@ -36,22 +36,22 @@ Con «Vista previa» puedes ver el stinger clásico, el vídeo de color del Trac
 
 **En OBS:**
 1. Escenas → engranaje de **Transiciones de escena** → **+** → **Stinger**.
-2. **Archivo de vídeo:** el .webm.
+2. **Archivo de video:** el .webm.
 3. **Tipo de punto de transición:** *Tiempo (milisegundos)*.
 4. **Punto de transición:** el número de `corteNNNms`. En el ejemplo, **600**.
 5. **Monitorización de audio:** «Solo salida» (o «Monitorizar y salida» si quieres oírlo).
 6. **Estilo de fundido del audio:** «Desvanecer hasta el punto de transición y luego aparecer».
-7. Si tu OBS tiene la casilla «Precargar vídeo en RAM», actívala: así no se traba la primera vez.
+7. Si tu OBS tiene la casilla «Precargar video en RAM», actívala: así no se traba la primera vez.
 
 ## 3. Stinger Track Matte para OBS («Track Matte para OBS (lado a lado)»)
 - La escena nueva aparece **dentro** de la forma mientras crece.
-- Sale un solo vídeo del doble de ancho:
+- Sale un solo video del doble de ancho:
   - a la izquierda, el color (contorno, ecos, partículas);
   - a la derecha, la máscara: blanco = escena nueva, negro = escena anterior.
 - Tamaño: 3840×1080 si exportas a 1080p, o 5120×1440 a 1440p.
 
 **En OBS** (Transición Stinger):
-1. **Archivo de vídeo:** el .webm `…_TrackMatte_…`.
+1. **Archivo de video:** el .webm `…_TrackMatte_…`.
 2. Marca **«Usar una máscara de pista» (Track Matte)**.
 3. **Diseño de la máscara:** «Mismo archivo (lado a lado)».
 4. **«Invertir canales de la máscara»:** desmarcado.
@@ -75,7 +75,7 @@ Se crea una carpeta con:
    - V3 = `03` (máscara);
    - V4 = `02` (color).
 2. En V2: Efectos → Claves → **Mate de seguimiento** (Track Matte Key).
-   - **Mate:** Vídeo 3.
+   - **Mate:** Video 3.
    - **Composición con:** Luma del mate.
 3. Oculta el ojo de V3.
 

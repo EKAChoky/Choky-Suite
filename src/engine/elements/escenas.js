@@ -28,19 +28,21 @@ function socialsRow(ctx,c,cx,y,maxW,u,a){ const nets=((c._prof||{}).nets||[]).fi
 const SCENE_BG = {k:'bgMode',t:'select',label:'Fondo',opts:[['theme','Del tema (o de tu marca sin tema)'],['brand','Mis colores de marca'],['none','Transparente (encima de tu escena)']]};
 
 // ---------- INTRO (3–6 s): tu nombre + foto o mascota; termina en un fotograma limpio ----------
-ELEMENTS.intro = { full:true, label:'Intro', tab:'intros', hint:'Entrada de 3 a 6 segundos con tu nombre, tu foto o mascota y el tema. Termina quieta y limpia (para cortar a tu vídeo).',
-  defaults:{title:'', sub:'iChokyTV', who:'mascot', dur:4.5, bgMode:'theme', tema:'manada', pos:'c', font:'Rajdhani'},
+ELEMENTS.intro = { full:true, label:'Intro', tab:'intros', hint:'Entrada de 3 a 6 segundos con tu nombre, tu foto o mascota y el tema. El fondo se mueve hasta el último fotograma; si necesitas un final quieto para cortar, usa «Final quieto».',
+  defaults:{title:'', sub:'iChokyTV', who:'mascot', dur:4.5, bgMode:'theme', tema:'manada', pos:'c', font:'Rajdhani', capsula:false, quieto:0},
   fields:[{k:'title',t:'text',label:'Texto grande (vacío = tu nombre)'},{k:'sub',t:'text',label:'Texto pequeño'},{k:'who',t:'select',label:'Imagen',opts:[['mascot','Mi mascota'],['photo','Mi foto'],['none','Ninguna']]},
-    SCENE_BG,{k:'dur',t:'range',label:'Duración',min:3,max:6,step:0.5,unit:' s'}],
+    SCENE_BG,{k:'dur',t:'range',label:'Duración',min:3,max:6,step:0.5,unit:' s'},
+    {k:'capsula',t:'check',label:'Cápsula animada detrás del avatar'},{k:'quieto',t:'range',label:'Final quieto (para cortar): avatar y nombre quietos, el fondo sigue',min:0,max:2,step:0.1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh'],['hit','Golpe','bell','chime']], dur:c=>Math.min(6,Math.max(3,+c.dur||4.5)), cues:()=>[['in',0.05],['hit',0.85]],
   usesPhoto:c=>c.who==='photo', noLayout:['card'], opaque:c=>c.bgMode!=='none',
-  draw(ctx,W,H,t,c,alpha){ const D=elDur(c); sceneBg(ctx,W,H,c,Math.min(t,D-0.9),D,alpha); if(t>D) return; const u=Math.min(W,H)/1080*(+c.scale||1), T=themeFor(c,alpha), P=palOf(c), cx=W/2, cy=H/2;
-    const settle=clamp((t-(D-0.9))/0.3);   // los últimos 0,9 s se queda quieto: fotograma limpio
-    const G=kitG(cx-300*u,cy-60*u,600*u,120*u,u,Math.min(t,D-0.9),[0.85,null],c,1); if(T&&settle<1){ ctx.save(); ctx.globalAlpha=1-settle; themeBack(ctx,T,G); ctx.restore(); }
+  draw(ctx,W,H,t,c,alpha){ const D=elDur(c); sceneBg(ctx,W,H,c,t,D,alpha); if(t>D) return; const u=Math.min(W,H)/1080*(+c.scale||1), T=themeFor(c,alpha), P=palOf(c), cx=W/2, cy=H/2;
+    /* v4.5.2: «Final quieto» = solo el avatar y el nombre se quedan quietos los últimos N s (0 = nunca); el fondo nunca se congela */
+    const hold=clamp(+c.quieto||0,0,2), tq=hold>0?Math.min(t,D-hold):t;
+    const G=kitG(cx-300*u,cy-60*u,600*u,120*u,u,t,[0.85,null],c,1); if(T&&c.capsula) themeBack(ctx,T,G);
     const a=easeOutBack(clamp((t-0.15)/0.6)), R=150*u; ctx.save(); ctx.translate(cx,cy-110*u); ctx.scale(a,a); ctx.rotate((1-clamp(a))*-0.5);
     if(c.who!=='none'){ ctx.beginPath(); ctx.arc(0,0,R+10*u,0,TAU); ctx.fillStyle=P.acc; ctx.fill(); ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.fillStyle=mix(P.bg,'#FFFFFF',0.1); ctx.fill(); ctx.save(); ctx.clip();
       if(c.who==='photo'&&c._photo){ const ph=c._photo; if(c._photoShape) { ctx.restore(); drawShaped(ctx,ph,0,0,2*R,c._photoShape); ctx.save(); ctx.beginPath(); ctx.rect(0,0,0,0); ctx.clip(); } else { const s=Math.max(2*R/ph.width,2*R/ph.height); ctx.drawImage(ph,-ph.width*s/2,-ph.height*s/2,ph.width*s,ph.height*s); } }
-      else drawMascot(ctx,0,R*1.02,R*1.75,settle>0?0.5:t,'peek'); ctx.restore(); }
+      else drawMascot(ctx,0,R*1.02,R*1.75,tq,'peek'); ctx.restore(); }
     ctx.restore();
     const ta=clamp((t-0.6)/0.4); ctx.save(); ctx.globalAlpha=ta; const name=c.title||(c._prof||{}).name||'Choky';
     bigText(ctx,name,cx,cy+120*u+(1-easeOutBack(ta))*40*u,130*u,c,'#FFFFFF',W*0.86); ctx.fillStyle=P.acc; const lw=Math.min(W*0.5,520*u)*easeIO(clamp((t-0.8)/0.5)); ctx.fillRect(cx-lw/2,cy+150*u,lw,6*u);
@@ -69,7 +71,7 @@ ELEMENTS.stinger = { full:true, label:'Transición (stinger)', tab:'intros', hin
   still:c=>elDur(c)/2, name:c=>'Stinger_'+((THEMES[c.tema]||{}).label||'').replace(/\s+/g,'') };
 
 // ---------- ESCENAS DEL DIRECTO (bucles sin cortes) ----------
-const LOOP_DUR = {k:'loopLen',t:'range',label:'Largo del bucle (vídeo)',min:6,max:30,step:1,unit:' s'};
+const LOOP_DUR = {k:'loopLen',t:'range',label:'Largo del bucle (video)',min:6,max:30,step:1,unit:' s'};
 function sceneFrame(ctx,W,H,t,c,alpha,title,sub){ const L=Math.max(4,+c.loopLen||12), tt=t%L; sceneBg(ctx,W,H,c,tt,L,alpha); const u=Math.min(W,H)/1080*(+c.scale||1), P=palOf(c), cx=W/2, vert=W<H;
   const bob=TAUL(tt,L,2)*10*u; if(c.mascot!==false){ ctx.save(); ctx.translate(vert?cx:cx-W*0.3,(vert?H*0.30:H*0.62)+bob); drawMascot(ctx,0,0,(vert?420:360)*u,tt,'peek'); ctx.restore(); }
   const tx=vert?cx:cx+(c.mascot!==false?W*0.08:0), ty=vert?H*0.52:H*0.46;
@@ -79,7 +81,7 @@ function sceneFrame(ctx,W,H,t,c,alpha,title,sub){ const L=Math.max(4,+c.loopLen|
   return {u,P,tx,ty,tt,L,vert,sz}; }
 ELEMENTS.empezando = { full:true, label:'Empezando pronto', tab:'intros', persistable:true, hint:'Pantalla de espera en bucle. En OBS cuenta hasta la hora que elijas (con el reloj del PC).',
   obsHint:'Marca "Siempre visible": en OBS cuenta hasta la hora real.',
-  defaults:{title:'EMPEZAMOS PRONTO', sub:'Ve a por algo de beber y vuelve 🙂'.replace('🙂',''), at:'20:00', showClock:true, mascot:true, loopLen:12, bgMode:'theme', tema:'manada'},
+  defaults:{title:'EMPEZAMOS PRONTO', sub:'Ve por algo de beber y vuelve 🙂'.replace('🙂',''), at:'20:00', showClock:true, mascot:true, loopLen:12, bgMode:'theme', tema:'manada'},
   fields:[{k:'title',t:'text',label:'Título'},{k:'sub',t:'text',label:'Texto'},{k:'at',t:'text',label:'Empezamos a las (hora, ej. 20:00)'},{k:'showClock',t:'check',label:'Cuenta atrás hasta esa hora (en OBS)'},{k:'mascot',t:'check',label:'Mascota'},SCENE_BG,LOOP_DUR],
   sounds:[], dur:c=>c._persist?Infinity:Math.max(4,+c.loopLen||12), cues:()=>[], noLayout:['card','posV','posH','offX','offY'],
   draw(ctx,W,H,t,c,alpha){ const f=sceneFrame(ctx,W,H,t,c,alpha,c.title,''); const {u,tx,ty,vert}=f;
@@ -111,11 +113,11 @@ ELEMENTS.cuenta = { idle:()=>[0,0], label:'Cuenta regresiva', tab:'intros', hint
   still:c=>1, name:c=>'CuentaRegresiva' };
 
 // ---------- PANTALLA FINAL DE YOUTUBE (20 s) ----------
-// Zonas (16:9): 2 vídeos a los lados y el círculo de suscribirse centrado abajo. Las guías solo salen en la vista previa.
+// Zonas (16:9): 2 videos a los lados y el círculo de suscribirse centrado abajo. Las guías solo salen en la vista previa.
 function endZones(W,H){ const vw=W*0.36, vh=vw*9/16, y=H*0.24; return {v1:{x:W*0.06,y,w:vw,h:vh}, v2:{x:W*0.58,y,w:vw,h:vh}, sub:{cx:W*0.5,cy:H*0.78,r:H*0.11}}; }
-ELEMENTS.endscreen = { full:true, label:'Pantalla final de YouTube', tab:'finales', hint:'20 s con huecos exactamente donde YouTube pone los elementos: 2 vídeos y el círculo de suscribirse. Las guías discontinuas solo se ven aquí, no en el vídeo.',
-  defaults:{title:'¡MIRA ESTE VÍDEO!', title2:'O ESTE OTRO', subTxt:'¡Suscríbete!', dur:20, bgMode:'theme', tema:'manada', guides:true},
-  fields:[{k:'title',t:'text',label:'Texto sobre el vídeo 1'},{k:'title2',t:'text',label:'Texto sobre el vídeo 2'},{k:'subTxt',t:'text',label:'Texto junto al círculo'},{k:'guides',t:'check',label:'Ver guías en la vista previa'},SCENE_BG,
+ELEMENTS.endscreen = { full:true, label:'Pantalla final de YouTube', tab:'finales', hint:'20 s con huecos exactamente donde YouTube pone los elementos: 2 videos y el círculo de suscribirse. Las guías discontinuas solo se ven aquí, no en el video.',
+  defaults:{title:'¡MIRA ESTE VIDEO!', title2:'O ESTE OTRO', subTxt:'¡Suscríbete!', dur:20, bgMode:'theme', tema:'manada', guides:true},
+  fields:[{k:'title',t:'text',label:'Texto sobre el video 1'},{k:'title2',t:'text',label:'Texto sobre el video 2'},{k:'subTxt',t:'text',label:'Texto junto al círculo'},{k:'guides',t:'check',label:'Ver guías en la vista previa'},SCENE_BG,
     {k:'dur',t:'range',label:'Duración',min:5,max:20,step:1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh']], dur:c=>Math.min(20,Math.max(5,+c.dur||20)), cues:()=>[['in',0.05]], noLayout:['card','posV','posH','offX','offY','scale'],
   draw(ctx,W,H,t,c,alpha){ const D=elDur(c), L=D; sceneBg(ctx,W,H,c,t,L,alpha); if(t>D) return; const u=Math.min(W,H)/1080, Z=endZones(W,H), P=palOf(c), a=easeOutBack(clamp(t/0.6));
@@ -127,7 +129,7 @@ ELEMENTS.endscreen = { full:true, label:'Pantalla final de YouTube', tab:'finale
     if(c.subTxt){ ctx.save(); ctx.globalAlpha=clamp((t-0.6)/0.4); const ft=fitText(ctx,c.subTxt,W*0.25,46*u,900,scF(c)); ctx.font=`900 ${ft.size}px ${scF(c)}`; ctx.fillStyle='#FFFFFF'; ctx.textAlign='left'; ctx.textBaseline='middle';
       ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=10*u; ctx.fillText(ft.txt,S.cx+S.r+40*u,S.cy); const ax=S.cx+S.r+22*u+Math.sin(t*5)*6*u; ctx.beginPath(); ctx.moveTo(ax,S.cy); ctx.lineTo(ax+14*u,S.cy-10*u); ctx.lineTo(ax+14*u,S.cy+10*u); ctx.fill(); ctx.restore(); }
     if(c.guides!==false&&c._live&&!c._persist&&alpha===false){ ctx.save(); ctx.setLineDash([12*u,8*u]); ctx.lineWidth=2*u; ctx.strokeStyle='#00E5FF'; [Z.v1,Z.v2].forEach(z=>ctx.strokeRect(z.x,z.y,z.w,z.h)); ctx.beginPath(); ctx.arc(S.cx,S.cy,S.r,0,TAU); ctx.stroke();
-      ctx.fillStyle='#00E5FF'; ctx.font=`700 ${18*u}px Inter`; ctx.textAlign='left'; ctx.fillText('Guía: aquí pone YouTube el vídeo / suscribirse (no sale en el archivo)',W*0.06,H*0.96); ctx.restore(); } },
+      ctx.fillStyle='#00E5FF'; ctx.font=`700 ${18*u}px Inter`; ctx.textAlign='left'; ctx.fillText('Guía: aquí pone YouTube el video / suscribirse (no sale en el archivo)',W*0.06,H*0.96); ctx.restore(); } },
   still:c=>3, name:c=>'PantallaFinal', opaque:c=>c.bgMode!=='none' };
 // ---------- GRACIAS POR VER (5–8 s) ----------
 ELEMENTS.gracias = { full:true, label:'Gracias por ver', tab:'finales', hint:'Despedida de 5 a 8 s con tu mascota y la fila de redes.',

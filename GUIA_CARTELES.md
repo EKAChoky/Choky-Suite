@@ -1,9 +1,9 @@
 # Guía de Carteles (Choky Studio v4.4)
 
-Los **Carteles** son llamadas de texto animadas para tus vídeos de YouTube: consejo, capítulo, dato grande, noticia, palabra clave, paso, antes/después, cita y subtítulo destacado.
+Los **Carteles** son llamadas de texto animadas para tus videos de YouTube: consejo, capítulo, dato grande, noticia, palabra clave, paso, antes/después, cita y subtítulo destacado.
 
 Hay dos formas de usarlos:
-1. **La pestaña Carteles de Choky Studio** (la principal). Escribes, eliges el estilo y exportas un vídeo con transparencia para Premiere.
+1. **La pestaña Carteles de Choky Studio** (la principal). Escribes, eliges el estilo y exportas un video con transparencia para Premiere.
 2. **Las plantillas .mogrt** (extra). Sirven para cambiar el texto directamente dentro de Premiere, sin volver a exportar. Se crean con un script de After Effects.
 
 ---
@@ -17,7 +17,7 @@ Hay dos formas de usarlos:
 3. **Tamaño dinámico:** la caja, la banda o el marco crecen con el texto. Al llegar al **Ancho máximo** el texto salta de línea. Si una palabra sola no cabe, la letra se hace más pequeña: **nunca se corta**.
 4. **Posición:** sale **centrado**. Lo colocas tú en Premiere (Movimiento → Posición/Escala).
 5. **Estilo:**
-   - **Colores:** «Los del tema» o «Los míos». El tema por defecto es **Amarillo**: negro y amarillo, como en tus vídeos. Puedes elegir cualquier otro, también los tuyos (pestaña **Temas**).
+   - **Colores:** «Los del tema» o «Los míos». El tema por defecto es **Amarillo**: negro y amarillo, como en tus videos. Puedes elegir cualquier otro, también los tuyos (pestaña **Temas**).
    - **Borde:** sin borde, fino, grueso, doble, discontinuo, neón, solo esquinas o caja con sombra desplazada. También el grosor del borde y las esquinas (0 = rectas, más = redondeadas).
    - Opacidad de la caja, sombra e inclinación.
    - **Fuente:** Montserrat Black/ExtraBold viene incluida, junto con otras 13. En «…u otra fuente instalada» puedes escribir el nombre de cualquier fuente de tu Windows.
@@ -38,7 +38,7 @@ Hay dos formas de usarlos:
    Sale una carpeta con `01_Paso_1_….mov`, `02_Paso_2_….mov`… y un `LEEME.txt`. En Capítulo, «PARTE {n} DE {t}» se rellena solo.
 10. **Noticia / Foco:**
     - El interior del marco es un **hueco transparente**: pon tu clip debajo en Premiere.
-    - La imagen que subas **solo se ve en la vista previa**, salvo que marques «Meter la imagen también en el vídeo».
+    - La imagen que subas **solo se ve en la vista previa**, salvo que marques «Meter la imagen también en el video».
     - Opciones: **esquinas** que señalan una zona, **pegatina** inclinada y **oscurecer alrededor**.
 
 ---

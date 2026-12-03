@@ -35,12 +35,12 @@ The user's UI language is Spanish; answer in Spanish.
   - Lower-third theme decoration fades out instead of popping.
   - The alert mascot fades.
   - The credits' «Empieza» sound now plays when the first text appears.
-  - «vídeo» spelling everywhere.
+  - «video» spelling everywhere.
   - Re-download the OBS .html files to get the fixes.
 
 ## What changed in 4.4 (2026-12-02)
 - **Nothing is ever cut:**
-  - Every element, in every tab and in the OBS .html files, is measured over its whole animation and kept inside a safety margin: 5 % of the short side by default, adjustable in Ajustes → «Calidad, márgenes y vídeo».
+  - Every element, in every tab and in the OBS .html files, is measured over its whole animation and kept inside a safety margin: 5 % of the short side by default, adjustable in Ajustes → «Calidad, márgenes y video».
   - Elements that used to slide in from off-screen (Saludo, alerts) now enter from inside the margin with a fade.
   - The Contador's camera zoom and punch are limited so their peak fits.
   - Re-download the OBS .html files to get this.

@@ -1,4 +1,4 @@
-// v4.4: ajustes globales de calidad (Ajustes → «Calidad, márgenes y vídeo»). localStorage chokyQuality.
+// v4.4: ajustes globales de calidad (Ajustes → «Calidad, márgenes y video»). localStorage chokyQuality.
 // margin = margen de seguridad en % del lado corto (M0: nada se corta nunca); el resto lo usan las exportaciones (M1).
 const QKEY = 'chokyQuality';
 const QDEF = {margin:5, guides:false, ss:1, mblur:false, shutter:180, samples:8};
@@ -12,14 +12,14 @@ const coreSrc = ()=>document.getElementById('core').textContent + `\n;FIT_MARGIN
 { const m=$('qMargin'), v=$('qMarginV'); if(m){ m.value=QUAL.margin; v.textContent=String(QUAL.margin).replace('.',',')+' %';
   m.addEventListener('input',()=>{ QUAL.margin=+m.value; v.textContent=String(QUAL.margin).replace('.',',')+' %'; qualSave(); qualApply(); }); } }
 
-// ---------- v4.4 M1: fotogramas por segundo, formatos y calidad de los vídeos ----------
+// ---------- v4.4 M1: fotogramas por segundo, formatos y calidad de los videos ----------
 const FPS_OPTS = ['24','30','60','120'].map(f=>`<option value="${f}">${f}${f==='120'?' (cámara lenta)':''}</option>`).join('');
 const FMT_OPTS = '<option value="mov">MOV con transparencia (QuickTime Animation)</option><option value="prores">ProRes 4444 con alfa (.mov, más ligero en Premiere)</option><option value="webm">WebM VP9 con alfa (para OBS)</option><option value="zip">Secuencia PNG (.zip)</option>';
 const FMT_BTN = {mov:'Exportar MOV transparente', prores:'Exportar ProRes 4444 con alfa', webm:'Exportar WebM con alfa', zip:'Exportar secuencia PNG (.zip)'};
 const fmtTail = f=>f==='prores'?'prores4444.mov':f==='webm'?'alfa.webm':f==='zip'?'transparente.zip':'transparente.mov';
 const fmtExt = f=>f==='webm'?'webm':f==='zip'?'zip':f==='mp4'?'mp4':'mov';
 // controles de calidad (los mismos en Ajustes y en cada panel Exportar; todos guardan en QUAL)
-function qualHTML(full){ const q=QUAL; return `<div class="checks"><label><input type="checkbox" data-q="mblur" ${q.mblur?'checked':''}>Desenfoque de movimiento (solo vídeos)</label></div>
+function qualHTML(full){ const q=QUAL; return `<div class="checks"><label><input type="checkbox" data-q="mblur" ${q.mblur?'checked':''}>Desenfoque de movimiento (solo videos)</label></div>
   <div class="row3" ${q.mblur?'':'hidden'} data-qmb="1"><label>Obturador: <b data-qv="shutter">${q.shutter}°</b><input type="range" data-q="shutter" min="0" max="360" step="15" value="${q.shutter}"></label>
     <label>Muestras por fotograma: <b data-qv="samples">${q.samples}</b><input type="range" data-q="samples" min="4" max="16" step="1" value="${q.samples}"></label></div>
   <label>Nitidez (sobremuestreo)<select data-q="ss"><option value="1" ${+q.ss!==2?'selected':''}>1× (normal)</option><option value="2" ${+q.ss===2?'selected':''}>2× (bordes más finos, tarda más)</option></select></label>
@@ -37,7 +37,7 @@ function drawSafeGuides(x,W,H){ x.save(); x.setTransform(1,0,0,1,0,0); x.lineWid
   [[0.9,'rgba(80,220,255,.85)','ACCIÓN 90 %'],[0.8,'rgba(255,214,0,.9)','TÍTULOS 80 %']].forEach(([f,col,lab])=>{ const w=W*f, h=H*f, x0=(W-w)/2, y0=(H-h)/2; x.strokeStyle=col; x.strokeRect(x0,y0,w,h);
     x.fillStyle=col; x.font=`700 ${Math.max(10,W/90)}px Inter, sans-serif`; x.textBaseline='top'; x.fillText(lab,x0+6,y0+4); });
   x.setLineDash([]); x.strokeStyle='rgba(255,255,255,.35)'; x.beginPath(); x.moveTo(W/2-W/60,H/2); x.lineTo(W/2+W/60,H/2); x.moveTo(W/2,H/2-W/60); x.lineTo(W/2,H/2+W/60); x.stroke(); x.restore(); }
-// aviso si una imagen tuya es pequeña para el tamaño del vídeo (se vería borrosa: nunca se agranda sin avisar)
+// aviso si una imagen tuya es pequeña para el tamaño del video (se vería borrosa: nunca se agranda sin avisar)
 function imgSmall(c,W,H){ const need=Math.round(Math.min(W,H)*0.4), out=[];
   const chk=(lab,im)=>{ const w=im&&(im.naturalWidth||im.width), h=im&&(im.naturalHeight||im.height); if(w&&h&&Math.min(w,h)<need) out.push(`${lab} (${w} × ${h} px)`); };
   Object.entries(c||{}).forEach(([k,v])=>{ if(/^img_/.test(k)&&v) chk('tu imagen «'+k.slice(4)+'»',ASSET_IMGS[v]); });
@@ -90,7 +90,7 @@ async function ffConvert(blob,fmt){ const F=await ffFind();
   status('Preparando la conversión…'); await writeTo(src,blob,false); status(fmt==='prores'?'Convirtiendo a ProRes 4444 con ffmpeg…':'Convirtiendo a WebM VP9 con ffmpeg…');
   let r; try{ r=await Neutralino.os.execCommand(ffCmd(F.path,ffArgs(fmt,src,out))); }
   finally{ try{ await Neutralino.filesystem.remove(src); }catch(e){} }
-  if(!r||r.exitCode!==0) throw new Error('ffmpeg no pudo convertir el vídeo: '+String((r&&(r.stdErr||r.stdOut))||'sin respuesta').trim().slice(-300));
+  if(!r||r.exitCode!==0) throw new Error('ffmpeg no pudo convertir el video: '+String((r&&(r.stdErr||r.stdOut))||'sin respuesta').trim().slice(-300));
   const st=await Neutralino.filesystem.getStats(out); return {__file:out, size:st.size}; }
 async function moveFile(src,dst){ try{ await Neutralino.filesystem.move(src,dst); }catch(e){ await Neutralino.filesystem.copy(src,dst); try{ await Neutralino.filesystem.remove(src); }catch(_){} } }
 // botón «Comprobar ffmpeg» de Ajustes

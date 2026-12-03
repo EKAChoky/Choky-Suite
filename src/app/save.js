@@ -6,7 +6,7 @@ const NEU = !!(window.Neutralino && window.NL_PORT);
 let saveTo=null, saved=null, batchDir=null;
 if (NEU){ try{ Neutralino.init(); Neutralino.events.on('windowClose',()=>Neutralino.app.exit()); }catch(e){} }
 const extOf=n=>n.split('.').pop().toLowerCase();
-const KIND={webm:'Vídeo WebM',mov:'Vídeo MOV',mp4:'Vídeo MP4',zip:'Archivo ZIP',png:'Imagen PNG',wav:'Audio WAV',html:'Página para OBS',json:'Copia de seguridad',svg:'Imagen SVG'};
+const KIND={webm:'Video WebM',mov:'Video MOV',mp4:'Video MP4',zip:'Archivo ZIP',png:'Imagen PNG',wav:'Audio WAV',html:'Página para OBS',json:'Copia de seguridad',svg:'Imagen SVG'};
 const WIN = (window.NL_OS||'')==='Windows';
 const fix = p => WIN ? String(p).replace(/\//g,'\\') : String(p);
 const join = (d,f) => fix(String(d).replace(/[\\/]+$/,'') + '/' + f);

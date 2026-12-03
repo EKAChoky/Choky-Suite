@@ -204,7 +204,7 @@ ELEMENTS.creditos = { label:'Créditos', tab:'stream', live:true, autoplay:true,
     {k:'cols',t:'select',label:'Columnas de nombres',opts:[['auto','Automático (como siempre)'],['1','1 columna'],['2','2 columnas'],['3','3 columnas']]},
     {k:'align',t:'select',label:'Alineación',opts:[['center','Centrado'],['left','A la izquierda'],['right','A la derecha']]},
     {k:'reveal',t:'check',label:'Al terminar, esperar 5 s y desvanecerse (deja ver la escena)'},{k:'fadeLen',t:'range',label:'Duración del desvanecido final',min:0.5,max:10,step:0.1,unit:' s',show:c=>c.reveal},
-    {k:'hold',t:'range',label:'Sin desvanecer: segundos quieto al final (vídeos)',min:0,max:30,step:1,unit:' s',show:c=>!c.reveal},
+    {k:'hold',t:'range',label:'Sin desvanecer: segundos quieto al final (videos)',min:0,max:30,step:1,unit:' s',show:c=>!c.reveal},
     {k:'_a',t:'h',label:'Aspecto'},{k:'bgMode',t:'select',label:'Fondo',opts:[['dark','Oscuro con luces (como siempre; con tema, sus colores)'],['trans','Transparente con contorno (encima de tu escena)'],['theme','Animado del tema']]},
     {k:'colorMode',t:'select',label:'Colores',rerender:true,opts:[['auto','Los del tema (con «Ninguno», los míos)'],['mine','Siempre los míos']]},
     {k:'cMor',t:'color',label:'Color 1 (morado, sin tema)'},{k:'cAzu',t:'color',label:'Color 2 (títulos, sin tema)'},{k:'cTxt',t:'color',label:'Color de los nombres (sin tema)'},{k:'cMut',t:'color',label:'Color secundario (sin tema)'},
@@ -213,7 +213,7 @@ ELEMENTS.creditos = { label:'Créditos', tab:'stream', live:true, autoplay:true,
     {k:'parts',t:'range',label:'Partículas del tema de fondo',min:0,max:200,step:10,unit:' %'},{k:'size',t:'range',label:'Tamaño general',min:50,max:200,step:5,unit:' %'},
     {k:'_d',t:'h',label:'Datos'},{k:'dataPath',t:'text',label:'Archivo de datos (lo escribe «Créditos - Registrar»)'}],
   sounds:[['in','Empieza','in','whoosh'],['end','Llega el cierre','bell','chime']],
-  // en OBS el rollo dura lo que mida en esa pantalla (no se corta nunca); en la app / vídeos, según el formato (16:9 o 9:16)
+  // en OBS el rollo dura lo que mida en esa pantalla (no se corta nunca); en la app / videos, según el formato (16:9 o 9:16)
   dur(c){ if(c._live&&typeof inObs==='function'&&inObs()) return Infinity; const [W,H]=c.aspect==='9:16'?[1080,1920]:[1920,1080]; return crTimes(c,W,H).D; },
   cues(c){ const [W,H]=c.aspect==='9:16'?[1080,1920]:[1920,1080], tm=crTimes(c,W,H);
     /* v4.5 (QA): «Empieza» suena cuando entra el primer texto (antes a 0,3 s, con la pantalla aún vacía) */
@@ -258,7 +258,7 @@ ELEMENTS.saludo = { label:'Saludo', tab:'stream', live:true, chat:true,
     {k:'colorMode',t:'select',label:'Colores',rerender:true,opts:[['auto','Los del tema (con «Ninguno», los míos)'],['mine','Siempre los míos (el tema solo pone efectos)']]},{k:'c1',t:'color',label:'Color 1 (sin tema)'},{k:'c2',t:'color',label:'Color 2 (sin tema)'},
     {k:'motion',t:'select',label:'Entrada y salida',opts:[['auto','La del tema (sin tema: cae, como siempre)'],['drop','Cae desde arriba'],['rise','Sube desde abajo'],['pop','Aparece con rebote'],['slide','Se desliza de lado'],['glitch','Glitch']]},
     {k:'parts',t:'check',label:'Partículas y brillo del tema'},
-    {k:'user',t:'text',label:'Nombre (vista previa y vídeos)'},{k:'platform',t:'select',label:'Plataforma (vista previa)',opts:[['tw','Twitch'],['yt','YouTube'],['kick','Kick']]},{k:'message',t:'text',label:'Mensaje (vista previa)'},
+    {k:'user',t:'text',label:'Nombre (vista previa y videos)'},{k:'platform',t:'select',label:'Plataforma (vista previa)',opts:[['tw','Twitch'],['yt','YouTube'],['kick','Kick']]},{k:'message',t:'text',label:'Mensaje (vista previa)'},
     {k:'dur',t:'range',label:'Tiempo en pantalla',min:3,max:15,step:0.5,unit:' s'}],
   sounds:[['in','Cae','in','whoosh'],['hit','Aterriza','click','pop']],
   dur:c=>salStack(c)?Infinity:salDur(c), cues:()=>[['in',0.02],['hit',0.55]], idle:()=>[0,0],
@@ -354,7 +354,7 @@ ELEMENTS.retos = { label:'Contador de retos', tab:'stream', live:true, persistab
   fields:[{k:'label',t:'text',label:'Nombre (MUERTES, RETOS, FAILS…)'},{k:'value',t:'number',label:'Número para empezar (y en la vista previa)',min:0},
     {k:'anyLabel',t:'check',label:'Hacer caso a cualquier contador (no solo a este nombre)'},{k:'icon',t:'select',label:'Icono',opts:RETO_ICONS},
     {k:'numColor',t:'color',label:'Color del número'},{k:'colorMode',t:'select',label:'Colores del fondo',rerender:true,opts:[['mine','Los míos'],['tema','Los del tema']]},
-    {k:'c1',t:'color',label:'Color 1',show:c=>c.colorMode!=='tema'},{k:'c2',t:'color',label:'Color 2',show:c=>c.colorMode!=='tema'},{k:'dur',t:'range',label:'Duración (vídeos)',min:3,max:30,step:1,unit:' s'}],
+    {k:'c1',t:'color',label:'Color 1',show:c=>c.colorMode!=='tema'},{k:'c2',t:'color',label:'Color 2',show:c=>c.colorMode!=='tema'},{k:'dur',t:'range',label:'Duración (videos)',min:3,max:30,step:1,unit:' s'}],
   sounds:[['in','Aparece','in','whoosh'],['hit','Sube el número','click','pop']],
   dur:c=>c._persist?Infinity:Math.max(3,+c.dur||8), cues:c=>[['in',0.02],['hit',1.2]],
   onLive(c,ev,L){ if(ev.kind!=='reto'&&ev.kind!=='contador') return; const lab=String(ev.label||ev.message||'MUERTES').toUpperCase();
@@ -391,7 +391,7 @@ ELEMENTS.top = { label:'Top del directo', tab:'stream', live:true, chat:true, pe
   obsHint:'Marca «Siempre visible». Se reinicia solo cada día a las 6:00 (o con la acción que mande {"choky":"top-reset"}).',
   defaults:{title:'TOP DEL DIRECTO', cats:'chat,subs,apoyos', n:3, page:6, pos:'tr', dur:12},
   fields:[{k:'title',t:'text',label:'Título'},{k:'cats',t:'select',label:'Qué mostrar',opts:[['chat,subs,apoyos','Mensajes, subs y apoyos (van cambiando)'],['chat,subs,apoyos,raids','Todo (va cambiando)'],['chat','Solo mensajes'],['subs','Solo subs'],['apoyos','Solo apoyos'],['raids','Solo raids']]},
-    {k:'n',t:'range',label:'Cuántos por lista',min:1,max:5,step:1},{k:'page',t:'range',label:'Segundos por lista',min:3,max:20,step:1,unit:' s'},{k:'dur',t:'range',label:'Duración (vídeos)',min:4,max:60,step:1,unit:' s'}],
+    {k:'n',t:'range',label:'Cuántos por lista',min:1,max:5,step:1},{k:'page',t:'range',label:'Segundos por lista',min:3,max:20,step:1,unit:' s'},{k:'dur',t:'range',label:'Duración (videos)',min:4,max:60,step:1,unit:' s'}],
   sounds:[['in','Aparece','in','whoosh']], dur:c=>c._persist?Infinity:Math.max(4,+c.dur||12), cues:()=>[['in',0.02]],
   onLive(c,ev,L){ const n=s2Num(ev.amount), u=ev.user;
     if(ev.kind==='top-reset'){ L.top={day:streamDay(),chat:{},subs:{},apoyos:{},raids:{}}; return; }
@@ -424,7 +424,7 @@ ELEMENTS.hype = { label:'Barra de hype', tab:'stream', live:true, chat:true, per
   obsHint:'Marca «Siempre visible». Funciona con Streamer.bot (mensajes del chat y eventos de Twitch, YouTube y Kick).',
   defaults:{title:'HYPE', top:'¡HYPE MÁXIMO!', cool:1.5, chatW:2, mult:100, demo:true, pos:'tc', dur:12},
   fields:[{k:'title',t:'text',label:'Título'},{k:'top',t:'text',label:'Texto al llegar arriba'},{k:'cool',t:'range',label:'Se enfría (puntos por segundo)',min:0.2,max:6,step:0.1},
-    {k:'chatW',t:'range',label:'Puntos por mensaje del chat',min:0,max:10,step:0.5},{k:'mult',t:'range',label:'Fuerza de los eventos',min:20,max:300,step:10,unit:' %'},{k:'dur',t:'range',label:'Duración (vídeos)',min:4,max:60,step:1,unit:' s'}],
+    {k:'chatW',t:'range',label:'Puntos por mensaje del chat',min:0,max:10,step:0.5},{k:'mult',t:'range',label:'Fuerza de los eventos',min:20,max:300,step:10,unit:' %'},{k:'dur',t:'range',label:'Duración (videos)',min:4,max:60,step:1,unit:' s'}],
   sounds:[['in','Aparece','in','whoosh'],['win','Llega arriba','bell','chime']], dur:c=>c._persist?Infinity:Math.max(4,+c.dur||12), cues:c=>[['in',0.02],['win',Math.min(elDur(c)-0.5,6.4)]],
   onLive(c,ev,L){ const now=Date.now(); let w=ev.kind==='chat'?(+c.chatW||0):(HYPE_W[ev.kind]||0)*(+c.mult||100)/100;
     if(ev.kind==='bits') w=Math.min(40,s2Num(ev.amount)/25)*(+c.mult||100)/100; if(ev.kind==='kicks') w=Math.min(40,s2Num(ev.amount)/10)*(+c.mult||100)/100; if(!w) return;

@@ -1,4 +1,4 @@
-// ---------- v4.4 (M2): CARTELES — llamadas de texto animadas para los vídeos de YouTube ----------
+// ---------- v4.4 (M2): CARTELES — llamadas de texto animadas para los videos de YouTube ----------
 // 9 tipos (Consejo, Capítulo, Dato grande, Noticia/Foco, Palabra clave, Paso/Lista, Antes/Después, Cita, Subtítulo destacado).
 // Reglas: centrados por defecto (se colocan en Premiere); TAMAÑO DINÁMICO (la caja/banda/marco crece con el texto, salta de línea
 // al llegar al ancho máximo y nunca se corta: si una palabra no cabe, baja el tamaño); *asteriscos* = palabras en color de acento
@@ -112,7 +112,7 @@ const CRT_KINDS = {
     // oscurecer alrededor (deja el hueco)
     if(c.oscurecer){ x.save(); x.fillStyle=`rgba(0,0,0,${clamp((+c.dim||55)/100)*ce})`; x.beginPath(); x.rect(0,0,W,H); x.rect(X+fw,Y,-fw,fh); x.fill('evenodd'); x.restore(); }
     x.save(); if(ce<1){ const s=lerp(0.9,1,ce); x.globalAlpha*=clamp(ce*2); x.translate(X+fw/2,Y+fh/2); x.scale(s,s); x.translate(-X-fw/2,-Y-fh/2); }
-    // imagen: en la vista previa (y en el vídeo solo si lo marcas); si no, el hueco queda transparente para tu clip en Premiere
+    // imagen: en la vista previa (y en el video solo si lo marcas); si no, el hueco queda transparente para tu clip en Premiere
     const im=c.img_foto?imgOf(c.img_foto):null, inPrev=!!c._live;
     if(im&&(inPrev||c.imgVideo)){ x.save(); x.beginPath(); x.rect(X,Y,fw,fh); x.clip(); const r=Math.max(fw/im.width,fh/im.height); x.drawImage(im,X+fw/2-im.width*r/2,Y+fh/2-im.height*r/2,im.width*r,im.height*r); x.restore(); }
     else if(inPrev){ x.save(); x.beginPath(); x.rect(X,Y,fw,fh); x.clip(); x.strokeStyle='rgba(255,255,255,.08)'; x.lineWidth=u*14; for(let k=-fh;k<fw;k+=u*48){ x.beginPath(); x.moveTo(X+k,Y+fh); x.lineTo(X+k+fh,Y); x.stroke(); }
@@ -169,7 +169,7 @@ const CRT_KINDS = {
     x.save(); crtTilt(x,X+w/2,Y+h/2,+c.inclina||0);
     if(c.placa) crtFrame(x,X,Y,w,h,{fill:rgba(P.box,clamp((c.opac??70)/100)),r:(+c.radio||14)*u,style:'none',shadow:false,u});
     const hi=(x2,txt,px,ly,acc,ww)=>{ if(!acc) return; const tw=ww??x2.measureText(txt).width; x2.save(); x2.shadowColor='transparent'; x2.fillStyle=P.acc; rr(x2,px-size*0.08,ly-size*0.82,tw+size*0.16,size*1.0,size*0.12); x2.fill(); x2.restore(); };
-    x.save(); crtTextSh(x,c,u,!c.placa); if(c.contorno!==false){ /* contorno oscuro para leer sobre cualquier vídeo */ }
+    x.save(); crtTextSh(x,c,u,!c.placa); if(c.contorno!==false){ /* contorno oscuro para leer sobre cualquier video */ }
     crtText(x,L,X+pad,Y+pad*0.6,'c',{txt:P.txt,acc:c.colores==='mios'?(c.cDark||'#111111'):P.dark,under:hi},R,c); x.restore();
     x.restore(); return {x0:X,y0:Y,x1:X+w,y1:Y+h}; }
 };
@@ -227,8 +227,8 @@ crtEl('cartel_capitulo','Capítulo','Banda ancha inclinada (−3°) con «PARTE 
 crtEl('cartel_dato','Dato grande','Caja negra inclinada con borde de acento y un dato enorme («8 AÑOS») + una caja más pequeña debajo con el contexto.',
   [{k:'texto',t:'area',label:'Dato (*acento*)',rows:2},{k:'texto2',t:'area',label:'Texto de abajo (*acento*)',rows:2},{k:'inclina2',t:'range',label:'Inclinación de la caja pequeña',min:-15,max:15,step:0.5,unit:'°'},...crtStyleF()],
   {texto:'8 AÑOS',texto2:'ROCKSTAR NO QUIERE ESPERAR TANTO',inclina:-4,inclina2:2,borde:'solid',bw:7,radio:6,mayus:true,opac:96,maxW:60});
-crtEl('cartel_noticia','Noticia / Foco','Marco de acento alrededor de tu imagen o clip, con la fuente debajo («OUTPUT LAG · 30/11/2026»), esquinas que señalan una zona, pegatina inclinada y oscurecer alrededor. En el vídeo el hueco queda TRANSPARENTE para tu clip.',
-  [{k:'fuenteTxt',t:'text',label:'Fuente / pie (*acento*)'},{k:'img_foto',t:'image',label:'Imagen (solo vista previa)'},{k:'imgVideo',t:'check',label:'Meter la imagen también en el vídeo (si no, hueco transparente)'},
+crtEl('cartel_noticia','Noticia / Foco','Marco de acento alrededor de tu imagen o clip, con la fuente debajo («OUTPUT LAG · 30/11/2026»), esquinas que señalan una zona, pegatina inclinada y oscurecer alrededor. En el video el hueco queda TRANSPARENTE para tu clip.',
+  [{k:'fuenteTxt',t:'text',label:'Fuente / pie (*acento*)'},{k:'img_foto',t:'image',label:'Imagen (solo vista previa)'},{k:'imgVideo',t:'check',label:'Meter la imagen también en el video (si no, hueco transparente)'},
    {k:'marcoW',t:'range',label:'Ancho del marco',min:20,max:90,step:1,unit:' %'},{k:'marcoH',t:'range',label:'Alto del marco',min:20,max:85,step:1,unit:' %'},
    {k:'corchetes',t:'check',label:'Esquinas que señalan una zona',rerender:true},{k:'zx',t:'range',label:'Zona: X',min:0,max:90,step:1,unit:' %',show:c=>c.corchetes},{k:'zy',t:'range',label:'Zona: Y',min:0,max:90,step:1,unit:' %',show:c=>c.corchetes},
    {k:'zw',t:'range',label:'Zona: ancho',min:5,max:100,step:1,unit:' %',show:c=>c.corchetes},{k:'zh',t:'range',label:'Zona: alto',min:5,max:100,step:1,unit:' %',show:c=>c.corchetes},
@@ -255,5 +255,5 @@ function crtWarn(c){ const P=crtPal(c), m=[], wds=crtPlain([c.texto,c.texto1,c.t
   const pairs=c.kind==='cartel_sub'?(c.placa?[[P.txt,P.box]]:[]):c.kind==='cartel_palabra'?[[P.dark,P.acc]]:c.kind==='cartel_capitulo'?[[P.dark,P.acc]]:[[P.txt,P.box],[P.acc,P.box]];
   const bad=pairs.map(([a,b])=>crtContrast(a,b)).filter(r=>r<3.5); if(bad.length) m.push(`Poco contraste (${bad[0].toFixed(1)}:1): se leerá mal. Cambia los colores o deja marcada la ayuda de lectura.`);
   if(read>D+0.2) m.push(`Con ${wds} palabras hacen falta unos ${read.toFixed(1)} s para leerlo y está quieto ${Math.max(0,D).toFixed(1)} s: súbele el tiempo en pantalla o acórtalo.`);
-  if(c.kind==='cartel_noticia'&&!c.oscurecer&&!c.imgVideo) m.push('En el vídeo el interior del marco es transparente: pon tu clip debajo en Premiere.');
+  if(c.kind==='cartel_noticia'&&!c.oscurecer&&!c.imgVideo) m.push('En el video el interior del marco es transparente: pon tu clip debajo en Premiere.');
   return m.join(' '); }

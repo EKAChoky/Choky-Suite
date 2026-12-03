@@ -28,7 +28,7 @@ Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4
 
 | Elemento | .html OBS | ¿SB? | Qué necesita de Streamer.bot | Temas | Probado | Limitaciones conocidas |
 |---|---|---|---|---|---|---|
-| **Alertas** (pestaña Alertas) | Sí | Sí | Eventos nativos (Follow, Sub, Cheer, Raid… de Twitch, YouTube y Kick) y/o **«Ciri - Alertas»** (ya la tienes). En Ajustes → Streamer.bot, «Automático» para que no se repitan. | Completo. La «alerta con diseño propio» lleva su diseño y solo coge los efectos del tema. | sim. (alerts, alertx, ciri) | Tu overlay viejo también enseña las alertas: usa **uno** de los dos. Los canjes especiales (Flashbang, VOZ HACKEADA…) siguen solo en el viejo. |
+| **Alertas** (pestaña Alertas) | Sí | Sí | Eventos nativos (Follow, Sub, Cheer, Raid… de Twitch, YouTube y Kick) y/o **«Ciri - Alertas»** (ya la tienes). En Ajustes → Streamer.bot, «Automático» para que no se repitan. | Completo. La «alerta con diseño propio» lleva su diseño y solo toma los efectos del tema. | sim. (alerts, alertx, ciri) | Tu overlay viejo también enseña las alertas: usa **uno** de los dos. Los canjes especiales (Flashbang, VOZ HACKEADA…) siguen solo en el viejo. |
 | **Saludo** | Sí | Sí | **«Ciri - Saludos»** (ya la tienes) **o** los mensajes del chat (opción «Detectarlo aquí»; Streamer.bot tiene que mandar los eventos de chat, que es lo normal). | **Completo desde la v4.3.2** (colores, insignia, icono, partículas, entrada y salida del tema, sonidos y temas dinámicos). Sin tema se ve como siempre. | sim. (stream2) | Tu overlay viejo también enseña los saludos: usa **uno**. En una Escena salen de uno en uno (los 3 a la vez solo en su propio .html). |
 | **Créditos** | Sí | No hace falta el WebSocket | **«Créditos - Registrar»** (escribe `creditos-data.js`) y **«Créditos - Reiniciar»**. Ya las tienes; no hay que cambiar nada. | **Completo desde la v4.3.2** (fondo, colores, títulos, fuentes, partículas, marco de la mascota y temas dinámicos), más modos por sección. | Con un `creditos-data.js` de prueba en el mismo formato que el tuyo | El .html tiene que estar en `D:\ChokyStream\creditos` (junto a `creditos-data.js`) y la fuente con «Actualizar al activar la escena». |
 | **Shoutout** | Sí | Sí | **Nuevo:** `choky_shoutout.cs` + comando **`!so`** (y si quieres, el disparador **Raid**). | Completo | sim. + C# compilado (permisos, plataforma, `!so kick`, `!so yt`, raid) | La foto sale de Twitch. En Kick y YouTube sale la inicial si no hay foto. |
@@ -151,7 +151,7 @@ Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4
 
 ## 6. Novedades de la v4.4 para OBS
 
-- **Nada se corta.** Todos los .html que descargues desde la v4.4 dejan cada elemento dentro del **margen de seguridad**: el 5 % por defecto, que se cambia en Ajustes → «Calidad, márgenes y vídeo».
+- **Nada se corta.** Todos los .html que descargues desde la v4.4 dejan cada elemento dentro del **margen de seguridad**: el 5 % por defecto, que se cambia en Ajustes → «Calidad, márgenes y video».
   - El Saludo y las alertas ya no entran desde fuera de la pantalla: aparecen desde dentro, con un fundido.
   - El final del Contador (zoom, golpe, ondas, confeti) se queda dentro.
   - **Vuelve a descargar los .html** para tenerlo.
@@ -161,13 +161,13 @@ Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4
 - **Tus temas** (pestaña Temas) viajan dentro del .html, con sus imágenes de partículas, y funcionan con «Temas dinámicos» si los pones en el calendario.
 - **Rendimiento:**
   - Un tema propio con muchas partículas PNG (más de 40) o con fondo «bokeh» cuesta algo más en una fuente «Siempre visible». Si notas tirones a 2560 × 1440, baja la cantidad.
-  - El desenfoque de movimiento y la nitidez 2× **solo se aplican a los vídeos exportados**. En OBS no gastan nada.
+  - El desenfoque de movimiento y la nitidez 2× **solo se aplican a los videos exportados**. En OBS no gastan nada.
 
 ## 7. Novedades de la v4.5 para OBS
 - **Stingers a medida** (pestaña Stingers). Para cada tipo hay ajustes exactos en `GUIA_STINGERS.md`.
   - **Clásico:** Transiciones de escena → **+** → **Stinger** → el .webm → *Tipo de punto de transición: Tiempo (milisegundos)* → el número de `corteNNNms` del nombre del archivo.
   - **Track Matte** (la escena nueva aparece dentro de la forma): el .webm `…_TrackMatte_…` → marca «Usar una máscara de pista» → «Mismo archivo (lado a lado)».
-  - Los stingers son vídeos: no necesitan Streamer.bot.
+  - Los stingers son videos: no necesitan Streamer.bot.
 - **Arreglos que se notan en OBS.** Hay que **volver a descargar los .html** para tenerlos.
   - A 1440p y 4K, los elementos con brillo (Saludo, alertas, Stream…) ya no salen más pequeños ni movidos respecto a 1080p.
   - Los Rótulos con tema funden su decoración al salir.

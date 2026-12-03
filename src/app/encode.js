@@ -60,7 +60,7 @@ async function renderVideo(name, segs, total, fmt, onProg, o){
   // v4.4: ProRes 4444 / WebM VP9 con alfa = el MOV de siempre convertido por ffmpeg (programa de PC)
   if(fmt==='prores'||fmt==='webm'){ const mov=await renderVideo(name,segs,total,'mov',onProg,o); if(!mov||cancel) return null; return await ffConvert(mov,fmt); }
   const [W,H]=(o&&o.dims)||dims(), fps=(o&&o.fps)||+cfg.fps, N=Math.max(1,Math.round(total*fps));
-  const oc=new OffscreenCanvas(W,H), BF=o&&o.before;   // before(t): para preparar cada fotograma (p. ej. buscar el fotograma de un vídeo de fondo)
+  const oc=new OffscreenCanvas(W,H), BF=o&&o.before;   // before(t): para preparar cada fotograma (p. ej. buscar el fotograma de un video de fondo)
   const segAt=t=>segs.find(s=>t>=s.t0-1e-9 && t<s.t0+s.D+1e-9);
   // v4.4: nitidez (sobremuestreo 1×/2×) y desenfoque de movimiento (muestras dentro del obturador), para todos los formatos
   const SS=(o&&o.ss!==undefined?+o.ss:+QUAL.ss)>1?2:1, MBn=QUAL.mblur&&+QUAL.shutter>0&&!(o&&o.noBlur)?clamp(Math.round(+QUAL.samples||8),2,16):0;

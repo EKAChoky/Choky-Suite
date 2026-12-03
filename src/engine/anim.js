@@ -1,4 +1,4 @@
-// ---------- v4.4 (M1): BIBLIOTECA DE ANIMACIONES (todas las pestañas, vídeos y OBS) ----------
+// ---------- v4.4 (M1): BIBLIOTECA DE ANIMACIONES (todas las pestañas, videos y OBS) ----------
 // Cada elemento puede cambiar su entrada y su salida por una de la biblioteca (cfg.aIn / cfg.aOut; 'own' = la suya de siempre).
 // Mientras entra, el elemento se dibuja ya montado (su instante de reposo r0) y la biblioteca lo mueve; después sigue su línea de
 // tiempo normal (desplazada); al salir se congela en r1 y la biblioteca lo saca. Todo va por tiempo (igual a 24, 30, 60 o 120 fps),

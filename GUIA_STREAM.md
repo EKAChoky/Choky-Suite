@@ -208,7 +208,7 @@ Sobre el botón **Test** de los disparadores de Streamer.bot: dispara **acciones
 - **Saludo:** el primer «hola» de cada persona. Puede usar tu «Ciri - Saludos» o detectarlo solo con el chat. **Tu overlay viejo también enseña saludos**: usa solo uno (`STREAMERBOT_INVENTARIO.md`, 4.2).
 - **Contador de retos:** `!muerte`, `!muerte -1`, `!muerte 7`, `!muerte reset` y `!reto`, solo tú y tus mods (acción `choky_retos.cs`). También tus botones «Ciri - Contador». Se guarda para el próximo directo.
 - **Top del directo** y **Barra de hype:** funcionan solos con el chat y los eventos. El Top se reinicia cada día a las 6:00.
-- **Alertas con diseño propio:** Alertas → «Diseño propio por evento». Tu imagen, GIF o vídeo, movimiento, texto, colores y sonido. Con «Importar mis alertas» subes muchos archivos de una vez.
+- **Alertas con diseño propio:** Alertas → «Diseño propio por evento». Tu imagen, GIF o video, movimiento, texto, colores y sonido. Con «Importar mis alertas» subes muchos archivos de una vez.
 - **Sin duplicados con «Ciri - Alertas»:** Ajustes → Streamer.bot → «De dónde salen las alertas…» = **Automático**. Si un follow llega por Streamer.bot y por tu acción, cuenta una vez. Vuelve a descargar los .html de OBS después de cambiarlo.
 - **Shoutout:** `!so NOMBRE` usa la plataforma del chat donde lo escribes; también `!so kick NOMBRE` o `!so yt NOMBRE`. Se puede lanzar con el disparador de Raid. **Vuelve a pegar** `choky_shoutout.cs`.
 - **Último evento:** ahora también el último apoyo (bits, Super Chat, Kicks) y las cantidades.

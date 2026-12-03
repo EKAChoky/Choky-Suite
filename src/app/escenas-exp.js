@@ -1,4 +1,4 @@
-// ---------- PESTAÑA ESCENAS: exportar (OBS .html, vídeo MOV/MP4 en bucle o línea de tiempo, PNG) ----------
+// ---------- PESTAÑA ESCENAS: exportar (OBS .html, video MOV/MP4 en bucle o línea de tiempo, PNG) ----------
 const SCX='chokySceneExp';
 SC.exp=Object.assign({orient:'h',vmode:'loop',fmt:'auto',bgc:'#00FF00',size:'full',fps:'60',crop:false,still:5},(()=>{ try{ return JSON.parse(localStorage.getItem(SCX)||'{}')||{}; }catch(e){ return {}; } })());
 const seExpSave=()=>{ try{ localStorage.setItem(SCX,JSON.stringify(SC.exp)); }catch(e){} };
@@ -9,15 +9,15 @@ function seExpPanel(){ const S=SC.S, e=SC.exp, vert=e.orient==='v'&&S.v, fmt=seF
   $('scExp').innerHTML=`<div class="grid">
     <div class="sub"><h3>OBS (fuente de navegador)</h3><button class="go" id="scObs">Descargar la escena para OBS (.html)</button>
       <p class="hint">Fuente de navegador → Archivo local → ancho ${S.W} y alto ${S.H}${S.v?` (o ${S.v.W} × ${S.v.H} con #vertical al final de la ruta)`:''}. Todo funciona en directo: bucles, «cada X minutos», «al mostrar la escena» y Streamer.bot. Añade #test para sacar todo al momento. Las guías no salen.</p></div>
-    <div class="sub"><h3>Vídeo y PNG</h3>
+    <div class="sub"><h3>Video y PNG</h3>
       ${S.v?`<label>Versión<select data-sc="exp" data-k="orient"><option value="h" ${!vert?'selected':''}>Horizontal ${S.W} × ${S.H}</option><option value="v" ${vert?'selected':''}>Vertical ${S.v.W} × ${S.v.H}</option></select></label>`:''}
-      <label>Vídeo<select data-sc="exp" data-k="vmode"><option value="loop" ${e.vmode==='loop'?'selected':''}>Bucle perfecto (${+S.loopL||12} s, se repite sin cortes)</option><option value="timeline" ${e.vmode==='timeline'?'selected':''}>Línea de tiempo (${+S.dur||15} s, desde el principio)</option></select></label>
+      <label>Video<select data-sc="exp" data-k="vmode"><option value="loop" ${e.vmode==='loop'?'selected':''}>Bucle perfecto (${+S.loopL||12} s, se repite sin cortes)</option><option value="timeline" ${e.vmode==='timeline'?'selected':''}>Línea de tiempo (${+S.dur||15} s, desde el principio)</option></select></label>
       <div class="two"><label>Formato<select data-sc="exp" data-k="fmt"><option value="auto" ${e.fmt==='auto'?'selected':''}>Automático (${seHasBg(S)?'MP4: la escena tiene fondo':'MOV: transparente'})</option><option value="mov" ${e.fmt==='mov'?'selected':''}>MOV transparente</option><option value="prores" ${e.fmt==='prores'?'selected':''}>ProRes 4444 con alfa</option><option value="webm" ${e.fmt==='webm'?'selected':''}>WebM VP9 con alfa</option><option value="mp4" ${e.fmt==='mp4'?'selected':''}>MP4</option></select></label>
       <label>Tamaño<select data-sc="exp" data-k="size"><option value="full" ${e.size!=='half'?'selected':''}>Completo (${W} × ${H})</option><option value="half" ${e.size==='half'?'selected':''}>Mitad (${Math.round(W/4)*2} × ${Math.round(H/4)*2})</option></select></label></div>
       <div class="two"><label>Fotogramas<select data-sc="exp" data-k="fps">${['24','30','60','120'].map(f=>`<option value="${f}" ${String(e.fps||'60')===f?'selected':''}>${f} fps</option>`).join('')}</select></label>
       ${fmt==='mp4'&&!seHasBg(S)?`<label>Color de fondo del MP4<input type="color" data-sc="exp" data-k="bgc" value="${esc(e.bgc)}"></label>`:'<span></span>'}</div>
       ${!seHasBg(S)?`<div class="checks"><label><input type="checkbox" data-sc="exp" data-k="crop" ${e.crop?'checked':''}>Recortar al contenido (MOV / PNG): solo la zona de las capas</label></div>`:''}
-      <div class="btnrow"><button class="go" id="scVid">Exportar vídeo (${fmt.toUpperCase()} ${ow} × ${oh})</button></div>
+      <div class="btnrow"><button class="go" id="scVid">Exportar video (${fmt.toUpperCase()} ${ow} × ${oh})</button></div>
       <div class="two"><label>Segundo del PNG<input type="number" data-sc="exp" data-k="still" value="${+e.still||5}" min="0" max="3600" step="0.1"></label><button id="scPng">Exportar PNG</button></div>
       <p class="hint">«Bucle perfecto»: las capas fijas y en loop, ya en reposo; el final se funde con el principio para que no se note el corte. Las capas «cada X minutos», «al mostrar» y de eventos no salen en el bucle (sí en la línea de tiempo, salvo los eventos).</p></div></div>`; }
 
@@ -29,7 +29,7 @@ function seRuntimeScene(S){ const o=JSON.parse(seJSON(S));
 function sePrepRuntime(S){ S.layers.forEach(L=>{ if(L._c){ L._c=scPrepC(L,L._c); L._c._photo=photo; } if(L._items) L._items=L._items.map(c=>{ c=scPrepC(L,c); c._photo=photo; return c; }); if(L.p&&L.p.img) L._img=ASSET_IMGS[L.p.img]||null; }); return S; }
 async function seLoadAll(S){ for(const L of S.layers){ sePrep(L,true); try{ await seLoadLayer(L); }catch(e){} } await seLoadBg(S); const fonts=new Set(); S.layers.forEach(L=>{ if(L._c&&L._c.font) fonts.add(L._c.font); if(L.type==='text') fonts.add((L.p||{}).font||'Rajdhani'); }); await ensureFont([...fonts].filter(f=>KIT_FONTS.includes(f))); }
 
-// ---------- vídeo ----------
+// ---------- video ----------
 // bucle: se dibuja la escena ya "en reposo" (desde T0) y el último segundo se funde con el principio (fotograma N = fotograma 0)
 function seVideoJob(S0,o){ const S=sePrepRuntime(seRuntimeScene(S0)), loop=o.vmode==='loop', L=loop?Math.max(2,+S0.loopL||12):Math.max(1,+S0.dur||15), T0=loop?60:0;
   if(loop) S.layers.forEach(x=>{ const m=(x.beh||{}).mode||'fixed'; if(!['fixed','loop'].includes(m)) x.vis=false; });

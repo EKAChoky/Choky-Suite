@@ -123,7 +123,7 @@ function thumbIcon(ctx,s,col){ ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(-s
   ctx.beginPath(); ctx.moveTo(-s*0.15,-s*0.05); ctx.lineTo(s*0.05,-s*0.6); ctx.quadraticCurveTo(s*0.25,-s*0.65,s*0.22,-s*0.35); ctx.lineTo(s*0.15,-s*0.1); ctx.lineTo(s*0.5,-s*0.1);
   ctx.quadraticCurveTo(s*0.68,-s*0.08,s*0.62,s*0.12); ctx.lineTo(s*0.5,s*0.5); ctx.quadraticCurveTo(s*0.45,s*0.6,s*0.32,s*0.6); ctx.lineTo(-s*0.15,s*0.6); ctx.closePath(); ctx.fill(); }
 function bellIcon(ctx,s,col,fill){ ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=s*0.12; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(-s*0.45,s*0.3); ctx.lineTo(-s*0.45,-s*0.05); ctx.arc(0,-s*0.05,s*0.45,Math.PI,0); ctx.lineTo(s*0.45,s*0.3); ctx.lineTo(s*0.58,s*0.45); ctx.lineTo(-s*0.58,s*0.45); ctx.closePath(); fill?ctx.fill():ctx.stroke(); ctx.beginPath(); ctx.arc(0,s*0.6,s*0.13,0,Math.PI); ctx.fill(); }
-ELEMENTS.recordatorio = { label:'Recordatorio Like / Suscribe', tab:'rotulos', hint:'Versión mini para mitad del vídeo: like, suscribirse y campana se "pulsan" uno tras otro.',
+ELEMENTS.recordatorio = { label:'Recordatorio Like / Suscribe', tab:'rotulos', hint:'Versión mini para mitad del video: like, suscribirse y campana se "pulsan" uno tras otro.',
   defaults:{like:'Like', sub:'Suscríbete', subDone:'Suscrito', bell:true, dur:5, pos:'bc', btnColor:'#FF0033'},
   fields:[{k:'like',t:'text',label:'Texto del like'},{k:'sub',t:'text',label:'Texto del botón'},{k:'subDone',t:'text',label:'Texto después del clic'},{k:'btnColor',t:'color',label:'Color del botón'},{k:'bell',t:'check',label:'Campana'},ROT_DUR],
   sounds:[['in','Entrada','in','pop'],['click','Clics','click','mouse'],['bell','Campana','bell','bell']], dur:c=>Math.max(3,+c.dur||5),

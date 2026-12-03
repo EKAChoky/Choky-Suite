@@ -67,7 +67,7 @@ function alertPlayer(){
   try{ document.fonts.load('700 30px "'+DATA.A.font+'"'); document.fonts.load('500 30px "'+DATA.A.font+'"'); }catch(e){}
   if(DATA.mascotShape) MASCOT_SHAPE=DATA.mascotShape;
   if(DATA.mascot){ const im=new Image(); im.onload=()=>{ mascotImg=im; }; im.src=DATA.mascot; }
-  // v4.3: imágenes / GIF / vídeos de los diseños propios
+  // v4.3: imágenes / GIF / videos de los diseños propios
   Object.entries(DATA.media||{}).forEach(([k,m])=>{ ALX_SRC[k]=m.url; if(m.type!=='video'){ const im=new Image(); im.onload=()=>{ ASSET_IMGS[k]=im; }; im.src=m.url; } else alxVid(k); });
   try{ Object.values(DATA.A.types||{}).forEach(t=>{ if(t&&t.cx&&t.cx.on&&t.cx.font) document.fonts.load('800 30px "'+t.cx.font+'"'); }); }catch(e){}
   let ac=null; const synthC={}, fileC={};

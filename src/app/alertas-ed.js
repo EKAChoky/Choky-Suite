@@ -15,10 +15,10 @@ function alxForm(){ const cx=alxGet(alxKind), ty=alertType(alCfg,alxKind), E=s=>
   $('alx').innerHTML=`<div class="row"><label>Evento<select id="alxKind">${opt(Object.entries(ALERT_TYPES).map(([k,v])=>[k,v.label+(((alCfg.types[k]||{}).cx||{}).on?' ★':'')]),alxKind)}</select></label>
     <div class="checks"><label><input type="checkbox" data-x="on" ${cx.on?'checked':''}>Usar mi diseño para este evento</label></div></div>
   <div class="alxgrid" ${cx.on?'':'data-off="1"'}>
-   <div class="sub"><h3>Imagen o vídeo</h3>
-    <label>Qué sale<select data-x="media">${opt([['mascot','Mi mascota'],['file','Mi imagen / GIF / vídeo WebM'],['none','Nada (solo texto)']],cx.media)}</select></label>
+   <div class="sub"><h3>Imagen o video</h3>
+    <label>Qué sale<select data-x="media">${opt([['mascot','Mi mascota'],['file','Mi imagen / GIF / video WebM'],['none','Nada (solo texto)']],cx.media)}</select></label>
     <div class="btnrow"><button id="alxUp">Subir archivo…</button>${cx.file?`<button id="alxRm">Quitar</button>`:''}</div>
-    <p class="hint">${cx.file?`Archivo: ${E(cx.fileName||'propio')} (${cx.fileType==='video'?'vídeo':cx.fileType==='gif'?'GIF animado':'imagen'})`:'PNG o WebP con transparencia, GIF animado o vídeo WebM con transparencia.'}</p>
+    <p class="hint">${cx.file?`Archivo: ${E(cx.fileName||'propio')} (${cx.fileType==='video'?'video':cx.fileType==='gif'?'GIF animado':'imagen'})`:'PNG o WebP con transparencia, GIF animado o video WebM con transparencia.'}</p>
     <label>Movimiento<select data-x="motion">${opt(ALX_MOTIONS,cx.motion)}</select></label>
     <div class="row3"><label>Entrada (s)<input type="number" data-x="tIn" min="0.1" max="5" step="0.1" value="${E(cx.tIn)}"></label><label>En pantalla (s)<input type="number" data-x="tHold" min="0.3" max="30" step="0.5" value="${E(cx.tHold)}"></label><label>Salida (s)<input type="number" data-x="tOut" min="0.1" max="5" step="0.1" value="${E(cx.tOut)}"></label></div>
     <label>Tamaño: <span>${E(cx.size)} %</span><input type="range" data-x="size" min="8" max="90" step="1" value="${E(cx.size)}"></label>
@@ -38,7 +38,7 @@ function alxForm(){ const cx=alxGet(alxKind), ty=alertType(alCfg,alxKind), E=s=>
     ${ty.snd==='file'?`<p class="hint">Sonido propio: ${E(ty.fileName||'archivo')}</p>`:''}
    </div>
   </div>
-  <div class="btnrow"><button class="go" id="alxTest">▶ Probar esta alerta</button><button id="alxCopy">Copiar este diseño a todos los eventos</button><button id="alxImp">Importar mis alertas (imágenes, vídeos, sonidos)…</button></div>
+  <div class="btnrow"><button class="go" id="alxTest">▶ Probar esta alerta</button><button id="alxCopy">Copiar este diseño a todos los eventos</button><button id="alxImp">Importar mis alertas (imágenes, videos, sonidos)…</button></div>
   <input type="file" id="alxFile" accept="image/png,image/webp,image/gif,image/jpeg,video/webm,video/mp4" hidden><input type="file" id="alxFiles" multiple accept="image/*,video/webm,video/mp4,audio/*" hidden>
   <p class="status" id="alxSt" role="status"></p>`;
   $('alxSnd').value=ty.snd; }
@@ -64,7 +64,7 @@ $('alx').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b
   if(b.id==='alxRm'){ alxPut(alxKind,{file:'',fileName:'',media:'mascot'}); assetGC(); alxForm(); alxTest(); }
   if(b.id==='alxCopy'){ if(!confirm('¿Usar este mismo diseño (imagen, movimiento, colores, posición…) en todos los eventos? Los textos de cada evento se mantienen.')) return;
     const src=alxGet(alxKind); Object.keys(ALERT_TYPES).forEach(k=>{ const own=alxGet(k); alxPut(k,Object.assign({},src,{title:own.title,tpl:own.tpl})); }); alxForm(); say('alxSt','Diseño copiado a todos los eventos.'); } });
-// guarda un archivo (imagen / GIF / vídeo) como diseño de un evento
+// guarda un archivo (imagen / GIF / video) como diseño de un evento
 async function alxSetFile(kind,f,show){
   if(f.size>40*1024*1024){ say('alxSt',`«${f.name}» pesa ${mb(f.size)}: es demasiado grande (máximo 40 MB). Prueba a exportarlo más corto o más pequeño.`); return false; }
   const url=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(f); });

@@ -5,8 +5,8 @@
 //  · Clásico (OBS Stinger / Premiere): de 0 al corte región(k) se llena con el color; del corte al final se destapa
 //    (hueco que crece = iris, encoger = al revés, seguir = sale por el otro lado).
 //  · Track Matte (OBS «Usar una máscara de pista»): la máscara es región(k) en blanco sobre negro (la escena nueva aparece DENTRO
-//    de la forma) y el vídeo de color solo lleva el contorno, los ecos, las partículas y el logo alrededor.
-//  · Lado a lado (3840×1080 / 5120×1440): color a la izquierda + máscara a la derecha en el mismo vídeo.
+//    de la forma) y el video de color solo lleva el contorno, los ecos, las partículas y el logo alrededor.
+//  · Lado a lado (3840×1080 / 5120×1440): color a la izquierda + máscara a la derecha en el mismo video.
 // Las formas con centro se agrandan desde el centro de su círculo inscrito (medido una vez en una rejilla de 128 px con una
 // transformada de distancia), así que al llegar a k = 1 la pantalla queda tapada SIEMPRE, también con tu PNG y girando.
 const STG_FORMAS = [['circle','Círculo'],['star','Estrella'],['hex','Hexágono'],['heart','Corazón'],['diag','Barrido diagonal'],['bars','Barras'],
@@ -164,7 +164,7 @@ ELEMENTS.stg = { full:true, label:'Stinger a medida', tab:'stingers',
     {k:'h_t',t:'h',label:'Tiempo'},
     {k:'dur',t:'range',label:'Duración',min:0.6,max:3,step:0.1,unit:' s',rerender:true},{k:'corte',t:'range',label:'Punto de corte (la pantalla queda tapada)',min:20,max:80,step:1,unit:' %',rerender:true},
     {k:'curva',t:'select',label:'Curva',opts:[['io','Suave (acelera y frena)'],['out','Rápida al principio'],['in','Acelera al final'],['back','Con rebote'],['lin','Constante']]},
-    {k:'vista',t:'select',label:'Vista previa',opts:[['clasico','Stinger clásico'],['matte','Track Matte: el vídeo de color'],['mascara','Track Matte: la máscara (blanco = escena nueva)'],['lado','Track Matte: lado a lado (lo que va en el archivo)']]}],
+    {k:'vista',t:'select',label:'Vista previa',opts:[['clasico','Stinger clásico'],['matte','Track Matte: el video de color'],['mascara','Track Matte: la máscara (blanco = escena nueva)'],['lado','Track Matte: lado a lado (lo que va en el archivo)']]}],
   sounds:[['in','Entrada','in','whoosh'],['hit','Corte','click','pop'],['out','Salida','in','swoosh']],
   dur:c=>clamp(+c.dur||1.2,0.6,3), cues:c=>[['in',0],['hit',Math.max(0,stgCut(c)-0.05)],['out',Math.min(elDur(c)-0.05,stgCut(c)+0.04)]],
   cut:c=>stgCut(c), cutName:(c,fps)=>`_corte${Math.round(stgCut(c)*1000)}ms_f${Math.round(stgCut(c)*fps)}`,

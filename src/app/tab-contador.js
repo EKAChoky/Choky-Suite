@@ -18,7 +18,7 @@
     {k:'ease',t:'select',label:'Curva',opts:[['lin','Lineal'],['out','Frena al final'],['inout','Suave inicio y fin'],['in','Acelera'],['back','Rebote al final']],show:c=>!c.mrbeast},
     {k:'delay',t:'number',label:'Retraso (s)',min:0,step:0.1},{k:'loop',t:'check',label:'Repetir'},
     rng('pop','Pop al cambiar',0,30,1,' %'),{k:'blink',t:'check',label:'Parpadeo aviso'},rng('shake','Sacudida final',0,60),
-    {k:'hold',t:'number',label:'Mantener al final (s, en los vídeos)',min:0,step:0.5},
+    {k:'hold',t:'number',label:'Mantener al final (s, en los videos)',min:0,step:0.5},
     {k:'_m',t:'h',label:'Modo MrBeast y efectos finales'},
     {k:'mrbeast',t:'check',label:'Modo MrBeast: corre y frena al final, tics que se aceleran y suben de tono, ¡TIN! con destello, golpe y sacudida',rerender:true},
     {k:'mrbConfetti',t:'check',label:'Confeti en el final MrBeast',show:c=>c.mrbeast},
@@ -82,7 +82,7 @@
       {label:'⛶ Pantalla completa', run:()=>{ try{ document.fullscreenElement?document.exitFullscreen():$('stage').requestFullscreen().catch(()=>{}); }catch(e){} }}],
     warn(c){ const m=[]; if(!cntValid(c,c.desde)) m.push('"Desde" no se entiende.'); if(!cntValid(c,c.hasta)) m.push('"Hasta" no se entiende.');
       if(m.length) m.push(c.tipo==='time'?'Acepta 1:30:00, 05:00, 90 (segundos), 1.5h, 2h 30m, 45m o 30s.':'Escribe un número (puede llevar decimales).');
-      const D=cntPlan(c).total/1000; if(D>600) m.push(`Este contador dura ${Math.round(D/60)} min: el vídeo será muy grande. Para el directo usa OBS ("Siempre visible") o exporta a 30 fps.`); return m.join(' '); },
+      const D=cntPlan(c).total/1000; if(D>600) m.push(`Este contador dura ${Math.round(D/60)} min: el video será muy grande. Para el directo usa OBS ("Siempre visible") o exporta a 30 fps.`); return m.join(' '); },
     info(c){ const ts=cntTickStep(c); return `Sonar cada: ${(+c.tickEvery>0?'':'auto: ')}cada ${ts.toLocaleString('es')} · dura ${(cntPlan(c).total/1000).toFixed(1)} s (con ${CNT_HOLD(c)} s al final)` + (c.tipo==='time'?' · Teclas: Espacio iniciar/pausar, R reiniciar, F pantalla completa':''); }
   });
   addEventListener('keydown',e=>{ if(curTab!=='contador'||e.ctrlKey||e.altKey||e.metaKey) return; if(e.target.closest&&e.target.closest('input,textarea,select,button,[contenteditable]')) return;
