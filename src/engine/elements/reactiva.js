@@ -19,22 +19,24 @@ function rxDemoMul(t){ const P=7.2, q=((t%P)+P)%P, k=Math.floor(t/P); if(q>5.2) 
   return Math.max(0.002, Math.min(1, (q<0.15||q>5.0?0.05:0.18+0.32*syl) + shout)); }
 // envolvente suavizada de un audio (para videos): se calcula una vez por audio y ajustes (exacta y repetible)
 const RX_CACHE = new Map();
-function rxSmoothEnv(c){ const E=c._env, key=E.id+'|'+[c.rx_gate,c.rx_sens,c.rx_att,c.rx_rel,c.rx_grito].join(','); let r=RX_CACHE.get(key); if(r) return r;
-  const n=E.v.length, dt=1/E.r, sm=new Float32Array(n), talk=new Float32Array(n); let s=0, ts=-1;
-  for(let i=0;i<n;i++){ const x=rxNorm(c,E.v[i]), tau=rxTau(c,x>s); s+=(x-s)*(1-Math.exp(-dt/tau)); sm[i]=s; if(s>0.08&&ts<0) ts=i*dt; else if(s<0.03) ts=-1; talk[i]=ts; }
-  r={sm,talk,dt}; if(RX_CACHE.size>6) RX_CACHE.clear(); RX_CACHE.set(key,r); return r; }
+function rxSmoothEnv(c){ const E=c._env, key=E.id+'|'+[c.rx_gate,c.rx_sens,c.rx_att,c.rx_rel,c.rx_grito,c.rx_dimVel].join(','); let r=RX_CACHE.get(key); if(r) return r;
+  const n=E.v.length, dt=1/E.r, sm=new Float32Array(n), talk=new Float32Array(n), lit=new Float32Array(n), tl=rxLitTau(c); let s=0, ts=-1, l=0;
+  for(let i=0;i<n;i++){ const x=rxNorm(c,E.v[i]), tau=rxTau(c,x>s); s+=(x-s)*(1-Math.exp(-dt/tau)); sm[i]=s; if(s>0.08&&ts<0) ts=i*dt; else if(s<0.03) ts=-1; talk[i]=ts; l+=(clamp(s*5)-l)*(1-Math.exp(-dt/tl)); lit[i]=l; }
+  r={sm,talk,lit,dt}; if(RX_CACHE.size>6) RX_CACHE.clear(); RX_CACHE.set(key,r); return r; }
 // estado en vivo (OBS / micro / ejemplo): se suaviza entre fotogramas
-const RX_ST = {s:0, t:-1, ts:-1, idle:0};
+const RX_ST = {s:0, t:-1, ts:-1, idle:0, l:0};
+// v4.10: «Oscurecer cuando estoy callado»: qué tan «encendida» está (0 callada → 1 hablando), con su propia velocidad
+const rxLitTau = c=>Math.max(0.03,(+c.rx_dimVel||300)/1000);
 // nivel en el instante t → {lvl 0..1 (con la intensidad máxima), talk (s desde que empezó a hablar, -1 = callado), shout}
 function rxAt(c,t){ const mx=clamp((+c.rx_max||100)/100,0,1.5), gr=clamp((+c.rx_grito||80)/100);
   if(c._env&&c._env.v&&c._env.v.length){ const S=rxSmoothEnv(c), i=Math.max(0,Math.min(S.sm.length-1,Math.floor(t/S.dt))), s=S.sm[i], ts=S.talk[i];
-    return {lvl:s*mx, raw:s, talk:ts<0?-1:t-ts, shout:s>=gr}; }
+    return {lvl:s*mx, raw:s, talk:ts<0?-1:t-ts, shout:s>=gr, lit:S.lit[i]}; }
   const live=typeof inObs==='function'&&inObs(), fresh=Date.now()-RX_LIVE.at<1500, mic=RX_LIVE.src==='mic'&&fresh;
   const mul=(live||mic)?(fresh?RX_LIVE.mul:0):rxDemoMul(t), x=rxNorm(c,mul);
-  let dt=RX_ST.t<0?0:t-RX_ST.t; if(dt<0||dt>0.5){ dt=0; RX_ST.s=x; RX_ST.ts=-1; } RX_ST.t=t;
+  let dt=RX_ST.t<0?0:t-RX_ST.t; if(dt<0||dt>0.5){ dt=0; RX_ST.s=x; RX_ST.ts=-1; RX_ST.l=clamp(x*5); } RX_ST.t=t;
   RX_ST.s+=(x-RX_ST.s)*(1-Math.exp(-dt/rxTau(c,x>RX_ST.s))); const s=RX_ST.s;
-  if(s>0.08&&RX_ST.ts<0) RX_ST.ts=t; else if(s<0.03) RX_ST.ts=-1;
-  return {lvl:s*mx, raw:s, talk:RX_ST.ts<0?-1:t-RX_ST.ts, shout:s>=gr}; }
+  if(s>0.08&&RX_ST.ts<0) RX_ST.ts=t; else if(s<0.03) RX_ST.ts=-1; RX_ST.l+=(clamp(s*5)-RX_ST.l)*(1-Math.exp(-dt/rxLitTau(c)));
+  return {lvl:s*mx, raw:s, talk:RX_ST.ts<0?-1:t-RX_ST.ts, shout:s>=gr, lit:RX_ST.l}; }
 // parpadeo al azar (repetible): ~0,13 s cada 2,5–6 s
 function rxBlink(t){ let a=0; for(let k=Math.max(0,Math.floor(t/4.2)-1);k<=Math.floor(t/4.2)+1;k++){ const t0=k*4.2+hr(k,7)*2.4; if(t>=t0&&t<t0+0.13) a=1; } return a; }
 // la perrita saluda con la pata «de vez en cuando» (cada ~11 s, solo callada)
@@ -44,7 +46,7 @@ ELEMENTS.mascota_rx = { label:'Mascota reactiva (PNGTuber)', tab:'stream', persi
   hint:'Tu mascota reacciona a tu voz. En OBS lee el nivel de tu micro con obs-websocket (Ajustes → OBS (WebSocket)). En la vista previa usa «Probar con mi micrófono» o una voz de ejemplo. Con «Exportar con mi audio» haces un video que reacciona a tu grabación.',
   obsHint:'En OBS siempre está visible (no hace falta marcar nada). En OBS: Herramientas → Ajustes del servidor WebSocket → Habilitar (puerto 4455). Si no puede conectar con OBS, se queda en reposo (respira y parpadea).',
   defaults:{rx_src:'mascota', img_rx:'', img_rx_talk:'', img_rx_blink:'', rx_input:'', rx_sens:100, rx_gate:-45, rx_att:40, rx_rel:180, rx_max:100, rx_grito:80,
-    rx_bounce:true, rx_pulse:true, rx_mouth:true, rx_glow:true, rx_shake:true, rx_tilt:false, rx_hop:true, rx_parts:true, rx_frame:'none', rx_shadow:true, rx_idle:true, pos:'br', scale:1, dur:12},
+    rx_bounce:true, rx_pulse:true, rx_mouth:true, rx_glow:true, rx_shake:true, rx_tilt:false, rx_hop:true, rx_parts:true, rx_frame:'none', rx_shadow:true, rx_idle:true, rx_dim:false, rx_dimAmt:45, rx_brillo:15, rx_dimVel:300, pos:'br', scale:1, dur:12},
   fields:[{k:'rx_src',t:'select',label:'Imagen',rerender:true,opts:[['mascota','Mi mascota (la de Mi perfil: tu perrita)'],['dibujada','La mascota dibujada'],['img','Otra imagen (PNG / GIF)']]},
     {k:'img_rx',t:'image',label:'Imagen (normal)',maxPx:1600,show:c=>c.rx_src==='img'},
     {k:'img_rx_talk',t:'image',label:'Imagen «hablando» (boca abierta, opcional)',maxPx:1600},
@@ -54,6 +56,9 @@ ELEMENTS.mascota_rx = { label:'Mascota reactiva (PNGTuber)', tab:'stream', persi
     {k:'rx_sens',t:'range',label:'Sensibilidad',min:20,max:300,step:5,unit:' %'},{k:'rx_gate',t:'range',label:'Umbral (puerta de ruido)',min:-80,max:-10,step:1,unit:' dB'},
     {k:'rx_att',t:'range',label:'Ataque (suavizado al subir)',min:5,max:300,step:5,unit:' ms'},{k:'rx_rel',t:'range',label:'Caída (suavizado al bajar)',min:20,max:1000,step:10,unit:' ms'},
     {k:'rx_max',t:'range',label:'Intensidad máxima',min:10,max:150,step:5,unit:' %'},{k:'rx_grito',t:'range',label:'Desde cuándo es un grito',min:40,max:100,step:1,unit:' %'},
+    {k:'rx_dim',t:'check',label:'Oscurecer cuando estoy callado (y brillar al hablar)'},
+    {k:'rx_dimAmt',t:'range',label:'Cuánto se oscurece callada',min:0,max:80,step:1,unit:' %',show:c=>!!c.rx_dim},{k:'rx_brillo',t:'range',label:'Cuánto brilla al hablar',min:0,max:60,step:1,unit:' %',show:c=>!!c.rx_dim},
+    {k:'rx_dimVel',t:'range',label:'Velocidad del cambio',min:50,max:1500,step:10,unit:' ms',show:c=>!!c.rx_dim},
     {k:'rx_idle',t:'check',label:'En reposo: respira, parpadea (y la perrita saluda a veces)'},
     {k:'rx_frame',t:'select',label:'Marco',opts:[['none','Sin marco'],['circle','Círculo con el color del tema']]},{k:'rx_shadow',t:'check',label:'Sombra'},
     {k:'dur',t:'range',label:'Duración (videos sin audio)',min:4,max:60,step:1,unit:' s'}],
@@ -87,6 +92,7 @@ ELEMENTS.mascota_rx = { label:'Mascota reactiva (PNGTuber)', tab:'stream', persi
     else if(c.rx_shadow!==false){ ctx.save(); ctx.fillStyle='rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(0,0,ww*0.38,10*u,0,0,TAU); ctx.filter=`blur(${6*u}px)`; ctx.fill(); ctx.restore(); }
     // imagen: hablando / parpadeo / normal. Sin imagen «hablando»: la boca se nota con un estirón al ritmo de la voz
     const pick=(talking&&c.rx_mouth!==false&&talkI)?talkI:(blink&&blinkI)?blinkI:null;
+    if(c.rx_dim){ const f=clamp(S.lit||0), da=clamp((+c.rx_dimAmt||0)/100,0,0.8), bb=clamp((+c.rx_brillo||0)/100,0,0.6); ctx.filter=`brightness(${((1-da*(1-f))*(1+bb*f)).toFixed(3)}) saturate(${(1-0.45*(da/0.8)*(1-f)).toFixed(3)})`; }   /* v4.10 */
     if(c.rx_mouth!==false&&!talkI&&talking){ ctx.scale(1-0.02*L,1+0.05*L*Math.abs(Math.sin(TAU*t*5.3))); }
     if(pick){ const r=Math.min(hh/pick.height,hh*1.4/pick.width); ctx.drawImage(pick,-pick.width*r/2,-pick.height*r,pick.width*r,pick.height*r); }
     else if(parts){ const Pm=mascotParts, r=Math.min(hh/Pm.h,hh*1.4/Pm.w); ctx.translate(-Pm.w*r/2,-Pm.h*r); ctx.scale(r,r); ctx.drawImage(Pm.body,0,0);

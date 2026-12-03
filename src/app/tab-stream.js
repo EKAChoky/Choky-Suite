@@ -1,9 +1,10 @@
 
 // ---------- PESTAÑA STREAM ----------
-makeKit({tab:'stream', kinds:['comandos','pausa','meta','ultimo','capsula','shoutout','pregunta','creditos','saludo','retos','top','hype','mascota_rx','emotes','eventos','jarra','subathon'],
+makeKit({tab:'stream', kinds:['comandos','pausa','meta','ultimo','capsula','shoutout','pregunta','creditos','saludo','retos','top','hype','mascota_rx','emotes','eventos','jarra','subathon','chatbox'],
   extra:[{label:'Créditos: ver mis datos reales en la vista previa', run:(K,c)=>crLoadReal(K,c)},
     {label:'🎤 Probar con mi micrófono (encender / apagar)', run:()=>rxMicToggle(), show:c=>c.kind==='mascota_rx'},
-    {label:'Exportar con mi audio… (WAV, MP3 o MP4)', run:(K,c)=>rxExportAudio(K,c), show:c=>c.kind==='mascota_rx'}]});
+    {label:'Exportar con mi audio… (WAV, MP3 o MP4)', run:(K,c)=>rxExportAudio(K,c), show:c=>c.kind==='mascota_rx'},
+    {label:'💬 Simular chat (emotes y emoji de ejemplo)', run:()=>{ emoSimulate(14); say('stream_st','Simulando el chat unos segundos…'); }, show:c=>c.kind==='emotes'||c.kind==='chatbox'}]});
 // v4.3: Créditos → lee tu creditos-data.js (lo escribe «Créditos - Registrar») para verlo en la vista previa y en los videos
 async function crLoadReal(K,c){ if(c.kind!=='creditos'){ say('stream_st','Elige primero el tipo «Créditos».'); return; }
   const use=txt=>{ const d=crParse(txt); if(!d){ say('stream_st','No entiendo ese archivo: tiene que ser el creditos-data.js que escribe «Créditos - Registrar».'); return; }

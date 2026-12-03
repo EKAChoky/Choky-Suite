@@ -93,6 +93,14 @@ const FIT_OFF = {};
 function fitOff(W,H,n){ const k=W+'x'+H+(n||''); return FIT_OFF[k]||(FIT_OFF[k]=new OffscreenCanvas(W,H)); }
 // ventana de reposo de cada elemento: [desde, hasta] (segundos)
 function idleWin(c){ const el=elOf(c); if(el.idle) return el.idle(c); const D=el.dur(c); return [Math.min(1.8,D), D-0.6]; }
+// v4.10: «Momento más grande»: el instante en que la caja del elemento es mayor (48 instantes medidos una vez, en caché)
+const PEAK_C = new Map();
+function elPeakT(c){ const el=elOf(c), D0=el.dur(c), D=isFinite(D0)?D0:Math.max(6,+c.loopLen||12), key=fitKey(c,1,1)+'|'+D; if(PEAK_C.has(key)) return PEAK_C.get(key);
+  const W=384, H=216, cv=new OffscreenCanvas(W,H), x=cv.getContext('2d',{willReadFrequently:true}), c2=Object.assign({},c,{bg:'alpha'}); delete c2._persist; let best=-1, bt=0;
+  for(let i=0;i<48;i++){ const t=D*(i+0.5)/48; x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,W,H); try{ elDraw(x,W,H,t,c2,true); }catch(e){ continue; } const d=x.getImageData(0,0,W,H).data; let x0=W,y0=H,x1=-1,y1=-1,n=0;
+    for(let yy=0;yy<H;yy+=2) for(let xx=0;xx<W;xx+=2) if(d[(yy*W+xx)*4+3]>16){ n++; if(xx<x0)x0=xx; if(xx>x1)x1=xx; if(yy<y0)y0=yy; if(yy>y1)y1=yy; }
+    const area=x1<0?0:(x1-x0+2)*(y1-y0+2)+n; if(area>best){ best=area; bt=t; } }
+  if(PEAK_C.size>200) PEAK_C.clear(); PEAK_C.set(key,bt); return bt; }
 function elDraw(ctx,W,H,t,c,alpha){ const el=elOf(c); IMG_T=t;   /* v4.9.1: fotograma de los GIF animados */
   ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';   // v4.4: imágenes con buen remuestreo
   // v4.6: fondo «Túnel animado» de la exportación: el elemento se dibuja transparente y el túnel va detrás (en su propio lienzo)

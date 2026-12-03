@@ -2,9 +2,11 @@
 // Todos funcionan con Streamer.bot en el .html de OBS (y como capa de Escenas). En la vista previa enseñan datos de ejemplo.
 
 // ======================= LLUVIA DE EMOTES =======================
-// Los emotes del chat (las imágenes que manda Streamer.bot: Twitch, Kick, YouTube) y los emoji caen con física: gravedad,
-// rebote en el borde de abajo, choques (opcional), giro y desvanecido. Tope de cantidad para que vaya fluido.
-// Disparadores: cada emote del chat, el comando !lluvia (acción choky_lluvia.cs: solo tú y tus moderadores) y los eventos.
+// Los emotes del chat (las imágenes que manda Streamer.bot: Twitch, Kick, YouTube) y los emoji se mueven con física. Siempre
+// reaccionan al chat (aparte de !lluvia). v4.10: estilos de movimiento (uno para el chat, otro para !lluvia y otro para los
+// eventos): lluvia, rebote (como el logo del DVD), cruzar, flotar, aparecer suave, pop, globo, cometa, al azar… más los de antes
+// (explosión, fuente, tornado). Combo: el mismo emote de varias personas seguidas crece o se multiplica con un «x5».
+// Espera por persona, bots ignorados, plataformas sí/no, zona donde salen (en Escenas, la caja de la capa).
 const EMO_Q = [];            // pedidos en vivo (los llena onLive; los recoge la simulación)
 const EMO_IMG = new Map();   // url → {im, ok: 0 cargando | 1 lista | -1 falló}
 function emoImg(url){ let e=EMO_IMG.get(url); if(e) return e; e={im:new Image(),ok:0}; e.im.onload=()=>{ e.ok=1; }; e.im.onerror=()=>{ e.ok=-1; }; e.im.decoding='async'; e.im.src=url; EMO_IMG.set(url,e);
@@ -12,83 +14,131 @@ function emoImg(url){ let e=EMO_IMG.get(url); if(e) return e; e={im:new Image(),
 const EMOJI_CV = new Map();  // emoji → lienzo de 96 px (dibujar texto 500 veces por fotograma sería lento)
 function emojiCv(ch){ let c=EMOJI_CV.get(ch); if(c) return c; c=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(96,96):Object.assign(document.createElement('canvas'),{width:96,height:96});
   const x=c.getContext('2d'); x.font='80px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(ch,48,52); EMOJI_CV.set(ch,c); return c; }
-const EMO_RE = /\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*/gu;
+const EMO_RE = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu;
 const emojisOf = s=>String(s||'').match(EMO_RE)||[];
 const EMO_DEMO = ['🎉','😂','❤️','🔥','👏','🐶','😍','💜','⭐','🙌'];
 const EMO_BIG = {sub:20, resub:20, member:20, gift:6, giftmember:6, giftbomb:8, raid:1, bits:0.1, kicks:0.1, superchat:25, supersticker:25, tip:25};
-// lo que pide un evento: lista de cosas que caen {url} | {emoji} | {mascot} | {tp} (partícula del tema)
+const EMO_STYLES = [['lluvia','Lluvia (cae con gravedad)'],['rebote','Rebote (por los bordes, como el logo del DVD)'],['cruzar','Cruzar la pantalla (recto u ondulado)'],['flotar','Flotar (sube despacio, como burbujas)'],
+  ['aparecer','Aparecer suave (en un sitio al azar)'],['pop','Pop (salta y explota en partículas)'],['globo','Globo (sube balanceándose)'],['cometa','Cometa (rápido, con estela)'],['explosion','Explosión desde abajo'],['fuente','Fuente'],['tornado','Tornado'],['azar','Al azar (mezcla)']];
+const EMO_MIX = ['lluvia','rebote','cruzar','flotar','aparecer','pop','globo','cometa'];
 const EMO_NAMES = new Map();   // nombre del emote → imagen (para «!lluvia Kappa»: los que ya salieron en el chat)
+const emoBots = c=>new Set(String(c.bots??SAL_BOTS).toLowerCase().split(/[,\s]+/).filter(Boolean));
+// lo que pide un evento: {items:[{url}|{emoji}|{mascot}|{tp}], mode, big, user, chat}
 function emoRequest(c,ev){ if(ev.kind==='chat'){ (ev.emotes||[]).forEach(e=>{ if(e.name){ EMO_NAMES.set(e.name.toLowerCase(),e.url); if(EMO_NAMES.size>500) EMO_NAMES.delete(EMO_NAMES.keys().next().value); } });
-    if(c.chat===false) return null; const it=[]; (ev.emotes||[]).forEach(e=>it.push({url:e.url}));
-    if(c.emoji!==false) emojisOf(ev.message).forEach(ch=>it.push({emoji:ch})); if(!it.length) return null; return {items:it.slice(0,Math.max(1,+c.maxMsg||8)),cool:true}; }
+    if(c.chat===false) return null; const pl=ev.platform; if((pl==='tw'&&c.on_tw===false)||(pl==='yt'&&c.on_yt===false)||(pl==='kick'&&c.on_kick===false)) return null;
+    if(emoBots(c).has(String(ev.user||'').toLowerCase())) return null;
+    const it=[]; (ev.emotes||[]).forEach(e=>it.push({url:e.url,key:e.url})); if(c.emoji!==false) emojisOf(ev.message).forEach(ch=>it.push({emoji:ch,key:ch})); if(!it.length) return null;
+    return {items:it.slice(0,Math.max(1,+c.maxMsg||8)),cool:true,user:String(ev.user||'').toLowerCase(),mode:c.mode||'lluvia',chat:true}; }
   if(ev.kind==='lluvia'){ const e=String(ev.emote||''), n=clamp(+ev.count||30,1,200), nm=EMO_NAMES.get(e.toLowerCase()), it=/^https:\/\//.test(ev.url||'')?{url:ev.url}:emojisOf(e).length?{emoji:emojisOf(e)[0]}:/^https:\/\//.test(e)?{url:e}:nm?{url:nm}:{tp:true};
-    return {items:Array(n).fill(it), mode:ev.mode}; }
-  if(ev.kind==='supersticker'&&ev.image) return {items:Array(12).fill({url:ev.image}), big:true};
+    return {items:Array(n).fill(it), mode:ev.mode||c.cmdMode||c.mode||'lluvia'}; }
+  if(ev.kind==='supersticker'&&ev.image) return {items:Array(12).fill({url:ev.image}), big:true, mode:c.evMode||'explosion'};
   const k=EMO_BIG[ev.kind]; if(!k||c.events===false) return null;
   const amt=parseFloat(String(ev.amount||'').replace(/[^\d.]/g,''))||1, n=Math.round(clamp(ev.kind==='raid'?Math.min(120,amt):k*(k<1?amt:Math.max(1,ev.kind.startsWith('gift')?amt:1)),8,160));
   const it=c.evImg==='tema'?{tp:true}:{mascot:true}; return {items:Array(n).fill(it), mode:c.evMode||'explosion', big:true}; }
 const EMO_SIMS = new Map();
 const EMO_DT = 1/120;
-function emoSim(c,W,H){ const key=[c.mode,c.cap,c.size,c.life,c.coll,c.grav,c.bounce,W>=H?'h':'v',c._env?'x':''].join('|'); let s=EMO_SIMS.get(key);
-  if(!s){ if(EMO_SIMS.size>8) EMO_SIMS.clear(); s={t:0,ps:[],pend:[],n:0,cool:-9,a:W/H}; EMO_SIMS.set(key,s); } return s; }
-function emoSpawn(s,c,it,mode,big){ const a=s.a, r=(+c.size||7)/100*(big?1.25:1)*(0.8+0.4*hr(s.n,3)), i=s.n++, R=j=>hr(i,j);
-  let p={x:R(1)*a, y:-r, vx:(R(2)-0.5)*0.25, vy:R(4)*0.35, a:R(5)*TAU, va:(R(6)-0.5)*6, r, born:s.t, it, mode};
-  if(mode==='explosion'){ const ang=-Math.PI/2+(R(7)-0.5)*2.1, sp=1.5+R(8)*1.1; Object.assign(p,{x:a/2+(R(1)-0.5)*0.1, y:1+r, vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp}); }
-  else if(mode==='fuente'){ const ang=-Math.PI/2+(R(7)-0.5)*0.6, sp=1.7+R(8)*0.5; Object.assign(p,{x:a/2+(R(1)-0.5)*0.03, y:1+r, vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp}); }
-  else if(mode==='tornado'){ Object.assign(p,{x:a/2, y:1+r, vx:0, vy:-0.55-R(8)*0.25, ph:R(7)*TAU}); }
+function emoSim(c,W,H){ const key=[c.mode,c.cmdMode,c.evMode,c.cap,c.size,c.life,c.coll,c.grav,c.bounce,c.vel,c.area,W>=H?'h':'v'].join('|'); let s=EMO_SIMS.get(key);
+  if(!s){ if(EMO_SIMS.size>8) EMO_SIMS.clear(); s={t:0,ps:[],pend:[],n:0,cool:new Map(),combo:new Map(),a:W/H}; EMO_SIMS.set(key,s); } return s; }
+// zona donde salen (en unidades de alto: x 0…a, y 0…1)
+function emoArea(c,a){ const z=c.area||'pantalla'; if(z==='arriba') return [0,0,a,0.35]; if(z==='abajo') return [0,0.65,a,1];
+  if(z==='caja'){ const x0=clamp(+c.ax||0,0,100)/100*a, y0=clamp(+c.ay||0,0,100)/100, x1=x0+clamp(+c.aw||100,5,100)/100*a, y1=y0+clamp(+c.ah||100,5,100)/100; return [x0,y0,Math.min(a,x1),Math.min(1,y1)]; } return [0,0,a,1]; }
+function emoSpawn(s,c,it,mode,big,combo){ const a=s.a, sp=clamp((+c.vel||100)/100,0.2,4), i=s.n++, R=j=>hr(i,j); if(mode==='azar') mode=EMO_MIX[Math.floor(R(19)*EMO_MIX.length)];
+  const cm=combo>1&&c.combo!=='no'?(c.combo==='multiplica'?1:Math.min(3,1+0.25*(combo-1))):1, r=(+c.size||7)/100*(big?1.25:1)*(0.8+0.4*R(3))*cm, [X0,Y0,X1,Y1]=emoArea(c,a);
+  let p={x:X0+R(1)*(X1-X0), y:Y0-r, vx:(R(2)-0.5)*0.25*sp, vy:R(4)*0.35*sp, a:R(5)*TAU, va:(R(6)-0.5)*6*clamp((+c.rot??100)/100,0,3), r, born:s.t, it, mode, combo:combo>1?combo:0, tr:[]};
+  if(mode==='explosion'){ const ang=-Math.PI/2+(R(7)-0.5)*2.1, v=(1.5+R(8)*1.1)*sp; Object.assign(p,{x:(X0+X1)/2+(R(1)-0.5)*0.1, y:Y1+r, vx:Math.cos(ang)*v, vy:Math.sin(ang)*v}); }
+  else if(mode==='fuente'){ const ang=-Math.PI/2+(R(7)-0.5)*0.6, v=(1.7+R(8)*0.5)*sp; Object.assign(p,{x:(X0+X1)/2+(R(1)-0.5)*0.03, y:Y1+r, vx:Math.cos(ang)*v, vy:Math.sin(ang)*v}); }
+  else if(mode==='tornado'){ Object.assign(p,{x:(X0+X1)/2, y:Y1+r, vx:0, vy:(-0.55-R(8)*0.25)*sp, ph:R(7)*TAU}); }
+  else if(mode==='rebote'){ const ang=R(7)*TAU, v=(0.35+0.25*R(8))*sp; Object.assign(p,{x:X0+r+R(1)*Math.max(0,X1-X0-2*r), y:Y0+r+R(9)*Math.max(0,Y1-Y0-2*r), vx:Math.cos(ang)*v, vy:Math.sin(ang)*v, va:(R(6)-0.5)*1.2}); }
+  else if(mode==='cruzar'){ const fromL=R(7)<0.5, v=(0.35+0.25*R(8))*sp; Object.assign(p,{x:fromL?X0-r:X1+r, y:Y0+r+R(9)*Math.max(0,Y1-Y0-2*r), vx:fromL?v:-v, vy:0, wave:R(10)<0.5?0:0.04+0.05*R(11), ph:R(12)*TAU}); p.y0=p.y; }
+  else if(mode==='flotar'||mode==='globo'){ Object.assign(p,{x:X0+r+R(1)*Math.max(0,X1-X0-2*r), y:Y1+r, vx:0, vy:-(mode==='globo'?0.16:0.09)*(0.7+0.6*R(8))*sp, ph:R(12)*TAU, va:(R(6)-0.5)*0.4}); p.x0=p.x; }
+  else if(mode==='aparecer'||mode==='pop'){ Object.assign(p,{x:X0+r+R(1)*Math.max(0,X1-X0-2*r), y:Y0+r+R(9)*Math.max(0,Y1-Y0-2*r), vx:0, vy:0, va:0, ph:R(12)*TAU}); }
+  else if(mode==='cometa'){ const fromL=R(7)<0.5, v=(1.1+0.5*R(8))*sp; Object.assign(p,{x:fromL?X0-r:X1+r, y:Y0+R(9)*(Y1-Y0)*0.5, vx:fromL?v:-v, vy:v*0.35, va:0}); }
   const cap=clamp(+c.cap||150,10,600); if(s.ps.length>=cap) s.ps.splice(0,s.ps.length-cap+1); s.ps.push(p); }
+const EMO_FREE = {rebote:1,cruzar:1,flotar:1,globo:1,aparecer:1,pop:1,cometa:1};
 function emoStep(s,c,live){ const g=(+c.grav||100)/100*2.2, rest=clamp((+c.bounce||55)/100,0,0.95), life=Math.max(1,+c.life||6), a=s.a, dt=EMO_DT;
   // de los pedidos pendientes van saliendo ~70 por segundo (las explosiones, de golpe)
-  let k=0; while(s.pend.length&&k<(s.pend[0].burst?40:1)){ const q=s.pend[0]; emoSpawn(s,c,q.it,q.mode,q.big); q.left--; if(q.left<=0) s.pend.shift(); else if(!q.burst&&(s.n%2)) break; k++; }
-  const ps=s.ps; for(let i=ps.length-1;i>=0;i--){ const p=ps[i]; const age=s.t-p.born;
+  let k=0; while(s.pend.length&&k<(s.pend[0].burst?40:1)){ const q=s.pend[0]; emoSpawn(s,c,q.it,q.mode,q.big,q.combo); q.left--; if(q.left<=0) s.pend.shift(); else if(!q.burst&&(s.n%2)) break; k++; }
+  const ps=s.ps, trail=c.trail||false; for(let i=ps.length-1;i>=0;i--){ const p=ps[i]; const age=s.t-p.born;
     if(age>life){ ps.splice(i,1); continue; }
+    if((trail||p.mode==='cometa')&&Math.floor(age*60)!==p.trK){ p.trK=Math.floor(age*60); p.tr.unshift([p.x,p.y,p.a]); if(p.tr.length>8) p.tr.pop(); }
+    if(EMO_FREE[p.mode]){
+      if(p.mode==='rebote'){ p.x+=p.vx*dt; p.y+=p.vy*dt; const [X0,Y0,X1,Y1]=emoArea(c,a); if(p.x<X0+p.r&&p.vx<0||p.x>X1-p.r&&p.vx>0) p.vx=-p.vx; if(p.y<Y0+p.r&&p.vy<0||p.y>Y1-p.r&&p.vy>0) p.vy=-p.vy; }
+      else if(p.mode==='cruzar'){ p.x+=p.vx*dt; p.y=p.y0+(p.wave?Math.sin(p.ph+age*4)*p.wave:0); if(p.x<-0.3||p.x>a+0.3){ ps.splice(i,1); continue; } }
+      else if(p.mode==='flotar'||p.mode==='globo'){ p.y+=p.vy*dt; p.x=p.x0+Math.sin(p.ph+age*(p.mode==='globo'?1.6:2.4))*(p.mode==='globo'?0.05:0.02); p.a=Math.sin(p.ph+age*1.6)*(p.mode==='globo'?0.25:0.1); if(p.y<-0.3){ ps.splice(i,1); continue; } }
+      else if(p.mode==='cometa'){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.a=Math.atan2(p.vy,p.vx); if(p.x<-0.4||p.x>a+0.4||p.y>1.4){ ps.splice(i,1); continue; } }
+      else if(p.mode==='aparecer'){ p.a=Math.sin(p.ph+age*7)*0.12*Math.exp(-age); }
+      p.a+=p.va*dt*(p.mode==='rebote'?1:0); continue; }
     if(p.mode==='tornado'&&age<life*0.55){ const tx=a/2+Math.cos(p.ph+age*5)*(0.04+0.35*(1-p.y)); p.vx+=(tx-p.x)*18*dt-p.vx*4*dt; p.vy+=(-0.7-p.vy)*2*dt; }
     else p.vy+=g*dt;
     p.x+=p.vx*dt; p.y+=p.vy*dt; p.a+=p.va*dt;
     if(p.y+p.r>1){ p.y=1-p.r; if(p.vy>0){ p.vy=-p.vy*rest; p.vx*=0.86; p.va*=0.8; if(Math.abs(p.vy)<0.08) p.vy=0; } }
     if(p.x<p.r&&p.vx<0){ p.x=p.r; p.vx=-p.vx*rest; } if(p.x>a-p.r&&p.vx>0){ p.x=a-p.r; p.vx=-p.vx*rest; } }
-  if(c.coll){ const cell=0.12, G=new Map(); ps.forEach((p,i)=>{ const key=Math.floor(p.x/cell)+','+Math.floor(p.y/cell); (G.get(key)||G.set(key,[]).get(key)).push(i); });
-    ps.forEach((p,i)=>{ const cx=Math.floor(p.x/cell), cy=Math.floor(p.y/cell); for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++){ const L=G.get((cx+dx)+','+(cy+dy)); if(!L) continue;
+  if(c.coll){ const cell=0.12, G=new Map(); ps.forEach((p,i)=>{ if(EMO_FREE[p.mode]) return; const key=Math.floor(p.x/cell)+','+Math.floor(p.y/cell); (G.get(key)||G.set(key,[]).get(key)).push(i); });
+    ps.forEach((p,i)=>{ if(EMO_FREE[p.mode]) return; const cx=Math.floor(p.x/cell), cy=Math.floor(p.y/cell); for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++){ const L=G.get((cx+dx)+','+(cy+dy)); if(!L) continue;
       for(const j of L){ if(j<=i) continue; const q=ps[j], ex=q.x-p.x, ey=q.y-p.y, d=Math.hypot(ex,ey), m=(p.r+q.r)*0.8; if(d>0&&d<m){ const o=(m-d)/2, nx=ex/d, ny=ey/d; p.x-=nx*o; p.y-=ny*o; q.x+=nx*o; q.y+=ny*o;
         const rv=(q.vx-p.vx)*nx+(q.vy-p.vy)*ny; if(rv<0){ const im=-(1+rest)*rv/2; p.vx-=im*nx; p.vy-=im*ny; q.vx+=im*nx; q.vy+=im*ny; } } } } }); }
   s.t+=dt; }
-function emoQueue(s,c,req){ if(!req) return; if(req.cool){ const cd=Math.max(0,+c.cool||0); if(s.t-s.cool<cd) return; s.cool=s.t; }
-  const mode=req.mode||c.mode||'lluvia', burst=mode==='explosion';
-  req.items.forEach(it=>s.pend.push({it,mode,big:!!req.big,left:1,burst})); }
+function emoQueue(s,c,req){ if(!req) return;
+  if(req.cool){ const cd=Math.max(0,+c.cool||0), u=req.user||'?'; if(s.t-(s.cool.get(u)??-1e9)<cd) return; s.cool.set(u,s.t); if(s.cool.size>500) s.cool.delete(s.cool.keys().next().value); }   /* espera POR PERSONA */
+  const mode=req.mode||c.mode||'lluvia', burst=mode==='explosion', cw=Math.max(1,+c.comboS||5);
+  req.items.forEach(it=>{ let combo=0; if(req.chat&&c.combo!=='no'&&it.key){ const e=s.combo.get(it.key); combo=(e&&s.t-e.t<cw&&e.u!==req.user)?e.n+1:1; s.combo.set(it.key,{n:combo,t:s.t,u:req.user}); if(s.combo.size>300) s.combo.delete(s.combo.keys().next().value); }
+    const copies=combo>1&&c.combo==='multiplica'?Math.min(8,combo):1; for(let j=0;j<copies;j++) s.pend.push({it,mode,big:!!req.big,left:1,burst,combo}); }); }
 ELEMENTS.emotes = { label:'Lluvia de emotes', tab:'stream', live:true, chat:true, persistable:true, alwaysOn:true,
-  hint:'Los emotes del chat (Twitch, Kick, YouTube) y los emoji caen con física y rebotan abajo. También con !lluvia (acción choky_lluvia.cs, solo tú y tus moderadores) y con los eventos (sub, raid, bomba de regalos, bits → lluvia grande con tu mascota o las partículas del tema).',
-  obsHint:'Marca «Siempre visible» y ponlo a pantalla completa encima de todo. Si una imagen de emote no carga, cae una estrella del tema.',
-  defaults:{mode:'lluvia', chat:true, emoji:true, maxMsg:8, cool:1, events:true, evImg:'mascota', evMode:'explosion', cap:150, size:7, life:6, coll:false, grav:100, bounce:55, dur:12},
-  fields:[{k:'mode',t:'select',label:'Cómo salen',opts:[['lluvia','Lluvia (caen de arriba)'],['explosion','Explosión desde abajo'],['fuente','Fuente'],['tornado','Tornado']]},
-    {k:'chat',t:'check',label:'Cada emote del chat cae'},{k:'emoji',t:'check',label:'También los emoji (😂🔥…)'},
-    {k:'maxMsg',t:'range',label:'Máximo por mensaje',min:1,max:30,step:1},{k:'cool',t:'range',label:'Espera entre mensajes',min:0,max:10,step:0.5,unit:' s'},
+  hint:'Los emotes del chat (Twitch, Kick, YouTube) y los emoji se mueven por la pantalla con el estilo que elijas (lluvia, rebote, cruzar, flotar, pop, globo, cometa…). Reaccionan SIEMPRE al chat; además !lluvia (acción choky_lluvia.cs, solo tú y tus moderadores) y los eventos (lluvia grande con tu mascota o las partículas del tema). Combo: si varias personas mandan el mismo emote seguido, crece o se multiplica con un «x5».',
+  obsHint:'En OBS siempre está visible (no hace falta marcar nada). Ponlo a pantalla completa encima de todo. Si una imagen de emote no carga, sale una estrella del tema.',
+  defaults:{mode:'lluvia', cmdMode:'lluvia', chat:true, emoji:true, maxMsg:8, cool:2, bots:SAL_BOTS, on_tw:true, on_yt:true, on_kick:true, events:true, evImg:'mascota', evMode:'explosion',
+    cap:150, size:7, vel:100, rot:100, life:6, trail:false, glow:false, area:'pantalla', ax:10, ay:10, aw:80, ah:80, combo:'crece', comboS:5, coll:false, grav:100, bounce:55, dur:12},
+  fields:[{k:'h_chat',t:'h',label:'El chat (siempre activo)'},{k:'chat',t:'check',label:'Reaccionar a cada emote o emoji del chat'},{k:'mode',t:'select',label:'Estilo de los emotes del chat',opts:EMO_STYLES},
+    {k:'emoji',t:'check',label:'También los emoji (😂🔥…)'},{k:'maxMsg',t:'range',label:'Máximo por mensaje',min:1,max:30,step:1},{k:'cool',t:'range',label:'Espera por persona',min:0,max:30,step:0.5,unit:' s'},
+    {k:'on_tw',t:'check',label:'Twitch'},{k:'on_yt',t:'check',label:'YouTube'},{k:'on_kick',t:'check',label:'Kick'},{k:'bots',t:'area',label:'Ignorar (bots, separados por comas)'},
+    {k:'combo',t:'select',label:'Combo (el mismo emote de varias personas seguidas)',opts:[['crece','Crece y enseña «x5»'],['multiplica','Se multiplica y enseña «x5»'],['no','Sin combo']]},{k:'comboS',t:'range',label:'Ventana del combo',min:1,max:20,step:1,unit:' s',show:c=>c.combo!=='no'},
+    {k:'h_cmd',t:'h',label:'!lluvia y eventos'},{k:'cmdMode',t:'select',label:'Estilo de !lluvia',opts:EMO_STYLES},
     {k:'events',t:'check',label:'Lluvia grande con los eventos (sub, raid, regalos, bits…)'},
     {k:'evImg',t:'select',label:'En los eventos caen',opts:[['mascota','Mi mascota'],['tema','Partículas del tema']],show:c=>c.events!==false},
-    {k:'evMode',t:'select',label:'Los eventos salen como',opts:[['explosion','Explosión desde abajo'],['lluvia','Lluvia'],['fuente','Fuente'],['tornado','Tornado']],show:c=>c.events!==false},
-    {k:'cap',t:'range',label:'Máximo a la vez (rendimiento)',min:20,max:600,step:10},{k:'size',t:'range',label:'Tamaño',min:3,max:16,step:0.5,unit:' %'},
-    {k:'life',t:'range',label:'Cuánto duran',min:2,max:15,step:0.5,unit:' s'},{k:'grav',t:'range',label:'Gravedad',min:20,max:250,step:5,unit:' %'},{k:'bounce',t:'range',label:'Rebote',min:0,max:90,step:5,unit:' %'},
-    {k:'coll',t:'check',label:'Que choquen entre ellos'},{k:'dur',t:'range',label:'Duración (videos)',min:4,max:60,step:1,unit:' s'}],
+    {k:'evMode',t:'select',label:'Estilo de los eventos',opts:EMO_STYLES,show:c=>c.events!==false},
+    {k:'h_look',t:'h',label:'Cómo se ven'},{k:'size',t:'range',label:'Tamaño',min:3,max:16,step:0.5,unit:' %'},{k:'vel',t:'range',label:'Velocidad',min:20,max:300,step:5,unit:' %'},
+    {k:'life',t:'range',label:'Cuánto duran',min:2,max:15,step:0.5,unit:' s'},{k:'rot',t:'range',label:'Giro',min:0,max:300,step:10,unit:' %'},{k:'trail',t:'check',label:'Estela'},{k:'glow',t:'check',label:'Brillo (glow del tema)'},
+    {k:'area',t:'select',label:'Dónde salen',opts:[['pantalla','Toda la pantalla (en Escenas: la caja de la capa)'],['arriba','Arriba'],['abajo','Abajo'],['caja','Una caja (X / Y / ancho / alto)']]},
+    {k:'ax',t:'range',label:'Caja: X',min:0,max:95,step:1,unit:' %',show:c=>c.area==='caja'},{k:'ay',t:'range',label:'Caja: Y',min:0,max:95,step:1,unit:' %',show:c=>c.area==='caja'},
+    {k:'aw',t:'range',label:'Caja: ancho',min:5,max:100,step:1,unit:' %',show:c=>c.area==='caja'},{k:'ah',t:'range',label:'Caja: alto',min:5,max:100,step:1,unit:' %',show:c=>c.area==='caja'},
+    {k:'cap',t:'range',label:'Máximo a la vez (rendimiento)',min:20,max:600,step:10},{k:'grav',t:'range',label:'Gravedad (lluvia)',min:20,max:250,step:5,unit:' %'},{k:'bounce',t:'range',label:'Rebote en el suelo',min:0,max:90,step:5,unit:' %'},
+    {k:'coll',t:'check',label:'Que choquen entre ellos (lluvia)'},{k:'dur',t:'range',label:'Duración (videos)',min:4,max:60,step:1,unit:' s'}],
   sounds:[], noSoundPanel:true, cues:()=>[], noLayout:['card','posV','posH','offX','offY','scale','h_anim','aIn','aOut','aEase','aDir','aInt','aLen'], full:true,
   dur:c=>c._persist?Infinity:Math.max(4,+c.dur||12), idle:()=>[0,0], still:c=>4,
   onLive(c,ev){ if(['chat','lluvia','supersticker'].includes(ev.kind)||EMO_BIG[ev.kind]){ if(ev.kind==='chat') (ev.emotes||[]).forEach(e=>{ if(e.name) EMO_NAMES.set(e.name.toLowerCase(),e.url); }); EMO_Q.push(ev); if(EMO_Q.length>200) EMO_Q.splice(0,EMO_Q.length-200); } },
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha);
-    const s=emoSim(c,W,H), live=typeof inObs==='function'&&inObs(); if(t<s.t-0.05){ s.t=0; s.ps=[]; s.pend=[]; s.n=0; s.cool=-9; }
+    const s=emoSim(c,W,H), live=typeof inObs==='function'&&inObs(), sim=!live&&typeof window!=='undefined'&&window.__emoSimUntil>Date.now(); if(t<s.t-0.05){ s.t=0; s.ps=[]; s.pend=[]; s.n=0; s.cool=new Map(); s.combo=new Map(); }
     let steps=0; while(s.t+EMO_DT<=t+1e-9&&steps<240){
-      if(live){ while(EMO_Q.length) emoQueue(s,c,emoRequest(c,EMO_Q.shift())); }
-      else { const k=Math.floor(s.t/0.18), k2=Math.floor((s.t+EMO_DT)/0.18); if(k2>k){ const j=k2; emoQueue(s,c,{items:[{emoji:EMO_DEMO[j%EMO_DEMO.length]}]});
+      if(live||sim){ while(EMO_Q.length) emoQueue(s,c,emoRequest(c,EMO_Q.shift())); }
+      else { const k=Math.floor(s.t/0.18), k2=Math.floor((s.t+EMO_DT)/0.18); if(k2>k){ const j=k2; emoQueue(s,c,{items:[{emoji:EMO_DEMO[j%EMO_DEMO.length],key:EMO_DEMO[j%EMO_DEMO.length]}],chat:true,user:'demo'+(j%7),mode:c.mode});
           if(j%33===10) emoQueue(s,c,Object.assign(emoRequest(c,{kind:'sub'})||{items:[]},{mode:c.evMode||'explosion'})); } }
       emoStep(s,c,live); steps++; }
     if(steps>=240) s.t=t;   /* salto grande (pestaña escondida): no se pone a calcular minutos */
-    const T=themeFor(c,alpha), sp=T&&(T.particles||[]).find(p=>p.shape), cols=sp?sp.colors:((T&&T.outline)||[palOf(c).acc,'#FFFFFF']), shape=sp&&SHAPES[sp.shape]?SHAPES[sp.shape]:null, life=Math.max(1,+c.life||6);
+    const T=themeFor(c,alpha), sp=T&&(T.particles||[]).find(p=>p.shape), cols=sp?sp.colors:((T&&T.outline)||[palOf(c).acc,'#FFFFFF']), shape=sp&&SHAPES[sp.shape]?SHAPES[sp.shape]:null, life=Math.max(1,+c.life||6), glowC=(T&&T.flash)||palOf(c).acc;
+    const drawIt=(p,d,i)=>{ const it=p.it;
+      if(it.url){ const e=emoImg(it.url); if(e.ok===1){ const im=e.im, r=d/Math.max(im.width,im.height); ctx.drawImage(im,-im.width*r/2,-im.height*r/2,im.width*r,im.height*r); return; } if(e.ok===0) return; }
+      if(it.emoji){ ctx.drawImage(emojiCv(it.emoji),-d/2,-d/2,d,d); return; }
+      if(it.mascot&&mascotImg){ const im=mascotImg, r=d*1.3/Math.max(im.width,im.height); ctx.drawImage(im,-im.width*r/2,-im.height*r/2,im.width*r,im.height*r); return; }
+      if(shape){ shape(ctx,d/26,cols[i%cols.length],{age:t,u:j=>hr(i,j+90),G:{t,F:'Inter'}}); } else { ctx.fillStyle=cols[i%cols.length]; star4(ctx,0,0,d/2); } };
     ctx.save(); ctx.imageSmoothingQuality='medium';
-    for(let i=0;i<s.ps.length;i++){ const p=s.ps[i], age=s.t-p.born, al=clamp(Math.min(age/0.12,(life-age)/0.9)); if(al<=0.01) continue;
-      const px=p.x*H, py=p.y*H, d=p.r*2*H; ctx.globalAlpha=al; ctx.setTransform(1,0,0,1,0,0); ctx.translate(px,py); ctx.rotate(p.a); const it=p.it;
-      if(it.url){ const e=emoImg(it.url); if(e.ok===1){ const im=e.im, r=d/Math.max(im.width,im.height); ctx.drawImage(im,-im.width*r/2,-im.height*r/2,im.width*r,im.height*r); continue; } if(e.ok===0) continue; }
-      if(it.emoji){ ctx.drawImage(emojiCv(it.emoji),-d/2,-d/2,d,d); continue; }
-      if(it.mascot&&mascotImg){ const im=mascotImg, r=d*1.3/Math.max(im.width,im.height); ctx.drawImage(im,-im.width*r/2,-im.height*r/2,im.width*r,im.height*r); continue; }
-      if(shape){ shape(ctx,d/26,cols[i%cols.length],{age:t,u:j=>hr(i,j+90),G:{t,F:'Inter'}}); } else { ctx.fillStyle=cols[i%cols.length]; star4(ctx,0,0,d/2); } }
-    ctx.restore(); window.__emoN=s.ps.length; },
+    for(let i=0;i<s.ps.length;i++){ const p=s.ps[i], age=s.t-p.born; let al=clamp(Math.min(age/0.12,(life-age)/0.9)), sc=1;
+      if(p.mode==='aparecer'){ sc=easeOutBack(clamp(age/0.35)); al=clamp(Math.min(age/0.2,(life-age)/0.6)); }
+      if(p.mode==='pop'){ const burstT=Math.min(life*0.6,1.6); sc=easeOutBack(clamp(age/0.25))*(1+0.25*Math.exp(-age*6)); if(age>burstT){ const q=clamp((age-burstT)/0.5); al=0;
+          for(let j=0;j<8;j++){ const ang=TAU*j/8+p.a, d=p.r*H*(1+2.2*q); ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1-q; ctx.translate(p.x*H+Math.cos(ang)*d,p.y*H+Math.sin(ang)*d); ctx.rotate(q*4); const sz=p.r*H/40;
+            if(shape) shape(ctx,sz,cols[j%cols.length],{age:q,u:k=>hr(i*9+j,k+95),G:{t,F:'Inter'}}); else { ctx.fillStyle=cols[j%cols.length]; star4(ctx,0,0,p.r*H*0.25); } ctx.restore(); } } }
+      if(al<=0.01) continue; const px=p.x*H, py=p.y*H, d=p.r*2*H*sc;
+      if(p.tr.length&&(c.trail||p.mode==='cometa')){ p.tr.forEach(([tx,ty,ta],j)=>{ ctx.globalAlpha=al*0.35*(1-j/p.tr.length); ctx.setTransform(1,0,0,1,0,0); ctx.translate(tx*H,ty*H); ctx.rotate(ta); drawIt(p,d*(1-j*0.07),i); }); }
+      ctx.globalAlpha=al; ctx.setTransform(1,0,0,1,0,0); ctx.translate(px,py); ctx.rotate(p.a); if(c.glow){ ctx.shadowColor=glowC; ctx.shadowBlur=d*0.35; } drawIt(p,d,i); if(c.glow) ctx.shadowBlur=0;
+      if(p.combo>1){ ctx.rotate(-p.a); ctx.font=`900 ${Math.max(14,d*0.32)}px Inter, sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineWidth=Math.max(3,d*0.06); ctx.strokeStyle='#15121D'; const lb='x'+p.combo;
+        ctx.strokeText(lb,d*0.42,-d*0.42); ctx.fillStyle=glowC; ctx.fillText(lb,d*0.42,-d*0.42); } }
+    ctx.restore(); window.__emoN=s.ps.length; window.__emoModes=[...new Set(s.ps.map(p=>p.mode))]; window.__emoCombo=Math.max(window.__emoCombo||0,...s.ps.map(p=>p.combo||0)); },
   name:c=>'LluviaDeEmotes' };
+// v4.10: «Simular chat» (vista previa y Escenas): mensajes de ejemplo con emotes (imágenes) y emoji durante unos segundos
+function emoSimulate(n){ const mk=col=>{ const c=new OffscreenCanvas(56,56), x=c.getContext('2d'); x.fillStyle=col; x.beginPath(); x.arc(28,28,26,0,TAU); x.fill(); x.fillStyle='#fff'; x.fillRect(16,18,8,10); x.fillRect(32,18,8,10); x.fillRect(18,36,20,5); return c; };
+  if(typeof window!=='undefined'){ window.__emoSimUntil=Date.now()+15000; if(!window.__emoSimImgs) window.__emoSimImgs=['#9146FF','#53FC18','#FF0033'].map(col=>{ const cv=mk(col), cnv=document.createElement('canvas'); cnv.width=56; cnv.height=56; cnv.getContext('2d').drawImage(cv,0,0); return cnv.toDataURL(); }); }
+  const users=['pato_lucas','Mariana_G','kenzo_mx','DonPixel','Laurita','ManadaFiel'], texts=['jajaja 😂','🔥🔥🔥','LOL 😂','te quiero 💜','👏👏','GG 🎉'];
+  for(let i=0;i<(n||12);i++) setTimeout(()=>{ const u=users[i%users.length], img=window.__emoSimImgs[i%3], same=i%4===3;
+    EMO_Q.push({kind:'chat',platform:['tw','kick','yt'][i%3],user:u,message:same?'Kappa':texts[i%texts.length],emotes:same||i%2?[{name:'Kappa',url:window.__emoSimImgs[0]}]:[{name:'emo'+i,url:img}]}); },i*260); }
 
 // ======================= LISTA DE EVENTOS =======================
 // Los últimos N eventos (follows, subs, regalos, bits / Kicks / Super Chat, raids) con el icono de la plataforma, el nombre y la
@@ -258,3 +308,49 @@ ELEMENTS.subathon = { label:'Temporizador subathon', tab:'stream', live:true, pe
     if(last&&lastAge<3){ const a=clamp(Math.min(lastAge/0.2,(3-lastAge)/0.6)); ctx.save(); ctx.globalAlpha*=a; ctx.font=`900 ${20*k}px ${F}`; ctx.fillStyle=P.acc; ctx.fillText(`+${fmtHMS(last.s).replace(/^0:/,'')}${last.user?' · '+shortName(last.user,16):''}`,x+w/2,y+h+14*k-lastAge*10*k); ctx.restore(); }
     f.done(); },
   name:c=>'Subathon' };
+
+// ======================= CHAT EN PANTALLA (v4.10) =======================
+// Chat de Twitch, Kick y YouTube juntos (Streamer.bot): insignia de la plataforma, nombre con color, emotes como imagen dentro
+// del texto, emoji, estilos del tema, los viejos se desvanecen. Opcional: alternativa a Social Stream Ninja.
+const CHAT_LOG = [];   // mensajes en vivo (en memoria: al recargar la fuente empieza vacío, como un chat)
+const CHAT_DEMO = [['tw','pato_lucas','¡holaaa! Kappa 🎉',['Kappa']],['kick','kenzo_mx','qué buen directo 🔥🔥',[]],['yt','Mariana G','saludos desde México 💜',[]],['tw','DonPixel','GG PogChamp',['PogChamp']],
+  ['kick','ManadaFiel_88','¿cuándo sale el video?',[]],['yt','Laurita','jajaja 😂😂',[]],['tw','nocturno_gg','primer mensaje del día, ¡vamos! 🙌',[]]];
+const chatCol = n=>{ let h=0; for(const ch of String(n)) h=(h*31+ch.charCodeAt(0))>>>0; return `hsl(${h%360},80%,68%)`; };
+function chatTokens(m){ const em=new Map((m.emotes||[]).map(e=>[e.name,e.url])), out=[]; String(m.text||'').split(/(\s+)/).forEach(w=>{ if(!w) return; if(em.has(w)) out.push({img:em.get(w)}); else if(/^\s+$/.test(w)) out.push({sp:true});
+  else { let last=0; for(const mm of w.matchAll(EMO_RE)){ if(mm.index>last) out.push({txt:w.slice(last,mm.index)}); out.push({emoji:mm[0]}); last=mm.index+mm[0].length; } if(last<w.length) out.push({txt:w.slice(last)}); } }); return out; }
+ELEMENTS.chatbox = { label:'Chat en pantalla', tab:'stream', live:true, chat:true, persistable:true, alwaysOn:true,
+  hint:'El chat de Twitch, Kick y YouTube en un solo recuadro (Streamer.bot): insignia de la plataforma, nombre con color, emotes como imagen y emoji, con el estilo del tema. Los mensajes viejos se desvanecen. Es opcional (si ya usas Social Stream Ninja, puedes seguir con él).',
+  obsHint:'En OBS siempre está visible. Ponlo donde iba tu chat (o dentro de un «Marco de chat» de Escenas).',
+  defaults:{max:8, fade:30, estilo:'burbujas', nombres:'color', on_tw:true, on_yt:true, on_kick:true, bots:SAL_BOTS, ancho:420, pos:'br', scale:1, dur:12},
+  fields:[{k:'estilo',t:'select',label:'Estilo',opts:[['burbujas','Burbujas del tema'],['panel','Panel con el tema'],['simple','Solo texto con sombra']]},{k:'max',t:'range',label:'Mensajes a la vez',min:3,max:20,step:1},
+    {k:'fade',t:'range',label:'Los mensajes se desvanecen a los (0 = nunca)',min:0,max:300,step:5,unit:' s'},{k:'ancho',t:'range',label:'Ancho',min:260,max:900,step:10,unit:' px'},
+    {k:'nombres',t:'select',label:'Color de los nombres',opts:[['color','Un color para cada persona'],['plataforma','El de su plataforma'],['tema','El del tema']]},
+    {k:'on_tw',t:'check',label:'Twitch'},{k:'on_yt',t:'check',label:'YouTube'},{k:'on_kick',t:'check',label:'Kick'},{k:'bots',t:'area',label:'Ignorar (bots, separados por comas)'},
+    {k:'dur',t:'range',label:'Duración (videos)',min:4,max:60,step:1,unit:' s'}],
+  sounds:[], noSoundPanel:true, cues:()=>[], dur:c=>c._persist?Infinity:Math.max(4,+c.dur||12), idle:()=>[0,0], still:c=>6,
+  onLive(c,ev){ if(ev.kind!=='chat') return; const pl=ev.platform; if((pl==='tw'&&c.on_tw===false)||(pl==='yt'&&c.on_yt===false)||(pl==='kick'&&c.on_kick===false)) return;
+    if(emoBots(c).has(String(ev.user||'').toLowerCase())) return; CHAT_LOG.push({user:ev.user||'?',platform:pl,text:ev.message||'',emotes:ev.emotes||[],at:Date.now()}); if(CHAT_LOG.length>60) CHAT_LOG.splice(0,CHAT_LOG.length-60); },
+  draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const D=elDur(c); if(t>=D) return; const live=typeof inObs==='function'&&inObs()&&!c._bbm, now=live?Date.now():t*1000;
+    const N=clamp(+c.max||8,3,20), fade=(+c.fade||0)*1000; let msgs;
+    if(live) msgs=CHAT_LOG.slice(-N);
+    else { const k=Math.floor(t/1.6); msgs=[]; for(let i=Math.max(0,k-N+1);i<=k;i++){ const d=CHAT_DEMO[i%CHAT_DEMO.length]; msgs.push({platform:d[0],user:d[1],text:d[2],emotes:d[3].map(n=>({name:n,url:(typeof window!=='undefined'&&window.__emoSimImgs&&window.__emoSimImgs[0])||''})).filter(e=>e.url),at:i*1600}); } }
+    if(fade>0) msgs=msgs.filter(m=>now-m.at<fade+600);
+    const T=themeFor(c,alpha), P=palOf(c), u=unitOf(W,H)*(+c.scale||1), F=`"${c.font||'Rajdhani'}", Inter, sans-serif`, w=clamp(+c.ancho||420,260,900)*u, fs=19*u, lh=fs*1.3, pad=12*u, gap=8*u;
+    // medir cada mensaje (líneas con emotes e imágenes)
+    const lay=msgs.map(m=>{ const tk=chatTokens(m), lines=[[]]; let x=0; const maxW=w-2*pad-(c.estilo==='panel'?0:8*u); ctx.font=`600 ${fs}px ${F}`;
+      const nameW=ctx.measureText(m.user+':').width+36*u; x=nameW;
+      for(const q of tk){ const qw=q.sp?ctx.measureText(' ').width:q.txt!==undefined?ctx.measureText(q.txt).width:fs*1.2; if(x+qw>maxW&&!q.sp&&x>0){ lines.push([]); x=0; } if(q.sp&&x===0) continue; lines[lines.length-1].push(Object.assign({w:qw},q)); x+=qw; }
+      return {m,lines:lines.slice(0,4),nameW,h:Math.min(4,lines.length)*lh+2*pad*0.7}; });
+    const totalH=lay.reduce((a,b)=>a+b.h+gap,0), boxH=Math.max(totalH,N*0+lh*2+2*pad), {x,y}=place(W,H,c,w,Math.max(boxH,120*u),40);
+    ctx.save(); if(c.estilo==='panel'){ const G=kitG(x,y,w,boxH,u,t,[0.35],c,1); if(T) themeBack(ctx,T,G); kitPanel(ctx,c,G,T,P,18*u); }
+    let yy=y+boxH; for(let i=lay.length-1;i>=0;i--){ const L=lay[i], m=L.m, age=now-m.at, ain=easeOutBack(clamp(age/350)), out=fade>0?clamp((age-fade)/600):0, al=clamp(age/200)*(1-out); yy-=L.h+gap; if(al<=0.01||yy<y-40*u) continue;
+      ctx.save(); ctx.globalAlpha=al; ctx.translate((1-ain)*40*u,0);
+      if(c.estilo==='burbujas'){ rr(ctx,x,yy,w,L.h,14*u); ctx.fillStyle=rgba(P.bg||'#15121D',0.86); ctx.fill(); const ol=(T&&T.outline)||[P.acc,P.acc2||P.acc]; const g=ctx.createLinearGradient(x,yy,x+w,yy); g.addColorStop(0,ol[0]); g.addColorStop(1,ol[ol.length-1]); ctx.strokeStyle=g; ctx.lineWidth=2*u; ctx.stroke(); }
+      if(c.estilo==='simple'){ ctx.shadowColor='rgba(0,0,0,.85)'; ctx.shadowBlur=6*u; ctx.shadowOffsetY=2*u; }
+      const bx=x+pad, by=yy+pad*0.7+lh/2; if(['tw','yt','kick'].includes(m.platform)) drawNetIcon(ctx,{type:m.platform},bx+10*u,by,10*u);
+      const nc=c.nombres==='plataforma'?(netStyle({type:m.platform}).bar||P.acc):c.nombres==='tema'?P.acc:chatCol(m.user); ctx.font=`800 ${fs}px ${F}`; ctx.textBaseline='middle'; ctx.textAlign='left'; ctx.fillStyle=nc; ctx.fillText(m.user+':',bx+26*u,by);
+      ctx.font=`600 ${fs}px ${F}`; L.lines.forEach((ln,li)=>{ let cx=li===0?bx+L.nameW-10*u:bx; const cy=by+li*lh; for(const q of ln){ if(q.txt!==undefined){ ctx.fillStyle=c.estilo==='simple'?'#FFFFFF':P.ink; ctx.fillText(q.txt,cx,cy); }
+        else if(q.emoji) ctx.drawImage(emojiCv(q.emoji),cx,cy-fs*0.6,fs*1.2,fs*1.2); else if(q.img){ const e=emoImg(q.img); if(e.ok===1) ctx.drawImage(e.im,cx,cy-fs*0.6,fs*1.2,fs*1.2); } cx+=q.w; } });
+      ctx.restore(); }
+    ctx.restore(); },
+  name:c=>'ChatEnPantalla' };

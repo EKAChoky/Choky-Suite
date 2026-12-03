@@ -7,7 +7,7 @@ const seFmt=S=>SC.exp.fmt==='auto'?(seHasBg(S)?'mp4':'mov'):SC.exp.fmt;
 function seExpPanel(){ const S=SC.S, e=SC.exp, vert=e.orient==='v'&&S.v, fmt=seFmt(S);
   const [W,H]=scDims(S,{vert}), f=e.size==='half'?0.5:1, ow=Math.round(W*f/2)*2, oh=Math.round(H*f/2)*2;
   $('scExp').innerHTML=`<div class="grid">
-    <div class="sub"><h3>OBS (fuente de navegador)</h3><button class="go" id="scObs">Descargar la escena para OBS (.html)</button>
+    <div class="sub"><h3>OBS (fuente de navegador)</h3><button class="go" id="scObs">Descargar la escena para OBS (.html)</button><button id="scLink" title="Programa de PC: enlace fijo que se actualiza solo al guardar">🔗 Publicar como enlace en vivo</button>
       <p class="hint">Fuente de navegador → Archivo local → ancho ${S.W} y alto ${S.H}${S.v?` (o ${S.v.W} × ${S.v.H} con #vertical al final de la ruta)`:''}. Todo funciona en directo: bucles, «cada X minutos», «al mostrar la escena» y Streamer.bot. Añade #test para sacar todo al momento. Las guías no salen.</p></div>
     <div class="sub"><h3>Video y PNG</h3>
       ${S.v?`<label>Versión<select data-sc="exp" data-k="orient"><option value="h" ${!vert?'selected':''}>Horizontal ${S.W} × ${S.H}</option><option value="v" ${vert?'selected':''}>Vertical ${S.v.W} × ${S.v.H}</option></select></label>`:''}
@@ -72,6 +72,8 @@ function scenePlayer(){
   if(DATA.photo){ const im=new Image(); im.onload=()=>{ photo=im; S.layers.forEach(L=>{ if(L._c) L._c._photo=im; (L._items||[]).forEach(c=>{ c._photo=im; }); }); }; im.src=DATA.photo; }
   Object.entries(DATA.fonts||{}).forEach(([n,u])=>{ try{ const ff=new FontFace(n,'url('+u+')'); ff.load().then(f2=>document.fonts.add(f2)).catch(()=>{}); }catch(e){} });
   if(DATA.mascotShape) MASCOT_SHAPE=DATA.mascotShape; mascotLoad(DATA);
+  // v4.10: partes pre-renderizadas (videos en bucle): OBS solo calcula lo que es de verdad en vivo
+  const PRE={}; Object.entries(DATA.pre||{}).forEach(([id,u])=>{ const v=document.createElement('video'); v.muted=true; v.loop=true; v.playsInline=true; v.autoplay=true; v.src=u; PRE[id]=v; v.play().catch(()=>{}); });
   Object.entries(DATA.videos||{}).forEach(([k,u])=>{ const v=document.createElement('video'); v.muted=true; v.loop=true; v.playsInline=true; v.autoplay=true; v.src=u; SC_VIDEOS[k]=v; v.play().catch(()=>{}); });
   const LKEY='chokyLIVE_scene_'+S.id; try{ Object.assign(LIVE,JSON.parse(localStorage.getItem(LKEY)||'{}')); }catch(e){} const saveLive=()=>{ try{ localStorage.setItem(LKEY,JSON.stringify(LIVE)); }catch(e){} };
   function getAC(){ if(!ac){ try{ ac=new AudioContext({sampleRate:SR}); }catch(e){ try{ ac=new AudioContext(); }catch(e2){} } } return ac; }
@@ -104,23 +106,24 @@ function scenePlayer(){
     // colas de eventos: una cada vez, la siguiente cuando acaba la anterior
     Object.keys(queues).forEach(id=>{ const q=queues[id]; if(!q.length) return; const L=S.layers.find(x=>x.id===id), tr=o.trig[id]=o.trig[id]||[], last=tr[tr.length-1];
       const busyUntil=last?last.t0+scDurOf(L,Object.assign({},L._c,last.ev?{_ev:last.ev}:{}))+0.4:-1; if(t>=busyUntil){ const ev=q.shift(); tr.push({t0:t,ev,k:tr.length}); } });
-    try{ window.__scene.shown=sceneDraw(ctx,cv.width,cv.height,S,t,Object.assign(o,{onErr:m=>{ if(window.__scene.errors.length<20) window.__scene.errors.push(m); }})); }catch(e){ if(window.__scene.errors.length<20) window.__scene.errors.push(e.message); }
+    const p0=performance.now(); try{ window.__scene.shown=sceneDraw(ctx,cv.width,cv.height,S,t,Object.assign(o,{pre:PRE,onErr:m=>{ if(window.__scene.errors.length<20) window.__scene.errors.push(m); }})); }catch(e){ if(window.__scene.errors.length<20) window.__scene.errors.push(e.message); }
+    const dms=performance.now()-p0; window.__scene.ms=window.__scene.ms===undefined?dms:window.__scene.ms*0.95+dms*0.05; window.__scene.pre=Object.values(PRE).filter(v=>v.readyState>=2).length;   /* tiempo de dibujo (para las pruebas y el modo ligero) */
     try{ sceneCues(S,lastT,t,o).forEach(q=>play(q.c,q.e)); }catch(e){}
     lastT=t; window.__scene.t=t; requestAnimationFrame(frame); }
   requestAnimationFrame(frame);
 }
-function sceneObsHTML(S0){ const S=seRuntimeScene(S0), fonts=document.getElementById('fonts'), core=coreSrc(), sbc=document.getElementById('sbclient');
+function sceneObsHTML(S0,opt){ opt=opt||{}; const S=seRuntimeScene(S0), fonts=document.getElementById('fonts'), core=coreSrc(), sbc=document.getElementById('sbclient');
   const js=x=>JSON.stringify(x).replace(/</g,'\\u003c'); const refs=new Set(), imgs={}, videos={}, snd={};
   seSceneRefs(S0,refs); S.layers.forEach(L=>{ [L._c].concat(L._items||[]).forEach(c=>{ if(!c) return; cfgRefs(c,refs); ((c._prof||{}).nets||[]).forEach(n=>n.icon&&refs.add(n.icon)); }); });
   refs.forEach(k2=>{ const u=assetGet(k2); if(!u) return; if(/^data:image/.test(u)) imgs[k2]=u; else if(/^data:video/.test(u)) videos[k2]=u; else if(/^data:audio/.test(u)) snd[k2]=u; });
   S.layers.forEach(L=>{ if(L._c&&L._c.kind==='sc_alertas'){ Object.values((L._c._A||{}).types||{}).forEach(ty=>{ if(ty&&ty.snd==='file'&&ty.file){ const u=assetGet(ty.file); if(u) snd[ty.file]=u; } }); } });
   const live=S.layers.some(L=>L._c&&((ELEMENTS[L._c.kind]||{}).live||(L.beh||{}).mode==='events'));
   const DATA={S, imgs, videos, snd, photo:photo?photo.src:'', ...mascotExport(), mascotShape:mascotShapeNow(),
-    fonts:{}, live, obsws:S.layers.some(L=>L._c&&(ELEMENTS[L._c.kind]||{}).obsAudio)?Object.assign({},obsCfg):null, cal:S.dyn?cal:null, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto',chat:S.layers.some(L=>L._c&&(ELEMENTS[L._c.kind]||{}).chat)}:null};
+    pre:opt.pre||null, fonts:{}, live, obsws:S.layers.some(L=>L._c&&(ELEMENTS[L._c.kind]||{}).obsAudio)?Object.assign({},obsCfg):null, cal:S.dyn?cal:null, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto',chat:S.layers.some(L=>L._c&&(ELEMENTS[L._c.kind]||{}).chat)}:null};
   S.layers.forEach(L=>{ const c=L._c; if(c&&c.fontFile&&c.fontName){ const u=assetGet(c.fontFile); if(u) DATA.fonts[c.fontName]=u; } });
   const usedF=[...new Set(S.layers.map(L=>L._c?L._c.font:(L.p||{}).font).filter(Boolean))];
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(S0.name)+' · Choky Studio</title>'+(fonts?'<style>'+fonts.textContent+'</style>':'')+
-    '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}</style></head><body><canvas id="c"></canvas>'+
+    '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}</style>'+(S0.layers.some(L=>L.c&&(L.c.kind==='texto3d'||L.c.kind==='logo3d'))&&document.getElementById('three')?'<script>'+document.getElementById('three').textContent+'<\/script>':'')+'</head><body><canvas id="c"></canvas>'+
     (live&&sbc?'<script>'+sbc.textContent+'<\/script>':'')+'<script>'+core+'<\/script><script>const DATA='+js(DATA)+';'+
     '(async()=>{try{await Promise.all('+js(usedF)+'.flatMap(f=>[500,700,800,900].map(w=>document.fonts.load(w+" 30px \\""+f+"\\""))));}catch(e){}})();'+
     '('+scenePlayer.toString()+')();<\/script></body></html>'; }

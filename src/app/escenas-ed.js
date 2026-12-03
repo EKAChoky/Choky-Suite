@@ -6,14 +6,14 @@ const seUid=p=>(p||'L')+Date.now().toString(36)+Math.floor(Math.random()*1e6).to
 const seClean=(k,v)=>(typeof k==='string'&&k[0]==='_')?undefined:v;
 const seJSON=x=>JSON.stringify(x,seClean);
 let scStore={scenes:{},cur:''}; try{ const s=JSON.parse(localStorage.getItem(SCK)||'null'); if(s&&s.scenes) scStore=s; }catch(e){}
-const SC={S:null, sel:null, edV:false, live:false, snap:true, guides:true, snd:false, undo:[], redo:[], uKey:'', uAt:0, t0:performance.now(), clip:null, drag:null, lines:[], err:'', lastT:0, view:{k:1,ox:0,oy:0,dpr:1}};
+const SC={multi:new Set(), freeze:{}, simPlay:{}, simLive:new Set(), tFix:null, worst:false, S:null, sel:null, edV:false, live:false, snap:true, guides:true, snd:false, undo:[], redo:[], uKey:'', uAt:0, t0:performance.now(), clip:null, drag:null, lines:[], err:'', lastT:0, view:{k:1,ox:0,oy:0,dpr:1}};
 function seSave(){ try{ localStorage.setItem(SCK,JSON.stringify(scStore,seClean)); }catch(e){ say('scSt','No se pudo guardar la escena: '+e.message+' (prueba con imágenes más pequeñas).'); } }
 
 // ---------- lo que se puede añadir ----------
 // v4.3: pantallas listas de la app (Intros y escenas, Pantallas finales) que se pueden usar de fondo o como capa
 const SC_SCREENS = ['empezando','vuelvo','findirecto','intro','stinger','endscreen','gracias','parallax'];
 const SC_ADD = [
-  ['Básicos',[['text','Título / texto'],['image','Imagen / PNG'],['el:sc_mascot','Mi mascota'],['shape:rounded','Forma: rectángulo redondeado'],['shape:rect','Forma: rectángulo'],['shape:circle','Forma: círculo'],
+  ['Básicos',[['frame:chat','Marco de chat (dentro transparente)'],['frame:webcam','Marco de webcam (dentro transparente)'],['el:chatbox','Chat en pantalla (Streamer.bot)'],['text','Título / texto'],['image','Imagen / PNG'],['el:sc_mascot','Mi mascota'],['shape:rounded','Forma: rectángulo redondeado'],['shape:rect','Forma: rectángulo'],['shape:circle','Forma: círculo'],
     ['shape:line','Forma: línea'],['shape:glass','Forma: cristal (desenfoque)'],['shape:frame','Marco'],['shape:divider','Divisor']]],
   ['De tus pestañas',[['el:sub','Suscripción'],['el:qr','QR'],['el:red','Redes: una red'],['el:redes_seq','Redes: secuencia'],['el:redes_barra','Redes: barra'],['el:redes_rot','Redes: rotador'],
     ['el:sc_alertas','Zona de alertas'],['el:comandos','Comandos'],['el:pausa','Pausa / Hidratación'],['el:meta','Meta'],['el:ultimo','Último evento'],['el:shoutout','Zona de shoutout'],['el:pregunta','Pregunta al chat'],
@@ -22,7 +22,7 @@ const SC_ADD = [
   ['Rótulos',['inferior','ubicacion','noticia','ficha','nota','comparativa','llamada','recordatorio','capitulo'].map(k=>['el:'+k,ELEMENTS[k]?ELEMENTS[k].label:k])],
   ['Pantallas listas (animadas)',SC_SCREENS.map(k=>['el:'+k,ELEMENTS[k]?ELEMENTS[k].label:k])]
 ];
-const SC_DEFMODE = {mascota_rx:'loop',emotes:'loop',eventos:'loop',jarra:'loop',subathon:'loop',redes_seq:'loop',redes_barra:'loop',redes_rot:'loop',sc_alertas:'events',shoutout:'events',pausa:'every',saludo:'events',retos:'fixed',top:'fixed',hype:'fixed',intro:'loop',stinger:'loop',endscreen:'loop',gracias:'loop'};
+const SC_DEFMODE = {chatbox:'loop',mascota_rx:'loop',emotes:'loop',eventos:'loop',jarra:'loop',subathon:'loop',redes_seq:'loop',redes_barra:'loop',redes_rot:'loop',sc_alertas:'events',shoutout:'events',pausa:'every',saludo:'events',retos:'fixed',top:'fixed',hype:'fixed',intro:'loop',stinger:'loop',endscreen:'loop',gracias:'loop'};
 const SUB_FIELDS = [{k:'plat',t:'select',label:'Plataforma',opts:Object.entries(PLAT).map(([k,v])=>[k,v.name||k])},{k:'name',t:'text',label:'Nombre'},{k:'sub',t:'text',label:'Texto pequeño'},
   {k:'b1',t:'text',label:'Texto del botón'},{k:'b2',t:'text',label:'Texto al pulsarlo'},{k:'verified',t:'check',label:'Verificado'},{k:'cursor',t:'check',label:'Cursor que hace clic'},
   {k:'curFrom',t:'select',label:'El cursor llega desde',opts:[['br','Abajo a la derecha'],['bl','Abajo a la izquierda'],['t','Arriba'],['r','La derecha'],['l','La izquierda']],show:c=>c.cursor!==false},
@@ -177,13 +177,13 @@ function seDrawOverlay(x){ const v=SC.view, it=seSelItem(); x.save(); x.setTrans
       const [rx,ry]=seRotHandle(b), RX=v.ox+rx*v.k, RY=v.oy+ry*v.k, top=[(cs[0][0]+cs[1][0])/2,(cs[0][1]+cs[1][1])/2];
       x.beginPath(); x.moveTo(top[0],top[1]); x.lineTo(RX,RY); x.stroke(); x.beginPath(); x.arc(RX,RY,7*v.dpr,0,TAU); x.fillStyle='#7B5EF8'; x.fill(); x.strokeStyle='#FFFFFF'; x.stroke(); } }
   x.restore(); }
-function seFrame(now){ if(!SC.S) return; const t=(now-SC.t0)/1000, v=seView(); let err='';
-  const o={alpha:true,editor:true,vert:SC.edV,allVisible:!SC.live,now:new Date(),guides:SC.guides,onErr:m=>{ err=err||m; }};
+function seFrame(now){ if(!SC.S) return; const t=SC.tFix!==null?SC.tFix:(now-SC.t0)/1000, v=seView(); let err='';   /* v4.10: momento fijo de la escena */
+  const o={alpha:true,editor:true,vert:SC.edV,allVisible:!SC.live,now:new Date(),guides:SC.guides,onErr:m=>{ err=err||m; },freeze:seFreezeMap(t),simLive:SC.simLive,lowres:!!SC.drag};
   SC.S.layers.forEach(L=>{ try{ sePrep(L); }catch(e){ err=err||(L.name+': '+e.message); } });
   if(SC.bodySave){ SC.bodySave=false; seSave(); seBoxFields(); }
   try{ sceneDraw(scX,scCv.width,scCv.height,SC.S,t,o); }catch(e){ err=err||e.message; }
   if(SC.snd&&getAC().state==='running'){ try{ sceneCues(SC.S,SC.lastT,t,o).forEach(q=>{ const b=bufFor(q.c,{},q.e), vol=+q.c['v_'+q.e]; if(b&&vol>0) playNow(b,vol); }); }catch(e){} }
-  SC.lastT=t; seDrawOverlay(scX);
+  SC.lastT=t; seDrawOverlay(scX); if(SC.worst) seDrawWorst(scX);
   if(err){ scX.save(); scX.setTransform(1,0,0,1,0,0); scX.fillStyle='rgba(20,16,30,.85)'; scX.fillRect(0,scCv.height-34*v.dpr,scCv.width,34*v.dpr); scX.fillStyle='#ffb4b4';
     scX.font=`600 ${13*v.dpr}px Inter, sans-serif`; scX.textBaseline='middle'; scX.fillText('Aviso: '+err.slice(0,140),10*v.dpr,scCv.height-17*v.dpr); scX.restore(); }
   if(err!==SC.err){ SC.err=err; say('scErr',err?'Aviso de la vista previa: '+err:''); }
@@ -214,15 +214,17 @@ function seClampBox(b,it){ const [W,H]=seDims();
   const cx=clamp(b.x+b.w/2,-ex0,W-ex1), cy=clamp(b.y+b.h/2,-ey0,H-ey1); b.x=cx-b.w/2; b.y=cy-b.h/2; }
 const ASPECT_R = {'16:9':16/9,'4:3':4/3,'1:1':1,'9:16':9/16};
 scCv.addEventListener('pointerdown',e=>{ if(!SC.S) return; scCv.focus(); const p=seToScene(e), h=seHit(p);
-  if(!h){ SC.sel=null; seAll(); if((SC.S.bg||{}).type==='tunnel'){ seMark('tn'); SC.drag={mode:'tn'}; seTnDrag(p); scCv.setPointerCapture(e.pointerId); } return; }   // v4.6: mover el centro del túnel
+  if(h&&e.shiftKey&&h.it.type){ if(!SC.multi.size&&SC.sel&&SC.sel.kind==='layer') SC.multi.add(SC.sel.id); if(SC.multi.has(h.it.id)) SC.multi.delete(h.it.id); else SC.multi.add(h.it.id); SC.sel={kind:'layer',id:h.it.id}; seAll(); return; }   /* v4.10: varias capas */
+  if(h&&h.it.type&&!SC.multi.has(h.it.id)){ SC.multi.clear(); if(h.it.group) SC.S.layers.filter(L=>L.group===h.it.group).forEach(L=>SC.multi.add(L.id)); }
+  if(!h){ SC.sel=null; SC.multi.clear(); seAll(); if((SC.S.bg||{}).type==='tunnel'){ seMark('tn'); SC.drag={mode:'tn'}; seTnDrag(p); scCv.setPointerCapture(e.pointerId); } return; }   // v4.6: mover el centro del túnel
   SC.sel={kind:h.it.type?'layer':'guide',id:h.it.id}; if(h.it.lock){ seAll(); return; }
   const b=seBoxOf(h.it); seMark('drag'); SC.uKey='';
-  SC.drag={mode:h.mode,it:h.it,ci:h.ci,p0:p,b0:Object.assign({},b),anchor:h.mode==='size'?seCorners(b)[(h.ci+2)%4]:null};
+  SC.drag={mode:h.mode,it:h.it,ci:h.ci,p0:p,b0:Object.assign({},b),anchor:h.mode==='size'?seCorners(b)[(h.ci+2)%4]:null,group:h.mode==='move'&&SC.multi.size>1&&SC.multi.has(h.it.id)?SC.S.layers.filter(L=>SC.multi.has(L.id)&&L!==h.it&&!L.lock).map(L=>[seBox(L),Object.assign({},seBox(L))]):null};
   scCv.setPointerCapture(e.pointerId); seAll(); });
 scCv.addEventListener('pointermove',e=>{ const p=seToScene(e), d=SC.drag; if(d&&d.mode==='tn'){ seTnDrag(p); return; }
   if(!d){ const h=seHit(p); scCv.style.cursor=h?(h.mode==='rot'?'grab':h.mode==='size'?'nwse-resize':h.it.lock?'not-allowed':'move'):((SC.S&&(SC.S.bg||{}).type==='tunnel')?'crosshair':'default'); return; }
   const b=seBoxOf(d.it), b0=d.b0;
-  if(d.mode==='move'){ b.x=b0.x+p.x-d.p0.x; b.y=b0.y+p.y-d.p0.y; seSnapMove(b,d.it); seClampBox(b,d.it); }
+  if(d.mode==='move'){ b.x=b0.x+p.x-d.p0.x; b.y=b0.y+p.y-d.p0.y; seSnapMove(b,d.it); seClampBox(b,d.it); if(d.group) d.group.forEach(([bb,bo])=>{ bb.x=bo.x+(b.x-b0.x); bb.y=bo.y+(b.y-b0.y); }); }
   else if(d.mode==='rot'){ const cx=b0.x+b0.w/2, cy=b0.y+b0.h/2; let a=Math.atan2(p.x-cx,-(p.y-cy))*180/Math.PI; if(e.shiftKey) a=Math.round(a/15)*15; else if(Math.abs(a)<3) a=0; b.rot=Math.round(a*10)/10; seClampBox(b,d.it); }
   else if(d.mode==='size'){ const r=(+b0.rot||0)*Math.PI/180, [ax,ay]=d.anchor, dx=p.x-ax, dy=p.y-ay, lx=dx*Math.cos(-r)-dy*Math.sin(-r), ly=dx*Math.sin(-r)+dy*Math.cos(-r);
     const sx=[-1,1,1,-1][d.ci], sy=[-1,-1,1,1][d.ci]; let w=Math.max(16,lx*sx), h=Math.max(16,ly*sy);

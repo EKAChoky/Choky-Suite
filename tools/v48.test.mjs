@@ -2,6 +2,7 @@
 // falso de Chrome) · LLUVIA DE EMOTES (emotes falsos de Twitch y Kick + emoji, imagen que falla, !lluvia, 500 emotes a 60 fps) ·
 // LISTA DE EVENTOS (orden, recarga, cambio de día) · JARRA · SUBATHON · capas de Escenas. Capturas en test-out/qa48/.
 // Uso: npm run build && node tools/v48.test.mjs
+import { ffx } from './proc.mjs';
 import fs from 'fs';
 import path from 'path';
 import puppeteer from 'puppeteer-core';
@@ -15,7 +16,7 @@ const sb = await startFakeSB({ port: PSB }); let obs = await startFakeOBS({ port
 const { browser, page, DL } = await openApp(OUT, { chokySB: { host: '127.0.0.1', port: PSB, endpoint: '/', password: '', src: 'auto' }, chokyOBSWS: { host: '127.0.0.1', port: POBS, password: PASS } });
 page.on('pageerror', e => C.errors.push('app: ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|WebSocket/.test(m.text())) C.errors.push('app: ' + m.text()); });
 const reDL = async () => { const cdp = await page.createCDPSession(); await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: DL }); await page.bringToFront(); };
-const raw = (f, t, w, h) => execFileSync('ffmpeg', ['-v', 'error', '-ss', String(t), '-i', f, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: w * h * 4 + 1024 });
+const raw = (f, t, w, h) => ffx(['-v', 'error', '-ss', String(t), '-i', f, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: w * h * 4 + 1024 });
 const mad = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i + 3] - b[i + 3]) + Math.abs(a[i] - b[i]); return s / (a.length / 4); };
 // WAV de prueba (48 kHz mono): silencio · voz (sílabas) · silencio · grito · silencio
 function wav() { const SR = 48000, D = 4.5, n = SR * D, b = Buffer.alloc(44 + n * 2), w = (o, s) => b.write(s, o);

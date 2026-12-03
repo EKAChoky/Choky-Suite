@@ -21,6 +21,8 @@ function togglePlay(){ playing=!playing; if(playing) t0=performance.now()-tt*100
 $('play').addEventListener('click',togglePlay);
 function replay(){ if(pv) endPv(); playing=true; t0=performance.now(); tt=0; lastT=0; $('play').textContent='❚❚'; $('play').setAttribute('aria-label','Pausar'); if(ac&&ac.state==='suspended') ac.resume(); }
 $('replay').addEventListener('click',replay);
+// v4.10: «Momento más grande»: congela la vista previa en el instante en que el elemento ocupa más (no cambia las exportaciones)
+$('peakBtn').addEventListener('click',()=>{ const job=pv?pv.jobs[pv.i]:curJob(); try{ tt=elPeakT(job.cfg); }catch(e){ return; } playing=false; $('play').textContent='▶'; $('play').setAttribute('aria-label','Reproducir'); $('scrub').value=tt; window.__peakT=tt; });
 $('scrub').addEventListener('input',()=>{ playing=false; tt=+$('scrub').value; $('play').textContent='▶'; $('play').setAttribute('aria-label','Reproducir'); });
 addEventListener('keydown',e=>{ if(e.code!=='Space' || e.ctrlKey || e.altKey || e.metaKey) return; if(!$('modal').hidden) return;
   if(e.target.closest && e.target.closest('input,textarea,select,button,[contenteditable],a')) return; e.preventDefault(); togglePlay(); });

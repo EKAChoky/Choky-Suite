@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Rajdhani:wght@600;700&family=Roboto:wght@500;700&family=Orbitron:wght@600;800&family=Montserrat:wght@600;800&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
 <style>
 /*@include styles.css*/
+.lkrow{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #ffffff14}.lkrow img{border-radius:6px;background:#0006;flex:none}.lkrow>div:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
 </style>
 <style id="cfonts">/*@vendorfonts*/</style>
 </head>
@@ -46,6 +47,7 @@
   <button class="play" id="play" aria-label="Pausar">❚❚</button>
   <input type="range" id="scrub" min="0" max="5" step="0.01" value="0" aria-label="Línea de tiempo">
   <span class="time" id="time">0.00 / 5.00 s</span>
+  <button id="peakBtn" title="Congela la vista previa en el momento en que el elemento ocupa más (nunca cambia las exportaciones)">Momento más grande</button>
   <button id="replay">Probar</button>
   <label class="gdl" title="Guías de zona segura: 90 % acción y 80 % títulos (solo en la vista previa)"><input type="checkbox" id="guides">Guías</label>
 </div>
@@ -230,6 +232,7 @@
   <label>Escena<select id="scSel"></select></label>
   <div class="btnrow"><button id="scNew">Nueva</button><button id="scDup">Duplicar</button><button id="scRen">Renombrar</button><button id="scDel">Borrar</button>
     <label class="inl">Plantilla<select id="scTpl"><option value="">Crear desde plantilla…</option></select></label>
+    <label class="inl">Guardar como<select id="scPresetName"><option>Inicio</option><option>Pausa</option><option>Juego</option><option>Charla</option><option>Final</option><option>Cámara</option></select></label><button id="scPresetSave" title="Guarda una copia con ese nombre (si ya existe, la actualiza: su enlace en vivo no cambia)">Guardar preset</button>
     <button id="scImp">Importar .json</button><button id="scExpJ">Exportar .json</button></div>
   <input type="file" id="scImpF" accept=".json,application/json" hidden>
 </div>
@@ -237,17 +240,21 @@
   <div class="chips" role="group" aria-label="Orientación"><button class="chip" id="scOrH" aria-pressed="true">Horizontal</button><button class="chip" id="scOrV" aria-pressed="false">Vertical</button></div>
   <div class="chips" role="group" aria-label="Vista"><button class="chip" id="scViewE" aria-pressed="true" title="Todas las capas visibles para colocarlas">Editar (todo visible)</button><button class="chip" id="scViewL" aria-pressed="false" title="Cada capa con su comportamiento, como en OBS">Como en directo</button></div>
   <button id="scRestart" title="Volver al segundo 0 (vuelve a sonar «Al mostrar la escena»)">↺ Reiniciar</button>
+  <label class="inl" title="Ver toda la escena en un momento (las capas congeladas siguen en el suyo)">Momento<input type="range" id="scScrub" min="0" max="15" step="0.05" value="0" aria-label="Momento de la escena"></label><button id="scScrubOff" title="Seguir reproduciendo">▶</button>
+  <button id="scWorst" aria-pressed="false" title="Cada capa en su momento más grande, con su zona máxima marcada y los choques en rojo">Mostrar todo a la vez (peor caso)</button>
   <label class="inl"><input type="checkbox" id="scGuides" checked>Guías</label><label class="inl"><input type="checkbox" id="scSnap" checked>Imán</label><label class="inl"><input type="checkbox" id="scSnd">Sonido</label>
   <span class="sep"></span>
   <button id="scUndo" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">↶</button><button id="scRedo" title="Rehacer (Ctrl+Y)" aria-label="Rehacer">↷</button>
   <span class="sep"></span>
   <span class="al" role="group" aria-label="Alinear"><button data-al="l" title="Alinear a la izquierda">⇤</button><button data-al="ch" title="Centrar en horizontal">↔</button><button data-al="r" title="Alinear a la derecha">⇥</button>
-  <button data-al="t" title="Alinear arriba">⤒</button><button data-al="cv" title="Centrar en vertical">↕</button><button data-al="b" title="Alinear abajo">⤓</button><button data-al="c" title="Centrar en el lienzo">⊕</button></span>
+  <button data-al="t" title="Alinear arriba">⤒</button><button data-al="cv" title="Centrar en vertical">↕</button><button data-al="b" title="Alinear abajo">⤓</button><button data-al="c" title="Centrar en el lienzo">⊕</button><button data-al="dh" title="Repartir en horizontal (varias capas)">⇹</button><button data-al="dv" title="Repartir en vertical (varias capas)">⇳</button></span>
+  <button id="scGroup" title="Agrupar las capas elegidas (Mayús + clic para elegir varias)">Agrupar</button><button id="scUngroup">Desagrupar</button>
   <span class="time" id="scTime">0.0 s</span>
 </div>
 <div class="scstage" id="scStage"><canvas id="scCv" tabindex="0" aria-label="Lienzo de la escena: arrastra para mover, esquinas para cambiar el tamaño, el punto de arriba para girar"></canvas></div>
 <p class="hint" id="scHelp">Haz clic en una capa para elegirla. Arrastra para moverla, las esquinas para el tamaño (Mayús = mantener proporción) y el punto de arriba para girar. Flechas = mover 1 px (Mayús = 10 px). Ctrl+Z / Ctrl+Y, Ctrl+C / Ctrl+V, Supr para borrar.</p>
 <p class="warn" id="scErr" role="status"></p>
+<div class="warn" id="scOverlap" role="status"></div>
 <div class="grid scgrid">
   <fieldset><legend>Capas</legend>
     <label>Añadir<select id="scAdd"><option value="">Añadir una capa…</option></select></label>
@@ -256,6 +263,7 @@
     <ul class="sclayers" id="scGuideList" aria-label="Guías"></ul>
     <div class="btnrow"><button data-gadd="webcam">+ Webcam</button><button data-gadd="chat">+ Chat</button><button data-gadd="juego">+ Juego</button><button data-gadd="otra">+ Otra</button></div>
     <div class="btnrow"><button id="scGSave">Guardar como «Mi distribución»</button><button id="scGLoad">Usar «Mi distribución»</button><button id="scGReset">Distribución de serie</button></div>
+    <div class="btnrow"><button id="scFramesFromGuides">Crear marcos de chat y webcam en mis guías</button></div>
   </fieldset>
   <fieldset id="scPropFs"><legend id="scPropT">Capa</legend><div id="scProps"></div></fieldset>
   <fieldset><legend>Escena</legend><div id="scScene"></div></fieldset>
@@ -398,6 +406,24 @@
     <p class="status" id="sbStatus" role="status"></p>
     <p class="hint" id="sbLast"></p>
   </fieldset>
+  <fieldset class="wide" id="lkSet">
+    <legend>Enlaces en vivo para OBS (opcional)</legend>
+    <p class="hint">Lo principal sigue siendo «Descargar para OBS (.html)». Con un enlace en vivo, OBS se actualiza solo (en ~1 s) cada vez que guardas, sin perder Meta, Top, Jarra ni Subathon. Si cierras Choky Studio, OBS sigue mostrando la última versión.</p>
+    <div class="row3">
+      <label>Puerto<input type="number" id="lkPort" min="1024" max="65535" placeholder="52750"></label>
+      <label>Carpeta de los enlaces (vacío = «Enlaces OBS» en tu carpeta de guardado)<input type="text" id="lkDir"></label>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" id="lkServer">Servidor local (http://127.0.0.1:puerto/…) además del archivo local</label>
+      <label><input type="checkbox" id="lkKeep">Seguir sirviendo a OBS al cerrar la app</label>
+      <label><input type="checkbox" id="lkStartup">Iniciar con Windows, minimizado</label>
+      <label hidden><input type="checkbox" id="lkLight">Modo ligero para OBS (pre-renderiza las partes pesadas que no son en vivo a video WebM con transparencia)</label>
+    </div>
+    <div class="btnrow"><button id="lkTestSrv">Arrancar / probar el servidor</button></div>
+    <p class="status" id="lkStatus" role="status"></p>
+    <h3>Mis enlaces de OBS</h3>
+    <div id="lkList"></div>
+  </fieldset>
   <fieldset class="wide" id="obsSet">
     <legend>OBS (WebSocket) · para la Mascota reactiva</legend>
     <p class="hint">La Mascota reactiva lee el nivel de tu micro desde OBS. En OBS: Herramientas → Ajustes del servidor WebSocket → marca «Habilitar servidor WebSocket» (puerto 4455) y, si pones contraseña, escríbela aquí. Guía: GUIA_MASCOTA_REACTIVA.md.</p>
@@ -535,6 +561,8 @@
 //@include app/tab-carteles.js
 //@include app/tab-stingers.js
 //@include app/escenas-ed.js
+//@include app/escenas-pro.js
+//@include app/enlaces.js
 //@include app/escenas-tpl.js
 //@include app/escenas-exp.js
 //@include app/tunnel-ui.js

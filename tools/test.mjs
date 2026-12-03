@@ -1,6 +1,7 @@
 // Prueba automática (Chrome/Edge sin ventana) de dist/BotonesSuscripcion.html:
 // hojas de capturas de cada tema, todas las exportaciones, listas, OBS (lista, #next, #test) y temas dinámicos por fecha.
 // Uso: npm run build && node tools/test.mjs [--4k]   → resultados en test-out/
+import { fpx } from './proc.mjs';
 import puppeteer from 'puppeteer';
 import fs from 'fs';
 import path from 'path';
@@ -73,7 +74,7 @@ async function exp(btn, label, multi = 1) {
   check(title === 'Guardado ✓' && fsNew.length >= multi && sizes.every(s => s > 0), `${label}: ${title} | ${msg} ${pth} | ${fsNew.map((f, i) => f + ' ' + sizes[i]).join(', ')} | ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   return fsNew.map(f => path.join(DL, f));
 }
-const probe = f => { try { return execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,pix_fmt,width,height,nb_frames,sample_rate:format=duration', '-of', 'compact', f]).toString().trim(); } catch (e) { return 'ffprobe ERROR ' + e.message; } };
+const probe = f => { try { return fpx(['-v', 'error', '-show_entries', 'stream=codec_name,pix_fmt,width,height,nb_frames,sample_rate:format=duration', '-of', 'compact', f]).toString().trim(); } catch (e) { return 'ffprobe ERROR ' + e.message; } };
 const isMov = f => { const p = probe(f); return /codec_name=qtrle\|width=\d+\|height=\d+\|pix_fmt=argb/.test(p) && /pcm_s16le/.test(p); };
 const [png] = await exp('still', 'PNG fijo');
 { const b = fs.readFileSync(png); check(b.slice(1, 4).toString() === 'PNG' && b.readUInt32BE(16) === 1920, 'PNG válido 1920x1080'); }

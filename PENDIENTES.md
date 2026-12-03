@@ -1,0 +1,31 @@
+# Pendiente después de la v4.10
+
+La v4.10 se cerró antes de tiempo: no quedaba uso de la suscripción. Lo que funciona está en `CHANGELOG.md` y `NOTES_v4.10.md`; esto es lo que falta.
+
+## Sin terminar o sin probar del todo
+- [x] **Enlaces en vivo:** probados con `v410b` y todo OK: se actualizan al guardar en ~2,7 s, conservan los contadores, no se quedan en blanco sin servidor y funcionan como archivo local.
+- [ ] **«Modo ligero» (pre-render) ESCONDIDO.**
+  - Funciona: WebM VP9 con alfa a 60 fps, bucle sin salto, y solo rehace lo que cambió.
+  - Pero en las 3 escenas de prueba **no bajó** el tiempo por fotograma en OBS:
+    - Pausa: 0,38 → 0,54 ms;
+    - Final: 0,35 → 0,58 ms;
+    - Juego: 0,43 → 0,57 ms.
+  - Falta medir con escenas más pesadas o a 1440p, o pre-renderizar varias capas juntas en un solo video. Para volver a mostrarlo, quita `hidden` de `#lkLight` y la línea `lkCfg.light=false` de `enlaces.js`.
+- [ ] **Pre-render en el editor:** usar los videos en caché también en el editor. Ahora solo los usa OBS.
+- [ ] **Campo «Pre-renderizar» por capa** (auto / sí / no) en el panel de la capa. El motor ya lo lee (`L.pre`), pero falta la interfaz.
+- [ ] **«Seguir sirviendo a OBS» en la bandeja del sistema:** Neutralino no tiene bandeja. Ahora el servidor sigue solo al cerrar la app.
+- [ ] **«Iniciar con Windows minimizado»:** escribe `ChokyStudio.vbs` en la carpeta Inicio, pero no se ha probado en un Windows real.
+
+## Proceso de publicación que faltó
+- [ ] Pasar la suite completa (`npm test`, cada prueba con 10 min como máximo) y `fuzz`.
+- [ ] Generar `INVENTARIO_v4.10.md` (`node tools/run.mjs tools/inventario.mjs`).
+- [ ] Hacer `QA_v4.10.md`.
+- [ ] Actualizar CONTEXT.md, RESUMEN_PARA_CLAUDE.md, ESTADO_OBS.md y GUIA_STREAM.md con la v4.10.
+- [ ] Crear el `.exe` (`npm run exe`) y el zip para compartir (`npm run share`).
+- [ ] Poner la etiqueta `v4.10` en git cuando todo lo anterior esté hecho.
+
+## Reglas nuevas
+Ver la memoria `choky-test-timeouts`:
+- todo pasa por `tools/run.mjs`;
+- ffmpeg siempre con `-y -nostdin`;
+- nada largo en primer plano sin tiempo máximo.

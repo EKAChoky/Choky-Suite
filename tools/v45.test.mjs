@@ -4,6 +4,7 @@
 // lado a lado = color + máscara en el mismo vídeo. Exportaciones reales con un programa de PC simulado + ffmpeg (WebM VP9 con alfa,
 // Track Matte 3840×1080, carpeta de Premiere) y ffprobe. Capturas: test-out/v45/stingers_*.png
 // Uso: npm run build && node tools/v45.test.mjs [stingers|backup|todo]
+import { ffx, fpx, shxAsync } from './proc.mjs';
 import fs from 'fs';
 import path from 'path';
 import { execFileSync, execSync } from 'child_process';
@@ -21,12 +22,12 @@ export async function openPC(dir, label, env = {}) { const VIDEO = path.join(dir
   await pg.exposeFunction('__fsList', p => { try { return fs.readdirSync(p, { withFileTypes: true }).map(e => ({ entry: e.name, type: e.isDirectory() ? 'DIRECTORY' : 'FILE' })); } catch (e) { return null; } });
   await pg.exposeFunction('__fsRm', p => { fs.rmSync(p, { force: true }); return true; });
   await pg.exposeFunction('__fsMove', (a, b) => { fs.renameSync(a, b); return true; });
-  await pg.exposeFunction('__exec', cmd => { try { const o = execSync(cmd, { maxBuffer: 1 << 26 }).toString(); return { exitCode: 0, stdOut: o, stdErr: '' }; } catch (e) { return { exitCode: e.status || 1, stdOut: String(e.stdout || ''), stdErr: String(e.stderr || e.message) }; } });
+  await pg.exposeFunction('__exec', (cmd, o) => shxAsync(cmd, o || {}));
   await pg.evaluateOnNewDocument((VIDEO, TMP, ENV) => { window.__picks = []; window.NL_PORT = 1; window.NL_OS = 'Windows'; window.NL_PATH = VIDEO;
     const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
     const unb = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
     window.Neutralino = { init() {}, events: { on() {} }, app: { exit() {} },
-      os: { getPath: async n => n === 'temp' ? TMP : VIDEO, showSaveDialog: async (t, o) => o.defaultPath, showFolderDialog: async (t, o) => window.__picks.length ? window.__picks.shift() : o.defaultPath, getEnv: async n => ENV[n] || '', showOpenDialog: async () => window.__openPick || [], open: async () => {}, execCommand: async cmd => window.__exec(cmd) },
+      os: { getPath: async n => n === 'temp' ? TMP : VIDEO, showSaveDialog: async (t, o) => o.defaultPath, showFolderDialog: async (t, o) => window.__picks.length ? window.__picks.shift() : o.defaultPath, getEnv: async n => ENV[n] || '', showOpenDialog: async () => window.__openPick || [], open: async () => {}, execCommand: async (cmd, o) => window.__exec(cmd, o) },
       storage: { getKeys: async () => [], getData: async () => { throw { code: 'NE_ST_NOSTKEX' }; }, setData: async () => {}, removeData: async () => {} },
       filesystem: { getStats: async p => { const r = await window.__fsStat(p); if (!r) throw { code: 'NE_FS_NOPATHE', message: 'no existe' }; return r; }, createDirectory: p => window.__fsMkdir(p),
         readBinaryFile: async p => unb(await window.__fsRead(p)), readFile: async p => new TextDecoder().decode(unb(await window.__fsRead(p))),
@@ -39,9 +40,9 @@ export async function openPC(dir, label, env = {}) { const VIDEO = path.join(dir
 export const waitModal = async (pg, sel) => { await pg.bringToFront(); await pg.click(sel);
   await pg.waitForFunction(() => !document.getElementById('modal').hidden && document.getElementById('mTitle').textContent !== 'Exportando…', { timeout: 1800000, polling: 300 });
   const r = await pg.evaluate(() => [document.getElementById('mTitle').textContent, document.getElementById('mPath').textContent, document.getElementById('mMsg').textContent]); await pg.click('#mClose'); return r; };
-const ffprobe = f => execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,width,height,pix_fmt,nb_frames:stream_tags=alpha_mode:format=duration', '-of', 'compact', f]).toString().replace(/\s+/g, ' ').trim();
+const ffprobe = f => fpx(['-v', 'error', '-show_entries', 'stream=codec_name,width,height,pix_fmt,nb_frames:stream_tags=alpha_mode:format=duration', '-of', 'compact', f]).toString().replace(/\s+/g, ' ').trim();
 // fotograma n → rgba (ffmpeg; libvpx-vp9 para leer el alfa del WebM)
-const frameRGBA = (f, n, webm) => execFileSync('ffmpeg', ['-v', 'error', ...(webm ? ['-c:v', 'libvpx-vp9'] : []), '-i', f, '-vf', `select=eq(n\\,${n})`, '-vframes', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1 << 28 });
+const frameRGBA = (f, n, webm) => ffx(['-v', 'error', ...(webm ? ['-c:v', 'libvpx-vp9'] : []), '-i', f, '-vf', `select=eq(n\\,${n})`, '-vframes', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1 << 28 });
 
 if (PART === 'todo' || PART === 'stingers') {
   const { browser, page, DL } = await openApp(path.join(OUT, 'stg'));

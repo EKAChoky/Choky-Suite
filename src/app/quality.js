@@ -74,13 +74,13 @@ function mbTimes(t,fps,n,shutter){ const span=shutter/360/fps, o=[]; for(let k=0
 // ---------- ffmpeg (ProRes 4444 y WebM VP9 con alfa; solo en el programa de PC) ----------
 const FF_ARGS = { prores:['-c:v','prores_ks','-profile:v','4','-pix_fmt','yuva444p10le','-alpha_bits','16','-vendor','apl0','-c:a','pcm_s16le'],
   webm:['-c:v','libvpx-vp9','-pix_fmt','yuva420p','-b:v','0','-crf','26','-row-mt','1','-deadline','good','-cpu-used','4','-auto-alt-ref','0','-c:a','libopus','-b:a','160k'] };
-const ffArgs = (fmt,src,out)=>['-y','-hide_banner','-loglevel','error','-i',src,...FF_ARGS[fmt],out];
+const ffArgs = (fmt,src,out)=>['-y','-nostdin','-hide_banner','-loglevel','error','-i',src,...FF_ARGS[fmt],out];
 const ffCmd = (exe,args)=>args.map(a=>/^[-\w.:]+$/.test(a)?a:`"${a}"`).reduce((s,a)=>s+' '+a,`"${exe}"`);
 let FF = null;
 async function ffFind(force){ if(FF!==null&&!force) return FF; FF=false; if(!NEU) return FF;
   const cands=[]; try{ if(window.NL_PATH) cands.push(join(NL_PATH,'ffmpeg/ffmpeg.exe')); }catch(e){} try{ if(window.NL_CWD) cands.push(join(NL_CWD,'ffmpeg/ffmpeg.exe')); }catch(e){} cands.push('ffmpeg');
-  for(const p of [...new Set(cands)]){ try{ if(p!=='ffmpeg'&&!(await exists(p))) continue; const r=await Neutralino.os.execCommand(`"${p}" -hide_banner -version`);
-      if(r&&r.exitCode===0&&/ffmpeg version/i.test(r.stdOut||'')){ const e=await Neutralino.os.execCommand(`"${p}" -hide_banner -encoders`), en=(e&&e.stdOut)||'';
+  for(const p of [...new Set(cands)]){ try{ if(p!=='ffmpeg'&&!(await exists(p))) continue; const r=await Neutralino.os.execCommand(`"${p}" -nostdin -hide_banner -version`);
+      if(r&&r.exitCode===0&&/ffmpeg version/i.test(r.stdOut||'')){ const e=await Neutralino.os.execCommand(`"${p}" -nostdin -hide_banner -encoders`), en=(e&&e.stdOut)||'';
         FF={path:p, ver:((r.stdOut||'').match(/ffmpeg version (\S+)/)||[])[1]||'?', prores:/prores_ks/.test(en), vp9:/libvpx-vp9/.test(en), bundled:p!=='ffmpeg'}; return FF; } }catch(e){} }
   return FF; }
 async function ffConvert(blob,fmt){ const F=await ffFind();

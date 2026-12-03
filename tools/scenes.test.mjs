@@ -2,6 +2,7 @@
 // capturas en varios momentos, guías que nunca se exportan, comportamientos (orden del bucle, "cada X minutos", "fijo" que se mueve),
 // guías editables + «Mi distribución», exportar a OBS (#test), MOV/MP4 (bucle sin corte) y PNG, recorte, vista previa robusta.
 // Uso: npm run build && node tools/scenes.test.mjs
+import { ffx } from './proc.mjs';
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
@@ -12,7 +13,7 @@ page.on('pageerror', e => C.errors.push('app: ' + e.message)); page.on('console'
 await page.setViewport({ width: 1400, height: 1000 });
 const nFrames = f => +((/nb_frames=(\d+)/.exec(probe(f)) || [])[1] || 0);
 const dimsOf = f => { const m = /width=(\d+)\|height=(\d+)/.exec(probe(f)); return m ? [+m[1], +m[2]] : [0, 0]; };
-const raw = (f, n, w, h) => execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-vf', `select=eq(n\\,${n})`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: w * h * 4 + 1024 });
+const raw = (f, n, w, h) => ffx(['-v', 'error', '-i', f, '-vf', `select=eq(n\\,${n})`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: w * h * 4 + 1024 });
 const mad = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length; };
 const sheet = async (name, shots, w) => { const html = '<body style="margin:0;background:#333;font:13px sans-serif;color:#fff">' + shots.map(([n, u]) => `<div style="display:inline-block;margin:3px;vertical-align:top"><img src="${u}" style="max-width:${w}px"><br>${n}</div>`).join('') + '</body>';
   const p2 = await browser.newPage(); await p2.setViewport({ width: 1340, height: 900 }); await p2.setContent(html); await sleep(300); await p2.screenshot({ path: path.join(OUT, name), fullPage: true }); await p2.close();

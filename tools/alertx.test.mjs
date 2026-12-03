@@ -1,6 +1,7 @@
 // v4.3 M6: editor de alertas con diseño propio por evento (mascota, PNG, GIF animado, WebM), movimientos, texto con {name},
 // importación de varios archivos y el .html de OBS (horizontal y vertical, #test-follow…) con Streamer.bot simulado.
 // Uso: npm run build && node tools/alertx.test.mjs
+import { ffx } from './proc.mjs';
 import fs from 'fs';
 import path from 'path';
 import { startFakeSB } from './fake-sb.mjs';
@@ -55,7 +56,7 @@ const gif = await page.evaluate(async () => { const cx = __alx.get('bits'); for 
 C.check(gif.type === 'gif' && gif.ready && gif.frames === 2 && gif.a[0] > 200 && gif.b[2] > 200, `GIF animado: ${gif.frames} fotogramas, rojo ${gif.a} → azul ${gif.b}`);
 // 4) vídeo WebM para raid (hecho en la página con MediaRecorder)
 const WEBM = path.join(OUT, 'raid_video.webm');
-execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc=size=320x240:rate=30', '-t', '1.5', '-c:v', 'libvpx', '-b:v', '400k', '-pix_fmt', 'yuva420p', '-auto-alt-ref', '0', WEBM]);
+ffx(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc=size=320x240:rate=30', '-t', '1.5', '-c:v', 'libvpx', '-b:v', '400k', '-pix_fmt', 'yuva420p', '-auto-alt-ref', '0', WEBM]);
 await page.evaluate(() => __alx.kind('raid')); await (await page.$('#alxFile')).uploadFile(WEBM); await sleep(1500);
 const vid = await page.evaluate(async () => { const cx = __alx.get('raid'), v = alxVid(cx.file); for (let i = 0; i < 50 && !(v && v.videoWidth); i++) await new Promise(r => setTimeout(r, 100));
   return { ok: cx.fileName === 'raid_video.webm', type: cx.fileType, w: v && v.videoWidth, size: (ALX_SRC[cx.file] || '').length }; });

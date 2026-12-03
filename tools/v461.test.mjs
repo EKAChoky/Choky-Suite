@@ -2,6 +2,7 @@
 // selección es la tarjeta (no el recorrido del cursor), puede salir del lienzo, el cursor se oculta o llega desde otro lado,
 // «Recortar» por lados, capas antiguas convertidas sin cambiar lo que se ve, y OBS/MOV/PNG cortan en el borde del lienzo.
 // Uso: npm run build && node tools/v461.test.mjs
+import { ffx } from './proc.mjs';
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
@@ -12,7 +13,7 @@ const { browser, page, DL } = await openApp(OUT);
 page.on('pageerror', e => C.errors.push('app: ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) C.errors.push('app: ' + m.text()); });
 await page.setViewport({ width: 1400, height: 1000 });
 const dimsOf = f => { const m = /width=(\d+)\|height=(\d+)/.exec(probe(f)); return m ? [+m[1], +m[2]] : [0, 0]; };
-const raw = (f, n, w, h) => execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-vf', `select=eq(n\\,${n})`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: w * h * 4 + 1024 });
+const raw = (f, n, w, h) => ffx(['-v', 'error', '-i', f, '-vf', `select=eq(n\\,${n})`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: w * h * 4 + 1024 });
 // dibuja la escena (como en directo) a escala s y mide: píxeles opacos en la caja, fila de abajo, encima de la caja, caja de lo opaco
 const meas = (t, o = {}) => page.evaluate(async (t, o) => { await __sc.loadAll(); const S = __sc.runtime(), s = o.s || 0.25, W = Math.round(S.W * s), H = Math.round(S.H * s);
   const cv = new OffscreenCanvas(W, H), x = cv.getContext('2d'); sceneDraw(x, W, H, S, t, { alpha: true }); const d = x.getImageData(0, 0, W, H).data;

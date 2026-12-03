@@ -2,6 +2,7 @@
 // tema × módulos × imagen central × normal/invertido, en el tamaño de exportación y en el fotograma final de la animación;
 // también en los PNG/SVG exportados y en el último fotograma de un MOV real (sacado con ffmpeg).
 // Uso: npm run build && node tools/qr.test.mjs
+import { ffx } from './proc.mjs';
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
@@ -54,7 +55,7 @@ try {
   await kitSet(page, 'qr', 'data-x', 'res', '1920'); await kitSet(page, 'qr', 'data-x', 'fps', '30'); await kitSet(page, 'qr', 'data-f', 'dur', 5);
   const [mov] = await exportBtn(page, DL, '#qr_exp', C, 'MOV del QR'); C.check(isMov(mov), 'MOV qtrle argb + audio: ' + probe(mov).replace(/\n/g, ' / '));
   // último fotograma del MOV real → jsQR en la página
-  const raw = path.join(OUT, 'last.png'); execFileSync('ffmpeg', ['-v', 'error', '-y', '-sseof', '-0.6', '-i', mov, '-frames:v', '1', raw]);
+  const raw = path.join(OUT, 'last.png'); ffx(['-v', 'error', '-y', '-sseof', '-0.6', '-i', mov, '-frames:v', '1', raw]);
   C.check(await decodeFile(raw) === URL0, 'Se lee en un fotograma del final del MOV exportado'); fs.rmSync(mov);
   await kitSet(page, 'qr', 'data-f', 'invert', true); await sleep(200);
   C.check(/Invertido/.test(await page.$eval('#qr_warn', e => e.textContent)), 'Aviso al marcar "Invertido"');

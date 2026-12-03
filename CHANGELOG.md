@@ -1,5 +1,22 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.10 — 2026-12-03
+Copia completa de la v4.9.1 en `versions/v4.9.1/`. Decisiones en `NOTES_v4.10.md`; lo que falta, en `PENDIENTES.md`.
+- **Mascota reactiva:** «Oscurecer cuando estoy callado» (qué tan oscura, brillo al hablar y velocidad), en la vista previa, OBS y videos.
+- **Lluvia de emotes:** estilos Lluvia, Rebote (DVD), Cruzar, Flotar, Aparecer suave, Pop, Globo, Cometa y Al azar (separados para chat, !lluvia y eventos), combo «xN», espera por persona, sin bots, plataformas y zona, y «💬 Simular chat».
+- **Chat en pantalla** (Stream y Escenas).
+- **Escenas:**
+  - Marco de chat / webcam (transparentes por dentro, también desde las guías);
+  - transformación libre (inclinación, espejo, inclinación 3D, anclaje, modo de fusión);
+  - selección múltiple, grupos y repartir;
+  - presets Inicio / Pausa / Juego / Charla / Final / Cámara.
+- **Ver en el momento:** por capa (Inicio / Momento más grande / Reposo / Salida / Simular evento), barra de tiempo global, «Peor caso» con avisos de cruces con las guías, y botón «Momento más grande» en las vistas previas.
+- **Enlaces en vivo para OBS** (programa de PC, opcional): carpeta fija + servidor local 127.0.0.1:52750; se actualiza al guardar sin perder contadores y, sin la app, sigue la última versión. **Modo ligero** (pre-render a WebM con alfa).
+- **Pruebas:** `tools/v410.test.mjs` y `v410b.test.mjs`.
+  - Todas las pruebas pasan por `tools/run.mjs`: 10 min como máximo y mata navegadores, servidores y ffmpeg.
+  - ffmpeg siempre con `-y -nostdin`.
+  - Arreglado el cuelgue de 3 h: el servidor heredaba la tubería de `execSync`. Ahora se lanza con `wscript` y el exec falso es asíncrono.
+
 ## v4.9.1 — 2026-12-03 (arreglo rápido)
 - Jarra de apoyos «solo cuando hay apoyo» (por defecto): entra con un efecto suave, recoge las monedas una a una (rebote, tintineo, bote de la jarra, chispas del tema), enseña quién fue, se queda X s y se va por donde vino o como un fantasma; lo que llega mientras se ve va a la cola («Siempre visible» sigue como opción). Imágenes animadas GIF / APNG / WebP (todos los fotogramas con su tiempo) en la vista previa, OBS y videos (`tools/v491.test.mjs`).
 

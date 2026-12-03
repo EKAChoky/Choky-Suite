@@ -229,18 +229,28 @@ function scIdleFx(x,ow,oh,hold,c,ram,o,S){ if(ram<=0) return; const P=scPer(4.5,
     if(a<=0.01) continue; x.save(); x.globalAlpha=a; x.translate(px,py); x.rotate(TAU*p*(hr(i,604)-0.5)); const sz=u*(0.8+0.6*hr(i,605));
     if(shape) shape(x,sz,cols[i%cols.length],{age:hold,u:j=>hr(i,j+610),G:{t:hold,F:'Inter'}}); else { x.fillStyle=cols[i%cols.length]; star4(x,0,0,7*sz); } x.restore(); }
   x.restore(); }
-function scDrawLayer(ctx,S,L,t,o,k,ox,oy){ if(L.vis===false||L.type==='guide') return null; const box=L.bgScreen?(()=>{ const [W0,H0]=scDims(S,o); return {x:0,y:0,w:W0,h:H0,rot:0}; })():scBox(L,o);   // fondo = pantalla de la app: siempre a pantalla completa if(!box||box.w<2||box.h<2) return null;
-  const inst=scInst(L,t,o); if(!inst||inst.a<=0) return null;
+function scDrawLayer(ctx,S,L,t,o,k,ox,oy){ if(L.vis===false||L.type==='guide') return null;
+  // v4.10: «Ver en el momento…» / «Simular evento» del editor (nunca en las exportaciones): la capa se dibuja como si estuviera en OBS
+  const sim=o&&o.simLive&&o.simLive.has(L.id), w0=typeof window!=='undefined'?window.__inObs:undefined; if(sim) window.__inObs=true;
+  try{ return scDrawLayer0(ctx,S,L,t,o,k,ox,oy); } finally{ if(sim) window.__inObs=w0; } }
+function scDrawLayer0(ctx,S,L,t,o,k,ox,oy){
+  const box=L.bgScreen?(()=>{ const [W0,H0]=scDims(S,o); return {x:0,y:0,w:W0,h:H0,rot:0}; })():scBox(L,o);   /* fondo = pantalla de la app: siempre a pantalla completa */
+  if(!box||box.w<2||box.h<2) return null;
+  let inst=scInst(L,t,o);
+  if(o&&o.freeze&&o.freeze[L.id]!==undefined){ const tf=o.freeze[L.id], it=(inst&&inst.item)||L._c; inst={te:tf, a:1, local:99, end:null, hold:0, item:it, w:0}; }   /* congelada en ese momento */
+  if(!inst||inst.a<=0) return null;
   const [RW,RH]=scRef(S,o); L._RW=RW; L._RH=RH; const dr=scDrawRect(L,L.type==='el'?inst.item:null,box);
-  const ow=dr.w*k, oh=dr.h*k; if(ow<1||oh<1) return null; const key=(L.id||'x')+(o&&o.vert?'v':'');
-  const off=scOff(key,ow,oh), x=off.getContext('2d'), W2=off.width, H2=off.height; x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,W2,H2);
-  if(L.type==='el'){ let c=inst.item; if(c.kind==='sc_clock') c=Object.assign({},c,{_now:o&&o.now?+o.now:undefined,_st:t});
+  const ow=dr.w*k, oh=dr.h*k; if(ow<1||oh<1) return null; const key=(L.id||'x')+(o&&o.vert?'v':''), lq=o&&o.lowres&&L.type==='el'?0.5:1;   /* v4.10: más ligero mientras arrastras */
+  const off=scOff(key+(lq<1?'_lq':''),ow*lq,oh*lq), x=off.getContext('2d'), W2=off.width, H2=off.height; x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,W2,H2);
+  const pv=o&&o.pre&&o.pre[L.id]; if(pv&&pv.readyState>=2&&pv.videoWidth){ x.drawImage(pv,0,0,W2,H2); }   /* v4.10: pre-renderizada: solo se pinta el video */
+  else if(L.type==='el'){ let c=inst.item; if(c.kind==='sc_clock') c=Object.assign({},c,{_now:o&&o.now?+o.now:undefined,_st:t});
     if(inst.te2!==undefined){ const o2=scOff(key+'_b',W2,H2), x2=o2.getContext('2d'); scDrawElInto(x2,W2,H2,c,inst.te2,RW,RH);
       const o1=scOff(key+'_a',W2,H2), x1=o1.getContext('2d'); scDrawElInto(x1,W2,H2,c,inst.te,RW,RH);
       x.globalCompositeOperation='lighter'; x.globalAlpha=1-inst.w; x.drawImage(o1,0,0); x.globalAlpha=inst.w; x.drawImage(o2,0,0); x.globalAlpha=1; x.globalCompositeOperation='source-over'; }
     else scDrawElInto(x,W2,H2,c,inst.te,RW,RH); }
   else if(L.type==='text') scTextDraw(x,L.p||{},W2,H2,inst.te,k,S);
   else if(L.type==='shape') scShapeDraw(x,L.p||{},W2,H2,inst.te,k,S,o);
+  else if(L.type==='frame') scFrameDraw(x,L.p||{},W2,H2,inst.te,k,S,o);
   else if(L.type==='image'){ const ik=(L.p||{}).img; if(ASSET_ANIM[ik]) IMG_T=inst.te; scImageDraw(x,L.p||{},(ASSET_ANIM[ik]?imgOf(ik):null)||L._img||imgOf(ik),W2,H2,k); }
   const ram=(L.idle!==false&&inst.hold>0&&inst.end===null)?clamp(inst.hold/0.8):0;
   if(ram>0) scIdleFx(x,W2,H2,inst.hold,inst.item,ram,o,S);
@@ -259,12 +269,43 @@ function scDrawLayer(ctx,S,L,t,o,k,ox,oy){ if(L.vis===false||L.type==='guide') r
   if(L.type==='shape'&&(L.p||{}).fill==='glass'){ ctx.save(); ctx.translate(ox+(box.x+box.w/2)*k+dx,oy+(box.y+box.h/2)*k+dy); ctx.rotate((+box.rot||0)*Math.PI/180); ctx.scale(sc,sc);
     const P=Object.assign({},SC_SHAPE_DEF,L.p); ctx.translate(-W2/2,-H2/2); scShapePath(ctx,P,W2,H2,1); ctx.clip(); ctx.setTransform(1,0,0,1,0,0);
     ctx.globalAlpha=al; ctx.filter=`blur(${Math.max(2,(+P.blur||16)*k)}px)`; try{ ctx.drawImage(ctx.canvas,0,0); }catch(err){} ctx.restore(); }
-  ctx.globalAlpha=al; if(blur>0) ctx.filter=`blur(${blur}px)`;
-  ctx.translate(ox+(box.x+box.w/2)*k+dx,oy+(box.y+box.h/2)*k+dy); ctx.rotate((+box.rot||0)*Math.PI/180); ctx.scale(sc,sc);
+  // v4.10: TRANSFORMACIÓN LIBRE: punto de anclaje, giro, sesgo X/Y, voltear, modo de fusión e inclinación 3D (perspectiva real)
+  const tf=L.tf||{}, axp=tf.ax===undefined?0.5:+tf.ax, ayp=tf.ay===undefined?0.5:+tf.ay, tilt=(+tf.tiltX||0)||(+tf.tiltY||0);
+  let tc=ctx; if(tilt&&typeof gl3dDraw==='function'){ tc=scOff('__tilt',ctx.canvas.width,ctx.canvas.height).getContext('2d'); tc.setTransform(1,0,0,1,0,0); tc.clearRect(0,0,tc.canvas.width,tc.canvas.height); tc.save(); }
+  else if(L.blend&&L.blend!=='source-over') ctx.globalCompositeOperation=L.blend;
+  tc.globalAlpha=tilt?1:al; if(blur>0) tc.filter=`blur(${blur}px)`;
+  tc.translate(ox+(box.x+box.w*axp)*k+dx,oy+(box.y+box.h*ayp)*k+dy); tc.rotate((+box.rot||0)*Math.PI/180);
+  if(+tf.skx||+tf.sky) tc.transform(1,Math.tan((+tf.sky||0)*Math.PI/180),Math.tan((+tf.skx||0)*Math.PI/180),1,0,0);
+  tc.scale(sc*(tf.flipH?-1:1),sc*(tf.flipV?-1:1)); tc.translate((0.5-axp)*box.w*k,(0.5-ayp)*box.h*k);
+  const ctx0=ctx; ctx=tc;
   const cr=L.crop; if(cr&&(cr.l>0||cr.r>0||cr.t>0||cr.b>0)){ const bw=box.w*k, bh=box.h*k, G=1e5, x0=cr.l>0?-bw/2+bw*cr.l/100:-G, x1=cr.r>0?bw/2-bw*cr.r/100:G,   // v4.6.1: Recortar (% de la caja)
       y0=cr.t>0?-bh/2+bh*cr.t/100:-G, y1=cr.b>0?bh/2-bh*cr.b/100:G; ctx.beginPath(); ctx.rect(x0,y0,Math.max(0,x1-x0),Math.max(0,y1-y0)); ctx.clip(); }
   if(W2===Math.max(1,Math.ceil(ow))&&H2===Math.max(1,Math.ceil(oh))) ctx.drawImage(off,dr.x*k+(L.bx==='body'?0:(ow-W2)/2),dr.y*k+(L.bx==='body'?0:(oh-H2)/2));
-  else ctx.drawImage(off,dr.x*k,dr.y*k,ow,oh); ctx.restore(); return inst; }
+  else ctx.drawImage(off,dr.x*k,dr.y*k,ow,oh);
+  if(tc!==ctx0){ tc.restore(); ctx=ctx0; const cx=ox+(box.x+box.w/2)*k+dx, cy=oy+(box.y+box.h/2)*k+dy, R=Math.hypot(box.w,box.h)*k/2;
+    if(L.blend&&L.blend!=='source-over') ctx.globalCompositeOperation=L.blend; ctx.globalAlpha=al;
+    if(!gl3dDraw(ctx,tc.canvas,tc.canvas.width,tc.canvas.height,{x:cx-R,y:cy-R,w:2*R,h:2*R},{rx:(+tf.tiltX||0)*Math.PI/180,ry:(+tf.tiltY||0)*Math.PI/180,alpha:al})){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(tc.canvas,0,0); ctx.restore(); } }
+  ctx.restore(); return inst; }
+// v4.10: MARCO DE CHAT / DE WEBCAM: solo el borde (lo de dentro queda transparente para tu chat o tu cámara de OBS), con el tema
+function scFrameDraw(x,P,w,h,t,s,S,o){ P=Object.assign({estilo:'neon',grosor:6,radio:18,glow:true,titulo:'',pestana:true,deco:true,mascota:false},P); const T=S&&S.tema&&S.tema!=='none'?THEMES[S.tema]:null;
+  const ol=(T&&T.outline)||[P.c1||'#7B5EF8',P.c2||'#FF3D7F'], fl=(T&&T.flash)||ol[0], lw=Math.max(1,(+P.grosor||6)*s), gl=P.glow!==false?Math.max(4,18*s):0, pad=lw/2+gl*0.9+(P.pestana&&P.titulo?0:0), tabH=P.pestana&&P.titulo?Math.max(18,34*s):0;
+  const X=pad, Y=pad+tabH, Wf=w-2*pad, Hf=h-pad*2-tabH, r=Math.min((+P.radio||0)*s,Wf/2,Hf/2); if(Wf<4||Hf<4) return;
+  const g=x.createLinearGradient(X,Y,X+Wf,Y+Hf); ol.forEach((col,i,a)=>g.addColorStop(i/Math.max(1,a.length-1),col));
+  const path=(dx)=>{ x.beginPath(); x.roundRect(X+(dx||0),Y+(dx||0),Wf-2*(dx||0),Hf-2*(dx||0),Math.max(0,r-(dx||0))); };
+  x.save(); x.lineJoin='round';
+  if(P.estilo==='esquinas'){ const L=Math.min(Wf,Hf)*0.18; x.strokeStyle=g; x.lineWidth=lw*1.4; if(gl){ x.shadowColor=fl; x.shadowBlur=gl; } x.lineCap='round';
+    [[X,Y,1,1],[X+Wf,Y,-1,1],[X,Y+Hf,1,-1],[X+Wf,Y+Hf,-1,-1]].forEach(([px,py,sx,sy])=>{ x.beginPath(); x.moveTo(px,py+sy*L); x.lineTo(px,py); x.lineTo(px+sx*L,py); x.stroke(); }); }
+  else { if(gl){ x.shadowColor=fl; x.shadowBlur=gl*(0.8+0.2*Math.sin(t*2.2)); } path(); x.strokeStyle=P.estilo==='liso'?ol[0]:g; x.lineWidth=lw; x.stroke(); x.shadowBlur=0;
+    if(P.estilo==='doble'){ path(lw*1.8); x.lineWidth=Math.max(1,lw*0.45); x.strokeStyle=rgba(fl,0.8); x.stroke(); }
+    if(P.estilo==='neon'){ path(); x.lineWidth=Math.max(1,lw*0.35); x.strokeStyle='rgba(255,255,255,.75)'; x.stroke();
+      const per=2*(Wf+Hf), q=((t*0.22)%1)*per; x.save(); path(); x.setLineDash([per*0.12,per]); x.lineDashOffset=-q; x.lineWidth=lw*1.4; x.strokeStyle='#FFFFFF'; x.shadowColor=fl; x.shadowBlur=gl; x.stroke(); x.restore(); } }
+  if(tabH){ x.font=`800 ${tabH*0.55}px Rajdhani, Inter, sans-serif`; const tw=x.measureText(String(P.titulo).toUpperCase()).width+tabH; x.beginPath(); x.roundRect(X+r*0.6,Y-tabH,tw,tabH+lw/2,[tabH*0.35,tabH*0.35,0,0]); x.fillStyle=g; x.fill();
+    x.fillStyle=lum(ol[0])>0.6?'#15121D':'#FFFFFF'; x.textBaseline='middle'; x.textAlign='left'; x.fillText(String(P.titulo).toUpperCase(),X+r*0.6+tabH/2,Y-tabH/2+lw/4); }
+  if(P.deco!==false){ const sp=T&&(T.particles||[]).find(q=>q.shape&&SHAPES[q.shape]), cols=sp?sp.colors:ol, per=2*(Wf+Hf);
+    for(let i=0;i<6;i++){ let d=((t*0.06+i/6)%1)*per, px, py; if(d<Wf){ px=X+d; py=Y; } else if((d-=Wf)<Hf){ px=X+Wf; py=Y+d; } else if((d-=Hf)<Wf){ px=X+Wf-d; py=Y+Hf; } else { d-=Wf; px=X; py=Y+Hf-d; }
+      x.save(); x.translate(px,py); x.rotate(t+i); x.globalAlpha=0.9; if(sp) SHAPES[sp.shape](x,s*1.1,cols[i%cols.length],{age:t,u:j=>hr(i,j+410),G:{t,F:'Inter'}}); else { x.fillStyle=cols[i%cols.length]; star4(x,0,0,9*s); } x.restore(); } }
+  if(P.mascota){ x.save(); const ms=Math.min(Wf,Hf)*0.28; x.beginPath(); x.rect(X+Wf-ms*1.3,Y-ms*1.1,ms*1.2,ms*1.1+lw); x.clip(); drawMascot(x,X+Wf-ms*0.7,Y+lw*0.5,ms,t,'peek'); x.restore(); }
+  x.restore(); }
 
 // ---------- DIBUJAR LA ESCENA ----------
 // La escena se ajusta al lienzo de salida (W×H) sin deformarse; fuera de la escena queda transparente.
@@ -272,7 +313,7 @@ function sceneDraw(ctx,W,H,S,t,o){ o=o||{}; const [SW,SH]=scDims(S,o), k=Math.mi
   ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H);
   if(!o.alpha&&o.fill){ ctx.fillStyle=o.fill; ctx.fillRect(0,0,W,H); }
   ctx.save(); ctx.setTransform(k,0,0,k,ox,oy); ctx.beginPath(); ctx.rect(0,0,SW,SH); ctx.clip();
-  try{ scBackdrop(ctx,SW,SH,S,t,Object.assign({},o,{_ox:ox,_oy:oy})); }catch(e){ if(o.onErr) o.onErr('Fondo: '+e.message); }
+  const pb=o.pre&&o.pre.__bg; try{ if(pb&&pb.readyState>=2&&pb.videoWidth) ctx.drawImage(pb,0,0,SW,SH); else scBackdrop(ctx,SW,SH,S,t,Object.assign({},o,{_ox:ox,_oy:oy})); }catch(e){ if(o.onErr) o.onErr('Fondo: '+e.message); }
   ctx.restore();
   // v4.6.1: las capas pueden salir del lienzo: lo que queda fuera se corta en el borde de la escena (como en OBS)
   ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.beginPath(); ctx.rect(ox,oy,SW*k,SH*k); ctx.clip();

@@ -4,16 +4,17 @@
 // 5) colores del tema automáticos con cambio a mano; 6) arrastrar el centro en la vista previa; 7) exportaciones reales a 60 fps
 // (MOV y MP4 en el navegador; WebM y ProRes con el programa de PC simulado + ffmpeg) con el primer y el último fotograma enlazados.
 // Uso: npm run build && node tools/v46.test.mjs
+import { ffx, fpx } from './proc.mjs';
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import { sleep, fileUrl, checker, probe, durOf, openApp, exportBtn, kitSet, kitKind, openPC, waitModal } from './kit-helpers.mjs';
 const OUT = path.resolve('test-out/v46'), C = checker();
-const ffprobe = f => { try { return execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,width,height,pix_fmt,nb_frames,r_frame_rate:stream_tags=alpha_mode:format=duration', '-of', 'compact', f]).toString().replace(/\s+/g, ' ').trim(); } catch (e) { return 'ERROR ' + e.message; } };
-const frame = (f, n, webm) => execFileSync('ffmpeg', ['-v', 'error', ...(webm ? ['-c:v', 'libvpx-vp9'] : []), '-i', f, '-vf', `select=eq(n\\,${n})`, '-vframes', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1 << 28 });
+const ffprobe = f => { try { return fpx(['-v', 'error', '-show_entries', 'stream=codec_name,width,height,pix_fmt,nb_frames,r_frame_rate:stream_tags=alpha_mode:format=duration', '-of', 'compact', f]).toString().replace(/\s+/g, ' ').trim(); } catch (e) { return 'ERROR ' + e.message; } };
+const frame = (f, n, webm) => ffx(['-v', 'error', ...(webm ? ['-c:v', 'libvpx-vp9'] : []), '-i', f, '-vf', `select=eq(n\\,${n})`, '-vframes', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1 << 28 });
 const fdiff = (a, b) => { let s = 0, n = 0; for (let i = 0; i < Math.min(a.length, b.length); i += 4 * 7) { s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); n++; } return s / n; };
 // en un video de bucle: salto del último fotograma al primero vs. un paso normal (y nº de fotogramas)
-const countFrames = f => { try { return +execFileSync('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', f]).toString().trim(); } catch (e) { return 0; } };
+const countFrames = f => { try { return +fpx(['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', f]).toString().trim(); } catch (e) { return 0; } };
 function loopSeam(f, webm) { const p = ffprobe(f), N = +((/nb_frames=(\d+)/.exec(p) || [])[1] || 0) || countFrames(f); if (!N) return { p, N };   // el WebM no guarda el total
   const a = frame(f, N - 1, webm), b = frame(f, 0, webm), c = frame(f, 1, webm), d = frame(f, N - 2, webm); return { p, N, seam: fdiff(a, b), step: (fdiff(b, c) + fdiff(d, a)) / 2 }; }
 const { browser, page, DL } = await openApp(OUT);

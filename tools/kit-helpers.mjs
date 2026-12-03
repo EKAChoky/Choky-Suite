@@ -1,4 +1,7 @@
 // Utilidades comunes para las pruebas de las pestañas del kit (Stream, QR, Redes, Rótulos, Contador, Intros, Finales, Packs).
+import { fpx, shxAsync, onCleanup, killTree } from './proc.mjs';
+// v4.10: cada navegador que se abre aquí se cierra solo si la prueba termina, falla o se pasa de tiempo
+export function track(b) { const pid = b.process() && b.process().pid; const off = onCleanup(sync => sync ? killTree(pid) : b.close().catch(() => killTree(pid))); const c0 = b.close.bind(b); b.close = async () => { off(); try { await Promise.race([c0(), new Promise((_, j) => setTimeout(() => j(new Error('close')), 15000))]); } catch (e) { killTree(pid); } }; return b; }
 import puppeteer from 'puppeteer';
 import fs from 'fs';
 import path from 'path';
@@ -9,13 +12,13 @@ export const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:
 export function checker() { const fails = [], errors = []; return { fails, errors, check(ok, msg) { console.log((ok ? '  OK  ' : '  FALLO ') + msg); if (!ok) fails.push(msg); },
   done(label) { console.log('\nErrores de página:', errors.length ? errors : 'ninguno'); if (errors.length) fails.push('errores de página');
     console.log(fails.length ? `\n${fails.length} FALLOS:\n- ` + fails.join('\n- ') : `\n${label}: TODO OK`); return fails.length ? 1 : 0; } }; }
-export const probe = f => { try { return execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,pix_fmt,width,height,nb_frames,sample_rate:format=duration', '-of', 'compact', f]).toString().trim(); } catch (e) { return 'ffprobe ERROR ' + e.message; } };
+export const probe = f => { try { return fpx(['-v', 'error', '-show_entries', 'stream=codec_name,pix_fmt,width,height,nb_frames,sample_rate:format=duration', '-of', 'compact', f]).toString().trim(); } catch (e) { return 'ffprobe ERROR ' + e.message; } };
 export const isMov = f => { const p = probe(f); return /codec_name=qtrle\|width=\d+\|height=\d+\|pix_fmt=argb/.test(p) && /pcm_s16le/.test(p); };
 export const durOf = f => +((/duration=([\d.]+)/.exec(probe(f)) || [])[1] || 0);
 // abre la app limpia con descargas en DL; ls = valores iniciales de localStorage
 export async function openApp(OUT, ls = {}) {
   const DL = path.join(OUT, 'downloads'); fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(DL, { recursive: true });
-  const browser = await puppeteer.launch({ headless: true, executablePath: exe, protocolTimeout: 900000, args: ['--autoplay-policy=no-user-gesture-required'] });
+  const browser = track(await puppeteer.launch({ headless: true, executablePath: exe, protocolTimeout: 300000, args: ['--autoplay-policy=no-user-gesture-required'] }));
   const page = await browser.newPage(); await page.setViewport({ width: 1300, height: 1000 }); page.on('dialog', d => d.accept());
   const cdp = await page.createCDPSession(); await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: DL });
   // v4.4: APP_HTML = probar otra compilación
@@ -27,7 +30,7 @@ export async function openApp(OUT, ls = {}) {
 export async function exportBtn(page, DL, sel, C, label, multi = 1) {
   const mt = n => fs.statSync(path.join(DL, n)).mtimeMs, before = new Map(fs.readdirSync(DL).map(n => [n, mt(n)])), t0 = Date.now();
   await page.bringToFront(); await page.click(sel);
-  await page.waitForFunction(() => !document.getElementById('modal').hidden && document.getElementById('mTitle').textContent !== 'Exportando…', { timeout: 900000, polling: 250 });
+  await page.waitForFunction(() => !document.getElementById('modal').hidden && document.getElementById('mTitle').textContent !== 'Exportando…', { timeout: 540000, polling: 250 });
   const title = await page.$eval('#mTitle', e => e.textContent), msg = await page.$eval('#mMsg', e => e.textContent); await page.click('#mClose');
   const fresh = () => fs.readdirSync(DL).filter(n => !n.endsWith('.crdownload') && (!before.has(n) || mt(n) !== before.get(n)));
   let fsNew = []; for (let i = 0; i < 150 && fsNew.length < multi; i++) { await sleep(200); fsNew = fresh(); } await sleep(300); fsNew = fresh().sort();
@@ -42,7 +45,7 @@ export const kitKind = async (page, tab, kind) => { await page.click(`[data-page
 
 // v4.6: programa de PC simulado (Neutralino falso con disco y ffmpeg reales), copiado de v45.test.mjs para otras pruebas
 export async function openPC(dir, label, C, env = {}) { const VIDEO = path.join(dir, 'Videos'), TMP = path.join(dir, 'tmp'); fs.rmSync(dir, { recursive: true, force: true }); [VIDEO, TMP].forEach(d => fs.mkdirSync(d, { recursive: true }));
-  const b2 = await puppeteer.launch({ headless: true, executablePath: exe, protocolTimeout: 1800000 }); const pg = await b2.newPage(); await pg.setViewport({ width: 1300, height: 1000 }); pg.on('dialog', d => d.accept()); pg.on('pageerror', e => C.errors.push(label + ': ' + e.message));
+  const b2 = track(await puppeteer.launch({ headless: true, executablePath: exe, protocolTimeout: 300000 })); const pg = await b2.newPage(); await pg.setViewport({ width: 1300, height: 1000 }); pg.on('dialog', d => d.accept()); pg.on('pageerror', e => C.errors.push(label + ': ' + e.message));
   await pg.exposeFunction('__fsStat', p => { try { const s = fs.statSync(p); return { size: s.size, isFile: s.isFile(), isDirectory: s.isDirectory() }; } catch (e) { return null; } });
   await pg.exposeFunction('__fsMkdir', p => { fs.mkdirSync(p, { recursive: true }); return true; });
   await pg.exposeFunction('__fsWrite', (p, b64, app) => { const b = Buffer.from(b64, 'base64'); if (app) fs.appendFileSync(p, b); else fs.writeFileSync(p, b); return true; });
@@ -50,12 +53,12 @@ export async function openPC(dir, label, C, env = {}) { const VIDEO = path.join(
   await pg.exposeFunction('__fsList', p => { try { return fs.readdirSync(p, { withFileTypes: true }).map(e => ({ entry: e.name, type: e.isDirectory() ? 'DIRECTORY' : 'FILE' })); } catch (e) { return null; } });
   await pg.exposeFunction('__fsRm', p => { fs.rmSync(p, { force: true }); return true; });
   await pg.exposeFunction('__fsMove', (a, b) => { fs.renameSync(a, b); return true; });
-  await pg.exposeFunction('__exec', cmd => { try { const o = execSync(cmd, { maxBuffer: 1 << 26 }).toString(); return { exitCode: 0, stdOut: o, stdErr: '' }; } catch (e) { return { exitCode: e.status || 1, stdOut: String(e.stdout || ''), stdErr: String(e.stderr || e.message) }; } });
+  await pg.exposeFunction('__exec', (cmd, o) => shxAsync(cmd, o || {}));
   await pg.evaluateOnNewDocument((VIDEO, TMP, ENV) => { window.__picks = []; window.NL_PORT = 1; window.NL_OS = 'Windows'; window.NL_PATH = VIDEO;
     const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
     const unb = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
     window.Neutralino = { init() {}, events: { on() {} }, app: { exit() {} },
-      os: { getPath: async n => n === 'temp' ? TMP : VIDEO, showSaveDialog: async (t, o) => o.defaultPath, showFolderDialog: async (t, o) => window.__picks.length ? window.__picks.shift() : o.defaultPath, getEnv: async n => ENV[n] || '', showOpenDialog: async () => window.__openPick || [], open: async () => {}, execCommand: async cmd => window.__exec(cmd) },
+      os: { getPath: async n => n === 'temp' ? TMP : VIDEO, showSaveDialog: async (t, o) => o.defaultPath, showFolderDialog: async (t, o) => window.__picks.length ? window.__picks.shift() : o.defaultPath, getEnv: async n => ENV[n] || '', showOpenDialog: async () => window.__openPick || [], open: async () => {}, execCommand: async (cmd, o) => window.__exec(cmd, o) },
       storage: { getKeys: async () => [], getData: async () => { throw { code: 'NE_ST_NOSTKEX' }; }, setData: async () => {}, removeData: async () => {} },
       filesystem: { getStats: async p => { const r = await window.__fsStat(p); if (!r) throw { code: 'NE_FS_NOPATHE', message: 'no existe' }; return r; }, createDirectory: p => window.__fsMkdir(p),
         readBinaryFile: async p => unb(await window.__fsRead(p)), readFile: async p => new TextDecoder().decode(unb(await window.__fsRead(p))),
@@ -66,5 +69,5 @@ export async function openPC(dir, label, C, env = {}) { const VIDEO = path.join(
   await pg.goto(fileUrl(process.env.APP_HTML || 'dist/BotonesSuscripcion.html')); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await sleep(1200);
   return { b2, pg, VIDEO, TMP }; }
 export const waitModal = async (pg, sel) => { await pg.bringToFront(); await pg.click(sel);
-  await pg.waitForFunction(() => !document.getElementById('modal').hidden && document.getElementById('mTitle').textContent !== 'Exportando…', { timeout: 1800000, polling: 300 });
+  await pg.waitForFunction(() => !document.getElementById('modal').hidden && document.getElementById('mTitle').textContent !== 'Exportando…', { timeout: 540000, polling: 300 });
   const r = await pg.evaluate(() => [document.getElementById('mTitle').textContent, document.getElementById('mPath').textContent, document.getElementById('mMsg').textContent]); await pg.click('#mClose'); return r; };

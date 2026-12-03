@@ -2,6 +2,7 @@
 // M2 (Carteles: 1, 6 y 15 palabras, *acento*, 3 bordes, 3 temas, animaciones de texto, 60 y 120 fps con desenfoque, serie numerada, OBS)
 // y M4 (editor de temas: tema nuevo con partícula PNG aplicado en 3 pestañas, selectores, OBS, exportar/importar, borrar).
 // Capturas: test-out/v44/*.png. Uso: npm run build && node tools/v44.test.mjs
+import { ffx, fpx, shxAsync } from './proc.mjs';
 import fs from 'fs';
 import path from 'path';
 import { execFileSync, execSync } from 'child_process';
@@ -14,7 +15,7 @@ const shot = async (name, cells, cols = 4) => { const html = `<body style="margi
   const p2 = await browser.newPage(); await p2.setViewport({ width: 1600, height: 900 }); await p2.setContent(html); await sleep(400); await p2.screenshot({ path: path.join(OUT, name), fullPage: true }); await p2.close();
   const cdp = await page.createCDPSession(); await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: DL }); };
 // frame raw (rgba) de un MOV con ffmpeg → estadísticas de alfa
-const frameStats = (f, n, W, H) => { const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-vf', `select=eq(n\\,${n})`, '-vframes', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1 << 28 });
+const frameStats = (f, n, W, H) => { const raw = ffx(['-v', 'error', '-i', f, '-vf', `select=eq(n\\,${n})`, '-vframes', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1 << 28 });
   let full = 0, part = 0; for (let i = 3; i < raw.length; i += 4) { if (raw[i] > 245) full++; else if (raw[i] > 10) part++; } return { full, part, len: raw.length, raw }; };
 const rawDiff = (a, b) => { let d = 0, v = 0; for (let i = 3; i < a.raw.length; i += 4) { if (a.raw[i] > 10 || b.raw[i] > 10) v++; if (Math.abs(a.raw[i] - b.raw[i]) > 12) d++; } return [d, v]; };
 const nbFrames = f => +((/nb_frames=(\d+)/.exec(probe(f)) || [])[1] || 0);
@@ -95,7 +96,7 @@ try {
   C.check(Math.abs(rest[0].full - rest[1].full) / Math.max(1, rest[1].full) < 0.03, `Quieto, con y sin desenfoque es igual (${rest[1].full} vs ${rest[0].full} píxeles opacos)`);
   await page.evaluate(() => __q.set({ shutter: 180, samples: 8 })); await kitSet(page, 'carteles', 'data-x', 'fps', '120');
   const m120 = await exportBtn(page, DL, '#carteles_exp', C, 'Cartel MOV 120 fps con desenfoque de movimiento (180°)');
-  C.check(Math.abs(nbFrames(m120[0]) - 240) <= 1, `MOV 120 fps: ${nbFrames(m120[0])} fotogramas (2 s), r_frame_rate ${(/r_frame_rate=([0-9/]+)/.exec(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=r_frame_rate', '-of', 'compact', m120[0]]).toString()) || [])[1]}`);
+  C.check(Math.abs(nbFrames(m120[0]) - 240) <= 1, `MOV 120 fps: ${nbFrames(m120[0])} fotogramas (2 s), r_frame_rate ${(/r_frame_rate=([0-9/]+)/.exec(fpx(['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=r_frame_rate', '-of', 'compact', m120[0]]).toString()) || [])[1]}`);
   const b120 = frameStats(m120[0], 6, 1280, 720); C.check(b120.part > nb.part, `120 fps con desenfoque: estela en la entrada (${b120.part} píxeles semitransparentes)`);
   await page.evaluate(() => __q.set({ mblur: false }));
   await kitSet(page, 'carteles', 'data-x', 'fps', '24'); const m24 = await exportBtn(page, DL, '#carteles_exp', C, 'Cartel MOV 24 fps');
@@ -167,11 +168,11 @@ try {
   await pg.exposeFunction('__fsWrite', (p, b64, app) => { const b = Buffer.from(b64, 'base64'); if (app) fs.appendFileSync(p, b); else fs.writeFileSync(p, b); return true; });
   await pg.exposeFunction('__fsRm', p => { fs.rmSync(p, { force: true }); return true; });
   await pg.exposeFunction('__fsMove', (a, b) => { fs.renameSync(a, b); return true; });
-  await pg.exposeFunction('__exec', cmd => { try { const o = execSync(cmd, { maxBuffer: 1 << 26 }).toString(); return { exitCode: 0, stdOut: o, stdErr: '' }; } catch (e) { return { exitCode: e.status || 1, stdOut: String(e.stdout || ''), stdErr: String(e.stderr || e.message) }; } });
+  await pg.exposeFunction('__exec', (cmd, o) => shxAsync(cmd, o || {}));
   await pg.evaluateOnNewDocument((VIDEO, TMP) => { window.NL_PORT = 1; window.NL_OS = 'Windows';
     const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
     window.Neutralino = { init() {}, events: { on() {} }, app: { exit() {} },
-      os: { getPath: async n => n === 'temp' ? TMP : VIDEO, showSaveDialog: async (t, o) => o.defaultPath, showFolderDialog: async (t, o) => o.defaultPath, open: async () => {}, execCommand: async cmd => window.__exec(cmd) },
+      os: { getPath: async n => n === 'temp' ? TMP : VIDEO, showSaveDialog: async (t, o) => o.defaultPath, showFolderDialog: async (t, o) => o.defaultPath, open: async () => {}, execCommand: async (cmd, o) => window.__exec(cmd, o) },
       storage: { getKeys: async () => [], getData: async () => { throw { code: 'NE_ST_NOSTKEX' }; }, setData: async () => {}, removeData: async () => {} },
       filesystem: { getStats: async p => { const r = await window.__fsStat(p); if (!r) throw { code: 'NE_FS_NOPATHE', message: 'no existe' }; return r; }, createDirectory: p => window.__fsMkdir(p),
         writeBinaryFile: async (p, buf) => window.__fsWrite(p, b64(buf), false), appendBinaryFile: async (p, buf) => window.__fsWrite(p, b64(buf), true), remove: async p => window.__fsRm(p), move: async (a, b) => window.__fsMove(a, b), copy: async () => { throw new Error('no'); } } };
@@ -184,9 +185,9 @@ try {
     await pg.waitForFunction(() => !document.getElementById('modal').hidden && document.getElementById('mTitle').textContent !== 'Exportando…', { timeout: 600000, polling: 300 });
     const r = await pg.evaluate(() => [document.getElementById('mTitle').textContent, document.getElementById('mPath').textContent, document.getElementById('mMsg').textContent]); await pg.click('#mClose');
     C.check(r[0] === 'Guardado ✓' && fs.existsSync(r[1]), `${label}: ${r[0]} ${r[1]} ${r[2]}`); return r[1]; };
-  const pr = await runPC('prores', 'ProRes 4444 con alfa'); const ppr = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,profile,pix_fmt,nb_frames', '-of', 'compact', pr]).toString();
+  const pr = await runPC('prores', 'ProRes 4444 con alfa'); const ppr = fpx(['-v', 'error', '-show_entries', 'stream=codec_name,profile,pix_fmt,nb_frames', '-of', 'compact', pr]).toString();
   C.check(/codec_name=prores/.test(ppr) && /pix_fmt=yuva444p/.test(ppr) && /4444/.test(ppr) && /pcm_s16le/.test(ppr), 'ffprobe ProRes: ' + ppr.replace(/\s+/g, ' ').trim());
-  const wm = await runPC('webm', 'WebM VP9 con alfa'); const pwm = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name:stream_tags=alpha_mode', '-of', 'compact', wm]).toString();
+  const wm = await runPC('webm', 'WebM VP9 con alfa'); const pwm = fpx(['-v', 'error', '-show_entries', 'stream=codec_name:stream_tags=alpha_mode', '-of', 'compact', wm]).toString();
   C.check(/codec_name=vp9/.test(pwm) && /alpha_mode=1/.test(pwm) && /opus/.test(pwm), 'ffprobe WebM: ' + pwm.replace(/\s+/g, ' ').trim());
   const tmpLeft = fs.readdirSync(TMP).filter(f => f.startsWith('choky_')); C.check(tmpLeft.length === 0, 'No quedan temporales de ffmpeg' + (tmpLeft.length ? ': ' + tmpLeft.join(', ') : ''));
   await b2.close(); }

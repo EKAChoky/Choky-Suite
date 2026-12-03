@@ -1,6 +1,7 @@
 // v4.9.1 (arreglo rápido): JARRA «solo cuando hay apoyo» (escondida → entra → monedas una a una con tintineo → se queda → se va;
 // lo que llega mientras se ve se suma a la cola) y la opción «Siempre visible»; IMÁGENES ANIMADAS (un APNG de 3 fotogramas hecho aquí)
 // en la vista previa, el .html de OBS y un MOV. Uso: npm run build && node tools/v491.test.mjs
+import { ffx } from './proc.mjs';
 import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { execFileSync } from 'child_process';
 import { startFakeSB, SAMPLE } from './fake-sb.mjs';
 import { sleep, fileUrl, checker, openApp, exportBtn, kitKind, kitSet } from './kit-helpers.mjs';
@@ -55,7 +56,7 @@ try {
     C.check(['R', 'G', 'B'].every(k => seen.has(k)), `En OBS se anima (fotogramas vistos: ${[...seen].join('')})`); await o3.close(); await page.bringToFront(); }
   await kitSet(page, 'stream', 'data-x', 'res', '1280'); await kitSet(page, 'stream', 'data-x', 'fps', '30'); await kitSet(page, 'stream', 'data-f', 'dur', 4); await sleep(300); await reDL();
   const [mov] = await exportBtn(page, DL, '#stream_exp', C, 'Mascota con imagen animada: MOV');
-  const fr = t => { const b = execFileSync('ffmpeg', ['-v', 'error', '-ss', String(t), '-i', mov, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1280 * 720 * 4 + 1024 }); let r = 0, g = 0, bl = 0; for (let i = 0; i < b.length; i += 4) if (b[i + 3] > 200) { r += b[i]; g += b[i + 1]; bl += b[i + 2]; } return r > g && r > bl ? 'R' : g > bl ? 'G' : 'B'; };
+  const fr = t => { const b = ffx(['-v', 'error', '-ss', String(t), '-i', mov, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1280 * 720 * 4 + 1024 }); let r = 0, g = 0, bl = 0; for (let i = 0; i < b.length; i += 4) if (b[i + 3] > 200) { r += b[i]; g += b[i + 1]; bl += b[i + 2]; } return r > g && r > bl ? 'R' : g > bl ? 'G' : 'B'; };
   const seq = [1.1, 1.3, 1.5].map(fr).join(''); C.check(new Set(seq).size === 3, `En el video también se anima (${seq} cada 0,2 s)`);
 } catch (e) { C.fails.push('excepción: ' + e.message); console.error(e); }
 await browser.close(); await sb.stop();
