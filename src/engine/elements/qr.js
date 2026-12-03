@@ -48,6 +48,7 @@ function drawQR(ctx,x,y,S,c,shown,cols){ const {n,m}=qrMatrix(qrLink(c),qrEC(c))
     rr(ctx,ix,iy,IS,IS,IS*0.22); ctx.fillStyle=cols.bg; ctx.fill();
     ctx.save(); rr(ctx,ix+cell*0.6,iy+cell*0.6,IS-cell*1.2,IS-cell*1.2,IS*0.18); ctx.clip();
     if(pic&&c.center==='photo'&&c._photoShape){ ctx.restore(); ctx.save(); drawShaped(ctx,pic,ix+IS/2,iy+IS/2,IS-cell*1.2,Object.assign({},c._photoShape,{shadow:false})); }
+    else if(pic&&c.center==='mascot'){ const s=Math.min((IS-cell*1.2)/pic.width,(IS-cell*1.2)/pic.height)*0.92; ctx.drawImage(pic,ix+IS/2-pic.width*s/2,iy+IS-cell*0.6-pic.height*s,pic.width*s,pic.height*s); }
     else if(pic){ const s=Math.max((IS-cell*1.2)/pic.width,(IS-cell*1.2)/pic.height); ctx.drawImage(pic,ix+IS/2-pic.width*s/2,iy+IS/2-pic.height*s/2,pic.width*s,pic.height*s); }
     else if(c.center==='mascot'){ ctx.translate(ix+IS/2,iy+IS*0.98); drawMascot(ctx,0,0,IS*0.95,0.5,'head'); }
     else { ctx.fillStyle=cols.a; ctx.font=`900 ${IS*0.45}px Inter, sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String((c._prof||{}).name||'C')[0].toUpperCase(),ix+IS/2,iy+IS/2+IS*0.03); }

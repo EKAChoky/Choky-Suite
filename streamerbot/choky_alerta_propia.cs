@@ -10,7 +10,6 @@ public class CPHInline
     public bool Execute()
     {
         if (!Permitido()) return false;
-        string Get(string k, string def) { return (args.ContainsKey(k) && args[k] != null) ? args[k].ToString() : def; }
         var data = new {
             choky = "alert",
             type = Get("type", "follow"),
@@ -22,6 +21,8 @@ public class CPHInline
         CPH.WebsocketBroadcastJson(JsonConvert.SerializeObject(data));
         return true;
     }
+    // v4.7: método normal (antes era una función local de C# 7: no compilaba en todos los Streamer.bot)
+    private string Get(string k, string def) { return (args.ContainsKey(k) && args[k] != null) ? args[k].ToString() : def; }
     // Solo tú (broadcaster) y tus moderadores cuando se usa como comando del chat.
     // Si no viene de un comando (Stream Deck, atajo de teclado, otra acción o integración), se permite.
     private bool Permitido()

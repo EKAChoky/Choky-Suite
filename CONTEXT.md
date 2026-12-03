@@ -133,6 +133,30 @@ by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and a
   - The originals are copied read-only into `reference/` (creditos, saludo, generador-comentarios, streamerbot-original).
   - Never touch `D:\ChokyStream\NO ACCEDAS AQUI CLAUDE`.
 
+### v4.7 systems (real mascot, share edition, QA tools)
+- **Mascot** (`engine/profile.js` + `app/mascot.js`):
+  - Globals `mascotImg` (static image) and `mascotParts` `{body, paw, px, py, w, h}`. `mascotLoad(D)` takes `{mascot}`, `{mascotParts:{body,paw,piv}}` or `{}` (the drawn dog). Every OBS runtime calls it with its DATA/EXTRA.
+  - `drawMascotRaw` with parts draws:
+    - breathing: period 3.6 s, anchored at the bottom;
+    - the paw rotated by `mascotWave(t)` around the joint: a 1.5 s burst every 3.6 s, with a small hop.
+    - The whole mascot loops every 3.6 s.
+  - `MASCOT_BUILTIN` is filled in by build.mjs from `assets/mascota/` (prepared by `tools/mascota-prep.mjs` from `D:\ChokyStream\01_Mascota\generadas`, which is only copied, never modified).
+    - The body has the old paw erased.
+    - All layers are cropped to the same 694×885 rectangle; joint (228,888).
+  - `mascotSrc()` returns `perrita` (default), `perrita_foto`, `dibujada` or `propia`. `mascotExport()` gives what goes into the .html files. The selector is `#pfMascotSrc`.
+  - Uploads are trimmed (`trimAlpha`) and capped at 1600 px.
+- **Share edition** (`npm run share`):
+  - `build.mjs --share` applies `tools/share-subs.mjs` (TuCanal/@tucanal…, no MASCOT_BUILTIN, other applicationId/port) and fails if anything in `SHARE_FORBIDDEN` is left.
+  - `tools/package-share.mjs` builds `D:/ChokyStream/Compartir/ChokyStudio-v<ver>.zip` and verifies it (unzip, grep for personal data including inside the exe, start the exe for 8 s).
+  - After `npm run share`, `app/` holds the share build: run `npm run build`/`npm run exe` again for the personal one.
+- **build.mjs** compiles every `<script>` with `vm.Script` (syntax errors stop the build).
+- **QA tools:**
+  - `tools/inventario.mjs`: INVENTARIO_v<ver>.md, plus a comparison with every git tag.
+  - `tools/fuzz.test.mjs`: every select/checkbox of every kind, there and back.
+  - `tools/cs.test.mjs`: csc + stub CPH, plus a permissions check.
+  - `tools/v47.test.mjs`: mascot; 6-hour live session with the clock ×120 (CDP heap/nodes/CPU); backup → restore into an empty profile; share edition.
+  - `window.__mascot` is a test hook.
+
 ### v4.6 systems (Fondo túnel)
 - **Engine** `engine/tunnel.js`: `tnDraw(x,W,H,t,c,L)` paints an opaque full-frame tunnel in the context's own coordinates. Settings are `tn_*` keys (+ `img_tn` for the PNG); defaults in `TN_DEF`, which is merged into `KIT_COMMON`, so every kit cfg has them.
   - Ring at position p has scale `s0·g^p`. Ring k sits at `p = k + phase`, and its colour is `k mod n`.
@@ -350,7 +374,7 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 - Calendar: `CAL_DEFAULT` in core, user copy in localStorage `subBtnCal`. Row `{name, tema, rule, before, after, on, prio}`. Rules: `fija` (m/d, optional m2/d2, crosses the year if the end is earlier), `pascua` (days from Easter Sunday, Computus), `nth` (n-th weekday of a month, -1 = last). Overlaps: higher `prio`, then the shorter window. Editor in "Calendario de festividades" (Editar / Añadir fecha propia / Restaurar); "Simular fecha" previews.
 - Unit tests: `tools/calendar.test.mjs` (`npm run test:unit`).
 
-**Versions** — `package.json` `appVersion` (window title + UI label). Current: 4.6 (see CHANGELOG.md and NOTES_v4.6.md; 4.5 in NOTES_v4.5.md and QA_v4.5.md). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
+**Versions** — `package.json` `appVersion` (window title + UI label). Current: 4.7 (see CHANGELOG.md, NOTES_v4.7.md, QA_v4.7.md, INVENTARIO_v4.7.md; 4.6 in NOTES_v4.6.md; 4.5 in NOTES_v4.5.md and QA_v4.5.md). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
 
 ## Files
 - `src/index.html` — shell (markup + include list). `src/engine/*` = core (embedded in OBS files), `src/app/*` = app script, `src/styles.css`. **Edit these.**

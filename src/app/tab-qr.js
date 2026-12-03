@@ -2,8 +2,8 @@
 // ---------- PESTAÑA QR ----------
 function qrCenterURL(c){ if(c.center==='upload') return assetGet(c.img_center)||'';
   if(c.center==='photo') return photoURL||'';
-  if(c.center==='mascot'){ if(profile.mascot) return assetGet(profile.mascot); const cv2=document.createElement('canvas'); cv2.width=cv2.height=256; const x=cv2.getContext('2d');
-    x.fillStyle=qrColors(c).bg; x.fillRect(0,0,256,256); x.translate(128,250); drawMascot(x,0,0,240,0.5,'head'); return cv2.toDataURL('image/png'); }
+  if(c.center==='mascot'){ if(mascotSrc()==='propia') return assetGet(profile.mascot); const cv2=document.createElement('canvas'); cv2.width=cv2.height=256; const x=cv2.getContext('2d');
+    x.fillStyle=qrColors(c).bg; x.fillRect(0,0,256,256); if(mascotImg){ x.translate(128,236); drawMascot(x,0,0,212,0.5,'head'); } else { x.translate(128,250); drawMascot(x,0,0,240,0.5,'head'); } return cv2.toDataURL('image/png'); }
   return ''; }
 makeKit({tab:'qr', kinds:['qr'],
   warn(c){ const cols=qrColors(c), m=[];

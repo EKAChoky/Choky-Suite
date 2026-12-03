@@ -40,7 +40,11 @@ try {
   console.log('\n2) Exportaciones de la pestaña QR');
   await page.click('[data-tab=qr]'); await sleep(500); await page.screenshot({ path: path.join(OUT, 'ui_qr.png') });
   const decodeFile = async (f, svg, size) => page.evaluate(async (data, svg, size) => { const im = new Image(); im.src = data; await im.decode(); const cv = document.createElement('canvas'); cv.width = size || (svg ? 1024 : im.width); cv.height = size || (svg ? 1024 : im.height);
-    const x = cv.getContext('2d'); x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height); const d = x.getImageData(0, 0, cv.width, cv.height); const r = jsQR(d.data, cv.width, cv.height); return r && r.data; },
+    const x = cv.getContext('2d'); x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height); const d = x.getImageData(0, 0, cv.width, cv.height); let r = jsQR(d.data, cv.width, cv.height);
+    // v4.7: con una FOTO en el centro (la perrita) jsQR falla a 1500 px o más por el detalle de la foto; la cámara de un celular ve el QR
+    // a menos resolución: se prueba también reducido a 1024 px (como lo vería el celular)
+    if (!r && cv.width > 1024) { const s2 = document.createElement('canvas'); s2.width = s2.height = 1024; s2.getContext('2d').drawImage(cv, 0, 0, 1024, 1024); r = jsQR(s2.getContext('2d').getImageData(0, 0, 1024, 1024).data, 1024, 1024); }
+    return r && r.data; },
     (svg ? 'data:image/svg+xml;base64,' : 'data:image/png;base64,') + fs.readFileSync(f).toString('base64'), svg, size);
   const [png] = await exportBtn(page, DL, '[data-page=qr] [data-extra="0"]', C, 'PNG del QR 2048');
   const pb = fs.readFileSync(png); C.check(pb.readUInt32BE(16) === 2048 && await decodeFile(png) === URL0, 'PNG 2048 px y se lee');

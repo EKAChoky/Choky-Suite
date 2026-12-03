@@ -9,7 +9,7 @@ function obsPlayer(){
   Object.entries(EXTRA.imgs||{}).forEach(([k,u])=>{ const im=new Image(); im.onload=()=>{ ASSET_IMGS[k]=im; }; im.src=u; });
   Object.entries(EXTRA.fonts||{}).forEach(([n,u])=>{ try{ const ff=new FontFace(n,'url('+u+')'); ff.load().then(f2=>document.fonts.add(f2)).catch(()=>{}); }catch(e){} });
   if(EXTRA.mascotShape) MASCOT_SHAPE=EXTRA.mascotShape;
-  if(EXTRA.mascot){ const im=new Image(); im.onload=()=>{ mascotImg=im; }; im.src=EXTRA.mascot; }
+  mascotLoad(EXTRA);
   function b64buf(u){ const b=atob(u.split(',')[1]), a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a.buffer; }
   function getAC(){ if(!ac){ try{ ac=new AudioContext({sampleRate:SR}); }catch(e){ try{ ac=new AudioContext(); }catch(e2){} } } return ac; }
   async function bufOf(r,i,e,name){ const a=getAC(); if(!a||!name||name==='none') return null;
@@ -72,7 +72,7 @@ function obsHTML(rows, o){
   const extra={imgs:{}, mascot:''}, keys=new Set(); rows.forEach(r=>{ cfgRefs(r.cfg,keys); ((r.cfg._prof||{}).nets||[]).forEach(n=>n.icon&&keys.add(n.icon)); });
   keys.forEach(k=>{ const u=assetGet(k); if(u&&/^data:image/.test(u)) extra.imgs[k]=u; });
   extra.mascotShape=mascotShapeNow(); extra.fonts={}; rows.forEach(r=>{ if(r.cfg.fontFile&&r.cfg.fontName){ const u=assetGet(r.cfg.fontFile); if(u) extra.fonts[r.cfg.fontName]=u; } });
-  if(rows.some(r=>r.cfg.kind&&r.cfg.kind!=='sub') && profile.mascot) extra.mascot=assetGet(profile.mascot);
+  if(rows.some(r=>r.cfg.kind&&r.cfg.kind!=='sub')) Object.assign(extra,mascotExport());
   const live=!!o.live || rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).live);
   const O=Object.assign({},o,{live, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto',chat:rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).chat)}:undefined});
   const extraHead=[...new Set(rows.map(r=>{ const E=ELEMENTS[r.cfg.kind]; try{ return E&&E.obsHead?E.obsHead(r.cfg):''; }catch(e){ return ''; } }))].join('');

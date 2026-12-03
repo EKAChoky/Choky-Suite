@@ -1,4 +1,4 @@
-# Guía del directo: Alertas, Stream y Streamer.bot (Choky Studio v4.3.2)
+# Guía del directo: Alertas, Stream y Streamer.bot (Choky Studio v4.7)
 
 > **Novedades de la 4.3 para el directo**
 > - Pestaña Stream: Créditos (tu rollo de siempre, con tus datos), Saludo, Contador de retos (`!muerte`), Top del directo y Barra de hype.
@@ -268,3 +268,13 @@ En la tabla **«Secciones»** hay una fila por sección: Título, Leyenda, Raids
 Lo que no cabe se hace más pequeño: **nunca se corta**. Pruébalo en la vista previa con **«ver mis datos reales»**, en horizontal y en vertical (Diseño → Formato).
 
 **En OBS no cambia nada:** guarda el .html en `D:\ChokyStream\creditos`, junto a `creditos-data.js`, y marca «Actualizar el navegador cuando la escena se active». Si ya tenías Créditos de la v4.3, sus ajustes se convierten solos. **Vuelve a descargar el .html** para tener lo nuevo.
+
+## 9. Novedades de la v4.7 en el directo
+- **La mascota es tu perrita:**
+  - En el Saludo sale en el círculo de cada persona y saluda con la pata; también en las Alertas y en las Escenas.
+  - Para usar otra: Ajustes → Mi perfil → Mascota. Ahí sigue «Mascota dibujada».
+- **Hay que volver a exportar** los .html de Alertas, Saludo y Escenas para que la lleven. En OBS: «Actualizar la caché de la página actual».
+- **Directos largos:** probado con 6 horas simuladas. La memoria no crece y no hace falta refrescar nada a mitad del directo.
+- **Si Streamer.bot se reinicia:** los .html se reconectan solos, igual que antes.
+- **`choky_alerta_propia.cs`:** si la pegaste antes de la v4.7 y no compilaba, pégala otra vez.
+

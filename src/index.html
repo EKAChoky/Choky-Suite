@@ -361,7 +361,7 @@
       <div class="sub">
         <h3>Mascota</h3>
         <div class="mascot"><canvas id="pfMascot" width="220" height="220" aria-label="Vista de la mascota"></canvas>
-          <div class="btnrow col"><button id="pfMascotUp">Cambiar mascota (PNG transparente)…</button><button id="pfMascotReset">Volver al perrito dibujado</button></div></div>
+          <div class="btnrow col"><label>Mascota<select id="pfMascotSrc" aria-label="Qué mascota usar"></select></label><button id="pfMascotUp">Subir otra mascota (PNG transparente)…</button><button id="pfMascotReset">Quitar mi imagen</button></div></div>
         <input type="file" id="pfMascotFile" accept="image/png,image/webp,image/*" hidden>
         <p class="hint" id="pfMascotInfo"></p>
       </div>
@@ -492,6 +492,7 @@
 //@include app/encode.js
 //@include app/export-sub.js
 //@include app/tabs.js
+//@include app/mascot.js
 //@include app/profile-ui.js
 //@include app/sb-ui.js
 //@include app/alertas.js

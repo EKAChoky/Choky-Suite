@@ -180,3 +180,16 @@ Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4
   - Como video (Fuente multimedia en bucle): exporta en **WebM** (el más ligero) y marca «Repetir».
 - **Relleno para vertical:** exporta en WebM o ProRes con transparencia y pon la fuente **encima** de tu clip vertical (el hueco del medio es transparente).
 - **Cualquier elemento con el túnel detrás:** Exportar → Fondo → «Túnel animado». También sale así en su .html de OBS.
+
+## 9. Novedades de la v4.7 para OBS
+- **Tu perrita en los .html:**
+  - **Qué cambia:** Alertas, Saludo, Escenas, Intros y todo lo que usa la mascota llevan dentro la foto de tu perrita, por partes. Respira y saluda con la pata.
+  - **Qué tienes que hacer:** volver a exportar cada .html y, en OBS, pulsar «Actualizar la caché de la página actual».
+  - **Tamaño:** cada .html pesa ~1 MB más (≈1,9 MB). En OBS no se nota.
+- **Directo largo:** se simularon 6 horas de directo con el Streamer.bot de prueba: un mensaje cada 6 s, un evento cada minuto y saludos.
+  - **Memoria estable:** Alertas 1,8 → 1,9 MB; Saludo 2,0 → 2,2 MB; Escena 2,4 → 3,7 MB.
+  - **Nodos:** ni uno de más.
+  - **CPU:** baja, del 2 al 3 % de un núcleo. La escena con todo, con el reloj acelerado ×120, llega al 33 %.
+  - **Conclusión:** no hace falta refrescar las fuentes a mitad del directo.
+- **Acciones de Streamer.bot:** todas compilan. Si pegaste `choky_alerta_propia.cs` antes y te daba error al compilar, vuelve a pegarla.
+

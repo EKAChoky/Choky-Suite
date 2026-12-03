@@ -10,12 +10,16 @@ function saveProfile(){ try{ localStorage.setItem(PFKEY,JSON.stringify(profile))
 function profileRefs(set){ if(profile.mascot) set.add(profile.mascot); (profile.nets||[]).forEach(n=>n.icon&&set.add(n.icon)); }
 // imágenes del perfil (mascota e iconos propios) → listas para dibujar
 async function loadProfileImages(){
-  mascotImg = profile.mascot ? await loadImg(assetGet(profile.mascot)) : null;
+  await mascotApply();
   for(const n of profile.nets) if(n.icon && !netIconImgs[n.icon]) netIconImgs[n.icon]=await loadImg(assetGet(n.icon));
   drawPfMascot(); renderNets(); }
 let pfT0=performance.now();
 function drawPfMascot(){ const c=$('pfMascot'), x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height); drawMascot(x,c.width/2,c.height-8,190,(performance.now()-pfT0)/1000,'peek');
-  $('pfMascotInfo').textContent = profile.mascot ? 'Usando tu imagen. Se ve en las alertas y en todas las pestañas que usan la mascota.' : 'Perrito provisional dibujado en código. Sube el PNG transparente de tu perro cuando quieras: se cambia en todas partes.'; }
+  const s=mascotSrc(), sel=$('pfMascotSrc'); if(sel){ const o=MASCOT_SRCS().map(([v,l])=>`<option value="${v}" ${v===s?'selected':''}>${esc(l)}</option>`).join(''); if(sel.dataset.o!==o){ sel.innerHTML=o; sel.dataset.o=o; } }
+  $('pfMascotReset').hidden=!profile.mascot;
+  $('pfMascotInfo').textContent = {perrita:'Tu perrita: respira y saluda con la pata (en Saludo, alertas, intros y todas las pestañas que usan la mascota).',perrita_foto:'Tu perrita, foto original sin animar.',
+    dibujada:'Mascota dibujada en código (orejas, parpadeo y lengua animados).',propia:'Usando tu imagen subida. Se ve en las alertas y en todas las pestañas que usan la mascota.'}[s]; }
+$('pfMascotSrc').addEventListener('change',async e=>{ profile.mascotSrc=e.target.value; saveProfile(); await mascotApply(); drawPfMascot(); say('pfStatus','Mascota cambiada en todas las pestañas.'); });
 setInterval(()=>{ if(curTab==='ajustes') drawPfMascot(); },80);
 
 function fillProfile(){ $('pfName').value=profile.name||''; $('pfC1').value=profile.colors[0]||'#6B3FA0'; $('pfC2').value=profile.colors[1]||'#7B5EF8'; renderNets(); drawPfMascot(); }
@@ -30,14 +34,18 @@ new MutationObserver(syncPfPhoto).observe($('thumb'),{attributes:true}); syncPfP
 // imagen subida → PNG reducido (conserva la transparencia)
 const readImage = f=>new Promise((res,rej)=>{ const r=new FileReader(); r.onerror=()=>rej(new Error('no se pudo leer el archivo'));
   r.onload=()=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error('ese archivo no es una imagen válida')); im.src=r.result; }; r.readAsDataURL(f); });
+// v4.7: quita los márgenes transparentes (la mascota sale del tamaño correcto en todas partes)
+function trimAlpha(im){ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const x=c.getContext('2d'); x.drawImage(im,0,0); const d=x.getImageData(0,0,c.width,c.height).data;
+  let x0=1e9,y0=1e9,x1=-1,y1=-1; for(let y=0;y<c.height;y++) for(let xx=0;xx<c.width;xx++) if(d[(y*c.width+xx)*4+3]>2){ if(xx<x0)x0=xx; if(xx>x1)x1=xx; if(y<y0)y0=y; if(y>y1)y1=y; }
+  if(x1<0||(x0===0&&y0===0&&x1===c.width-1&&y1===c.height-1)) return im; const o=document.createElement('canvas'); o.width=x1-x0+1; o.height=y1-y0+1; o.getContext('2d').drawImage(im,-x0,-y0); return o; }
 function shrinkPNG(im,max){ const s=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(im.width*s)); c.height=Math.max(1,Math.round(im.height*s)); c.getContext('2d').drawImage(im,0,0,c.width,c.height); return c.toDataURL('image/png'); }
 $('pfMascotUp').addEventListener('click',()=>$('pfMascotFile').click());
 $('pfMascotFile').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
-  try{ const im=await readImage(f), url=shrinkPNG(im,768); profile.mascot=assetPut(url); saveProfile(); mascotImg=await loadImg(url); assetGC(); drawPfMascot();
-    say('pfStatus','Mascota cambiada.'+(im.width>768||im.height>768?' (reducida a 768 px para que ocupe menos)':'')); }
+  try{ const im=await readImage(f), url=shrinkPNG(trimAlpha(im),1600); profile.mascot=assetPut(url); profile.mascotSrc='propia'; saveProfile(); await mascotApply(); assetGC(); drawPfMascot();
+    say('pfStatus','Mascota cambiada (márgenes transparentes recortados).'+(im.width>1600||im.height>1600?' Reducida a 1600 px.':'')); }
   catch(err){ say('pfStatus','No se pudo usar esa imagen: '+err.message); } });
-$('pfMascotReset').addEventListener('click',()=>{ profile.mascot=''; mascotImg=null; saveProfile(); assetGC(); drawPfMascot(); say('pfStatus','Vuelves a tener el perrito dibujado.'); });
+$('pfMascotReset').addEventListener('click',async ()=>{ profile.mascot=''; if(profile.mascotSrc==='propia') delete profile.mascotSrc; saveProfile(); assetGC(); await mascotApply(); drawPfMascot(); say('pfStatus','Imagen quitada: vuelve la mascota de siempre ('+MASCOT_SRCS().find(o=>o[0]===mascotSrc())[1]+').'); });
 
 // tabla de redes
 const netTypeOpts = Object.entries(NET_TYPES).map(([k2,v])=>`<option value="${k2}">${esc(v.label)}</option>`).join('');

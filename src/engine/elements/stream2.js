@@ -248,7 +248,7 @@ ELEMENTS.saludo = { label:'Saludo', tab:'stream', live:true, chat:true,
   hint:'El primer «hola» de cada persona en el directo sale en pantalla. Usa tu acción «Ciri - Saludos» de Streamer.bot (o lo detecta solo con los mensajes del chat).',
   obsHint:'Una sola fuente de Navegador con este .html. Si tu overlay viejo (03_Alertas) también está en la escena, los saludos saldrán dos veces: usa uno de los dos.',
   sample:{kind:'saludo', user:'ElPibeRetro', platform:'tw', message:'¡holaaa Choky!'},
-  defaults:{src:'ciri', maxOn:3, motion:'auto', parts:true, on_tw:true, on_yt:true, on_kick:true, bots:SAL_BOTS, cooldown:2, showMsg:true, line2:'¡ha llegado a saludar a la manada!', prefix:'dice:', icon:'hand',
+  defaults:{src:'ciri', maxOn:3, motion:'auto', parts:true, on_tw:true, on_yt:true, on_kick:true, bots:SAL_BOTS, cooldown:2, showMsg:true, line2:'¡ha llegado a saludar a la manada!', prefix:'dice:', icon:'mascot',
     user:'ElPibeRetro', platform:'tw', message:'¡holaaa Choky!', dur:6.5, colorMode:'auto', c1:'#6B3FA0', c2:'#7B5EF8', font:'Orbitron', pos:'tl', offY:90, scale:1.5},
   fields:[{k:'src',t:'select',label:'De dónde salen',opts:[['ciri','Mi acción «Ciri - Saludos» de Streamer.bot'],['detect','Detectarlo aquí con el chat (sin acción)'],['both','Las dos (sin repetir a nadie)']]},
     {k:'on_tw',t:'check',label:'Twitch'},{k:'on_yt',t:'check',label:'YouTube'},{k:'on_kick',t:'check',label:'Kick'},
@@ -320,7 +320,7 @@ ELEMENTS.saludo = { label:'Saludo', tab:'stream', live:true, chat:true,
     const ink=TT?TT.ink:'#FFFFFF', mute=TT?TT.mute:'#E9E2FF', spark=TT?salSparkCols(TT):['#FFE7A3'], sglow=TT?(TT.glow||['#FFC93C'])[0]:'#FFC93C';
     if(ic){ const cx2=icx, cy2=h/2; ctx.beginPath(); ctx.arc(cx2,cy2,ic/2,0,TAU); ctx.fillStyle=TT?(lum(TT.flash)>0.6?TT.flash:'#FFFFFF'):'#FFFFFF'; ctx.fill();
       if(TT){ ctx.save(); ctx.lineWidth=3*u; const og=ctx.createLinearGradient(cx2-ic/2,cy2-ic/2,cx2+ic/2,cy2+ic/2); (TT.outline||[TT.flash]).forEach((col,i,a)=>og.addColorStop(i/Math.max(1,a.length-1),col)); ctx.strokeStyle=og; ctx.stroke(); ctx.restore(); }
-      if(c.icon==='mascot'){ ctx.save(); ctx.beginPath(); ctx.arc(cx2,cy2,ic/2,0,TAU); ctx.clip(); drawMascot(ctx,cx2,cy2+ic*0.55,ic*0.95,t,'peek'); ctx.restore(); }
+      if(c.icon==='mascot'){ ctx.save(); ctx.beginPath(); ctx.arc(cx2,cy2,ic/2,0,TAU); ctx.clip(); if(mascotParts) drawMascot(ctx,cx2,cy2+ic*0.62,ic*1.2,t,'peek'); else drawMascot(ctx,cx2,cy2+ic*0.55,ic*0.95,t,'peek');   /* v4.7: la perrita más cerca (se le ve la cara y la pata) */ ctx.restore(); }
       else { const wv=t>0.7&&t<3.7?Math.sin((t-0.7)/1*TAU)*[22,-12,18,-6][Math.floor(((t-0.7)%1)*4)]/22:0; ctx.save(); ctx.translate(cx2+ic*0.08,cy2+ic*0.12); ctx.rotate(wv*0.38); ctx.font=`${ic*0.58}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('👋',-ic*0.08,-ic*0.12); ctx.restore(); }
       tx+=ic+14*u; }
     ctx.textAlign='left'; ctx.textBaseline='alphabetic'; const nf=fitText(ctx,name,560*u,30*u,900,F); ctx.font=`900 ${nf.size}px ${F}`; ctx.fillStyle=ink; ctx.shadowColor=TT?rgba(TT.card0||'#000000',0.7):'rgba(40,14,80,.6)'; ctx.shadowOffsetY=3*u; ctx.fillText(nf.txt,tx,h*0.5); ctx.shadowColor='transparent';

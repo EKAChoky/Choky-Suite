@@ -1,5 +1,28 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## v4.7 — 2026-12-03
+Copia completa de la v4.6.1 en `versions/v4.6.1/`. Decisiones en `NOTES_v4.7.md`, revisión en `QA_v4.7.md` e inventario en `INVENTARIO_v4.7.md`.
+- **La mascota es tu perrita** (foto real) en todas partes: Saludo, Alertas, Intros, pantallas, Pantalla final, Créditos, QR, Stingers, Escenas, Mi perfil y todos los .html de OBS.
+  - Va por partes: cuerpo + pata. **Saluda con la pata** (gira desde su articulación) cada 3,6 s y **respira** en reposo.
+  - Los márgenes transparentes se recortan solos. Mide 885 px de alto, así que nunca se agranda en 4K.
+  - Selector en Ajustes → Mi perfil: «Mi perrita (animada)», «Mi perrita (foto original, quieta)», «Mascota dibujada» (la de siempre) o tu imagen subida.
+  - Subir otra mascota: márgenes recortados y hasta 1600 px.
+  - Saludo: el icono por defecto ahora es la mascota (la mano sigue como opción).
+  - Las imágenes originales se copian en `assets/mascota/originales/` y no se tocan.
+- **Edición para compartir** (`npm run share`): `D:\ChokyStream\Compartir\ChokyStudio-v4.7.zip` (≈59 MB).
+  - Se abre con doble clic, sin instalar nada. Lleva ffmpeg con su licencia, las licencias de las fuentes, las acciones .cs, las guías y un LEEME.txt.
+  - Sin tus datos: «TuCanal», @tucanal, la mascota dibujada y otra identidad de app.
+  - El .zip se comprueba solo: lo descomprime, busca datos personales (también dentro del .exe) y abre el programa.
+- **Revisión a fondo:**
+  - El build comprueba que todo el código compila: un comentario `//` a mitad de línea rompía la app sin avisar.
+  - `choky_alerta_propia.cs` ya compila en cualquier Streamer.bot (usaba una función local de C# 7).
+  - QR con foto en el centro: la mascota va entera dentro del hueco.
+- **Pruebas nuevas:**
+  - `tools/v47.test.mjs`: mascota, .html de OBS, directo de 6 h simulado (memoria, nodos y CPU), copia → restaurar y edición para compartir.
+  - `tools/fuzz.test.mjs`: cada desplegable y casilla de cada tipo, ida y vuelta (1955 cambios).
+  - `tools/cs.test.mjs`: las .cs compilan y no piden permisos peligrosos.
+  - `tools/inventario.mjs`: comprueba que nada se ha perdido desde la v3.0.
+
 ## v4.6.1 — 2026-12-02 (arreglo rápido)
 - Escenas: capas libres (pueden salir del borde y se cortan en él, opción «Permitir que salga del borde»); la caja de selección se ajusta a la tarjeta y la animación entera se ve punteada; Suscripción: ocultar el cursor o elegir desde dónde llega y su distancia; «Recortar» por lados; las capas de antes se convierten sin cambiar lo que se ve (`tools/v461.test.mjs`).
 

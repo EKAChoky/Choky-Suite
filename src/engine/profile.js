@@ -53,6 +53,18 @@ function drawNetIcon(ctx, n, cx, cy, r, img){
 // Mascota: si hay imagen propia (PNG transparente) se usa; si no, un perrito original dibujado en código.
 // (cx, by) = centro abajo; s = alto aprox. en px; t = segundos (orejas y lengua se mueven); pose: 'peek' (asoma con patitas) | 'head'
 var mascotImg = null;
+// v4.7: mascota real por partes (la perrita): cuerpo + pata que saluda (gira alrededor de su articulación) y respiración suave
+var mascotParts = null;   // {body, paw, px, py, w, h}
+function mascotSetParts(body,paw,piv){ const w=body.width, h=body.height, c=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});
+  const x=c.getContext('2d'); x.drawImage(body,0,0); x.drawImage(paw,0,0); mascotParts={body,paw,px:+(piv||[])[0]||w*0.3,py:+(piv||[])[1]||h,w,h}; mascotImg=c; }
+// D = {mascot: dataURL de una imagen fija} | {mascotParts: {body, paw, piv}} | {} (la dibujada). Nunca falla en silencio: sin imagen → la dibujada.
+async function mascotLoad(D){ D=D||{}; const L=s=>new Promise(r=>{ if(!s) return r(null); const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=s; });
+  const P=D.mascotParts; if(P&&P.body&&P.paw){ const [b,p]=await Promise.all([L(P.body),L(P.paw)]); if(b&&p){ mascotSetParts(b,p,P.piv); return true; } }
+  mascotParts=null; mascotImg=await L(D.mascot); return !!mascotImg||!D.mascot; }
+// saludo de la pata: ráfagas de ~1,5 s cada 3,6 s (sube un poco y se mueve de lado a lado); 0 en reposo
+function mascotWave(t){ const P=3.6, q=(((t-0.5)%P)+P)%P; if(q>=1.5) return 0; const e=Math.sin(Math.PI*q/1.5); return e*(0.10+0.17*Math.sin(TAU*q*2.2)); }
+// saltito suave mientras saluda (sin picos: la envolvente al cuadrado)
+function mascotHop(t){ const P=3.6, q=(((t-0.5)%P)+P)%P; if(q>=1.5) return 0; const e=Math.sin(Math.PI*q/1.5); return 0.12*e*e; }
 function drawMascot(ctx, cx, by, s, t, pose){
   const sh=typeof MASCOT_SHAPE!=='undefined'?MASCOT_SHAPE:null;
   if(sh&&(sh.shape!=='orig'||sh.shadow||+sh.zoom!==1||+sh.ox||+sh.oy)){ const d=s*0.95;
@@ -61,6 +73,10 @@ function drawMascot(ctx, cx, by, s, t, pose){
   drawMascotRaw(ctx,cx,by,s,t,pose); }
 function drawMascotRaw(ctx, cx, by, s, t, pose){
   t=t||0; ctx.save();
+  if (mascotParts){ const P=mascotParts, r=Math.min(s/P.h, s*1.3/P.w), w=P.w*r, h=P.h*r, br=Math.sin(TAU*t/3.6), wv=mascotWave(t), hop=mascotHop(t);
+    // respira (se estira un poco hacia arriba, apoyada abajo) y da un saltito mientras saluda
+    const sy=1+0.012*br+0.03*hop, sx=1-0.005*br-0.012*hop; ctx.translate(cx,by); ctx.scale(sx,sy); ctx.translate(-w/2,-h); ctx.scale(r,r);
+    ctx.drawImage(P.body,0,0); ctx.translate(P.px,P.py); ctx.rotate(wv); ctx.translate(-P.px,-P.py); ctx.drawImage(P.paw,0,0); ctx.restore(); return; }
   if (mascotImg){ const r=Math.min(s/mascotImg.height, s*1.3/mascotImg.width); const w=mascotImg.width*r, h=mascotImg.height*r;
     ctx.drawImage(mascotImg, cx-w/2, by-h, w, h); ctx.restore(); return; }
   const u=s/100, fur='#C98A4B', dark='#7A4A22', light='#F4DDB8', band='#7B5EF8';

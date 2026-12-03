@@ -71,7 +71,7 @@ function scenePlayer(){
   Object.entries(DATA.imgs||{}).forEach(([k,u])=>{ const im=new Image(); im.onload=()=>{ ASSET_IMGS[k]=im; S.layers.forEach(L=>{ if(L.p&&L.p.img===k) L._img=im; }); }; im.src=u; });
   if(DATA.photo){ const im=new Image(); im.onload=()=>{ photo=im; S.layers.forEach(L=>{ if(L._c) L._c._photo=im; (L._items||[]).forEach(c=>{ c._photo=im; }); }); }; im.src=DATA.photo; }
   Object.entries(DATA.fonts||{}).forEach(([n,u])=>{ try{ const ff=new FontFace(n,'url('+u+')'); ff.load().then(f2=>document.fonts.add(f2)).catch(()=>{}); }catch(e){} });
-  if(DATA.mascotShape) MASCOT_SHAPE=DATA.mascotShape; if(DATA.mascot){ const im=new Image(); im.onload=()=>{ mascotImg=im; }; im.src=DATA.mascot; }
+  if(DATA.mascotShape) MASCOT_SHAPE=DATA.mascotShape; mascotLoad(DATA);
   Object.entries(DATA.videos||{}).forEach(([k,u])=>{ const v=document.createElement('video'); v.muted=true; v.loop=true; v.playsInline=true; v.autoplay=true; v.src=u; SC_VIDEOS[k]=v; v.play().catch(()=>{}); });
   const LKEY='chokyLIVE_scene_'+S.id; try{ Object.assign(LIVE,JSON.parse(localStorage.getItem(LKEY)||'{}')); }catch(e){} const saveLive=()=>{ try{ localStorage.setItem(LKEY,JSON.stringify(LIVE)); }catch(e){} };
   function getAC(){ if(!ac){ try{ ac=new AudioContext({sampleRate:SR}); }catch(e){ try{ ac=new AudioContext(); }catch(e2){} } } return ac; }
@@ -112,7 +112,7 @@ function sceneObsHTML(S0){ const S=seRuntimeScene(S0), fonts=document.getElement
   refs.forEach(k2=>{ const u=assetGet(k2); if(!u) return; if(/^data:image/.test(u)) imgs[k2]=u; else if(/^data:video/.test(u)) videos[k2]=u; else if(/^data:audio/.test(u)) snd[k2]=u; });
   S.layers.forEach(L=>{ if(L._c&&L._c.kind==='sc_alertas'){ Object.values((L._c._A||{}).types||{}).forEach(ty=>{ if(ty&&ty.snd==='file'&&ty.file){ const u=assetGet(ty.file); if(u) snd[ty.file]=u; } }); } });
   const live=S.layers.some(L=>L._c&&((ELEMENTS[L._c.kind]||{}).live||(L.beh||{}).mode==='events'));
-  const DATA={S, imgs, videos, snd, photo:photo?photo.src:'', mascot:profile.mascot?assetGet(profile.mascot):'', mascotShape:mascotShapeNow(),
+  const DATA={S, imgs, videos, snd, photo:photo?photo.src:'', ...mascotExport(), mascotShape:mascotShapeNow(),
     fonts:{}, live, cal:S.dyn?cal:null, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto',chat:S.layers.some(L=>L._c&&(ELEMENTS[L._c.kind]||{}).chat)}:null};
   S.layers.forEach(L=>{ const c=L._c; if(c&&c.fontFile&&c.fontName){ const u=assetGet(c.fontFile); if(u) DATA.fonts[c.fontName]=u; } });
   const usedF=[...new Set(S.layers.map(L=>L._c?L._c.font:(L.p||{}).font).filter(Boolean))];
