@@ -20,3 +20,59 @@ const rgba = (h,a)=>{const [r,g,b]=hex(h);return `rgba(${r},${g},${b},${clamp(a)
 const hr = (i,j)=>{const h=Math.sin(i*127.1+j*311.7+7.3)*43758.5453;return h-Math.floor(h);}; // azar fijo (mismo resultado en vista previa y exportación)
 const lum = h=>{const [r,g,b]=hex(h);return (0.299*r+0.587*g+0.114*b)/255;};
 
+const hashSecrets=new Map();
+// También se copia al cargador de enlaces en vivo, con su propia caché.
+function consumeHashSecrets(cache){
+  if(typeof location==='undefined') return '';
+  const hash=location.hash, found=new Map();
+  let clean='', removed=false;
+  for(const [,sep,part] of hash.matchAll(/([&#])([^&#]+)/g)){
+    const secret=/^(sbpass|obspass)=(.*)$/.exec(part);
+    if(!secret){ clean+=(clean?sep:'#')+part; continue; }
+    const [,key,value]=secret;
+    removed=true;
+    if(!found.has(key)) try{ found.set(key,decodeURIComponent(value)); }catch(e){}
+  }
+  if(!removed) return hash;
+  for(const [key,value] of found) cache.set(key,value);
+  try{ history.replaceState(history.state,'',location.href.split('#')[0]+clean); }catch(e){}
+  return clean;
+}
+
+function hashSecret(key){
+  consumeHashSecrets(hashSecrets);
+  return hashSecrets.get(key)||'';
+}
+
+function hashCommands(){
+  const commands=[];
+  for(const part of consumeHashSecrets(hashSecrets).slice(1).split(/[&#]/)){
+    try{ commands.push(...decodeURIComponent(part).split(/[&,;#]/).filter(Boolean)); }catch(e){}
+  }
+  return commands;
+}
+
+function showOverlayAuth(service,status){
+  if(status!=='auth'&&status!=='connected') return;
+  let notices=document.getElementById('chokyOverlayAuth');
+  if(!notices){
+    if(status==='connected') return;
+    notices=document.createElement('div');
+    notices.id='chokyOverlayAuth';
+    notices.setAttribute('role','status');
+    notices.style.cssText='position:fixed;bottom:8px;left:8px;right:8px;color:#fff;background:#222;padding:8px;font:14px sans-serif';
+    document.body.append(notices);
+  }
+  const id='chokyAuth'+service;
+  let notice=document.getElementById(id);
+  if(status==='auth'&&!notice){
+    notice=document.createElement('div');
+    notice.id=id;
+    notice.textContent=service+': error de autenticación. Revisa la contraseña del enlace de OBS.';
+    notices.append(notice);
+  }else if(status==='connected'&&notice){
+    notice.remove();
+    if(!notices.childElementCount) notices.remove();
+  }
+}
+

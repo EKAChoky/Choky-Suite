@@ -23,11 +23,28 @@ function lkLoader(title,ver){ return `<!DOCTYPE html><html><head><meta charset="
 <script>
 // Choky Studio · enlace en vivo: no lo edites. Mira version.txt cada segundo y cambia a la versión nueva sin dejar la pantalla vacía.
 let ver=${JSON.stringify(String(ver))}, cur=null, loading=false;
-function show(v){ const f=document.createElement('iframe'); f.allow='autoplay'; f.style.opacity='0'; f.src='content.html?v='+encodeURIComponent(v)+location.hash; loading=true;
-  f.onload=()=>{ f.style.opacity='1'; const old=cur; cur=f; loading=false; window.__ver=v; if(old) setTimeout(()=>old.remove(),250); }; document.body.appendChild(f); }
+${consumeHashSecrets.toString()}
+const secrets=new Map();
+function frameHash(hash){
+  for(const [key,value] of secrets) hash+=(hash?'&':'#')+key+'='+encodeURIComponent(value);
+  return hash;
+}
+function show(v){
+  const url=new URL('content.html?v='+encodeURIComponent(v)+frameHash(consumeHashSecrets(secrets)),location.href);
+  const f=document.createElement('iframe'); f.allow='autoplay'; f.style.opacity='0'; loading=true;
+  f.onload=()=>{
+    if(f.contentDocument?.URL==='about:blank') return;
+    f.onload=null; f.style.opacity='1'; const old=cur; cur=f; loading=false; window.__ver=v; if(old) setTimeout(()=>old.remove(),250);
+  };
+  document.body.appendChild(f);
+  f.contentWindow.location.replace(url.href);
+}
 show(ver);
 setInterval(async()=>{ if(loading) return; try{ const r=await fetch('version.txt?_='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=(await r.text()).trim(); if(v&&v!==ver){ ver=v; show(v); } }catch(e){ /* sin conexión: se queda la última versión */ } },1000);
-addEventListener('hashchange',()=>{ if(cur) try{ cur.contentWindow.location.hash=location.hash; }catch(e){} });
+addEventListener('hashchange',()=>{
+  const incoming=location.hash, hash=consumeHashSecrets(secrets);
+  if(cur) try{ cur.contentWindow.location.hash=incoming===hash?hash:frameHash(hash); }catch(e){}
+});
 <\/script></body></html>`; }
 // el servidor (Windows PowerShell, sin instalar nada): sirve la carpeta de los enlaces en 127.0.0.1
 const LK_PS = String.raw`param([int]$Port=52750,[string]$Root='.')
@@ -221,9 +238,12 @@ async function lkStopServer(){
 async function lkPublish(kind,slug,name,html,ref,thumb,pre){ if(!NEU) throw new Error('los enlaces en vivo son del programa de PC (en el navegador usa «Descargar para OBS»)');
   const root=await lkDir(), d=join(root,kind+'-'+slug); await Neutralino.filesystem.createDirectory(root).catch(()=>{}); await Neutralino.filesystem.createDirectory(d).catch(()=>{});
   const ver=String(Date.now()); await writeTo(join(d,'content.html'),new Blob([html],{type:'text/html'}),false);
-  if(!(await exists(join(d,'index.html')))) await writeTo(join(d,'index.html'),new Blob([lkLoader(name,ver)],{type:'text/html'}),false);
+  const index=join(d,'index.html');
+  // Actualiza una vez el cargador publicado antes de la limpieza de credenciales.
+  if(!await exists(index)||(await Neutralino.filesystem.readFile(index)).includes("f.src='content.html?v='+encodeURIComponent(v)+location.hash"))
+    await writeTo(index,new Blob([lkLoader(name,ver)],{type:'text/html'}),false);
   await Neutralino.filesystem.writeFile(join(d,'version.txt'),ver);   /* el último: así la página solo cambia cuando todo está escrito */
-  const r=lkReg(), key=kind+'/'+slug; r[key]=Object.assign(r[key]||{},{kind,slug,name,ref,ver,thumb:thumb||(r[key]||{}).thumb||'',path:join(d,'index.html'),url:lkUrl(kind,slug)}); lkRegSet(r); lkList(); return r[key]; }
+  const r=lkReg(), key=kind+'/'+slug; r[key]=Object.assign(r[key]||{},{kind,slug,name,ref,ver,thumb:thumb||(r[key]||{}).thumb||'',path:index,url:lkUrl(kind,slug)}); lkRegSet(r); lkList(); return r[key]; }
 // ---- Escenas: publicar como enlace (+ pre-render en modo ligero) ----
 const LK_HEAVY = new Set(['intro','gracias','endscreen','parallax','tunel','tunelv','stinger','fx_leak','fx_particles','fx_dust','fx_smoke','fx_vignette','fx_speed','fx_glitch','fx_confetti','fx_sparks']);
 const lkPreOK = (S,L)=>{ if(L.vis===false||L.type!=='el'||!L._c||L.pre==='no') return false; const el=elOf(L._c), m=(L.beh||{}).mode||'fixed'; if(el.live||el.obsAudio||!['fixed','loop'].includes(m)) return false;
@@ -262,15 +282,18 @@ async function lkPublishKit(K,c){ const sn=K.snapshot(), E=elOf(sn.cfg), st=K.st
 setInterval(async()=>{ if(!NEU||busy) return; const r=lkReg(); for(const v of Object.values(r)){ if(!v.ref||!v.ref.tab) continue; const K=KIT[v.ref.tab]; if(!K||K.state().kind!==v.ref.kind) continue;
     const h=hashStr(JSON.stringify(K.snapshot().cfg)); if(h!==v.ref.h){ try{ await lkPublishKit(K); }catch(e){} } } },2000);
 // ---- panel «Enlaces en vivo» (Ajustes) y «Mis enlaces de OBS» ----
-function lkCopy(txt,who){ (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>say(who||'lkStatus','Copiado: '+txt)).catch(()=>{ say(who||'lkStatus','Cópialo a mano: '+txt); }); }
+function lkCopy(txt,who,secret=false){ (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject())
+  .then(()=>say(who||'lkStatus',secret?'Enlace con contraseñas copiado.':'Copiado: '+txt))
+  .catch(()=>say(who||'lkStatus',secret?'No se pudo copiar el enlace con contraseñas.':'Cópialo a mano: '+txt)); }
 function lkList(){ const box=$('lkList'); if(!box) return; const r=Object.values(lkReg()); box.innerHTML=r.length?r.map(v=>`<div class="lkrow"><img src="${esc(v.thumb||'')}" alt="" width="96" height="54"><div><b>${esc(v.name)}</b><br><code>${esc(v.url)}</code><br><small class="hint">${esc(v.path)}</small></div>
-  <div class="btnrow"><button data-lkc="${esc(v.url)}">Copiar enlace para OBS</button><button data-lkc="${esc(v.url)}#test">#test</button><button data-lkc="${esc(v.url)}#vertical">#vertical</button><button data-lkc="${esc(v.path)}">Copiar archivo local</button><button data-lkdel="${esc(v.kind+'/'+v.slug)}">Quitar de la lista</button></div></div>`).join(''):'<p class="hint">Todavía no hay enlaces. En Escenas: «Publicar como enlace en vivo»; en Stream y las demás pestañas: «Enlace en vivo para OBS».</p>'; }
+  <div class="btnrow"><button data-lkc="${esc(v.url)}">Copiar enlace para OBS</button><button data-lksecret="${esc(v.url)}">Copiar enlace con contraseñas</button><button data-lkc="${esc(v.url)}#test">#test</button><button data-lkc="${esc(v.url)}#vertical">#vertical</button><button data-lkc="${esc(v.path)}">Copiar archivo local</button><button data-lkdel="${esc(v.kind+'/'+v.slug)}">Quitar de la lista</button></div></div>`).join(''):'<p class="hint">Todavía no hay enlaces. En Escenas: «Publicar como enlace en vivo»; en Stream y las demás pestañas: «Enlace en vivo para OBS».</p>'; }
 function lkFill(){ if(!$('lkPort')) return; $('lkPort').value=lkServerPort(); $('lkDir').value=lkCfg.dir; $('lkServer').checked=!!lkCfg.server; $('lkKeep').checked=!!lkCfg.keep; $('lkStartup').checked=!!lkCfg.startup; $('lkLight').checked=!!lkCfg.light; lkList(); }
 async function lkStartup(on){ if(!NEU) return; try{ const app=await Neutralino.os.getEnv('APPDATA'), f=join(app,'Microsoft\\Windows\\Start Menu\\Programs\\Startup\\ChokyStudio.vbs'), exe=(window.NL_ARGS&&NL_ARGS[0])||'';
     if(on&&exe){ await Neutralino.filesystem.writeFile(f,`CreateObject("WScript.Shell").Run """${exe}""", 7, False\r\n`); say('lkStatus','Se abrirá con Windows, minimizado.'); }
     else { await Neutralino.filesystem.remove(f).catch(()=>{}); say('lkStatus','Ya no se abre con Windows.'); } }catch(e){ say('lkStatus','No pude cambiar el inicio con Windows: '+errTxt(e)); } }
 document.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.lkc){ lkCopy(b.dataset.lkc); return; }
+  if(b.dataset.lksecret){ lkCopy(secretLink(b.dataset.lksecret),'lkStatus',true); return; }
   if(b.dataset.lkdel){ const r=lkReg(); delete r[b.dataset.lkdel]; lkRegSet(r); lkList(); return; }
   if(b.id==='lkTestSrv'){ say('lkStatus','Arrancando…'); say('lkStatus','Servidor: '+await lkStartServer()); return; }
   if(b.id==='scLink'){ if(!NEU){ say('scSt','Los enlaces en vivo son del programa de PC. En el navegador usa «Descargar la escena para OBS».'); return; }

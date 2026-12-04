@@ -84,6 +84,8 @@ async function deliverInto(fname, blob){ // un archivo de un lote
   else await download(fname, blob);
   saved = saved || {dir:true, path:batchDir, size:0, count:0, browser:!NEU}; saved.size+=blob.size; saved.count++; }
 const mb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const saveModalHooks=[];
+function onSaveModal(callback){ saveModalHooks.push(callback); }
 function modal(state,msg){
   $('modal').hidden = state==='off';
   $('mTitle').textContent = state==='work'?'Exportando…':state==='done'?'Guardado ✓':state==='err'?'No se pudo exportar':'Cancelado';
@@ -94,6 +96,7 @@ function modal(state,msg){
   if(state==='done') $('mPath').textContent = p ? fix(saved.path) : (saved.browser? (saved.count?`Se descargaron ${saved.count} archivos`:'Se descargó como "'+saved.name+'"')+' en la carpeta Descargas del navegador.' : saved.name);
   if(msg!==undefined) $('mMsg').textContent=msg;
   if(state!=='work') $('mClose').focus();
+  for(const callback of saveModalHooks) callback(state,saved);
 }
 $('mCancel').addEventListener('click',()=>{ cancel=true; status('Cancelando…'); });
 $('mClose').addEventListener('click',()=>modal('off'));
