@@ -6,11 +6,10 @@ import puppeteer from 'puppeteer';
 import fs from 'fs';
 import path from 'path';
 import { startFakeSB, SAMPLE } from './fake-sb.mjs';
+import { exe, fileUrl } from './kit-helpers.mjs';
 
 const PORT = 18080, OUT = path.resolve('test-out/alerts'), DL = path.join(OUT, 'downloads');
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(DL, { recursive: true });
-const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
-const fileUrl = p => 'file:///' + path.resolve(p).split(path.sep).join('/');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fails = []; const check = (ok, msg) => { console.log((ok ? '  OK  ' : '  FALLO ') + msg); if (!ok) fails.push(msg); };
 const errors = [];

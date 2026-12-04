@@ -16,8 +16,8 @@ page.on('pageerror', e => C.errors.push(e.message));
 await page.exposeFunction('__fsStat', p => { try { const s = fs.statSync(p); return { size: s.size, isFile: s.isFile(), isDirectory: s.isDirectory() }; } catch (e) { return null; } });
 await page.exposeFunction('__fsMkdir', p => { fs.mkdirSync(p, { recursive: true }); return true; });
 await page.exposeFunction('__fsWrite', (p, b64, app) => { const b = Buffer.from(b64, 'base64'); if (app) fs.appendFileSync(p, b); else fs.writeFileSync(p, b); return true; });
-await page.evaluateOnNewDocument(VIDEO => {
-  window.NL_PORT = 1; window.NL_OS = 'Windows'; window.__dlg = []; window.__dlgMode = 'ok'; window.__dlgAnswer = null;
+await page.evaluateOnNewDocument((VIDEO, OS) => {
+  window.NL_PORT = 1; window.NL_OS = OS; window.__dlg = []; window.__dlgMode = 'ok'; window.__dlgAnswer = null;
   const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
   const dlg = async (kind, title, o) => { window.__dlg.push({ kind, title, o }); if (window.__dlgMode === 'fail') throw { code: 'NE_OS_DIALOG', message: 'el diálogo no se pudo abrir' };
     if (window.__dlgMode === 'cancel') return ''; const a = window.__dlgAnswer; window.__dlgAnswer = null; return a || o.defaultPath; };
@@ -26,14 +26,14 @@ await page.evaluateOnNewDocument(VIDEO => {
     storage: { getKeys: async () => [], getData: async () => { throw { code: 'NE_ST_NOSTKEX' }; }, setData: async () => {}, removeData: async () => {} },
     filesystem: { getStats: async p => { const r = await window.__fsStat(p); if (!r) throw { code: 'NE_FS_NOPATHE', message: 'no existe' }; return r; },
       createDirectory: p => window.__fsMkdir(p), writeBinaryFile: async (p, buf) => window.__fsWrite(p, b64(buf), false), appendBinaryFile: async (p, buf) => window.__fsWrite(p, b64(buf), true) } };
-}, VIDEO);
+}, VIDEO, process.platform === 'win32' ? 'Windows' : 'Linux');
 await page.goto(fileUrl('dist/BotonesSuscripcion.html')); await page.evaluate(() => localStorage.clear()); await page.reload(); await sleep(1200);
 const waitModal = () => page.waitForFunction(() => !document.getElementById('modal').hidden && document.getElementById('mTitle').textContent !== 'Exportando…', { timeout: 600000, polling: 200 });
 const modalInfo = () => page.evaluate(() => ({ title: document.getElementById('mTitle').textContent, msg: document.getElementById('mMsg').textContent, path: document.getElementById('mPath').textContent, openDir: !document.getElementById('mOpenDir').hidden, open: !document.getElementById('mOpen').hidden }));
 const close = () => page.click('#mClose');
 const lastDlg = () => page.evaluate(() => window.__dlg[window.__dlg.length - 1]);
 const exportWith = async (sel, answer, mode = 'ok') => { await page.evaluate((a, m) => { window.__dlgAnswer = a; window.__dlgMode = m; }, answer, mode); await page.click(sel); };
-// 1) PNG de Suscripción → diálogo con la carpeta de siempre + buen nombre; elijo CarpetaA\mi_boton.png
+// 1) PNG de Suscripción → diálogo con la carpeta de siempre + buen nombre; elijo mi_boton.png en CarpetaA
 await exportWith('#still', path.join(A, 'mi_boton.png')); await waitModal();
 let d = await lastDlg(), m = await modalInfo();
 C.check(d && d.kind === 'save' && d.o.defaultPath.startsWith(path.join(VIDEO, 'Botones de suscripcion')) && /\.png$/.test(d.o.defaultPath) && d.o.filters[0].extensions[0] === 'png',
@@ -42,7 +42,7 @@ C.check(m.title === 'Guardado ✓' && fs.existsSync(path.join(A, 'mi_boton.png')
 await close();
 // 2) otro PNG → el diálogo propone CarpetaA (última carpeta de PNG); un WAV sigue proponiendo la carpeta de siempre
 await exportWith('#still', null); await waitModal(); d = await lastDlg(); await close();
-C.check(d.o.defaultPath.startsWith(A), `El siguiente PNG propone la última carpeta usada para PNG: ${path.dirname(d.o.defaultPath)}`);
+C.check(path.dirname(d.o.defaultPath) === A, `El siguiente PNG propone la última carpeta usada para PNG: ${path.dirname(d.o.defaultPath)}`);
 await page.evaluate(() => { const b = [...document.querySelectorAll('[data-page=sub] button')].find(b => /WAV/i.test(b.textContent)); b.id = b.id || '__wav'; window.__wavSel = '#' + b.id; });
 const wavSel = await page.evaluate(() => window.__wavSel);
 await exportWith(wavSel, path.join(B, 'audio')); await waitModal(); d = await lastDlg(); m = await modalInfo(); await close();

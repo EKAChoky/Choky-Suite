@@ -3,12 +3,12 @@
 import puppeteer from 'puppeteer';
 import fs from 'fs';
 import path from 'path';
+import { exe, fileUrl } from './kit-helpers.mjs';
 const [out = 'test-out/sheets', ...groups] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
-const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
 const b = await puppeteer.launch({ headless: true, executablePath: exe, protocolTimeout: 600000 });
 const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-await p.goto('file:///' + path.resolve('dist/BotonesSuscripcion.html').split(path.sep).join('/'));
+await p.goto(fileUrl('dist/BotonesSuscripcion.html'));
 await p.evaluate(() => localStorage.clear()); await p.reload(); await new Promise(r => setTimeout(r, 1200));
 const save = (name, data) => fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(data.split(',')[1], 'base64'));
 

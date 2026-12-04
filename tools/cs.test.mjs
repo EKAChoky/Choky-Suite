@@ -3,8 +3,10 @@
 // de Streamer.bot compila) y un JsonConvert de mentira. Permisos: nada de archivos, procesos, registro ni red salvo lo permitido.
 // Uso: node tools/cs.test.mjs
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { execFileSync } from 'child_process';
+import { skip } from './proc.mjs';
+if (process.platform !== 'win32') skip('requiere .NET Framework en Windows');
 const CSC = 'C:/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe', fails = [], ok = (c, m) => { console.log((c ? '  OK  ' : '  FALLO ') + m); if (!c) fails.push(m); };
-if (!fs.existsSync(CSC)) { console.log('  (sin csc.exe de .NET Framework: no se puede compilar aquí)'); process.exit(0); }
+if (!fs.existsSync(CSC)) skip('falta csc.exe de .NET Framework');
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'chokycs-'));
 fs.writeFileSync(path.join(T, '_stub.cs'), `using System; using System.Collections.Generic;
 public class CPHInlineBase { public dynamic CPH = null; public Dictionary<string, object> args = new Dictionary<string, object>(); }
