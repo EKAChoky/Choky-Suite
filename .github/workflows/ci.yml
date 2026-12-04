@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 'lts/*'
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run test:unit
+
+  browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 'lts/*'
+      - run: npm ci --ignore-scripts
+      - name: Instalar Chromium y FFmpeg del sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ffmpeg snapd
+          sudo systemctl start snapd.socket
+          sudo snap install chromium
+      - name: Ejecutar pruebas de navegador
+        # Los fallos conocidos de H.264 en Linux son informativos hasta resolver #9 F0b.
+        continue-on-error: true
+        env:
+          CHOKY_CHROME: /snap/bin/chromium
+          # El snap tiene su propio /tmp y debe poder acceder al perfil de Puppeteer.
+          PUPPETEER_TMP_DIR: ${{ runner.temp }}
+        run: npm test
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GOBIN: ${{ runner.temp }}/ci-bin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: source
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version: stable
+          cache: false
+      - name: Instalar Gitleaks y OSV-Scanner
+        id: scanners
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.30.1
+          go install github.com/google/osv-scanner/v2/cmd/osv-scanner@v2.7.1
+      - name: Revisar secretos con Gitleaks
+        run: '"$GOBIN/gitleaks" dir --config .gitleaks.toml --no-banner --redact=100 .'
+      - name: Revisar scripts con ShellCheck si existen
+        if: ${{ !cancelled() && steps.source.outcome == 'success' }}
+        run: find . -name .git -prune -o -type f -name '*.sh' -exec shellcheck -- {} +
+      - name: Revisar package-lock.json con OSV-Scanner
+        if: ${{ !cancelled() && steps.scanners.outcome == 'success' }}
+        run: '"$GOBIN/osv-scanner" scan source --lockfile package-lock.json'
