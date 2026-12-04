@@ -16,7 +16,7 @@ function obsPlayer(){
     if(name==='file'){ const u=r.snd&&r.snd[e]; if(!u) return null; if(!fileC[i+e]){ try{ fileC[i+e]=await a.decodeAudioData(b64buf(u)); }catch(err){ return null; } } return fileC[i+e]; }
     if(!synthC[name]){ const d=synth(name), b=a.createBuffer(1,d.length,SR); b.copyToChannel(d,0); synthC[name]=b; } return synthC[name]; }
   let simDate=null;
-  function hashCmds(){ const o={test:false,next:false}; decodeURIComponent(location.hash.slice(1)).split(/[&,;#]/).filter(Boolean).forEach(p=>{
+  function hashCmds(){ const o={test:false,next:false}; hashCommands().forEach(p=>{
     const m=/^date-(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(p); if(m) simDate=new Date(+m[1],m[2]-1,+m[3]); if(p==='test') o.test=true; if(p==='next') o.next=true; }); return o; }
   const SKEY='botonesOBS_'+OBS.id; let st={pos:0,bag:[],last:-1}; const played=new Set();
   try{ Object.assign(st, JSON.parse(localStorage.getItem(SKEY)||'{}')); }catch(e){}
@@ -61,10 +61,10 @@ function obsPlayer(){
   window.__sb='off';
   // v4.8: Mascota reactiva → nivel del micro desde OBS (obs-websocket v5); sin OBS se queda en reposo
   if (OBS.obsws){ const want=ROWS.map(r=>r.cfg).find(c=>elOf(c).obsAudio)||{}; window.__obsws='off';
-    obsConnect(OBS.obsws,{ onLevels:ins=>{ const p=obsPickInput(ins,want.rx_input); if(p) rxFeed(p.mul,'obs'); window.__obsLv=p?p.mul:0; }, onStatus:s=>{ window.__obsws=s; } }); }
+    obsConnect(OBS.obsws,{ onLevels:ins=>{ const p=obsPickInput(ins,want.rx_input); if(p) rxFeed(p.mul,'obs'); window.__obsLv=p?p.mul:0; }, onStatus:s=>{ window.__obsws=s; showOverlayAuth('OBS',s); } }); }
   if (OBS.live && typeof StreamerbotClient!=='undefined') sbConnect(OBS.sb||{}, { onEvent:ev=>live(ev),
     onCommand:cmd=>{ live(Object.assign({},cmd,{kind:cmd.choky,user:sbText(cmd.user||'',60)})); },
-    onStatus:s=>{ window.__sb=s; } });
+    onStatus:s=>{ window.__sb=s; showOverlayAuth('Streamer.bot',s); } });
 }
 function obsHTML(rows, o){
   const fonts=document.getElementById('fonts'), core=coreSrc(), sbc=document.getElementById('sbclient');
@@ -77,8 +77,9 @@ function obsHTML(rows, o){
   extra.mascotShape=mascotShapeNow(); extra.fonts={}; rows.forEach(r=>{ if(r.cfg.fontFile&&r.cfg.fontName){ const u=assetGet(r.cfg.fontFile); if(u) extra.fonts[r.cfg.fontName]=u; } });
   if(rows.some(r=>r.cfg.kind&&r.cfg.kind!=='sub')) Object.assign(extra,mascotExport());
   const live=!!o.live || rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).live);
-  const obsws=rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).obsAudio)?Object.assign({},obsCfg):undefined;
-  const O=Object.assign({},o,{live, obsws, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto',chat:rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).chat)}:undefined});
+  const embed=embedPasswords();
+  const obsws=rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).obsAudio)?Object.assign({},obsCfg,{password:embed?obsCfg.password:''}):undefined;
+  const O=Object.assign({},o,{live, obsws, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:embed?sbCfg.password:'',src:sbCfg.src||'auto',chat:rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).chat)}:undefined});
   const extraHead=[...new Set(rows.map(r=>{ const E=ELEMENTS[r.cfg.kind]; try{ return E&&E.obsHead?E.obsHead(r.cfg):''; }catch(e){ return ''; } }))].join('');
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Choky Studio · OBS</title>'+head+extraHead+
     '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}</style></head><body><canvas id="c"></canvas>'+

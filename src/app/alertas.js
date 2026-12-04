@@ -102,13 +102,13 @@ function alertPlayer(){
     else if(cmd.choky==='clear'){ queue.length=0; if(playing) skip=true; }
     else if(cmd.choky==='test'){ const k=ALERT_TYPES[cmd.type]?cmd.type:'follow'; enqueue(Object.assign({kind:k,platform:cmd.platform||'tw'},ALERT_SAMPLE[k]),'prueba'); }
     show(); }
-  function onHash(){ const ps=decodeURIComponent(location.hash.slice(1)).split(/[&,;#]/).filter(Boolean);
+  function onHash(){ const ps=hashCommands();
     ps.forEach(p=>{ if(p==='left'||p==='izquierda') corner='l'; else if(p==='right'||p==='derecha') corner='r'; else if(p==='vertical') vertical=true; else if(p==='center'||p==='centro') corner='c'; else if(p==='debug'){ debug=true; }
       const m=/^date-(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(p); if(m) simDate=new Date(+m[1],m[2]-1,+m[3]); });     // primero los ajustes, luego las pruebas
     ps.forEach(p=>{ const tm=/^test(?:-([a-z]+))?(?:-(tw|yt|kick))?$/.exec(p); if(tm){ const k=ALERT_TYPES[tm[1]]?tm[1]:'follow'; enqueue(Object.assign({kind:k,platform:tm[2]||'tw'},ALERT_SAMPLE[k]),'prueba'); } }); show(); }
   onHash(); addEventListener('hashchange',onHash);
   if(typeof StreamerbotClient!=='undefined') sbConnect(DATA.sb,{ onEvent:ev=>enqueue(ev,ev.platform), onCommand:command,
-    onStatus:(s,i)=>{ window.__sb=s; window.__sbInfo=s==='connected'?('v'+i.version+(i.old?' (antigua)':'')):''; show(); },
+    onStatus:(s,i)=>{ window.__sb=s; window.__sbInfo=s==='connected'?('v'+i.version+(i.old?' (antigua)':'')):''; show(); showOverlayAuth('Streamer.bot',s); },
     onRaw:p=>{ if(debug&&p&&p.event){ log.push('← '+p.event.source+'.'+p.event.type); show(); } } });
 }
 function obsAlertHTML(vert){ const A=alA(), files={}, media={};
@@ -116,7 +116,8 @@ function obsAlertHTML(vert){ const A=alA(), files={}, media={};
   Object.entries(A.types).forEach(([k2,ty])=>{ if(ty&&ty.snd==='file'&&ty.file){ const u=assetGet(ty.file); if(u) files[k2]=u; } });
   const fonts=document.getElementById('fonts'), core=coreSrc(), sbc=document.getElementById('sbclient').textContent;
   const js=x=>JSON.stringify(x).replace(/</g,'\\u003c');
-  const DATA={A, sb:{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:sbCfg.password||'',src:sbCfg.src||'auto'}, ...mascotExport(), mascotShape:mascotShapeNow(), files, media, dyn:!!A.dyn, cal:A.dyn?cal:[], vert:!!vert};
+  const embed=embedPasswords();
+  const DATA={A, sb:{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:embed?sbCfg.password:'',src:sbCfg.src||'auto'}, ...mascotExport(), mascotShape:mascotShapeNow(), files, media, dyn:!!A.dyn, cal:A.dyn?cal:[], vert:!!vert};
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Alertas · Choky Studio</title>'+(fonts?'<style>'+fonts.textContent+'</style>':'')+
     '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}#dbg{position:fixed;left:8px;top:8px;font:13px/1.35 monospace;color:#fff;background:rgba(0,0,0,.75);padding:8px 10px;border-radius:8px;max-width:60vw;white-space:pre-wrap;display:none;z-index:2}</style></head>'+
     '<body><canvas id="c"></canvas><div id="dbg"></div><script>'+sbc+'<\/script><script>'+core+'<\/script><script>const DATA='+js(DATA)+';const CAL=DATA.cal;('+alertPlayer.toString()+')();<\/script></body></html>'; }

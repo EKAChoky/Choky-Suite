@@ -96,17 +96,22 @@ function sbConnect(o, h){
       emit(ev,p,'native'); }
     else if(p && (p.choky!==undefined||p.overlay==='ciri-alertas')) custom(p); }
   async function go(){ if(stopped) return; status('connecting');
-    try{ client=new StreamerbotClient({host:o.host||'127.0.0.1', port:+o.port||8080, endpoint:o.endpoint||'/', password:o.password||undefined,
+    let authFailed=false;
+    const authError=error=>{
+      if(authFailed||!/auth/i.test(String(error&&error.message||error||''))) return;
+      authFailed=true; status('auth',{error:'Error de autenticación de Streamer.bot'});
+    };
+    try{ client=new StreamerbotClient({host:o.host||'127.0.0.1', port:+o.port||8080, endpoint:o.endpoint||'/', password:o.password||hashSecret('sbpass')||undefined,
         immediate:false, autoReconnect:false, subscribe:{}, logLevel:'none',
         onConnect: async info=>{ tries=0; let sup=null; try{ const r=await client.getEvents(); if(r&&r.events) sup=r.events; }catch(e){}
           const subs={}; for(const [src,ts] of Object.entries(SB_EVENTS)){ const ok=(sup ? ts.filter(t=>(sup[src]||[]).includes(t)) : ts).filter(t=>o.chat||!SB_CHAT.includes(t)); if(ok.length) subs[src]=ok; }
           try{ await client.subscribe(subs); }catch(e){}
           const v=String(info&&info.version||''), major=parseInt(v,10);
-          status('connected',{version:v, name:info&&info.name, old:!(major>=1), subs}); },
-        onDisconnect: ()=>{ status('disconnected'); sched(); },
-        onError: ()=>{}, onData: handle });
+          if(!authFailed) status('connected',{version:v, name:info&&info.name, old:!(major>=1), subs}); },
+        onDisconnect: ()=>{ if(!authFailed) status('disconnected'); sched(); },
+        onError:authError, onData:p=>{ if(p&&p.status==='error'&&p.id) authError(p.error); handle(p); } });
       await client.connect(8000);
-    }catch(e){ status('disconnected',{error:String(e&&e.message||e)}); sched(); } }
+    }catch(e){ authError(e); if(!authFailed) status('disconnected',{error:String(e&&e.message||e)}); sched(); } }
   go();
   return { stop(){ stopped=true; clearTimeout(timer); try{ client&&client.disconnect(); }catch(e){} }, get client(){ return client; } };
 }

@@ -14,7 +14,7 @@ const exe = requireChrome();
 const OUT = path.resolve('test-out/v48'), QA = path.resolve('test-out/qa48'), C = checker(), PSB = 18098, POBS = 14455, PASS = 'secreto123';
 fs.mkdirSync(QA, { recursive: true });
 const sb = await startFakeSB({ port: PSB }); let obs = await startFakeOBS({ port: POBS, password: PASS });
-const { browser, page, DL } = await openApp(OUT, { chokySB: { host: '127.0.0.1', port: PSB, endpoint: '/', password: '', src: 'auto' }, chokyOBSWS: { host: '127.0.0.1', port: POBS, password: PASS } });
+const { browser, page, DL } = await openApp(OUT, { chokyEmbedPass: '1', chokySB: { host: '127.0.0.1', port: PSB, endpoint: '/', password: '', src: 'auto' }, chokyOBSWS: { host: '127.0.0.1', port: POBS, password: PASS } });
 page.on('pageerror', e => C.errors.push('app: ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|WebSocket/.test(m.text())) C.errors.push('app: ' + m.text()); });
 const reDL = async () => { const cdp = await page.createCDPSession(); await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: DL }); await page.bringToFront(); };
 const raw = (f, t, w, h) => ffx(['-v', 'error', '-ss', String(t), '-i', f, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: w * h * 4 + 1024 });
