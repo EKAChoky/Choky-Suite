@@ -7,7 +7,13 @@ if (process.platform !== 'win32') skip('solo Windows hasta F0');
 const { sleep, fileUrl, checker, openPC } = await import('./kit-helpers.mjs');
 const OUT = path.resolve('test-out/v410b'), C = checker(), LPORT = 52761;
 // el servidor de enlaces de la prueba se cierra siempre (aunque la prueba falle o se pase de tiempo)
-const killSrv = () => { try { const o = execFileSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" | Where-Object { $_.CommandLine -like '*test-out*chokyserver.ps1*' } | ForEach-Object { $_.ProcessId }"], { timeout: 30000, windowsHide: true }).toString(); o.split(/s+/).filter(Boolean).forEach(p => killTree(+p)); } catch (e) {} };
+const killSrv = () => {
+  try {
+    const query = String.raw`Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*chokyserver.ps1*' -and $_.CommandLine -match '(?:^|\s)-Port\s+${LPORT}(?:\s|$)' } | ForEach-Object { $_.ProcessId }`;
+    const pids = execFileSync('powershell', ['-NoProfile', '-Command', query], { timeout: 30000, windowsHide: true }).toString();
+    pids.split(/\s+/).filter(Boolean).forEach(pid => killTree(Number(pid)));
+  } catch (e) {}
+};
 onCleanup(killSrv); killSrv();
 // ---------- programa de PC: enlaces en vivo y pre-render ----------
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
@@ -36,7 +42,9 @@ try {
   const keep = f2 && await f2.evaluate(() => LIVE.prueba); C.check(keep === 77, `Los contadores en vivo se conservan al cambiar de versión (${keep})`);
   C.check(ob.frames().length <= 3, `No se acumulan páginas viejas (${ob.frames().length - 1} marcos)`);
   await ob.screenshot({ path: path.join(OUT, 'enlace_en_vivo.png'), omitBackground: true });
-  // la app se cierra y el servidor también («seguir sirviendo» apagado): la fuente sigue con lo último
+  await pg.evaluate(port => fetch(`http://127.0.0.1:${port}/__stop`, { mode: 'no-cors' }), LPORT);
+  C.check(await pg.evaluate(() => __lk.ping()), 'La parada sin token deja el servidor en marcha');
+  // la app solicita la parada con su token: la fuente sigue con lo último
   await pg.evaluate(() => __lk.stop()); await sleep(1500); C.check(!(await pg.evaluate(() => __lk.ping())), 'Servidor parado');
   await sleep(1500); const f3 = await frameOf(); const t3 = f3 && await f3.evaluate(() => DATA.S.layers.find(L => L.type === 'text').p.text);
   const px = await ob.screenshot({ encoding: 'base64', omitBackground: true }); C.check(t3 === 'VERSIÓN DOS' && px.length > 5000, 'Con el servidor apagado la fuente sigue mostrando la última versión (nunca en blanco)');

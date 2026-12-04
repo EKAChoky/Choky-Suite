@@ -43,12 +43,13 @@ export function disableWatchdog() {
 process.on('unhandledRejection', async e => { console.error('Error sin capturar:', e); await cleanup(); process.exit(1); });
 // el execCommand del Neutralino falso: asíncrono (no bloquea las pruebas), con tiempo máximo, y { background:true } no espera
 // (un servidor que hereda la tubería de salida dejaba execSync esperando para siempre: el cuelgue de 3 h de la v4.10)
-export function shxAsync(cmd, o = {}) { return new Promise(res => {
+export function shxAsync(cmd, o) { return new Promise(res => {
+  o ??= {};
   const win = process.platform === 'win32';
   const shell = win ? 'cmd' : 'sh';
   const args = win ? ['/d', '/s', '/c', '"' + cmd + '"'] : ['-c', cmd];
-  const options = { windowsHide: true, windowsVerbatimArguments: win };
-  if (o && o.background) { const p = spawn(shell, args, { ...options, detached: true, stdio: 'ignore' }); p.unref(); BG.add(p.pid); return res({ id: 0, pid: p.pid, exitCode: 0, stdOut: '', stdErr: '' }); }
+  const options = { windowsHide: true, windowsVerbatimArguments: win, cwd: o.cwd };
+  if (o.background) { const p = spawn(shell, args, { ...options, detached: true, stdio: 'ignore' }); p.unref(); BG.add(p.pid); return res({ id: 0, pid: p.pid, exitCode: 0, stdOut: '', stdErr: '' }); }
   const p = spawn(shell, args, { ...options, detached: !win, stdio: ['ignore', 'pipe', 'pipe'] }); let out = '', err = '', done = false;
   const off = onCleanup(() => killTree(p.pid));
   p.stdout.on('data', d => { out += d; }); p.stderr.on('data', d => { err += d; });
