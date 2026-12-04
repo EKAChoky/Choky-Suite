@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Falso positivo en tools/packs.test.mjs (lista de archivos del pack de prueba)"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['^tools/packs\.test\.mjs$']
+regexTarget = "line"
+regexes = ['''^\s*const want = \['01_Intro\.mp4', '02_Ubicacion\.mov', '03_Rotulo\.mov', '04_Capitulo_1\.mov', '05_Capitulo_2\.mov', '06_Suscribete_YouTube\.mov', '07_Redes\.mov', '08_PantallaFinal\.mp4', 'README\.txt'\];\s*$''']
