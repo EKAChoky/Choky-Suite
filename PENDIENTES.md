@@ -18,6 +18,7 @@ La v4.10 se cerró antes de tiempo: no quedaba uso de la suscripción. Lo que fu
 
 ## Proceso de publicación que faltó
 - [ ] Pasar `npm run test:full` (incluye nocut y fuzz, que superan los 10 min de `run.mjs` en Linux con render por software; no corren en CI).
+- [ ] Reducir el tiempo de la prueba de directo de 6 h simuladas en `tools/v47.test.mjs` y reincorporarla a `npm test` cuando termine dentro de los 10 min de `run.mjs` con Google Chrome y renderizado por software en CI.
 - [ ] Diagnosticar por qué la sección 8 de `tools/v46.test.mjs` falla en Google Chrome del runner de GitHub Actions (`ubuntu-latest`) al leer el Blob del MOV en `writeTo` (`src/app/save.js:78`). Comprobar si hay un límite de memoria o de almacenamiento de blobs y reincorporar la prueba a `npm test` una vez resuelto el fallo.
 - [ ] Generar `INVENTARIO_v4.10.md` (`node tools/run.mjs tools/inventario.mjs`).
 - [ ] Hacer `QA_v4.10.md`.

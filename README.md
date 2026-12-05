@@ -61,6 +61,8 @@ npm run test:full
 
 `npm run test:ci` continúa tras los fallos de pruebas y resume el estado y la duración de cada paso. Si falla la compilación, la suite se detiene.
 
+`tools/v47.test.mjs` se ejecuta solo en `npm run test:full`. Su prueba de directo de 6 h simuladas agota el límite de 10 min de `tools/run.mjs` con Google Chrome y renderizado por software en `ubuntu-latest`.
+
 `tools/v46.test.mjs` se ejecuta solo en `npm run test:full`. En GitHub Actions, con Google Chrome en `ubuntu-latest`, su sección 8 falla al leer en `writeTo` (`src/app/save.js:78`) el Blob del MOV de unos 372 MB a 1920 × 1080 y 60 fps para exportar WebM y ProRes con FFmpeg. El error es «The requested file could not be read». En local, la prueba completa pasa en 156 s con Chromium.
 
 ## Estructura
