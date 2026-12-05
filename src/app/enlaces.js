@@ -6,7 +6,7 @@
 //                  almacenamiento de la fuente con un id fijo: al cambiar de versión NO se pierden.
 //   pre/…webm    → (modo ligero) las partes pesadas que no son en vivo, ya renderizadas en bucle.
 // Se pueden usar de dos formas: como ARCHIVO LOCAL (funciona aunque Choky Studio esté cerrado: siempre la última versión) o
-// como enlace http://127.0.0.1:52750/escena/inicio/ (un servidor pequeño de Windows PowerShell que sigue sirviendo si cierras la app).
+// como enlace http://127.0.0.1:52750/escena/inicio/ (un servidor local que sigue sirviendo si cierras la app).
 const LK_KEY='chokyLinks', LK_REG='chokyLinkReg';
 const LK_SERVERS='chokyLinkServers';
 let lkCfg = Object.assign({port:52750, dir:'', server:true, keep:true, startup:false, light:false}, (()=>{ try{ return JSON.parse(localStorage.getItem(LK_KEY)||'{}'); }catch(e){ return {}; } })());
@@ -132,6 +132,202 @@ while($l.IsListening){
     else { $b=[IO.File]::ReadAllBytes($full); $r.ContentLength64=$b.Length; $r.OutputStream.Write($b,0,$b.Length) }
   } catch {}
   $r.Close() }`;
+// Servidor Linux. --token indica el archivo privado, para que el secreto no aparezca en la línea de comandos.
+const LK_PY = String.raw`import argparse
+import errno
+import hmac
+import os
+import re
+import secrets
+import shutil
+import stat
+import tempfile
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from socketserver import TCPServer
+from urllib.parse import unquote
+
+
+MIME = {
+    ".html": "text/html; charset=utf-8",
+    ".txt": "text/plain; charset=utf-8",
+    ".json": "application/json",
+    ".webm": "video/webm",
+    ".png": "image/png",
+    ".js": "text/javascript",
+}
+
+
+def check_token_file(token_file):
+    info = os.fstat(token_file.fileno())
+    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o600:
+        raise ValueError("El archivo de parada debe ser privado")
+
+
+def read_token(path):
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    with os.fdopen(os.open(path, flags), "rb") as token_file:
+        check_token_file(token_file)
+        raw = token_file.read(129)
+    token = raw.strip()
+    if len(raw) > 128 or not re.fullmatch(b"[0-9a-f]{64}", token):
+        raise ValueError("Archivo de parada inválido")
+    return token
+
+
+def load_token(path):
+    try:
+        return read_token(path)
+    except FileNotFoundError:
+        pass
+    token = secrets.token_hex(32).encode("ascii")
+    with tempfile.NamedTemporaryFile(dir=path.parent) as pending:
+        check_token_file(pending)
+        pending.write(token)
+        pending.flush()
+        try:
+            os.link(pending.name, path)
+        except FileExistsError:
+            pass
+        except OSError as error:
+            if error.errno not in (errno.EPERM, errno.EOPNOTSUPP, errno.ENOSYS):
+                raise
+            # Algunos sistemas de archivos no permiten enlaces duros.
+            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+            try:
+                fd = os.open(path, flags, 0o600)
+            except FileExistsError:
+                pass
+            else:
+                with os.fdopen(fd, "wb") as token_file:
+                    check_token_file(token_file)
+                    token_file.write(token)
+    return read_token(path)
+
+
+class LoopbackHTTPServer(HTTPServer):
+    def server_bind(self):
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
+
+
+class Handler(BaseHTTPRequestHandler):
+    timeout = 2
+
+    def log_message(self, _format, *_args):
+        pass
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def respond(self, status, length=0, headers=()):
+        self.send_response(status)
+        self.send_header("Content-Length", str(length))
+        for name, value in headers:
+            self.send_header(name, value)
+        self.end_headers()
+
+    def parse_request(self):
+        if not super().parse_request():
+            return False
+        hosts = self.headers.get_all("Host", [])
+        port = self.server.server_port
+        if (len(hosts) != 1 or hosts[0].lower() not in (f"127.0.0.1:{port}", f"localhost:{port}")
+                or not self.client_address[0].startswith("127.")):
+            self.respond(403)
+            return False
+        # La línea original conserva los segmentos y las barras previos al procesamiento HTTP.
+        raw_path = self.requestline.split()[1].split("?", 1)[0]
+        self.route = unquote(raw_path).replace("\\", "/")
+        endpoint = self.route.lower()
+        if self.command not in ("GET", "HEAD") and (self.command, endpoint) != ("POST", "/__stop"):
+            self.respond(405, headers=(("Allow", "GET, HEAD"),))
+            return False
+        if (not self.route.startswith("/") or ":" in self.route or "\0" in self.route
+                or any(part.startswith(".") for part in self.route.split("/"))):
+            self.respond(404)
+            return False
+        return True
+
+    def do_POST(self):
+        lengths = self.headers.get_all("Content-Length", [])
+        if (len(lengths) != 1 or lengths[0].lstrip("0") != "64"
+                or "Transfer-Encoding" in self.headers):
+            self.respond(403)
+            return
+        if not hmac.compare_digest(self.rfile.read(64), self.server.stop_token):
+            self.respond(403)
+            return
+        self.server.stopping = True
+        self.respond(200)
+
+    def do_GET(self):
+        endpoint = self.route.lower()
+        if endpoint == "/__stop":
+            self.respond(403)
+            return
+        if endpoint == "/__ping":
+            body = b"choky ver=2"
+            self.respond(200, len(body), (("Access-Control-Allow-Origin", "*"),))
+            if self.command == "GET":
+                self.wfile.write(body)
+            return
+
+        match = re.fullmatch(r"/([a-z0-9]+)/([a-z0-9-]+)(/.*)?", self.route)
+        if match:
+            kind, slug, rest = match.groups()
+            if rest is None:
+                self.respond(301, headers=(("Location", self.route + "/"),))
+                return
+            relative = f"{kind}-{slug}" + ("/index.html" if rest == "/" else rest)
+        else:
+            relative = "index.html" if self.route == "/" else self.route.lstrip("/")
+
+        root = self.server.root
+        file = root / relative
+        mime = MIME.get(file.suffix.lower())
+        try:
+            if not mime or file.resolve(strict=True) != file or not file.is_file():
+                self.respond(404)
+                return
+            stream = file.open("rb")
+        except (OSError, RuntimeError, ValueError):
+            self.respond(404)
+            return
+        with stream:
+            self.respond(200, os.fstat(stream.fileno()).st_size, (("Content-Type", mime),))
+            if self.command == "GET":
+                shutil.copyfileobj(stream, self.wfile)
+
+    do_HEAD = do_GET
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, required=True)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--token", type=Path, required=True, help="archivo privado del token de parada")
+    args = parser.parse_args()
+    if not 1024 <= args.port <= 65535:
+        parser.error("puerto fuera de rango")
+    root = args.root.resolve(strict=True)
+    if not root.is_dir():
+        parser.error("la raíz debe ser un directorio")
+    token = load_token(args.token)
+    with LoopbackHTTPServer(("127.0.0.1", args.port), Handler) as server:
+        server.root = root
+        server.stop_token = token
+        server.stopping = False
+        while not server.stopping:
+            server.handle_request()
+
+
+if __name__ == "__main__":
+    main()
+`;
+
+const shq = s => "'" + s.replaceAll("'", "'\\''") + "'";
 async function lkProtocol(port){
   try {
     const r=await fetch(`http://127.0.0.1:${port}/__ping`,{signal:AbortSignal.timeout(900),cache:'no-store'});
@@ -200,16 +396,23 @@ async function lkLaunchServer(){
   }
   try {
     await Neutralino.filesystem.createDirectory(dir).catch(()=>{});
-    await Neutralino.filesystem.writeFile(join(dir,'chokyserver.ps1'),LK_PS);
-    // wscript hereda la carpeta de trabajo y recibe solo el puerto.
-    await Neutralino.filesystem.writeFile(join(dir,'chokyserver.vbs'),`If WScript.Arguments.Count <> 1 Then WScript.Quit 1
+    if(window.NL_OS==='Linux'){
+      const root=dir.startsWith('/')?dir:'./'+dir;
+      const server=join(root,'chokyserver.py'), tokenFile=join(root,'.choky-stop.token');
+      await Neutralino.filesystem.writeFile(server,LK_PY);
+      await Neutralino.os.execCommand(`setsid -f python3 -I ${shq(server)} --port ${port} --root ${shq(root)} --token ${shq(tokenFile)} </dev/null >/dev/null 2>&1`,{background:true});
+    } else {
+      await Neutralino.filesystem.writeFile(join(dir,'chokyserver.ps1'),LK_PS);
+      // wscript hereda la carpeta de trabajo y recibe solo el puerto.
+      await Neutralino.filesystem.writeFile(join(dir,'chokyserver.vbs'),`If WScript.Arguments.Count <> 1 Then WScript.Quit 1
 port = WScript.Arguments(0)
 Set re = New RegExp
 re.Pattern = "^[0-9]{4,5}$"
 If Not re.Test(port) Then WScript.Quit 1
 CreateObject("WScript.Shell").Run "powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File chokyserver.ps1 -Port " & port & " -Root .", 0, False
 `);
-    await Neutralino.os.execCommand(`wscript //B //Nologo chokyserver.vbs ${port}`,{cwd:dir,background:true});
+      await Neutralino.os.execCommand(`wscript //B //Nologo chokyserver.vbs ${port}`,{cwd:dir,background:true});
+    }
     lkServers.set(port,dir);
     lkSaveServers();
   } catch(e){ return 'no pude arrancar el servidor'; }
@@ -334,7 +537,31 @@ function lkCopy(txt,who,secret=false){ (navigator.clipboard?navigator.clipboard.
 function lkList(){ const box=$('lkList'); if(!box) return; const r=Object.values(lkReg()); box.innerHTML=r.length?r.map(v=>`<div class="lkrow"><img src="${esc(v.thumb||'')}" alt="" width="96" height="54"><div><b>${esc(v.name)}</b><br><code>${esc(v.url)}</code><br><small class="hint">${esc(v.path)}</small></div>
   <div class="btnrow"><button data-lkc="${esc(v.url)}">Copiar enlace para OBS</button><button data-lksecret="${esc(v.url)}">Copiar enlace con contraseñas</button><button data-lkc="${esc(v.url)}#test">#test</button><button data-lkc="${esc(v.url)}#vertical">#vertical</button><button data-lkc="${esc(v.path)}">Copiar archivo local</button><button data-lkdel="${esc(v.kind+'/'+v.slug)}">Quitar de la lista</button></div></div>`).join(''):'<p class="hint">Todavía no hay enlaces. En Escenas: «Publicar como enlace en vivo»; en Stream y las demás pestañas: «Enlace en vivo para OBS».</p>'; }
 function lkFill(){ if(!$('lkPort')) return; $('lkPort').value=lkServerPort(); $('lkDir').value=lkCfg.dir; $('lkServer').checked=!!lkCfg.server; $('lkKeep').checked=!!lkCfg.keep; $('lkStartup').checked=!!lkCfg.startup; $('lkLight').checked=!!lkCfg.light; lkList(); }
-async function lkStartup(on){ if(!NEU) return; try{ const app=await Neutralino.os.getEnv('APPDATA'), f=join(app,'Microsoft\\Windows\\Start Menu\\Programs\\Startup\\ChokyStudio.vbs'), exe=(window.NL_ARGS&&NL_ARGS[0])||'';
+async function lkStartupLinux(on){
+  try {
+    const home=await Neutralino.os.getEnv('HOME');
+    if(!home) throw new Error('No se encontró la carpeta personal');
+    const config=join(home,'.config'), autostart=join(config,'autostart');
+    const file=join(autostart,'chokystudio-enlaces.desktop');
+    if(!on){
+      await Neutralino.filesystem.remove(file).catch(()=>{});
+      say('lkStatus','Ya no se abre con Linux.');
+      return;
+    }
+    const cwd=window.NL_CWD||window.NL_PATH||'';
+    let exe=window.NL_ARGS?.[0];
+    if(!exe||!cwd||/[\r\n]/.test(exe+cwd)) throw new Error('No se encontró la ruta de Choky Studio');
+    if(exe.includes('/')&&!exe.startsWith('/')) exe=join(cwd,exe.replace(/^\.\//,''));
+    // Primero se escapa el argumento Exec y después el valor de la entrada de escritorio.
+    const escapeValue=s=>s.replaceAll('\\','\\\\');
+    const exec=escapeValue(exe.replace(/["\\$`]/g,'\\$&').replaceAll('%','%%'));
+    await Neutralino.filesystem.createDirectory(config).catch(()=>{});
+    await Neutralino.filesystem.createDirectory(autostart).catch(()=>{});
+    await Neutralino.filesystem.writeFile(file,`[Desktop Entry]\nType=Application\nName=Choky Studio\nExec="${exec}"\nPath=${escapeValue(cwd)}\nTerminal=false\n`);
+    say('lkStatus','Se abrirá al iniciar sesión en Linux.');
+  } catch(e){ say('lkStatus','No pude cambiar el inicio con Linux: '+errTxt(e)); }
+}
+async function lkStartup(on){ if(!NEU) return; if(window.NL_OS==='Linux') return lkStartupLinux(on); try{ const app=await Neutralino.os.getEnv('APPDATA'), f=join(app,'Microsoft\\Windows\\Start Menu\\Programs\\Startup\\ChokyStudio.vbs'), exe=(window.NL_ARGS&&NL_ARGS[0])||'';
     if(on&&exe){ await Neutralino.filesystem.writeFile(f,`CreateObject("WScript.Shell").Run """${exe}""", 7, False\r\n`); say('lkStatus','Se abrirá con Windows, minimizado.'); }
     else { await Neutralino.filesystem.remove(f).catch(()=>{}); say('lkStatus','Ya no se abre con Windows.'); } }catch(e){ say('lkStatus','No pude cambiar el inicio con Windows: '+errTxt(e)); } }
 document.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return;
