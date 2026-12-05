@@ -13,13 +13,40 @@ Descarga el ZIP portable compilado y descomprímelo en una carpeta. Ejecuta `Bot
 
 ## Instalación
 
+El release de GitHub incluye el ZIP portable para Windows y el tarball para Linux.
+
+Para crear los paquetes de Arch o Fedora en x86_64 necesitas `npm` y el binario de Neutralino 6.9.0 en `app/bin/neutralino-linux_x64`. También puedes indicar la ruta del binario con `NEUTRALINO_BIN`. Desde la raíz del repositorio, ejecuta primero el bloque común de [packaging/README.md](packaging/README.md) en la misma terminal. Allí están los detalles de empaquetado.
+
 ### Arch Linux
 
-<!-- INSTALL-ARCH -->
+Necesitas `base-devel` y `pacman-contrib`.
+
+```sh
+(
+    set -eu
+    npm run dist -- arch
+    workdir="$PWD/dist/pkg-arch"
+    choky_source arch "$workdir"
+    cp packaging/arch/PKGBUILD "$workdir/"
+    cd "$workdir"
+    updpkgsums
+    makepkg -si
+)
+```
 
 ### Fedora
 
-<!-- INSTALL-FEDORA -->
+Necesitas `rpm-build`, `ImageMagick` y `desktop-file-utils`. El RPM aún está pendiente de prueba porque el CI no dispone de `rpmbuild`.
+
+```sh
+(
+    set -eu
+    npm run dist -- fedora
+    topdir="$PWD/dist/rpmbuild"
+    choky_source fedora "$topdir/SOURCES"
+    rpmbuild -ba --define "_topdir $topdir" packaging/fedora/chokystudio.spec
+)
+```
 
 ## Desarrollo
 
