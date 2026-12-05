@@ -6,6 +6,7 @@
 - **Pestañas (#10):** al cambiar de pestaña se pausan la animación, el sonido y los temporizadores.
 - **Empaquetado (#9):** recetas para Arch Linux y Fedora y comando `npm run dist` para preparar las distribuciones de Windows, Arch y Fedora.
 - **Pruebas:** preparadas para ejecutarse en Linux.
+- **Pruebas (#9 F0b):** el CI de navegador ya no usa `continue-on-error`; nocut y fuzz pasan a `test:full`; el bypass de CSP se usa solo en la prueba de QR; SKIP visible para AAC y para 60 fps con render por software.
 
 ## v4.10 — 2026-12-03
 Copia completa de la v4.9.1 en `versions/v4.9.1/`. Decisiones en `NOTES_v4.10.md`; lo que falta, en `PENDIENTES.md`.

@@ -2,7 +2,7 @@
 // hojas de capturas de cada tema, todas las exportaciones, listas, OBS (lista, #next, #test) y temas dinámicos por fecha.
 // Uso: npm run build && node tools/test.mjs [--4k]   → resultados en test-out/
 import { fpx } from './proc.mjs';
-import { exe, fileUrl } from './kit-helpers.mjs';
+import { exe, fileUrl, checkMp4Aac } from './kit-helpers.mjs';
 import puppeteer from 'puppeteer';
 import fs from 'fs';
 import path from 'path';
@@ -84,7 +84,9 @@ check(isMov(mov), 'MOV = qtrle argb + audio: ' + probe(mov).replace(/\n/g, ' / '
 await setVal('fmt', 'zip'); const [zip] = await exp('export', 'ZIP secuencia PNG');
 check(fs.readFileSync(zip).toString('latin1').split('PK\x01\x02').length - 1 === 151, 'ZIP con 150 PNG + WAV');
 await setVal('bg', '#00FF00'); const [mp4] = await exp('export', 'MP4 croma verde');
-check(/h264/.test(probe(mp4)) && /aac/.test(probe(mp4)), 'MP4 h264 + aac');
+const mp4Streams = probe(mp4);
+check(/\bcodec_name=h264\b/.test(mp4Streams), 'MP4 h264');
+await checkMp4Aac(page, mp4Streams, check);
 await setVal('bg', 'alpha'); await setVal('fmt', 'mov');
 
 // ---------- 4) lista: 3 filas, OBS lista, exportación por lotes y video único ----------

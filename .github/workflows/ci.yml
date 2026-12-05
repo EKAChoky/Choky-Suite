@@ -49,8 +49,6 @@ jobs:
           sudo systemctl start snapd.socket
           sudo snap install chromium
       - name: Ejecutar pruebas de navegador
-        # Los fallos conocidos de H.264 en Linux son informativos hasta resolver #9 F0b.
-        continue-on-error: true
         env:
           CHOKY_CHROME: /snap/bin/chromium
           # El snap tiene su propio /tmp y debe poder acceder al perfil de Puppeteer.

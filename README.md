@@ -57,7 +57,7 @@ npm run test:unit
 npm run test:full
 ```
 
-`npm run build` ensambla la aplicación. `npm test` ejecuta la suite general; `npm run test:unit` ejecuta las pruebas unitarias y `npm run test:full` la suite completa con capturas. Para indicar el navegador a las pruebas, define `CHOKY_CHROME` con la ruta del ejecutable de Chromium o Chrome.
+`npm run build` ensambla la aplicación. `npm test` ejecuta la suite general, `npm run test:unit` ejecuta las pruebas unitarias y `npm run test:full` ejecuta la suite con capturas. Por su duración, solo la suite `test:full` incluye `nocut` (modo `rapido`) y `fuzz`. Para indicar el navegador a las pruebas, define `CHOKY_CHROME` con la ruta del ejecutable de Chromium o Chrome.
 
 ## Estructura
 

@@ -117,8 +117,42 @@ try {
     if (fmt === 'mov') C.check(isMov(vid) || /codec_name=qtrle\|width=\d+\|height=\d+\|pix_fmt=argb/.test(probe(vid)), `${label}: MOV qtrle argb ${w}×${h}, ${N} fotogramas`);
     else C.check(/h264/.test(probe(vid)), `${label}: MP4 h264 ${w}×${h}, ${N} fotogramas (la escena tiene fondo)`);
     C.check(N === 90 && w === SW / 2 && h === SH / 2, `${label}: 3 s a 30 fps a mitad de tamaño`);
-    const f0 = raw(vid, 0, w, h), f1 = raw(vid, 1, w, h), fl = raw(vid, N - 1, w, h), dStep = mad(f0, f1), dSeam = mad(fl, f0);
-    C.check(dSeam <= Math.max(2 * dStep, 0.6), `${label}: bucle sin corte (último → primero ${dSeam.toFixed(3)}, un paso normal ${dStep.toFixed(3)})`);
+    const f0 = raw(vid, 0, w, h), fl = raw(vid, N - 1, w, h), dSeam = mad(fl, f0);
+    const seam = await page.evaluate(async (w, h, alpha, first, last) => {
+      await __sc.loadAll();
+      const fps = 30;
+      const { job, D } = __sc.videoJob({ vmode: 'loop', vert: false, fps, fill: '#000000' }), c = job.cfg;
+      const options = { ...c._o, alpha };
+      const x = new OffscreenCanvas(w, h).getContext('2d');
+      const pixels = () => x.getImageData(0, 0, w, h).data;
+      const compare = (ref, frame) => {
+        let sum = 0;
+        for (let i = 0; i < ref.length; i++) sum += Math.abs(ref[i] - frame[i]);
+        return sum / ref.length;
+      };
+      sceneDraw(x, w, h, c._S, c._T0 - 1 / fps, options);
+      const beforeStart = pixels();
+      ELEMENTS.scene.draw(x, w, h, D - 1 / fps, c, alpha);
+      const renderError = compare(beforeStart, pixels());
+      if (alpha) return { renderError };
+      sceneDraw(x, w, h, c._S, c._T0, options);
+      const atStart = pixels();
+      return {
+        renderError,
+        sourceStep: compare(beforeStart, atStart),
+        firstError: compare(atStart, Uint8Array.fromBase64(first)),
+        lastError: compare(beforeStart, Uint8Array.fromBase64(last)),
+      };
+    }, w, h, fmt === 'mov', fmt === 'mp4' ? f0.toString('base64') : '', fmt === 'mp4' ? fl.toString('base64') : '');
+    C.check(seam.renderError < 0.01, `${label}: antes de codificar, el último fotograma precede al primero (diferencia ${seam.renderError.toFixed(4)})`);
+    if (fmt === 'mp4') {
+      // H.264 y la conversión de color alteran los píxeles. Se permite un error medio de hasta 4/255 respecto a cada referencia.
+      C.check(seam.firstError <= 4 && seam.lastError <= 4,
+        `${label}: extremos del MP4 (error del primero ${seam.firstError.toFixed(3)}, del último ${seam.lastError.toFixed(3)}, paso en el lienzo ${seam.sourceStep.toFixed(3)} y en el MP4 ${dSeam.toFixed(3)})`);
+    } else {
+      const dStep = mad(f0, raw(vid, 1, w, h));
+      C.check(dSeam <= Math.max(2 * dStep, 0.6), `${label}: bucle sin corte (último → primero ${dSeam.toFixed(3)}, un paso normal ${dStep.toFixed(3)})`);
+    }
     if (vert) { // tampoco en el vídeo: la zona de la guía «Webcam» es transparente en el MOV
       const gb = await page.evaluate(() => { const g = __sc.SC.S.guides.find(x => x.kind === 'webcam'); return [g.x, g.y, g.w, g.h].map(v => Math.round(v / 2)); });
       let n = 0; for (let y = gb[1] + 10; y < gb[1] + gb[3] - 10; y++) for (let x = gb[0] + 10; x < gb[0] + gb[2] - 10; x++) if (f0[(y * w + x) * 4 + 3]) n++;
@@ -126,10 +160,6 @@ try {
     fs.rmSync(vid);
     const [png] = await exportBtn(page, DL, '#scPng', C, `PNG ${label}`); const b = fs.readFileSync(png); C.check(b.readUInt32BE(16) === SW && b.readUInt32BE(20) === SH, `${label}: PNG ${SW} × ${SH}`);
   }
-  // fotograma N del bucle = fotograma 0 (exacto)
-  const seam = await page.evaluate(() => { const { job, D } = __sc.videoJob({ vmode: 'loop', vert: false }), c = job.cfg, cv = new OffscreenCanvas(270, 480), x = cv.getContext('2d');
-    const dt = c._dt; sceneDraw(x, 270, 480, c._S, c._T0 - dt, Object.assign({}, c._o, { alpha: true })); const a = x.getImageData(0, 0, 270, 480).data.slice(); ELEMENTS.scene.draw(x, 270, 480, D - dt, c, true); const b = x.getImageData(0, 0, 270, 480).data; let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); return d / a.length; });
-  C.check(seam < 0.01, `El último fotograma del bucle es justo el anterior al primero (diferencia ${seam.toFixed(4)})`);
   // recortar al contenido (overlay vertical, transparente)
   await page.evaluate(() => { __sc.SC.exp.crop = true; __sc.all(); }); await sleep(200);
   const [crop] = await exportBtn(page, DL, '#scVid', C, 'MOV recortado'); const [cw, ch] = dimsOf(crop);

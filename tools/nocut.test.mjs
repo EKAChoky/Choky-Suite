@@ -7,7 +7,8 @@ import fs from 'fs';
 import path from 'path';
 import { checker, openApp, sleep } from './kit-helpers.mjs';
 const OUT = path.resolve('test-out/nocut'), C = checker(), quick = process.argv.includes('rapido');
-const { browser, page } = await openApp(OUT);
+// Toda la matriz se dibuja en una sola llamada CDP; el límite de run.mjs sigue siendo de 10 min.
+const { browser, page } = await openApp(OUT, {}, { protocolTimeout: 540000 });
 page.on('pageerror', e => C.errors.push('app: ' + e.message));
 // presets del Contador, leídos de la propia pestaña (botones ★)
 await page.click('.tab[data-tab="contador"]'); await sleep(500);

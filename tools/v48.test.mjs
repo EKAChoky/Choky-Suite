@@ -117,13 +117,38 @@ try {
     sb.emit(...SAMPLE.giftbomb); await sleep(1200); const n3 = await ob.evaluate(() => window.__emoN); C.check(n3 >= n2, `Bomba de regalos → explosión grande con la mascota (${n3} a la vez)`);
     await ob.screenshot({ path: path.join(QA, 'obs_lluvia_evento.png'), omitBackground: true });
     C.check(!errs.length, 'Lluvia en OBS sin errores ' + errs.join(' | ')); await ob.close(); await page.bringToFront(); }
-  // rendimiento: 500 emotes a la vez en 1920×1080
-  const perf = await page.evaluate(async () => { const c = Object.assign({}, ELEMENTS.emotes.defaults, { kind: 'emotes', cap: 600, life: 15, size: 6, _persist: true }); window.__inObs = true;
-    const cv = new OffscreenCanvas(1920, 1080), x = cv.getContext('2d'); for (let i = 0; i < 6; i++) EMO_Q.push({ kind: 'lluvia', emote: ['🎉', '😂', '🔥', '❤️', '👏', '⭐'][i], count: 100 });
-    ELEMENTS.emotes.draw(x, 1920, 1080, 0, c, true); for (let t = 1 / 60; t < 6; t += 1 / 60) ELEMENTS.emotes.draw(x, 1920, 1080, t, c, true); const n = window.__emoN;
-    const ts = []; let t = 6; for (let i = 0; i < 120; i++) { t += 1 / 60; const a = performance.now(); ELEMENTS.emotes.draw(x, 1920, 1080, t, c, true); x.getImageData(0, 0, 1, 1); ts.push(performance.now() - a); }   /* getImageData: espera a que el dibujo termine de verdad */
-    window.__inObs = false; ts.sort((a, b) => a - b); return { n, avg: ts.reduce((a, b) => a + b, 0) / ts.length, p95: ts[Math.floor(ts.length * 0.95)] }; });
-  C.check(perf.n >= 500 && perf.p95 < 16.7, `Rendimiento: ${perf.n} emotes a la vez en 1920×1080 → ${perf.avg.toFixed(1)} ms de media y ${perf.p95.toFixed(1)} ms el p95 por fotograma (60 fps = 16,7 ms)`);
+  // Carga de 500 emotes en 1920×1080, con presupuesto de 60 fps en hardware.
+  const perf = await page.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl');
+    const debug = gl?.getExtension('WEBGL_debug_renderer_info');
+    const renderer = gl && gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+    const skip = !gl ? 'WebGL no disponible' :
+      /swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(renderer) ? renderer : '';
+    const c = Object.assign({}, ELEMENTS.emotes.defaults, { kind: 'emotes', cap: 600, life: 15, size: 6, _persist: true });
+    const x = new OffscreenCanvas(1920, 1080).getContext('2d');
+    const inObs = window.__inObs;
+    window.__inObs = true;
+    try {
+      for (const emote of ['🎉', '😂', '🔥', '❤️', '👏', '⭐']) EMO_Q.push({ kind: 'lluvia', emote, count: 100 });
+      for (let t = 0; t < 6; t += 1 / 60) ELEMENTS.emotes.draw(x, 1920, 1080, t, c, true);
+      const n = window.__emoN;
+      if (skip) return { n, skip };
+      const ts = [];
+      for (let i = 1; i <= 120; i++) {
+        const start = performance.now();
+        ELEMENTS.emotes.draw(x, 1920, 1080, 6 + i / 60, c, true);
+        x.getImageData(0, 0, 1, 1); // espera a que termine el dibujo
+        ts.push(performance.now() - start);
+      }
+      ts.sort((a, b) => a - b);
+      return { n, avg: ts.reduce((a, b) => a + b, 0) / ts.length, p95: ts[Math.floor(ts.length * 0.95)] };
+    } finally {
+      window.__inObs = inObs;
+    }
+  });
+  C.check(perf.n >= 500, `Carga: ${perf.n} emotes a la vez en 1920×1080`);
+  if (perf.skip) console.log(`  SKIP Rendimiento a 60 fps: ${perf.skip}`);
+  else C.check(perf.p95 < 16.7, `Rendimiento: ${perf.avg.toFixed(1)} ms de media y ${perf.p95.toFixed(1)} ms el p95 por fotograma (60 fps = 16,7 ms)`);
 
   console.log('\n5) Lista de eventos: orden, recarga y cambio de día');
   await reDL(); await kitKind(page, 'stream', 'eventos'); await sleep(300);
