@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { request } from 'node:http';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -82,7 +83,7 @@ const control = source.slice(source.indexOf('const LK_KEY='), source.indexOf('//
 const token = randomBytes(32).toString('hex');
 const storage = new Map();
 const openApp = () => runInNewContext(`${control}\n({ lkCfg, lkStartServer, lkStopServer })`, {
-  NEU: true, appClosing: false, join, AbortSignal,
+  NEU: true, appClosing: false, join, AbortSignal, window: { NL_OS: 'Windows' },
   localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
   setTimeout: resolve => queueMicrotask(resolve),
   Neutralino: {
@@ -145,57 +146,174 @@ hasToken = false;
 assert.match(await openApp().lkStartServer(), /archivo de parada.*permisos/, 'distingue un fallo al preparar el token');
 console.log('OK enlaces-sec (reglas estáticas, cierre, migración y reapertura simuladas)');
 
-const candidates = ['pwsh', 'powershell'];
-const shell = candidates.find(command => {
-  const probe = spawnSync(command, ['-NoProfile', '-NonInteractive', '-Command', 'exit 0'], { stdio: 'ignore', timeout: 10000, windowsHide: true });
+const launchRoot = "/tmp/Enlaces de OBS's";
+const writes = [];
+const launches = [];
+const linux = runInNewContext(`${control}\n({ lkStartServer })`, {
+  NEU: true, appClosing: false, join, AbortSignal, window: { NL_OS: 'Linux' },
+  localStorage: { getItem: () => JSON.stringify({ dir: launchRoot }), setItem() {} },
+  setTimeout: resolve => queueMicrotask(resolve),
+  Neutralino: {
+    filesystem: {
+      createDirectory: async () => {},
+      writeFile: async (...args) => writes.push(args),
+    },
+    os: { execCommand: async (...args) => launches.push(args) },
+  },
+  fetch: async () => ({ ok: launches.length > 0, text: async () => 'choky ver=2' }),
+});
+const py = /const LK_PY = String\.raw`([^`]+)`;/.exec(source)?.[1];
+assert.ok(py, 'plantilla LK_PY');
+assert.equal(await linux.lkStartServer(), 'en marcha');
+assert.deepEqual(writes, [[join(launchRoot, 'chokyserver.py'), py]]);
+assert.equal(launches.length, 1);
+assert.equal(launches[0][0], String.raw`setsid -f python3 -I '/tmp/Enlaces de OBS'\''s/chokyserver.py' --port 52750 --root '/tmp/Enlaces de OBS'\''s' --token '/tmp/Enlaces de OBS'\''s/.choky-stop.token' </dev/null >/dev/null 2>&1`);
+assert.deepEqual({ ...launches[0][1] }, { background: true });
+
+const startupCode = source.slice(source.indexOf('async function lkStartupLinux'), source.indexOf("document.addEventListener('click'"));
+const startupCalls = [];
+const fakeHome = '/tmp/configuración simulada';
+const desktop = join(fakeHome, '.config', 'autostart', 'chokystudio-enlaces.desktop');
+const enableStartup = runInNewContext(`${startupCode}\nlkStartup`, {
+  NEU: true, join, say() {}, errTxt: error => { throw error; },
+  window: { NL_OS: 'Linux', NL_CWD: '/opt/Choky Studio', NL_ARGS: ['./Choky %Studio'] },
+  Neutralino: {
+    os: { getEnv: async key => { assert.equal(key, 'HOME'); return fakeHome; } },
+    filesystem: {
+      createDirectory: async path => startupCalls.push(['mkdir', path]),
+      writeFile: async (path, entry) => startupCalls.push(['write', path, entry]),
+      remove: async path => startupCalls.push(['remove', path]),
+    },
+  },
+});
+await enableStartup(true);
+await enableStartup(false);
+assert.deepEqual(startupCalls, [
+  ['mkdir', join(fakeHome, '.config')],
+  ['mkdir', join(fakeHome, '.config', 'autostart')],
+  ['write', desktop, '[Desktop Entry]\nType=Application\nName=Choky Studio\nExec="/opt/Choky Studio/Choky %%Studio"\nPath=/opt/Choky Studio\nTerminal=false\n'],
+  ['remove', desktop],
+]);
+console.log('OK enlaces-sec (arranque y autoarranque Linux simulados)');
+
+function available(command, args) {
+  const probe = spawnSync(command, args, { stdio: 'ignore', timeout: 10000, windowsHide: true });
   if (probe.error?.code === 'ENOENT') return false;
   if (probe.error) throw probe.error;
   assert.equal(probe.status, 0, `${command} debe poder ejecutarse`);
   return true;
-});
-if (!shell) skip('enlaces-sec HTTP: PowerShell no está en PATH');
+}
 
-const reserve = net.createServer();
-await new Promise((resolve, reject) => {
-  reserve.once('error', reject);
-  reserve.listen(0, '127.0.0.1', resolve);
-});
-const { port } = reserve.address();
-await new Promise((resolve, reject) => reserve.close(err => err ? reject(err) : resolve()));
-
-const tmp = await mkdtemp(join(tmpdir(), 'choky-enlaces-'));
-let server, closed, off;
-try {
-  const file = join(tmp, 'server.ps1');
-  const root = join(tmp, 'root');
-  const tokenFile = join(root, '.choky-stop.token');
-  await mkdir(root, { mode: 0o700 });
-  await writeFile(file, ps, { mode: 0o600 });
-  const policy = process.platform === 'win32' ? ['-ExecutionPolicy', 'Bypass'] : [];
-  server = spawn(shell, ['-NoProfile', '-NonInteractive', ...policy, '-File', file, '-Port', String(port), '-Root', root], { stdio: 'ignore', windowsHide: true });
-  closed = new Promise(resolve => server.once('close', resolve));
-  const started = new Promise((resolve, reject) => {
-    server.once('spawn', resolve);
-    server.once('error', reject);
-  });
-  off = onCleanup(() => server.kill());
-  await started;
-
-  let persisted;
+async function checkPythonHeaders(port, root, token) {
+  const url = `http://127.0.0.1:${port}`;
   const deadline = Date.now() + 10000;
-  while (persisted === undefined && server.exitCode === null && Date.now() < deadline) {
-    try { persisted = await readFile(tokenFile, 'utf8'); }
-    catch (e) { if (e.code !== 'ENOENT') throw e; await sleep(100); }
+  let ping;
+  while (Date.now() < deadline) {
+    ping = await fetch(url + '/__ping', { method: 'HEAD', signal: AbortSignal.timeout(600) }).catch(() => null);
+    if (ping?.ok) break;
+    await sleep(100);
   }
-  assert.ok(/^[0-9a-f]{64}$/.test(persisted ?? ''), 'PowerShell escribió el token hexadecimal en disco');
-  if (process.platform !== 'win32') assert.equal((await stat(tokenFile)).mode & 0o777, 0o600);
-  const failures = [];
-  await serverCases({ port, root, token: persisted, C: { check(ok, message) { if (!ok) failures.push(message); } } });
-  assert.equal(failures.length, 0, failures.join('\n'));
-  console.log(`OK enlaces-sec (HTTP con ${shell})`);
-} finally {
-  off?.();
-  server?.kill();
-  await closed;
-  await rm(tmp, { recursive: true, force: true });
+  assert.equal(ping?.status, 200);
+  assert.equal(ping.headers.get('access-control-allow-origin'), '*');
+  assert.equal(ping.headers.get('content-length'), String('choky ver=2'.length));
+  assert.equal(await ping.text(), '');
+
+  const mime = 'text/html; charset=utf-8';
+  await writeFile(join(root, 'index.html'), '<p>OBS</p>');
+  await symlink(join(root, 'index.html'), join(root, 'alias.html'));
+  const get = (path, method = 'GET') => fetch(url + path, { method, signal: AbortSignal.timeout(600) });
+  const page = await get('/?v=2', 'HEAD');
+  assert.equal(page.status, 200);
+  assert.equal(page.headers.get('content-type'), mime);
+  assert.equal(page.headers.get('cache-control'), 'no-store');
+  assert.equal(page.headers.get('content-length'), String('<p>OBS</p>'.length));
+  const method = await get('/', 'OPTIONS');
+  assert.equal(method.status, 405);
+  assert.equal(method.headers.get('allow'), 'GET, HEAD');
+  assert.equal(method.headers.get('cache-control'), 'no-store');
+  assert.equal((await get('/alias.html')).status, 404, 'no sirve enlaces simbólicos');
+
+  const invalidHost = await new Promise((resolve, reject) => {
+    const req = request(`${url}/__ping`, { headers: { Host: `invalid.example:${port}` } }, res => {
+      res.resume();
+      resolve(res.statusCode);
+    });
+    req.on('error', reject);
+    req.setTimeout(600, () => req.destroy(new Error('Tiempo agotado al comprobar Host')));
+    req.end();
+  });
+  assert.equal(invalidHost, 403, 'rechaza Host inválido en el ping');
+
+  const wrongToken = (token[0] === '0' ? '1' : '0') + token.slice(1);
+  const stop = await fetch(url + '/__stop', {
+    method: 'POST', body: wrongToken, signal: AbortSignal.timeout(600),
+  });
+  assert.equal(stop.status, 403, 'rechaza un token hexadecimal incorrecto');
+  assert.equal(await (await get('/__ping')).text(), 'choky ver=2', 'sigue vivo tras rechazar la parada');
+
+  const outside = 'contenido fuera de la raíz';
+  await writeFile(join(root, '..', 'outside.html'), outside);
+  const traversal = await get('/%2e%2e%2foutside.html');
+  assert.ok([400, 404].includes(traversal.status), `rechaza el traversal codificado (HTTP ${traversal.status})`);
+  assert.ok(!(await traversal.text()).includes(outside), 'no devuelve el contenido fuera de la raíz');
+}
+
+async function runServerCases(command, ext, script, args, checkHeaders) {
+  const reserve = net.createServer();
+  await new Promise((resolve, reject) => {
+    reserve.once('error', reject);
+    reserve.listen(0, '127.0.0.1', resolve);
+  });
+  const { port } = reserve.address();
+  await new Promise((resolve, reject) => reserve.close(err => err ? reject(err) : resolve()));
+
+  const tmp = await mkdtemp(join(tmpdir(), 'choky-enlaces-'));
+  let server, closed, off;
+  try {
+    const file = join(tmp, `server.${ext}`);
+    const root = join(tmp, 'root');
+    const tokenFile = join(root, '.choky-stop.token');
+    await mkdir(root, { mode: 0o700 });
+    await writeFile(file, script, { mode: 0o600 });
+    server = spawn(command, args({ file, port: String(port), root, tokenFile }), { stdio: 'ignore', windowsHide: true });
+    closed = new Promise(resolve => server.once('close', resolve));
+    const started = new Promise((resolve, reject) => {
+      server.once('spawn', resolve);
+      server.once('error', reject);
+    });
+    off = onCleanup(() => server.kill());
+    await started;
+
+    let persisted;
+    const deadline = Date.now() + 10000;
+    while (persisted === undefined && server.exitCode === null && Date.now() < deadline) {
+      try { persisted = (await readFile(tokenFile, 'utf8')).trim(); }
+      catch (e) { if (e.code !== 'ENOENT') throw e; await sleep(100); }
+    }
+    assert.ok(/^[0-9a-f]{64}$/.test(persisted ?? ''), `${command} escribió el token hexadecimal en disco`);
+    if (process.platform !== 'win32') assert.equal((await stat(tokenFile)).mode & 0o777, 0o600);
+    await checkHeaders?.(port, root, persisted);
+    const failures = [];
+    await serverCases({ port, root, token: persisted, C: { check(ok, message) { if (!ok) failures.push(message); } } });
+    assert.equal(failures.length, 0, failures.join('\n'));
+    console.log(`OK enlaces-sec (HTTP con ${command})`);
+  } finally {
+    off?.();
+    server?.kill();
+    await closed;
+    await rm(tmp, { recursive: true, force: true });
+  }
+}
+
+if (process.platform === 'linux') {
+  console.log('SKIP (enlaces-sec HTTP: PowerShell en Linux)');
+  if (!available('python3', ['--version'])) skip('enlaces-sec HTTP: python3 no está en PATH');
+  await runServerCases('python3', 'py', py, ({ file, port, root, tokenFile }) =>
+    ['-I', file, '--port', port, '--root', root, '--token', tokenFile], checkPythonHeaders);
+} else {
+  const shell = ['pwsh', 'powershell'].find(command => available(command, ['-NoProfile', '-NonInteractive', '-Command', 'exit 0']));
+  if (!shell) skip('enlaces-sec HTTP: PowerShell no está en PATH');
+  const policy = process.platform === 'win32' ? ['-ExecutionPolicy', 'Bypass'] : [];
+  await runServerCases(shell, 'ps1', ps, ({ file, port, root }) =>
+    ['-NoProfile', '-NonInteractive', ...policy, '-File', file, '-Port', port, '-Root', root]);
 }
