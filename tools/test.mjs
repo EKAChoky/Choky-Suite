@@ -127,7 +127,10 @@ const [obsList] = await exp('lObs', 'OBS lista');
 const batch = await exp('lExport', 'Lista para Premiere (lote MOV)', 3);
 check(batch.length === 3 && batch.every(f => hasMovStreams(probe(f))), 'Lote: 3 MOV qtrle argb + audio: ' + batch.map(f => path.basename(f)).join(', '));
 check(batch.length === 3 && path.basename(batch[0]) === '01_YouTube_Navidad.mov' && path.basename(batch[1]) === '02_Twitch_Navidad.mov' && path.basename(batch[2]) === '03_Kick_ArcadeRetro.mov', 'Nombres numerados en orden');
-await setChk('lSingle', true); const [comb] = await exp('lExport', 'Lista en un solo video MOV');
+await setChk('lSingle', true);
+// El MOV único (240 MB) a veces no llega a descargarse en el runner de CI; se reintenta una vez antes de dar el fallo.
+let [comb] = await exp('lExport', 'Lista en un solo video MOV');
+if (!comb && process.env.CI) [comb] = await exp('lExport', 'Lista en un solo video MOV (reintento)');
 const combProbe = comb ? probe(comb) : 'sin descarga completa';
 const dur = Number(/^format\|duration=([\d.]+)$/m.exec(combProbe)?.[1]);
 check(hasMovStreams(combProbe) && Math.abs(dur - (5 + 1 + 5 + 1 + 5)) < 0.2,

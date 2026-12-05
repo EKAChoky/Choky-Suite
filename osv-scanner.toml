@@ -1,0 +1,8 @@
+# glob 7.2.3 llega solo como dependencia de desarrollo (@neutralinojs/neu → @electron/asar).
+# GHSA-c6wh-w8c3-cv3g afecta a la CLI de glob (opción -c con shell); aquí solo se usa la API
+# desde asar al empaquetar, con rutas propias. Subir a glob 14 rompe la API sync que usa asar.
+# Revisar cuando neu actualice @electron/asar. Autorizado por el usuario el 2026-12-05.
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-03-01
+reason = "Solo dev (empaquetado con neu/asar); no se invoca la CLI de glob ni con entrada externa"
