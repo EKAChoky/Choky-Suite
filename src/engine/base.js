@@ -9,6 +9,7 @@ const PLAT = {
 };
 const DEF_SND = {in:'whoosh',click:'mouse',bell:'bell'};
 // ---------- utilidades ----------
+const esc = s => String(s??'').replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const clamp = (v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const lerp = (a,b,s)=>a+(b-a)*s;
 const easeIO = x=>x<.5?4*x*x*x:1-((-2*x+2)**3)/2;

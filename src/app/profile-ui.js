@@ -55,8 +55,8 @@ function renderNets(){ const tb=$('pfNets');
     <td><select data-a="type" aria-label="Tipo de red ${i+1}">${netTypeOpts}</select></td>
     <td><input type="text" data-a="handle" value="${esc(n.handle||'')}" aria-label="Usuario de la red ${i+1}"></td>
     <td><input type="text" data-a="url" value="${esc(n.url||'')}" aria-label="Enlace de la red ${i+1}"></td>
-    <td><input type="color" data-a="bar" value="${S.bar}" aria-label="Color de la barra ${i+1}"></td>
-    <td><input type="color" data-a="text" value="${S.text}" aria-label="Color del texto ${i+1}"></td>
+    <td><input type="color" data-a="bar" value="${esc(S.bar)}" aria-label="Color de la barra ${i+1}"></td>
+    <td><input type="color" data-a="text" value="${esc(S.text)}" aria-label="Color del texto ${i+1}"></td>
     <td class="ico"><canvas width="60" height="60" data-icon="${i}"></canvas><button data-a="icon" title="Subir icono propio" aria-label="Subir icono para la red ${i+1}">⇪</button>${n.icon?`<button data-a="noicon" title="Quitar icono propio" aria-label="Quitar icono de la red ${i+1}">⨯</button>`:''}</td>
     <td class="acts"><button data-a="up" aria-label="Subir red ${i+1}">↑</button><button data-a="down" aria-label="Bajar red ${i+1}">↓</button><button data-a="del" aria-label="Quitar red ${i+1}">✕</button></td></tr>`; }).join('')
     || '<tr><td colspan="8" class="hint" style="padding:14px">No hay redes. Pulsa "Añadir red".</td></tr>';
@@ -98,8 +98,8 @@ function shapeEditor(box,which){ const get=()=>which==='photo'?photoShapeNow():m
   const render=()=>{ const sh=get(); box.innerHTML='<canvas width="200" height="200" class="shPrev" aria-label="Vista de la forma"></canvas><div class="shFields">'+SH_FIELDS.filter(([k2])=>k2!=='radius'||sh.shape==='rounded').filter(([k2])=>!(sh.shape==='orig'&&/^border/.test(k2))).map(([k2,l,t,mi,ma,st,un])=>
       t==='select'?`<label>${l}<select data-sh="${k2}">${Object.entries(SHAPE_NAMES).map(([a,b])=>`<option value="${a}" ${sh[k2]===a?'selected':''}>${b}</option>`).join('')}</select></label>`
       :t==='check'?`<div class="checks"><label><input type="checkbox" data-sh="${k2}" ${sh[k2]?'checked':''}>${l}</label></div>`
-      :t==='color'?`<label>${l}<input type="color" data-sh="${k2}" value="${sh[k2]}"></label>`
-      :`<label>${l}: <span>${sh[k2]}${un}</span><input type="range" data-sh="${k2}" min="${mi}" max="${ma}" step="${st}" value="${sh[k2]}"></label>`).join('')+'</div>'; draw(); };
+      :t==='color'?`<label>${l}<input type="color" data-sh="${k2}" value="${esc(sh[k2])}"></label>`
+      :`<label>${l}: <span>${esc(sh[k2])}${un}</span><input type="range" data-sh="${k2}" min="${mi}" max="${ma}" step="${st}" value="${esc(sh[k2])}"></label>`).join('')+'</div>'; draw(); };
   const draw=()=>{ const cv=box.querySelector('canvas'); if(!cv) return; const x=cv.getContext('2d'); x.clearRect(0,0,200,200); const sh=get();
     if(which==='photo'){ drawShaped(x,photo,100,100,150,sh,x2=>{ x2.fillStyle='#7B5EF8'; x2.fillRect(0,0,200,200); x2.fillStyle='#fff'; x2.font='800 60px Inter'; x2.textAlign='center'; x2.textBaseline='middle'; x2.fillText(String(profile.name||'C')[0].toUpperCase(),100,104); }); }
     else drawMascot(x,100,185,170,0.5,'peek'); };

@@ -11,7 +11,7 @@ function spanText(h){ const y=new Date().getFullYear(), sp=ruleSpan(h.rule,y); i
 function renderCal(){ $('crows').innerHTML = cal.map((h,i)=>{ const T=THEMES[h.tema]||THEMES.none; return `<tr data-i="${i}" class="${h.on?'':'off'}">
   <td><input type="checkbox" data-a="on" ${h.on?'checked':''} aria-label="${esc(h.name)} activa"></td>
   <td><input type="number" data-a="prio" value="${+h.prio||0}" min="-9" max="9" aria-label="Prioridad de ${esc(h.name)}"></td>
-  <td>${esc(h.name)}</td><td><span class="sw sm" style="background:${swatchCss(T)}"></span>${esc(T.label)}</td><td>${esc(ruleText(h.rule))}</td>
+  <td>${esc(h.name)}</td><td><span class="sw sm" style="background:${esc(swatchCss(T))}"></span>${esc(T.label)}</td><td>${esc(ruleText(h.rule))}</td>
   <td>${+h.before||0} / ${+h.after||0}</td><td>${spanText(h)}</td>
   <td class="acts"><button data-a="edit" aria-label="Editar ${esc(h.name)}">Editar</button><button data-a="del" aria-label="Quitar ${esc(h.name)}">✕</button></td></tr>`; }).join(''); }
 $('crows').addEventListener('change',e=>{ const el=e.target, i=+el.closest('tr').dataset.i; if(el.dataset.a==='on'){ cal[i].on=el.checked; saveCal(); renderCal(); } if(el.dataset.a==='prio'){ cal[i].prio=+el.value||0; saveCal(); } });
@@ -19,7 +19,7 @@ let editI=-1;
 const monthOpts = (blank)=>(blank?'<option value="">—</option>':'')+MESES.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
 $('cfM').innerHTML=monthOpts(); $('cfM2').innerHTML=monthOpts(true); $('cfMn').innerHTML=monthOpts();
 $('cfWd').innerHTML=DIAS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
-$('cfTema').innerHTML=THEME_GROUPS.map(([g,l])=>`<optgroup label="${l}">${Object.keys(THEMES).filter(id=>THEMES[id].group===g).map(id=>`<option value="${id}">${esc(THEMES[id].label)}</option>`).join('')}</optgroup>`).join('');
+$('cfTema').innerHTML=THEME_GROUPS.map(([g,l])=>`<optgroup label="${l}">${Object.keys(THEMES).filter(id=>THEMES[id].group===g).map(id=>`<option value="${esc(id)}">${esc(THEMES[id].label)}</option>`).join('')}</optgroup>`).join('');
 function showType(){ document.querySelectorAll('#cForm [data-ty]').forEach(d=>d.hidden=d.dataset.ty!==$('cfType').value); }
 $('cfType').addEventListener('change',showType);
 function openForm(i){ editI=i; const h=i>=0?cal[i]:{name:'',tema:'hito',rule:{t:'fija',m:new Date().getMonth()+1,d:new Date().getDate()},before:0,after:0,on:true,prio:0}, r=h.rule;
