@@ -55,5 +55,6 @@ ch.on('exit', code => {
     const status = skipped ? 'SKIP' : code === 0 ? 'OK' : 'código ' + code;
     console.log(`[run] ${file}: ${status} en ${s} s`);
   }
-  process.exitCode = forcedExit ?? (skipped ? 0 : code ?? 1);
+  // La suite necesita distinguir un salto del resto de éxitos.
+  process.exitCode = forcedExit ?? (skipped && process.env.CHOKY_TEST_RUN !== '1' ? 0 : code ?? 1);
 });

@@ -1,6 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
 ## Sin publicar
+- **Pruebas (#9 F0b):** `npm run test:ci` continúa tras los fallos de pruebas en el CI de navegador, resume el resultado y la duración de cada paso y se detiene si falla la compilación.
 - **CI:** GitHub Actions para compilar, ejecutar pruebas unitarias y pruebas de navegador en Linux.
 - **Seguridad:** #1 contraseñas fuera de los HTML exportados; #2 servidor de enlaces endurecido; #3 restauración de ZIP protegida contra zip-slip; #4 CSP con hashes y `nativeAllowList` reducida.
 - **Pestañas (#10):** al cambiar de pestaña se pausan la animación, el sonido y los temporizadores.

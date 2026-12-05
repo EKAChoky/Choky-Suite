@@ -51,7 +51,7 @@ jobs:
       - name: Ejecutar pruebas de navegador
         env:
           CHOKY_CHROME: /usr/bin/google-chrome
-        run: npm test
+        run: npm run test:ci
 
   security:
     runs-on: ubuntu-latest
