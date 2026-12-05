@@ -4,6 +4,7 @@ La v4.10 se cerró antes de tiempo: no quedaba uso de la suscripción. Lo que fu
 
 ## Sin terminar o sin probar del todo
 - [x] **Enlaces en vivo:** probados con `v410b` y todo OK: se actualizan al guardar en ~2,7 s, conservan los contadores, no se quedan en blanco sin servidor y funcionan como archivo local.
+- [x] Avisar al exportar un MP4 sin audio por falta de soporte AAC.
 - [ ] **«Modo ligero» (pre-render) ESCONDIDO.**
   - Funciona: WebM VP9 con alfa a 60 fps, bucle sin salto, y solo rehace lo que cambió.
   - Pero en las 3 escenas de prueba **no bajó** el tiempo por fotograma en OBS:
@@ -17,6 +18,9 @@ La v4.10 se cerró antes de tiempo: no quedaba uso de la suscripción. Lo que fu
 - [ ] **«Iniciar con Windows minimizado»:** escribe `ChokyStudio.vbs` en la carpeta Inicio, pero no se ha probado en un Windows real.
 
 ## Proceso de publicación que faltó
+- [x] Renombrar a «Instalar FFmpeg» el paso de CI que solo instala FFmpeg.
+- [x] Hacer fallar en CI los `SKIP` de comandos que no están permitidos expresamente.
+- [x] Reintentar el cierre del árbol de procesos si falla y conservar los códigos de salida 124 y 130.
 - [ ] Pasar `npm run test:full` (incluye nocut y fuzz, que superan los 10 min de `run.mjs` en Linux con render por software; no corren en CI).
 - [ ] Reducir el tiempo de la prueba de directo de 6 h simuladas en `tools/v47.test.mjs` y reincorporarla a `npm test` cuando termine dentro de los 10 min de `run.mjs` con Google Chrome y renderizado por software en CI.
 - [ ] Diagnosticar por qué la sección 8 de `tools/v46.test.mjs` falla en Google Chrome del runner de GitHub Actions (`ubuntu-latest`) al leer el Blob del MOV en `writeTo` (`src/app/save.js:78`). Comprobar si hay un límite de memoria o de almacenamiento de blobs y reincorporar la prueba a `npm test` una vez resuelto el fallo.

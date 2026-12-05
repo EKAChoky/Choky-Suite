@@ -4,6 +4,18 @@ import { readFileSync } from 'node:fs';
 import { constants } from 'node:os';
 import { disableWatchdog, killTree, SKIP_CODE } from './proc.mjs';
 
+const win = process.platform === 'win32';
+const allowedCiSkips = new Set([
+  // La referencia histórica de v3.0 no se versiona y falta en el checkout de CI.
+  'node tools/run.mjs tools/identity.test.mjs',
+  // Estas pruebas requieren Windows. Allí también debe fallar un SKIP.
+  ...(win ? [] : [
+    'node tools/run.mjs tools/v45.test.mjs',
+    'node tools/run.mjs tools/cs.test.mjs',
+    'node tools/run.mjs tools/v410b.test.mjs',
+  ]),
+]);
+
 // Cada prueba de run.mjs conserva su propio límite de tiempo.
 disableWatchdog();
 const scriptName = process.argv[2] ?? 'test';
@@ -14,7 +26,6 @@ if (typeof script !== 'string' || !script.trim()) {
   process.exit(2);
 }
 
-const win = process.platform === 'win32';
 const buildStep = 'node build.mjs';
 let activeChild;
 let stopping = false;
@@ -82,9 +93,10 @@ for (const step of script.split(' && ').map(step => step.trim())) {
   const start = performance.now();
   const code = await runStep(step);
   const seconds = ((performance.now() - start) / 1000).toFixed(2);
-  const status = code === 0 ? 'OK' : code === SKIP_CODE ? 'SKIP' : `FALLO (${code})`;
+  const skipped = code === SKIP_CODE && (process.env.CI !== 'true' || allowedCiSkips.has(step));
+  const status = code === 0 ? 'OK' : skipped ? 'SKIP' : `FALLO (${code})`;
   results.push({ step, status, seconds });
-  if (code !== 0 && code !== SKIP_CODE) {
+  if (code !== 0 && !skipped) {
     failed = true;
     if (step === buildStep) break;
   }

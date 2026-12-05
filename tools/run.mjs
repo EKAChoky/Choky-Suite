@@ -17,6 +17,13 @@ const killChildTree = () => {
   try {
     killTree(ch.pid);
   } catch (error) {
+    // Reintentar el árbol antes de recurrir al proceso principal.
+    try {
+      killTree(ch.pid);
+      return;
+    } catch {
+      try { ch.kill('SIGKILL'); } catch { /* El proceso puede haber terminado. */ }
+    }
     const message = String(error?.message ?? error).replace(/[\r\n]+/g, ' ');
     try {
       writeSync(process.stderr.fd, `[run] No se pudo matar el árbol del proceso ${ch.pid}: ${message}\n`);
