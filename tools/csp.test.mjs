@@ -7,8 +7,9 @@ import { fileUrl, requireChrome, track } from './kit-helpers.mjs';
 import { skip } from './proc.mjs';
 
 const dist = 'dist/BotonesSuscripcion.html';
-const native = 'app/resources/index.html';
-const config = JSON.parse(readFileSync('app/neutralino.config.json', 'utf8'));
+const nativeDir = 'dist/windows';
+const native = join(nativeDir, 'resources/index.html');
+const config = JSON.parse(readFileSync(join(nativeDir, 'neutralino.config.json'), 'utf8'));
 // Los métodos deben poder inventariarse sin seguir alias ni evaluar expresiones.
 const member = String.raw`(?:\s*\?\.)?\s*\[\s*(?:"(\w+)"|'(\w+)')\s*\]|\s*\??\.\s*(\w+)`;
 const access = new RegExp(String.raw`\b(window\s*\.\s*)?Neutralino\b(?:${member})?(?:${member})?`, 'g');
@@ -100,7 +101,7 @@ try {
       url = 'https://choky-native.test/';
       const resources = new Map([
         [url, { contentType: 'text/html; charset=utf-8', body: readFileSync(native) }],
-        [new URL('/js/neutralino.js', url).href, { contentType: 'text/javascript', body: readFileSync('app/resources/js/neutralino.js') }],
+        [new URL('/js/neutralino.js', url).href, { contentType: 'text/javascript', body: readFileSync(join(nativeDir, 'resources/js/neutralino.js')) }],
       ]);
       await page.setRequestInterception(true);
       page.on('request', request => {

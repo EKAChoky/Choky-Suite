@@ -6,5 +6,5 @@ export const SHARE_SUBS = [
   [/(['"])Choky\1/g, '$1TuCanal$1'], [/discord\.gg\/(?!tucanal)[A-Za-z0-9]+/g, 'discord.gg/tucanal'],
   [/D:\\\\ChokyStream/g, 'D:\\\\MiStream'], [/D:\\ChokyStream/g, 'D:\\MiStream'], [/D:\/ChokyStream/g, 'D:/MiStream']];
 // lo que NUNCA puede quedar en la edición para compartir
-export const SHARE_FORBIDDEN = /ichokytv|JMsqCVeQXm|ELChoky|perrita_cuerpo|"body":"data:image|@gmail.com|NO ACCEDAS/gi;
+export const SHARE_FORBIDDEN = /ichokytv|JMsqCVeQXm|ELChoky|perrita_cuerpo|"body":"data:image|@gmail.com|NO ACCEDAS|EKAChoky|D:[\\/]+ChokyStream|\/home\//gi;
 export const shareText = s => SHARE_SUBS.reduce((a, [re, to]) => a.replace(re, to), s);
