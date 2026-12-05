@@ -10,5 +10,5 @@ makeKit({tab:'stream', kinds:['comandos','pausa','meta','ultimo','capsula','shou
 async function crLoadReal(K,c){ if(c.kind!=='creditos'){ say('stream_st','Elige primero el tipo «Créditos».'); return; }
   const use=txt=>{ const d=crParse(txt); if(!d){ say('stream_st','No entiendo ese archivo: tiene que ser el creditos-data.js que escribe «Créditos - Registrar».'); return; }
     CR_DATA=d; if(curTab==='stream') replay(); const n=Object.values(d).filter(Array.isArray).reduce((a,b)=>a+b.length,0); say('stream_st',`Datos reales cargados (${n} nombres${d.fecha?', '+d.fecha:''}). Para volver al ejemplo, recarga la app.`); };
-  if(NEU){ try{ use(await Neutralino.filesystem.readFile(c.dataPath)); return; }catch(e){ say('stream_st','No pude leer '+c.dataPath+' ('+errTxt(e)+'). Elige el archivo a mano.'); } }
+  if(NEU){ try{ use(await Neutralino.filesystem.readFile(await expandHome(c.dataPath))); return; }catch(e){ say('stream_st','No pude leer '+c.dataPath+' ('+errTxt(e)+'). Elige el archivo a mano.'); } }
   const inp=document.createElement('input'); inp.type='file'; inp.accept='.js,text/javascript'; inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>use(r.result); r.readAsText(f); }; inp.click(); }

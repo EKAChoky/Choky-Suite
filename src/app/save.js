@@ -6,8 +6,16 @@ let saveTo=null, saved=null, batchDir=null;
 const extOf=n=>n.split('.').pop().toLowerCase();
 const KIND={webm:'Video WebM',mov:'Video MOV',mp4:'Video MP4',zip:'Archivo ZIP',png:'Imagen PNG',wav:'Audio WAV',html:'Página para OBS',json:'Copia de seguridad',svg:'Imagen SVG'};
 const WIN = (window.NL_OS||'')==='Windows';
+const LINUX = window.NL_OS==='Linux';
 const fix = p => WIN ? String(p).replace(/\//g,'\\') : String(p);
-const join = (d,f) => fix(String(d).replace(/[\\/]+$/,'') + '/' + f);
+const join = (d,f) => fix(String(d).replace(WIN ? /[\\/]+$/ : /\/+$/,'') + '/' + f);
+const shq = arg => WIN ? `"${arg}"` : "'" + String(arg).replace(/'/g, "'\\''") + "'";
+async function expandHome(p){
+  if(!LINUX || !String(p).startsWith('~/')) return p;
+  const home=await Neutralino.os.getEnv('HOME');
+  if(!home) throw new Error('No se pudo localizar la carpeta personal.');
+  return join(home,p.slice(2));
+}
 let saveDir = '';
 async function getDir(){
   if (saveDir) return saveDir;
@@ -24,7 +32,11 @@ let fellBack=null;
 const saveAsOn=()=>{ try{ return localStorage.getItem('chokySaveAs')!=='0'; }catch(e){ return true; } };
 const lastDirs=()=>{ try{ return JSON.parse(localStorage.getItem('chokyLastDirs'))||{}; }catch(e){ return {}; } };
 const setLastDir=(k,d)=>{ try{ const o=lastDirs(); o[k]=d; localStorage.setItem('chokyLastDirs',JSON.stringify(o)); }catch(e){} };
-const dirOf=p=>fix(p).replace(/[\\/][^\\/]*$/,'');
+function dirOf(p){
+  if(WIN) return fix(p).replace(/[\\/][^\\/]*$/,'');
+  const sep=p.lastIndexOf('/');
+  return sep<0 ? '.' : p.slice(0,sep)||'/';
+}
 async function autoPick(name){
   const dir = await getDir();
   if (!(await exists(dir))){ try{ await Neutralino.filesystem.createDirectory(dir); }catch(e){} }
@@ -109,14 +121,21 @@ function modal(state,msg){
 }
 $('mCancel').addEventListener('click',()=>{ cancel=true; status('Cancelando…'); });
 $('mClose').addEventListener('click',()=>modal('off'));
-$('mOpenDir').addEventListener('click',()=>{ if(!NEU||!saved) return; if(saved.dir) Neutralino.os.open(fix(saved.path)).catch(()=>Neutralino.os.execCommand('explorer "'+fix(saved.path)+'"',{background:true}).catch(()=>{}));
+const openLinux = p => Neutralino.os.execCommand('xdg-open '+shq(p),{background:true});
+$('mOpenDir').addEventListener('click',()=>{ if(!NEU||!saved) return;
+  if(LINUX){ openLinux(saved.dir?saved.path:dirOf(saved.path)).catch(()=>{}); return; }
+  if(saved.dir) Neutralino.os.open(fix(saved.path)).catch(()=>Neutralino.os.execCommand('explorer "'+fix(saved.path)+'"',{background:true}).catch(()=>{}));
   else Neutralino.os.execCommand('explorer /select,"'+fix(saved.path)+'"',{background:true}).catch(()=>{}); });
-$('dirOpen').addEventListener('click',async()=>{ const d=await getDir(); if(!(await exists(d))){ try{ await Neutralino.filesystem.createDirectory(d); }catch(e){} } Neutralino.os.open(d).catch(()=>Neutralino.os.execCommand('explorer "'+d+'"',{background:true})); });
+$('dirOpen').addEventListener('click',async()=>{ const d=await getDir(); if(!(await exists(d))){ try{ await Neutralino.filesystem.createDirectory(d); }catch(e){} }
+  if(LINUX){ openLinux(d).catch(()=>{}); return; }
+  Neutralino.os.open(d).catch(()=>Neutralino.os.execCommand('explorer "'+d+'"',{background:true})); });
 $('dirChange').addEventListener('click',async()=>{ try{ const d=await Neutralino.os.showFolderDialog('Elige dónde guardar las exportaciones',{defaultPath:await getDir()});
   if(d){ saveDir=fix(d); try{ localStorage.setItem('subBtnDir2',saveDir); }catch(e){} $('dirShow').textContent=saveDir; } }
   catch(e){ status('No se pudo abrir el selector de carpetas: '+errTxt(e)); } });
 if (NEU){ $('dirWrap').hidden=false; getDir(); }
-$('mOpen').addEventListener('click',()=>{ if(NEU&&saved) Neutralino.os.open(fix(saved.path)).catch(()=>Neutralino.os.execCommand('"'+fix(saved.path)+'"',{background:true})); });
+$('mOpen').addEventListener('click',()=>{ if(!NEU||!saved) return;
+  if(LINUX){ openLinux(saved.path).catch(()=>{}); return; }
+  Neutralino.os.open(fix(saved.path)).catch(()=>Neutralino.os.execCommand('"'+fix(saved.path)+'"',{background:true})); });
 addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('modal').hidden && $('mCancel').hidden) modal('off'); });
 const CRC=(()=>{const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0;}return T;})();
 function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
