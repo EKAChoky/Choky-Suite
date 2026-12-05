@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
 import { assemble, coreOf } from './assemble.mjs';
-import { sleep, fileUrl, checker, isMov, probe, durOf, openApp, exportBtn, kitSet } from './kit-helpers.mjs';
+import { sleep, fileUrl, checker, isMov, probe, durOf, openApp, exportBtn, kitSet, checkMp4Aac } from './kit-helpers.mjs';
 const OUT = path.resolve('test-out/contador'), C = checker();
 
 console.log('\n1) Formatos y lectura de lo que escribes (igual que el contador original)');
@@ -62,7 +62,12 @@ try {
   C.check(ticks.length > 8 && gaps[0] < gaps[gaps.length - 1] && ticks[ticks.length - 1][2] > ticks[0][2] && cues.some(c => c[0] === 'end'), `MrBeast: ${ticks.length} tics que se van frenando (${gaps[0].toFixed(2)} s → ${gaps[gaps.length - 1].toFixed(2)} s) y suben de tono (${ticks[0][2].toFixed(2)} → ${ticks[ticks.length - 1][2].toFixed(2)}) + ¡TIN!`);
   const shots = await page.evaluate(async () => { const c = __kit.contador.job().cfg, out = []; for (const t of [0.15, 0.6, 1.5, 3.5, 4.05, 4.3, 5.2]) { const oc = document.createElement('canvas'); oc.width = 960; oc.height = 540; ELEMENTS.contador.draw(oc.getContext('2d'), 960, 540, t, c, true); out.push(oc.toDataURL()); } return out; });
   shots.forEach((d, i) => fs.writeFileSync(path.join(OUT, `mrbeast_${i}.png`), Buffer.from(d.split(',')[1], 'base64'))); C.check(shots.length === 7, 'Capturas MrBeast 0 → 1000 yd guardadas');
-  await kitSet(page, 'contador', 'data-x', 'bg', '#00FF00'); const [mp4] = await exportBtn(page, DL, '#contador_exp', C, 'MP4 croma MrBeast'); C.check(/h264/.test(probe(mp4)) && /aac/.test(probe(mp4)), 'MP4 h264 + aac'); fs.rmSync(mp4);
+  await kitSet(page, 'contador', 'data-x', 'bg', '#00FF00');
+  const [mp4] = await exportBtn(page, DL, '#contador_exp', C, 'MP4 croma MrBeast');
+  const mp4Streams = probe(mp4);
+  C.check(/\bcodec_name=h264\b/.test(mp4Streams), 'MP4 h264');
+  await checkMp4Aac(page, mp4Streams, C.check);
+  fs.rmSync(mp4);
   await kitSet(page, 'contador', 'data-x', 'bg', 'alpha');
 
   console.log('\n4) OBS "hasta una hora"');

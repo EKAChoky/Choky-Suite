@@ -42,20 +42,16 @@ jobs:
         with:
           node-version: 'lts/*'
       - run: npm ci --ignore-scripts
-      - name: Instalar Chromium y FFmpeg del sistema
+      - name: Comprobar Google Chrome
+        run: google-chrome --version
+      - name: Instalar FFmpeg y comprobar Chrome
         run: |
           sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends ffmpeg snapd
-          sudo systemctl start snapd.socket
-          sudo snap install chromium
+          sudo apt-get install --yes --no-install-recommends ffmpeg
       - name: Ejecutar pruebas de navegador
-        # Los fallos conocidos de H.264 en Linux son informativos hasta resolver #9 F0b.
-        continue-on-error: true
         env:
-          CHOKY_CHROME: /snap/bin/chromium
-          # El snap tiene su propio /tmp y debe poder acceder al perfil de Puppeteer.
-          PUPPETEER_TMP_DIR: ${{ runner.temp }}
-        run: npm test
+          CHOKY_CHROME: /usr/bin/google-chrome
+        run: npm run test:ci
 
   security:
     runs-on: ubuntu-latest

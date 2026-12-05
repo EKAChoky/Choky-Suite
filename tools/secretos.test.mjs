@@ -137,7 +137,7 @@ test('Los HTML exportados solo incrustan contraseñas si se activa la casilla', 
   await access(app);
   const browser = await puppeteer.launch({ headless: true, executablePath });
   t.after(() => browser.close());
-  const dir = await mkdtemp(join(tmpdir(), 'choky-secretos-'));
+  const dir = await mkdtemp(join(process.env.PUPPETEER_TMP_DIR || tmpdir(), 'choky-secretos-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const page = await browser.newPage();
   await page.setOfflineMode(true);

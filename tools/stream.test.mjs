@@ -3,7 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import { startFakeSB, SAMPLE } from './fake-sb.mjs';
-import { sleep, fileUrl, checker, isMov, probe, durOf, openApp, exportBtn, kitSet, kitKind } from './kit-helpers.mjs';
+import { sleep, fileUrl, checker, isMov, probe, durOf, openApp, exportBtn, kitSet, kitKind, checkMp4Aac } from './kit-helpers.mjs';
 
 const PORT = 18081, OUT = path.resolve('test-out/stream'), C = checker();
 let sb = await startFakeSB({ port: PORT });
@@ -22,7 +22,11 @@ try {
   C.check(isMov(mov) && Math.abs(durOf(mov) - 10) < 0.2, 'MOV qtrle argb + audio, 10 s: ' + probe(mov).replace(/\n/g, ' / ')); fs.rmSync(mov);
   const [wav] = await exportBtn(page, DL, B('wav'), C, 'WAV Comandos'); C.check(/pcm_s16le/.test(probe(wav)), 'WAV pcm');
   await kitKind(page, S, 'pausa'); await kitSet(page, S, 'data-f', 'dur', 4); await kitSet(page, S, 'data-x', 'bg', '#00FF00');
-  const [mp4] = await exportBtn(page, DL, B('exp'), C, 'MP4 croma Pausa'); C.check(/h264/.test(probe(mp4)) && /aac/.test(probe(mp4)), 'MP4 h264 + aac'); fs.rmSync(mp4);
+  const [mp4] = await exportBtn(page, DL, B('exp'), C, 'MP4 croma Pausa');
+  const mp4Streams = probe(mp4);
+  C.check(/\bcodec_name=h264\b/.test(mp4Streams), 'MP4 h264');
+  await checkMp4Aac(page, mp4Streams, C.check);
+  fs.rmSync(mp4);
   await kitSet(page, S, 'data-x', 'bg', 'alpha'); await kitSet(page, S, 'data-x', 'fmt', 'zip');
   const [zip] = await exportBtn(page, DL, B('exp'), C, 'ZIP Pausa'); C.check(fs.readFileSync(zip).toString('latin1').split('PK\x01\x02').length - 1 === 121, 'ZIP con 120 PNG + WAV'); fs.rmSync(zip);
   await kitSet(page, S, 'data-x', 'fmt', 'mov');

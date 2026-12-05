@@ -2,7 +2,7 @@
 // intro que acaba quieta, pantalla final (huecos libres, guías solo en la vista previa), vídeos y OBS. Uso: npm run build && node tools/escenas.test.mjs
 import fs from 'fs';
 import path from 'path';
-import { sleep, fileUrl, checker, isMov, probe, durOf, openApp, exportBtn, kitSet, kitKind } from './kit-helpers.mjs';
+import { sleep, fileUrl, checker, isMov, probe, durOf, openApp, exportBtn, kitSet, kitKind, checkMp4Aac } from './kit-helpers.mjs';
 const OUT = path.resolve('test-out/escenas'), C = checker();
 const { browser, page, DL } = await openApp(OUT);
 page.on('pageerror', e => C.errors.push('app: ' + e.message));
@@ -24,7 +24,13 @@ try {
   console.log('\n2) Intro: el fondo se mueve hasta el final (v4.5.2; antes se congelaba)');
   const still = await probeEl('intro', { tema: 'vice' }, (c, mk, diff) => { const D = ELEMENTS.intro.dur(c); return diff(mk(D - 0.6), mk(D - 0.05)); });
   C.check(still > 0.5, `Los últimos 0,6 s siguen en movimiento (diferencia ${still.toFixed(3)}); el «Final quieto» opcional lo prueba v452`);
-  await kitKind(page, 'intros', 'intro'); const [intro] = await exportBtn(page, DL, '#intros_exp', C, 'Intro (MP4 con fondo)'); C.check(/_fondo.mp4$/.test(intro) && (/h264/.test(probe(intro)) && /aac/.test(probe(intro))) && Math.abs(durOf(intro) - 4.5) < 0.1, 'Intro con fondo → MP4 h264 + aac de 4,5 s (' + (fs.statSync(intro).size / 1048576).toFixed(1) + ' MB)'); fs.rmSync(intro);
+  await kitKind(page, 'intros', 'intro');
+  const [intro] = await exportBtn(page, DL, '#intros_exp', C, 'Intro (MP4 con fondo)');
+  const introStreams = probe(intro);
+  C.check(/_fondo\.mp4$/.test(intro) && /\bcodec_name=h264\b/.test(introStreams) && Math.abs(durOf(intro) - 4.5) < 0.1,
+    'Intro con fondo → MP4 h264 de 4,5 s (' + (fs.statSync(intro).size / 1048576).toFixed(1) + ' MB)');
+  await checkMp4Aac(page, introStreams, C.check);
+  fs.rmSync(intro);
   console.log('\n3) Escenas en bucle sin corte');
   for (const kind of ['empezando', 'vuelvo', 'findirecto']) { const r = await probeEl(kind, {}, (c, mk, diff) => { const L = c.loopLen, dt = 1 / 30; return { seam: diff(mk(L - dt), mk(0)), step: diff(mk(0), mk(dt)) }; });
     C.check(r.seam < Math.max(1.5, r.step * 3), `${kind}: el final enlaza con el principio (salto ${r.seam.toFixed(2)} vs. paso normal ${r.step.toFixed(2)})`); }

@@ -22,11 +22,21 @@ export function checker() { const fails = [], errors = []; return { fails, error
 export const probe = f => { try { return fpx(['-v', 'error', '-show_entries', 'stream=codec_name,pix_fmt,width,height,nb_frames,sample_rate:format=duration', '-of', 'compact', f]).toString().trim(); } catch (e) { return 'ffprobe ERROR ' + e.message; } };
 export const isMov = f => { const p = probe(f); return /codec_name=qtrle\|width=\d+\|height=\d+\|pix_fmt=argb/.test(p) && /pcm_s16le/.test(p); };
 export const durOf = f => +((/duration=([\d.]+)/.exec(probe(f)) || [])[1] || 0);
+export async function checkMp4Aac(page, streams, check) {
+  const supported = await page.evaluate(async () => {
+    if (typeof AudioEncoder === 'undefined') return false;
+    const config = { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 };
+    return (await AudioEncoder.isConfigSupported(config)).supported;
+  });
+  if (supported) check(/\bcodec_name=aac\b/.test(streams), 'MP4 con pista AAC');
+  else console.log('  SKIP MP4 AAC: AudioEncoder no admite AAC-LC estéreo a 48 kHz y 192 kb/s');
+}
 // abre la app limpia con descargas en DL; ls = valores iniciales de localStorage
-export async function openApp(OUT, ls = {}) {
+export async function openApp(OUT, ls = {}, { bypassCSP = false, protocolTimeout = 300000 } = {}) {
   const DL = path.join(OUT, 'downloads'); fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(DL, { recursive: true });
-  const browser = track(await puppeteer.launch({ headless: true, executablePath: exe, protocolTimeout: 300000, args: ['--autoplay-policy=no-user-gesture-required'] }));
+  const browser = track(await puppeteer.launch({ headless: true, executablePath: exe, protocolTimeout, args: ['--autoplay-policy=no-user-gesture-required'] }));
   const page = await browser.newPage(); await page.setViewport({ width: 1300, height: 1000 }); page.on('dialog', d => d.accept());
+  if (bypassCSP) await page.setBypassCSP(true);
   const cdp = await page.createCDPSession(); await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: DL });
   // v4.4: APP_HTML = probar otra compilación
   await page.goto(fileUrl(process.env.APP_HTML || 'dist/BotonesSuscripcion.html')); await page.evaluate(ls => { localStorage.clear(); for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); }, ls);

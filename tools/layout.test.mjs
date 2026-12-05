@@ -17,7 +17,23 @@ for (const t of tabs) {
   await sleep(250); const r1 = await rect(sel);
   C.check(sc.can > 0 && sc.top > 0 && sc.win === 0 && r1 && Math.abs(r1.y - r0.y) < 1 && r1.y >= 0 && r1.y + r1.h <= 1000,
     `${t}: al bajar ${Math.round(sc.top)} px en los ajustes la vista previa sigue fija (y=${Math.round(r0.y)}→${Math.round(r1 && r1.y)}, ${Math.round(r0.w)}×${Math.round(r0.h)})`);
-  const big = r0.w >= 1600 * 0.4 || r0.h >= 1000 * 0.35; C.check(big, `${t}: vista previa grande (${Math.round(r0.w)}×${Math.round(r0.h)})`);
+  if (t === 'escenas') {
+    // El lienzo comparte el panel con las herramientas y la ayuda, que pueden ocupar varias líneas.
+    const { panelHeight, available } = await page.$eval('#scStage', stage => {
+      const panel = stage.closest('#pvTop').getBoundingClientRect();
+      const children = [...stage.parentElement.children];
+      const below = children.slice(children.indexOf(stage) + 1)
+        .reduce((height, element) => height + element.offsetHeight, 0);
+      const height = panel.bottom - stage.getBoundingClientRect().top - below;
+      return { panelHeight: panel.height, available: Math.min(height, panel.width * 9 / 16) };
+    });
+    const fillsPanel = r0.h >= available * 0.9 && r0.h <= available + 1 && Math.abs(r0.w - r0.h * 16 / 9) <= 2;
+    C.check(panelHeight >= 1000 * 0.35 && fillsPanel,
+      `${t}: vista previa grande (${Math.round(r0.w)}×${Math.round(r0.h)}, ${Math.round(available)} px de altura disponible)`);
+  } else {
+    const big = r0.w >= 1600 * 0.4 || r0.h >= 1000 * 0.35;
+    C.check(big, `${t}: vista previa grande (${Math.round(r0.w)}×${Math.round(r0.h)})`);
+  }
   if (t === 'redes') await page.screenshot({ path: path.join(OUT, 'redes.png') });
   await page.evaluate(() => { document.getElementById('setArea').scrollTop = 0; });
 }

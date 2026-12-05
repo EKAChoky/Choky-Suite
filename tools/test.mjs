@@ -1,8 +1,7 @@
 // Prueba automática (Chrome/Edge sin ventana) de dist/BotonesSuscripcion.html:
 // hojas de capturas de cada tema, todas las exportaciones, listas, OBS (lista, #next, #test) y temas dinámicos por fecha.
 // Uso: npm run build && node tools/test.mjs [--4k]   → resultados en test-out/
-import { fpx } from './proc.mjs';
-import { exe, fileUrl } from './kit-helpers.mjs';
+import { exe, fileUrl, checkMp4Aac, probe } from './kit-helpers.mjs';
 import puppeteer from 'puppeteer';
 import fs from 'fs';
 import path from 'path';
@@ -61,30 +60,52 @@ check(p0 !== p1, 'Espacio pausa/reanuda la vista previa');
 console.log('\n3) Exportaciones');
 await setVal('res', '1920'); await setVal('fps', '30');
 async function exp(btn, label, multi = 1) {
-  const mt = n => fs.statSync(path.join(DL, n)).mtimeMs, before = new Map(fs.readdirSync(DL).map(n => [n, mt(n)])); const t0 = Date.now();
+  const stat = name => fs.statSync(path.join(DL, name), { throwIfNoEntry: false });
+  const before = new Map(fs.readdirSync(DL).map(name => [name, stat(name)?.mtimeMs]));
+  const t0 = Date.now();
   await page.bringToFront(); await page.click('#' + btn);
   await page.waitForFunction(() => !document.getElementById('modal').hidden && document.getElementById('mTitle').textContent !== 'Exportando…', { timeout: 900000, polling: 250 });
   const title = await page.$eval('#mTitle', e => e.textContent), msg = await page.$eval('#mMsg', e => e.textContent), pth = await page.$eval('#mPath', e => e.textContent);
   await page.click('#mClose');
-  const fresh = () => fs.readdirSync(DL).filter(n => !n.endsWith('.crdownload') && (!before.has(n) || mt(n) !== before.get(n)));
-  let fsNew = []; for (let i = 0; i < 900 && fsNew.length < multi; i++) { await sleep(200); fsNew = fresh(); }   // v4.6: hasta 3 min (Chrome tarda en escribir 237 MB)
-  await sleep(300); fsNew = fresh().sort();
-  const sizes = fsNew.map(f => fs.statSync(path.join(DL, f)).size);
-  check(title === 'Guardado ✓' && fsNew.length >= multi && sizes.every(s => s > 0), `${label}: ${title} | ${msg} ${pth} | ${fsNew.map((f, i) => f + ' ' + sizes[i]).join(', ')} | ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-  return fsNew.map(f => path.join(DL, f));
+  // El modal confirma que se pidió la descarga. Chrome aún puede estar escribiéndola.
+  const deadline = performance.now() + 60_000;
+  let files = new Map(), partials = [], stablePolls = 0;
+  while (title === 'Guardado ✓' && performance.now() < deadline) {
+    const names = fs.readdirSync(DL).sort();
+    partials = names.filter(name => name.endsWith('.crdownload'));
+    const current = new Map();
+    for (const name of names) {
+      if (name.endsWith('.crdownload')) continue;
+      const info = stat(name);
+      if (info?.isFile() && info.mtimeMs !== before.get(name)) current.set(name, info.size);
+    }
+    const ready = partials.length === 0 && current.size >= multi && [...current.values()].every(size => size > 0);
+    const sameSizes = current.size === files.size && [...current].every(([name, size]) => files.get(name) === size);
+    files = current;
+    if (!ready || !sameSizes) stablePolls = 0;
+    if (ready && ++stablePolls === 3) break;
+    await sleep(Math.min(500, Math.max(0, deadline - performance.now())));
+  }
+  const complete = stablePolls === 3;
+  const seen = [...files].map(([name, size]) => `${name} (${size} B)`).concat(partials).join(', ');
+  const download = complete ? seen : `Descarga incompleta en ${DL} (${seen || 'sin archivos nuevos'})`;
+  check(complete, `${label}: ${title} | ${msg} ${pth} | ${download} | ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  return complete ? [...files.keys()].map(name => path.join(DL, name)) : [];
 }
-const probe = f => { try { return fpx(['-v', 'error', '-show_entries', 'stream=codec_name,pix_fmt,width,height,nb_frames,sample_rate:format=duration', '-of', 'compact', f]).toString().trim(); } catch (e) { return 'ffprobe ERROR ' + e.message; } };
-const isMov = f => { const p = probe(f); return /codec_name=qtrle\|width=\d+\|height=\d+\|pix_fmt=argb/.test(p) && /pcm_s16le/.test(p); };
+const hasMovStreams = p => /codec_name=qtrle\|width=\d+\|height=\d+\|pix_fmt=argb/.test(p) && /pcm_s16le/.test(p);
 const [png] = await exp('still', 'PNG fijo');
 { const b = fs.readFileSync(png); check(b.slice(1, 4).toString() === 'PNG' && b.readUInt32BE(16) === 1920, 'PNG válido 1920x1080'); }
 const [obs1] = await exp('obsBtn', 'OBS un botón');
 const [wav] = await exp('wav', 'WAV'); check(/pcm_s16le/.test(probe(wav)), 'WAV pcm_s16le');
 await setVal('bg', 'alpha'); await setVal('fmt', 'mov'); const [mov] = await exp('export', 'MOV transparente');
-check(isMov(mov), 'MOV = qtrle argb + audio: ' + probe(mov).replace(/\n/g, ' / '));
+const movProbe = probe(mov);
+check(hasMovStreams(movProbe), 'MOV = qtrle argb + audio: ' + movProbe.replace(/\n/g, ' / '));
 await setVal('fmt', 'zip'); const [zip] = await exp('export', 'ZIP secuencia PNG');
 check(fs.readFileSync(zip).toString('latin1').split('PK\x01\x02').length - 1 === 151, 'ZIP con 150 PNG + WAV');
 await setVal('bg', '#00FF00'); const [mp4] = await exp('export', 'MP4 croma verde');
-check(/h264/.test(probe(mp4)) && /aac/.test(probe(mp4)), 'MP4 h264 + aac');
+const mp4Streams = probe(mp4);
+check(/\bcodec_name=h264\b/.test(mp4Streams), 'MP4 h264');
+await checkMp4Aac(page, mp4Streams, check);
 await setVal('bg', 'alpha'); await setVal('fmt', 'mov');
 
 // ---------- 4) lista: 3 filas, OBS lista, exportación por lotes y video único ----------
@@ -104,11 +125,13 @@ await page.screenshot({ path: path.join(SHOTS, 'ui_probar_lista.png') }); await 
 await (await page.$('#fsLista')).screenshot({ path: path.join(SHOTS, 'ui_lista.png') });
 const [obsList] = await exp('lObs', 'OBS lista');
 const batch = await exp('lExport', 'Lista para Premiere (lote MOV)', 3);
-check(batch.length === 3 && batch.every(isMov), 'Lote: 3 MOV qtrle argb + audio: ' + batch.map(f => path.basename(f)).join(', '));
-check(path.basename(batch[0]) === '01_YouTube_Navidad.mov' && path.basename(batch[1]) === '02_Twitch_Navidad.mov' && path.basename(batch[2]) === '03_Kick_ArcadeRetro.mov', 'Nombres numerados en orden');
+check(batch.length === 3 && batch.every(f => hasMovStreams(probe(f))), 'Lote: 3 MOV qtrle argb + audio: ' + batch.map(f => path.basename(f)).join(', '));
+check(batch.length === 3 && path.basename(batch[0]) === '01_YouTube_Navidad.mov' && path.basename(batch[1]) === '02_Twitch_Navidad.mov' && path.basename(batch[2]) === '03_Kick_ArcadeRetro.mov', 'Nombres numerados en orden');
 await setChk('lSingle', true); const [comb] = await exp('lExport', 'Lista en un solo video MOV');
-const dur = +((/duration=([\d.]+)/.exec(probe(comb)) || [])[1] || 0);
-check(isMov(comb) && Math.abs(dur - (5 + 1 + 5 + 1 + 5)) < 0.2, `Video único: qtrle argb + audio, ${dur} s (esperado 17 s con 1 s de separación)`);
+const combProbe = comb ? probe(comb) : 'sin descarga completa';
+const dur = Number(/^format\|duration=([\d.]+)$/m.exec(combProbe)?.[1]);
+check(hasMovStreams(combProbe) && Math.abs(dur - (5 + 1 + 5 + 1 + 5)) < 0.2,
+  `Video único: qtrle argb + audio, ${Number.isFinite(dur) ? `${dur} s` : 'duración no disponible'} (esperado 17 s con 1 s de separación) | ${combProbe.replace(/\n/g, ' / ')}`);
 await setChk('lSingle', false); await setVal('lFmt', 'mp4');
 const batchMp4 = await exp('lExport', 'Lista para Premiere (lote MP4 croma)', 3); check(batchMp4.every(f => /h264/.test(probe(f))), 'Lote MP4 h264');
 await setVal('lFmt', 'mov');
@@ -163,7 +186,7 @@ check(await page.evaluate(() => JSON.parse(localStorage.getItem('subBtnCfg')).te
 
 // ---------- 8) 4K opcional ----------
 if (process.argv.includes('--4k')) { console.log('\n8) 4K'); await setVal('res', '3840'); await setVal('fps', '60'); await setVal('bg', 'alpha'); await setVal('fmt', 'mov');
-  const [m4] = await exp('export', 'MOV 4K 60 fps Vice City'); check(isMov(m4), '4K MOV ' + probe(m4).split('\n')[0]); fs.rmSync(m4); }
+  const [m4] = await exp('export', 'MOV 4K 60 fps Vice City'); const mov4kProbe = probe(m4); check(hasMovStreams(mov4kProbe), '4K MOV ' + mov4kProbe.split('\n')[0]); fs.rmSync(m4); }
 
 console.log('\nErrores de página:', errors.length ? errors : 'ninguno');
 if (errors.length) fails.push('errores de página');

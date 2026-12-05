@@ -9,7 +9,7 @@ import { execFileSync } from 'child_process';
 import { sleep, checker, isMov, probe, openApp, exportBtn, kitSet } from './kit-helpers.mjs';
 
 const OUT = path.resolve('test-out/qr'), C = checker();
-const { browser, page, DL } = await openApp(OUT);
+const { browser, page, DL } = await openApp(OUT, {}, { bypassCSP: true });
 page.on('pageerror', e => C.errors.push('app: ' + e.message));
 await page.addScriptTag({ path: path.resolve('tools/lib/jsQR.js') });
 const URL0 = 'https://linktr.ee/ELChoky';
