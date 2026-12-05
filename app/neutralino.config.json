@@ -14,12 +14,28 @@
     "writeToLogFile": false
   },
   "nativeAllowList": [
-    "app.*",
-    "os.*",
-    "filesystem.*",
-    "window.*",
-    "events.*",
-    "storage.*"
+    "app.exit",
+    "filesystem.appendBinaryFile",
+    "filesystem.copy",
+    "filesystem.createDirectory",
+    "filesystem.getStats",
+    "filesystem.move",
+    "filesystem.readBinaryFile",
+    "filesystem.readDirectory",
+    "filesystem.readFile",
+    "filesystem.remove",
+    "filesystem.writeBinaryFile",
+    "filesystem.writeFile",
+    "os.execCommand",
+    "os.getEnv",
+    "os.getPath",
+    "os.open",
+    "os.showFolderDialog",
+    "os.showSaveDialog",
+    "storage.getData",
+    "storage.getKeys",
+    "storage.removeData",
+    "storage.setData"
   ],
   "modes": {
     "window": {
@@ -50,7 +66,7 @@
     "cloud": {
       "url": "/resources/#cloud",
       "nativeAllowList": [
-        "app.*"
+        "app.exit"
       ]
     },
     "chrome": {

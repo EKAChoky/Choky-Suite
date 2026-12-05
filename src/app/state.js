@@ -8,9 +8,9 @@ if (!PLAT[cfg.plat]) cfg.plat='yt'; if (!THEMES[cfg.tema]) cfg.tema='none';
 
 function platDefaults(p){ const d = PLAT[p]; return {b1:d.b1,b2:d.b2,sub:d.sub,theme:d.theme,font:d.font,bell:d.bell}; }
 function save(){ try { localStorage.setItem('subBtnCfg', JSON.stringify(cfg)); } catch(e) {} }
-const esc = s => String(s??'').replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const say = (id,m)=>{ const e=$(id); if(e) e.textContent=m; };
-const swatchCss = T => `linear-gradient(135deg,${T.swatch.join(',')})`;
+const cssColor = value => CSS.supports('color', value) ? value : 'transparent';
+const swatchCss = T => `linear-gradient(135deg,${T.swatch.map(cssColor).join(',')})`;
 const plain = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'');
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];

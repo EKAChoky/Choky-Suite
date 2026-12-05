@@ -254,7 +254,7 @@ function seDelSel(){ const L=seSelL(), g=seSelG(); seMark(); if(L) SC.S.layers=S
 // ---------- formularios ----------
 const seOpts=f=>typeof f.opts==='function'?f.opts():f.opts;
 function seThemeSel(v,empty){ return (empty?`<option value="" ${!v?'selected':''}>${esc(empty)}</option>`:'')+`<option value="none" ${v==='none'?'selected':''}>Ninguno</option>`+
-  THEME_GROUPS.map(([g,l])=>`<optgroup label="${esc(l)}">${Object.keys(THEMES).filter(t2=>THEMES[t2].group===g).map(t2=>`<option value="${t2}" ${v===t2?'selected':''}>${esc(THEMES[t2].label)}</option>`).join('')}</optgroup>`).join(''); }
+  THEME_GROUPS.map(([g,l])=>`<optgroup label="${esc(l)}">${Object.keys(THEMES).filter(t2=>THEMES[t2].group===g).map(t2=>`<option value="${esc(t2)}" ${v===t2?'selected':''}>${esc(THEMES[t2].label)}</option>`).join('')}</optgroup>`).join(''); }
 function seField(sc,f,o,L){ if(f.show&&!f.show(o,L)) return ''; const v=o[f.k], lab=esc(f.label||f.k), da=`data-sc="${sc}" data-k="${f.k}"`;
   if(f.t==='h') return `<h3>${lab}</h3>`;
   if(f.t==='check') return `<div class="checks"><label><input type="checkbox" ${da} ${v?'checked':''}>${lab}</label></div>`;
@@ -282,14 +282,16 @@ const SE_NUM = new Set(['x','y','w','h','rot','op','every','first','start','dur'
 
 // ---------- paneles ----------
 function seLayersHTML(){ const S=SC.S; return S.layers.slice().reverse().map(L=>{ const sel=SC.sel&&SC.sel.id===L.id, kd=L.type==='el'?(ELEMENTS[(L.c||{}).kind]||{label:''}).label:{text:'Texto',image:'Imagen',shape:'Forma'}[L.type];
-  return `<li draggable="true" data-id="${L.id}" aria-selected="${sel}" class="${L.vis===false?'off':''}"><span class="grab" aria-hidden="true">⠿</span>
-    <button class="ic" data-lv="${L.id}" aria-label="${L.vis===false?'Mostrar':'Ocultar'} ${esc(L.name)}" title="Mostrar / ocultar">${L.vis===false?'◌':'👁'}</button>
-    <button class="ic" data-ll="${L.id}" aria-label="${L.lock?'Desbloquear':'Bloquear'} ${esc(L.name)}" title="Bloquear">${L.lock?'🔒':'🔓'}</button>
-    <button class="nm" data-ls="${L.id}" title="${esc(L.name)}">${esc(L.name)} <span class="kd">${esc(kd||'')}</span></button>
-    <button class="ic" data-lr="${L.id}" aria-label="Renombrar ${esc(L.name)}" title="Renombrar">✎</button><button class="ic" data-ld="${L.id}" aria-label="Duplicar ${esc(L.name)}" title="Duplicar">⧉</button><button class="ic" data-lx="${L.id}" aria-label="Borrar ${esc(L.name)}" title="Borrar">✕</button></li>`; }).join('')
+  const id=esc(L.id), name=esc(L.name);
+  return `<li draggable="true" data-id="${id}" aria-selected="${sel}" class="${L.vis===false?'off':''}"><span class="grab" aria-hidden="true">⠿</span>
+    <button class="ic" data-lv="${id}" aria-label="${L.vis===false?'Mostrar':'Ocultar'} ${name}" title="Mostrar / ocultar">${L.vis===false?'◌':'👁'}</button>
+    <button class="ic" data-ll="${id}" aria-label="${L.lock?'Desbloquear':'Bloquear'} ${name}" title="Bloquear">${L.lock?'🔒':'🔓'}</button>
+    <button class="nm" data-ls="${id}" title="${name}">${name} <span class="kd">${esc(kd||'')}</span></button>
+    <button class="ic" data-lr="${id}" aria-label="Renombrar ${name}" title="Renombrar">✎</button><button class="ic" data-ld="${id}" aria-label="Duplicar ${name}" title="Duplicar">⧉</button><button class="ic" data-lx="${id}" aria-label="Borrar ${name}" title="Borrar">✕</button></li>`; }).join('')
   || '<li><span class="hint">Todavía no hay capas. Añade una con el menú de arriba o crea la escena desde una plantilla.</span></li>'; }
-function seGuidesHTML(){ return seGuides().map(g=>`<li data-gid="${g.id}" aria-selected="${!!(SC.sel&&SC.sel.id===g.id)}" class="${g.vis===false?'off':''}"><span class="sw" style="background:${esc(g.color)};width:14px;height:14px;border-radius:4px"></span>
-  <button class="ic" data-gv="${g.id}" aria-label="${g.vis===false?'Mostrar':'Ocultar'} ${esc(g.name)}">${g.vis===false?'◌':'👁'}</button><button class="nm" data-gs="${g.id}">${esc(g.name)}</button><button class="ic" data-gx="${g.id}" aria-label="Borrar ${esc(g.name)}">✕</button></li>`).join('')||'<li><span class="hint">Sin guías.</span></li>'; }
+function seGuidesHTML(){ return seGuides().map(g=>{ const id=esc(g.id), name=esc(g.name);
+  return `<li data-gid="${id}" aria-selected="${!!(SC.sel&&SC.sel.id===g.id)}" class="${g.vis===false?'off':''}"><span class="sw" style="background:${esc(cssColor(g.color))};width:14px;height:14px;border-radius:4px"></span>
+  <button class="ic" data-gv="${id}" aria-label="${g.vis===false?'Mostrar':'Ocultar'} ${name}">${g.vis===false?'◌':'👁'}</button><button class="nm" data-gs="${id}">${name}</button><button class="ic" data-gx="${id}" aria-label="Borrar ${name}">✕</button></li>`; }).join('')||'<li><span class="hint">Sin guías.</span></li>'; }
 function sePresetOpts(L){ const kind=(L.c||{}).kind, el=ELEMENTS[kind]; if(!el) return [];
   if(kind==='sub'){ try{ return Object.keys(JSON.parse(localStorage.getItem('subBtnPresets')||'{}')||{}); }catch(e){ return []; } }
   try{ const p=JSON.parse(localStorage.getItem('chokyPresets_'+el.tab)||'{}')||{}; return Object.keys(p).filter(n=>p[n].kind===kind); }catch(e){ return []; } }
@@ -323,7 +325,7 @@ function seProps(){ const L=seSelL(), g=seSelG(), P=$('scProps');
 function seScenePanel(){ const S=SC.S, res=SC_RES[S.res]?S.res:'custom';
   $('scScene').innerHTML=`<label>Nombre<input type="text" data-sc="S" data-k="name" value="${esc(S.name)}"></label>
     <label>Lienzo<select data-sc="S" data-k="res">${SC_RESN.map(([a,b])=>`<option value="${a}" ${a===res?'selected':''}>${b}</option>`).join('')}</select></label>
-    ${res==='custom'?`<div class="two"><label>Ancho<input type="number" data-sc="S" data-k="W" value="${S.W}" min="64" max="7680" step="2"></label><label>Alto<input type="number" data-sc="S" data-k="H" value="${S.H}" min="64" max="7680" step="2"></label></div>`:''}
+    ${res==='custom'?`<div class="two"><label>Ancho<input type="number" data-sc="S" data-k="W" value="${esc(S.W)}" min="64" max="7680" step="2"></label><label>Alto<input type="number" data-sc="S" data-k="H" value="${esc(S.H)}" min="64" max="7680" step="2"></label></div>`:''}
     <div class="checks"><label><input type="checkbox" id="scHasV" ${S.v?'checked':''}>También en vertical (otra colocación de las mismas capas)</label></div>
     ${S.v?`<label>Lienzo vertical<select id="scVres"><option value="v1080" ${S.v.W===1080?'selected':''}>1080 × 1920</option><option value="v1440" ${S.v.W===1440?'selected':''}>1440 × 2560</option></select></label><p class="hint">Cambia entre «Horizontal» y «Vertical» arriba del lienzo para colocar cada versión.</p>`:''}
     <label>Tema de la escena<select data-sc="S" data-k="tema">${seThemeSel(S.tema||'none')}</select></label>
@@ -333,7 +335,7 @@ function seScenePanel(){ const S=SC.S, res=SC_RES[S.res]?S.res:'custom';
     <label>Duración del loop (s)<input type="number" data-sc="S" data-k="loopL" value="${+S.loopL||12}" min="2" max="120" step="0.5"></label></div>
     <p class="hint">La línea de tiempo es para videos de intro (capas «En línea de tiempo»). El loop es para videos que se repiten sin cortes en OBS o Premiere.</p>`; }
 function seAll(){ if(!SC.S) return; const S=SC.S;
-  $('scSel').innerHTML=Object.values(scStore.scenes).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.id}" ${x.id===S.id?'selected':''}>${esc(x.name)} · ${x.W}×${x.H}${x.v?' + vertical':''}</option>`).join('');
+  $('scSel').innerHTML=Object.values(scStore.scenes).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.id)}" ${x.id===S.id?'selected':''}>${esc(x.name)} · ${esc(x.W)}×${esc(x.H)}${x.v?' + vertical':''}</option>`).join('');
   $('scOrH').setAttribute('aria-pressed',!SC.edV); $('scOrV').setAttribute('aria-pressed',SC.edV); $('scOrV').disabled=!S.v; $('scOrV').title=S.v?'':'Activa «También en vertical» en el panel Escena';
   $('scViewE').setAttribute('aria-pressed',!SC.live); $('scViewL').setAttribute('aria-pressed',SC.live);
   $('scUndo').disabled=!SC.undo.length; $('scRedo').disabled=!SC.redo.length;

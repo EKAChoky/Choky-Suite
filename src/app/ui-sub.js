@@ -12,7 +12,7 @@ const ids = ['d3','name','sub','btn1','btn2','theme','font','accent','dur','scal
 const keyOf = {btn1:'b1',btn2:'b2'};
 const checks = ['crop','verified','bell','cursor','confetti','shadow','prevSnd','obsShow','obsDyn','countdown'];
 $('plats').innerHTML = Object.entries(PLAT).map(([k2,v])=>`<button class="chip" data-p="${k2}" aria-pressed="false">${v.label}</button>`).join('');
-const tChip = id=>`<button class="chip tchip" data-t="${id}" aria-pressed="false"><span class="sw" style="background:${swatchCss(THEMES[id])}"></span>${esc(THEMES[id].label)}</button>`;
+const tChip = id=>`<button class="chip tchip" data-t="${esc(id)}" aria-pressed="false"><span class="sw" style="background:${esc(swatchCss(THEMES[id]))}"></span>${esc(THEMES[id].label)}</button>`;
 $('temas').innerHTML = `<div class="chips">${tChip('none')}</div>` + THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(id=>THEMES[id].group===g);
   return ts.length?`<p class="tgl">${l}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join('');
 function fill(){

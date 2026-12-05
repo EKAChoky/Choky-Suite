@@ -7,7 +7,7 @@ function themeChipsHTML(){ return `<div class="chips">${tChip('none')}</div>`+TH
 function refreshThemeUIs(){ const html=themeChipsHTML();
   ['temas','alTemas','pkTemas'].forEach(id=>{ const e=$(id); if(e) e.innerHTML=html; });
   document.querySelectorAll('[data-page] [id$="_temas"]').forEach(e=>{ e.innerHTML=html; });
-  const cs=$('cfTema'); if(cs){ const v=cs.value; cs.innerHTML=THEME_GROUPS.map(([g,l])=>`<optgroup label="${esc(l)}">${Object.keys(THEMES).filter(id=>THEMES[id].group===g).map(id=>`<option value="${id}">${esc(THEMES[id].label)}</option>`).join('')}</optgroup>`).join(''); cs.value=v; }
+  const cs=$('cfTema'); if(cs){ const v=cs.value; cs.innerHTML=themeOptsAll(v); cs.value=v; }
   try{ refresh(); }catch(e){} try{ alFill(); }catch(e){} try{ renderPack(); }catch(e){} Object.values(KIT).forEach(K=>{ try{ K.render(); }catch(e){} }); }
 // tema de la lista → datos del editor (para duplicar un tema que ya viene en el programa)
 function utFromTheme(id){ if(userThemes[id]) return Object.assign(cloneJ(userThemes[id]),{name:userThemes[id].name+' (copia)'}); const T=THEMES[id]||THEMES.vice, g=T.grad||[[0,'#333333'],[1,'#111111']];
@@ -34,9 +34,9 @@ function tmForm(){ const u=userThemes[TM.id]; if(!u) return '<p class="hint">Cre
     <h3 class="kith">Sonidos por defecto</h3><div class="row3"><label>Entrada<select data-u="sIn">${utSndOpts(u.sIn)}</select></label><label>Clic / golpe<select data-u="sClick">${utSndOpts(u.sClick)}</select></label><label>Campana / final<select data-u="sBell">${utSndOpts(u.sBell)}</select></label></div>
     <h3 class="kith">Letra y movimiento</h3><div class="row3">${sel('font','Fuente',fonts.map(f=>[f,f]))}${sel('motion','Entrada y salida («La del tema» en Animación)',ANIM_IN.filter(a=>a[0]!=='theme'))}</div>`; }
 function tmRender(){ const ids=Object.keys(userThemes); if(TM.id&&!userThemes[TM.id]) TM.id=null; if(!TM.id&&ids.length) TM.id=ids[0];
-  $('tmList').innerHTML=ids.length?ids.map(id=>`<option value="${id}" ${id===TM.id?'selected':''}>${esc(userThemes[id].name)}</option>`).join(''):'<option value="">(todavía no tienes temas)</option>';
+  $('tmList').innerHTML=ids.length?ids.map(id=>`<option value="${esc(id)}" ${id===TM.id?'selected':''}>${esc(userThemes[id].name)}</option>`).join(''):'<option value="">(todavía no tienes temas)</option>';
   $('tmSrc').innerHTML=themeOptsAll(TM.id); $('tmForm').innerHTML=tmForm(); ['tmDel','tmExp'].forEach(b=>{ $(b).disabled=!TM.id; }); }
-const themeOptsAll = v=>THEME_GROUPS.map(([g,l])=>`<optgroup label="${esc(l)}">${Object.keys(THEMES).filter(id=>THEMES[id].group===g).map(id=>`<option value="${id}" ${id===v?'selected':''}>${esc(THEMES[id].label)}</option>`).join('')}</optgroup>`).join('');
+const themeOptsAll = v=>THEME_GROUPS.map(([g,l])=>`<optgroup label="${esc(l)}">${Object.keys(THEMES).filter(id=>THEMES[id].group===g).map(id=>`<option value="${esc(id)}" ${id===v?'selected':''}>${esc(THEMES[id].label)}</option>`).join('')}</optgroup>`).join('');
 function tmCommit(full){ try{ utSave(); }catch(e){ say('tmStatus','No se pudo guardar: '+e.message); return; } utRegister(userThemes);
   clearTimeout(TM.dirty); TM.dirty=setTimeout(()=>{ refreshThemeUIs(); },full?0:700); }
 function tmNew(u){ const id='u_'+Date.now().toString(36)+Math.floor(Math.random()*1e3); userThemes[id]=Object.assign({},UT_DEF,u||{}); TM.id=id; tmCommit(true); tmRender(); return id; }
@@ -66,7 +66,7 @@ function tmLoop(now){ TM.raf=requestAnimationFrame(tmLoop); if(curTab!=='temas'|
   $('tmDel').addEventListener('click',()=>{ if(!TM.id) return; const n=userThemes[TM.id].name; if(!confirm(`¿Borrar el tema «${n}»? Lo que lo use volverá a verse sin tema.`)) return; delete userThemes[TM.id]; TM.id=null; tmCommit(true); assetGC(); tmRender(); say('tmStatus',`Tema «${n}» borrado.`); });
   $('tmForm').addEventListener('input',e=>{ const t=e.target, k=t.dataset.u; if(!k||!TM.id) return; const u=userThemes[TM.id];
     u[k]=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value; const v=root.querySelector(`[data-uv="${k}"]`); if(v) v.textContent=t.value+(k==='bw'?' px':k==='glowK'?' %':['pSize','pSpeed'].includes(k)?'×':'');
-    if(k==='name'){ const o=$('tmList').querySelector(`option[value="${TM.id}"]`); if(o) o.textContent=t.value; }
+    if(k==='name'){ const o=$('tmList').querySelector(`option[value="${CSS.escape(TM.id)}"]`); if(o) o.textContent=t.value; }
     tmCommit(false); if(t.dataset.rr) tmRender(); });
   $('tmForm').addEventListener('change',e=>{ if(e.target.dataset.u&&e.target.type==='checkbox') e.target.dispatchEvent(new Event('input',{bubbles:true})); });
   root.addEventListener('click',e=>{ if(e.target.id==='tmPng') $('tmPngFile').click(); });
