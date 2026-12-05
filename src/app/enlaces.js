@@ -8,13 +8,15 @@
 // Se pueden usar de dos formas: como ARCHIVO LOCAL (funciona aunque Choky Studio esté cerrado: siempre la última versión) o
 // como enlace http://127.0.0.1:52750/escena/inicio/ (un servidor pequeño de Windows PowerShell que sigue sirviendo si cierras la app).
 const LK_KEY='chokyLinks', LK_REG='chokyLinkReg';
+const LK_SERVERS='chokyLinkServers';
 let lkCfg = Object.assign({port:52750, dir:'', server:true, keep:true, startup:false, light:false}, (()=>{ try{ return JSON.parse(localStorage.getItem(LK_KEY)||'{}'); }catch(e){ return {}; } })());
 const lkSave = ()=>{ try{ localStorage.setItem(LK_KEY,JSON.stringify(lkCfg)); }catch(e){} };
 const lkReg = ()=>{ try{ return JSON.parse(localStorage.getItem(LK_REG)||'{}')||{}; }catch(e){ return {}; } };
 const lkRegSet = r=>{ try{ localStorage.setItem(LK_REG,JSON.stringify(r)); }catch(e){} };
 const lkSlug = s=>plain(String(s||'escena')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'escena';
 async function lkDir(){ return lkCfg.dir||join(await getDir(),'Enlaces OBS'); }
-const lkUrl = (kind,slug)=>`http://127.0.0.1:${+lkCfg.port||52750}/${kind}/${slug}/`;
+function lkServerPort(){ const p=Number(lkCfg.port); return Number.isInteger(p)&&p>=1024&&p<=65535?p:52750; }
+const lkUrl = (kind,slug)=>`http://127.0.0.1:${lkServerPort()}/${kind}/${slug}/`;
 // la página fija que va en OBS
 function lkLoader(title,ver){ return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)} · Choky Studio (enlace en vivo)</title>
 <style>html,body{margin:0;background:transparent;overflow:hidden}iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0;background:transparent}</style></head><body>
@@ -28,34 +30,193 @@ setInterval(async()=>{ if(loading) return; try{ const r=await fetch('version.txt
 addEventListener('hashchange',()=>{ if(cur) try{ cur.contentWindow.location.hash=location.hash; }catch(e){} });
 <\/script></body></html>`; }
 // el servidor (Windows PowerShell, sin instalar nada): sirve la carpeta de los enlaces en 127.0.0.1
-const LK_PS = `param([int]$Port=52750,[string]$Root='.')
+const LK_PS = String.raw`param([int]$Port=52750,[string]$Root='.')
 $ErrorActionPreference='SilentlyContinue'
-$l=New-Object System.Net.HttpListener; $l.Prefixes.Add("http://127.0.0.1:$Port/")
+$rootFull=[IO.Path]::GetFullPath($Root).TrimEnd([char]'\',[char]'/') + [IO.Path]::DirectorySeparatorChar
+$tokenFile=Join-Path $rootFull '.choky-stop.token'
+try {
+  if(-not [IO.File]::Exists($tokenFile)){
+    $tmpToken=$tokenFile+'.'+[Guid]::NewGuid().ToString('N')
+    $rng=[Security.Cryptography.RandomNumberGenerator]::Create()
+    try {
+      $bytes=New-Object byte[] 32
+      $rng.GetBytes($bytes)
+      [IO.File]::Open($tmpToken,[IO.FileMode]::CreateNew).Dispose()
+      if([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT){
+        $owner=[Security.Principal.WindowsIdentity]::GetCurrent().User
+        $acl=[Security.AccessControl.FileSecurity]::new()
+        $acl.SetAccessRuleProtection($true,$false)
+        $acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new($owner,'FullControl','Allow'))
+        try { Set-Acl -LiteralPath $tmpToken -AclObject $acl -ErrorAction Stop }
+        catch { Write-Warning 'No se pudieron restringir los permisos del archivo de parada.'; throw }
+      } else {
+        chmod 600 -- $tmpToken
+        if($LASTEXITCODE -ne 0){ exit 1 }
+      }
+      [IO.File]::WriteAllText($tmpToken,[BitConverter]::ToString($bytes).Replace('-','').ToLowerInvariant())
+      try { [IO.File]::Move($tmpToken,$tokenFile) }
+      catch { if(-not [IO.File]::Exists($tokenFile)){ throw } }
+    } finally {
+      $rng.Dispose()
+      [IO.File]::Delete($tmpToken)
+    }
+  }
+  if([IO.File]::GetAttributes($tokenFile) -band [IO.FileAttributes]::ReparsePoint){ exit 1 }
+  $Token=[IO.File]::ReadAllText($tokenFile).Trim()
+  if($Token -cnotmatch '^[0-9a-f]{64}$'){ exit 1 }
+} catch { exit 1 }
+$l=New-Object System.Net.HttpListener
+$l.Prefixes.Add("http://127.0.0.1:$Port/")
+$l.Prefixes.Add("http://localhost:$Port/")
 try { $l.Start() } catch { exit 1 }
 $types=@{'.html'='text/html; charset=utf-8';'.txt'='text/plain; charset=utf-8';'.json'='application/json';'.webm'='video/webm';'.png'='image/png';'.js'='text/javascript'}
 while($l.IsListening){
   try { $c=$l.GetContext() } catch { break }
-  $p=[Uri]::UnescapeDataString($c.Request.Url.AbsolutePath); $r=$c.Response; $r.Headers.Add('Cache-Control','no-store'); $r.Headers.Add('Access-Control-Allow-Origin','*')
-  if($p -eq '/__stop'){ $r.Close(); $l.Stop(); break }
-  if($p -eq '/__ping'){ $b=[Text.Encoding]::UTF8.GetBytes('choky'); $r.OutputStream.Write($b,0,$b.Length); $r.Close(); continue }
+  $r=$c.Response; $r.Headers.Add('Cache-Control','no-store')
+  $hostHeader=$c.Request.Headers['Host']
+  if($hostHeader -ne "127.0.0.1:$Port" -and $hostHeader -ne "localhost:$Port"){ $r.StatusCode=403; $r.Close(); continue }
+  if(-not [Net.IPAddress]::IsLoopback($c.Request.RemoteEndPoint.Address)){ $r.StatusCode=403; $r.Close(); continue }
+  $method=$c.Request.HttpMethod
+  # RawUrl conserva los segmentos que Uri.AbsolutePath puede haber normalizado.
+  $p=[Uri]::UnescapeDataString(($c.Request.RawUrl -split '[?]',2)[0]).Replace('\','/')
+  if($method -cne 'GET' -and $method -cne 'HEAD' -and -not ($method -ceq 'POST' -and $p -eq '/__stop')){ $r.StatusCode=405; $r.Headers.Add('Allow','GET, HEAD'); $r.Close(); continue }
+  if(-not $p.StartsWith('/') -or $p.Contains(':') -or $p.Contains([char]0) -or
+    ($p -split '/' | Where-Object { $_ -eq '..' -or $_.StartsWith('.') })){
+    $r.StatusCode=404; $r.Close(); continue
+  }
+  if($p -eq '/__ping'){
+    $r.Headers.Add('Access-Control-Allow-Origin','*')
+    $b=[Text.Encoding]::UTF8.GetBytes('choky ver=2'); $r.ContentLength64=$b.Length
+    try { if($method -eq 'GET'){ $r.OutputStream.Write($b,0,$b.Length) } } catch {}
+    $r.Close(); continue
+  }
+  if($p -eq '/__stop'){
+    if($method -cne 'POST' -or $c.Request.ContentLength64 -ne 64){ $r.StatusCode=403; $r.Close(); continue }
+    $body=''
+    try {
+      $reader=[IO.StreamReader]::new($c.Request.InputStream,[Text.Encoding]::ASCII,$false)
+      try { $body=$reader.ReadToEnd() } finally { $reader.Dispose() }
+    } catch {}
+    if($body -cne $Token){ $r.StatusCode=403; $r.Close(); continue }
+    $r.Close(); $l.Stop(); break
+  }
   $m=[regex]::Match($p,'^/([a-z0-9]+)/([a-z0-9-]+)(/.*)?$')
   if($m.Success){ $rest=$m.Groups[3].Value; if($rest -eq ''){ $r.StatusCode=301; $r.Headers.Add('Location',$p+'/'); $r.Close(); continue }
-    if($rest -eq '/'){ $rest='/index.html' }; $f=Join-Path $Root ($m.Groups[1].Value+'-'+$m.Groups[2].Value+$rest.Replace('/','\\')) }
-  elseif($p -eq '/' ){ $f=Join-Path $Root 'index.html' } else { $f=Join-Path $Root $p.TrimStart('/').Replace('/','\\') }
-  $full=[IO.Path]::GetFullPath($f); if(-not $full.StartsWith([IO.Path]::GetFullPath($Root)) -or -not (Test-Path $full -PathType Leaf)){ $r.StatusCode=404; $r.Close(); continue }
-  $ext=[IO.Path]::GetExtension($full).ToLower(); if($types.ContainsKey($ext)){ $r.ContentType=$types[$ext] }
-  try { $b=[IO.File]::ReadAllBytes($full); $r.ContentLength64=$b.Length; $r.OutputStream.Write($b,0,$b.Length) } catch {}
+    if($rest -eq '/'){ $rest='/index.html' }; $rel=$m.Groups[1].Value+'-'+$m.Groups[2].Value+$rest }
+  elseif($p -eq '/'){ $rel='index.html' } else { $rel=$p.TrimStart('/') }
+  try { $full=[IO.Path]::GetFullPath([IO.Path]::Combine($rootFull,$rel)) }
+  catch { $r.StatusCode=404; $r.Close(); continue }
+  if(-not $full.StartsWith($rootFull,[StringComparison]::OrdinalIgnoreCase)){ $r.StatusCode=404; $r.Close(); continue }
+  $ext=[IO.Path]::GetExtension($full)
+  if(-not $types.ContainsKey($ext) -or -not [IO.File]::Exists($full)){ $r.StatusCode=404; $r.Close(); continue }
+  $r.ContentType=$types[$ext]
+  try {
+    if($method -eq 'HEAD'){ $r.ContentLength64=(Get-Item -LiteralPath $full -Force).Length }
+    else { $b=[IO.File]::ReadAllBytes($full); $r.ContentLength64=$b.Length; $r.OutputStream.Write($b,0,$b.Length) }
+  } catch {}
   $r.Close() }`;
-async function lkPing(){ try{ const ctl=new AbortController(); setTimeout(()=>ctl.abort(),900); const r=await fetch(`http://127.0.0.1:${+lkCfg.port||52750}/__ping`,{signal:ctl.signal,cache:'no-store'}); return r.ok&&(await r.text())==='choky'; }catch(e){ return false; } }
-async function lkStartServer(){ if(!NEU) return 'solo en el programa de PC'; if(await lkPing()) return 'ya está en marcha';
-  const d=await lkDir(); await Neutralino.filesystem.createDirectory(d).catch(()=>{}); const ps=join(d,'chokyserver.ps1'); await Neutralino.filesystem.writeFile(ps,LK_PS);
-  /* v4.10: se lanza con un .vbs (wscript vuelve al instante y el servidor no hereda ninguna tubería: así nada se queda esperando) */
-  const vbs=join(d,'chokyserver.vbs'), q=s=>String(s).replace(/"/g,'""');
-  await Neutralino.filesystem.writeFile(vbs,`CreateObject("WScript.Shell").Run "powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""${q(ps)}"" -Port ${+lkCfg.port||52750} -Root ""${q(d)}""", 0, False
+async function lkProtocol(port){
+  try {
+    const r=await fetch(`http://127.0.0.1:${port}/__ping`,{signal:AbortSignal.timeout(900),cache:'no-store'});
+    if(!r.ok) return 0;
+    const body=await r.text();
+    if(body==='choky ver=2') return 2;
+    if(body==='choky') return 1;
+  } catch(e){}
+  return 0;
+}
+async function lkPing(port=lkServerPort()){ return await lkProtocol(port)===2; }
+async function lkRequestStop(port,token){
+  try {
+    await fetch(`http://127.0.0.1:${port}/__stop`,{method:token?'POST':'GET',body:token,mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(2000)});
+    return true;
+  } catch(e){}
+  return false;
+}
+async function lkReadStopToken(dir){
+  try {
+    const token=(await Neutralino.filesystem.readFile(join(dir,'.choky-stop.token'))).trim();
+    if(/^[0-9a-f]{64}$/.test(token)) return token;
+  } catch(e){}
+}
+const lkServers=(()=>{
+  try {
+    const entries=JSON.parse(localStorage.getItem(LK_SERVERS)||'[]');
+    return new Map(entries.filter(entry=>{
+      if(!Array.isArray(entry)) return false;
+      const [port,dir]=entry;
+      return Number.isInteger(port)&&port>=1024&&port<=65535&&typeof dir==='string'&&!!dir;
+    }));
+  } catch(e){ return new Map(); }
+})();
+function lkSaveServers(){
+  try{ localStorage.setItem(LK_SERVERS,JSON.stringify([...lkServers])); }catch(e){}
+}
+let lkStarting;
+function lkStartServer(){
+  if(appClosing) return Promise.resolve('cerrando');
+  if(!lkStarting) lkStarting=lkLaunchServer().finally(()=>{ lkStarting=null; });
+  return lkStarting;
+}
+async function lkLaunchServer(){
+  if(!NEU) return 'solo en el programa de PC';
+  const port=lkServerPort();
+  let dir;
+  try{ dir=await lkDir(); }catch(e){ return 'no pude abrir la carpeta de enlaces'; }
+  const protocol=await lkProtocol(port);
+  if(protocol===2){
+    if(!lkServers.has(port)&&await lkReadStopToken(dir)){
+      lkServers.set(port,dir);
+      lkSaveServers();
+    }
+    return 'ya está en marcha';
+  }
+  if(protocol===1){
+    await lkRequestStop(port);
+    let current=1;
+    for(let i=0;i<8&&current===1;i++){
+      await new Promise(r=>setTimeout(r,250));
+      current=await lkProtocol(port);
+    }
+    if(current===1) return 'no pude parar el servidor anterior';
+    if(current===2) return 'ya está en marcha';
+  }
+  try {
+    await Neutralino.filesystem.createDirectory(dir).catch(()=>{});
+    await Neutralino.filesystem.writeFile(join(dir,'chokyserver.ps1'),LK_PS);
+    // wscript hereda la carpeta de trabajo y recibe solo el puerto.
+    await Neutralino.filesystem.writeFile(join(dir,'chokyserver.vbs'),`If WScript.Arguments.Count <> 1 Then WScript.Quit 1
+port = WScript.Arguments(0)
+Set re = New RegExp
+re.Pattern = "^[0-9]{4,5}$"
+If Not re.Test(port) Then WScript.Quit 1
+CreateObject("WScript.Shell").Run "powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File chokyserver.ps1 -Port " & port & " -Root .", 0, False
 `);
-  try{ await Neutralino.os.execCommand(`wscript //B //Nologo "${vbs}"`,{background:true}); }catch(e){ return 'no pude arrancar el servidor: '+errTxt(e); }
-  for(let i=0;i<12;i++){ await new Promise(r=>setTimeout(r,400)); if(await lkPing()) return 'en marcha'; } return 'no responde (¿otro programa usa el puerto '+(+lkCfg.port||52750)+'?)'; }
-async function lkStopServer(){ try{ const ctl=new AbortController(); setTimeout(()=>ctl.abort(),2000); await fetch(`http://127.0.0.1:${+lkCfg.port||52750}/__stop`,{signal:ctl.signal}); }catch(e){} }
+    await Neutralino.os.execCommand(`wscript //B //Nologo chokyserver.vbs ${port}`,{cwd:dir,background:true});
+    lkServers.set(port,dir);
+    lkSaveServers();
+  } catch(e){ return 'no pude arrancar el servidor'; }
+  for(let i=0;i<12;i++){
+    await new Promise(r=>setTimeout(r,400));
+    if(await lkPing(port)) return 'en marcha';
+  }
+  if(!await lkReadStopToken(dir)) return 'no se pudo preparar el archivo de parada (revisa los permisos de la carpeta)';
+  return 'no responde (¿otro programa usa el puerto '+port+'?)';
+}
+async function lkStopServer(){
+  if(!NEU) return;
+  await lkStarting;
+  const servers=lkServers.size?[...lkServers]:[[lkServerPort(),null]];
+  await Promise.all(servers.map(async([port,savedDir])=>{
+    if(!await lkPing(port)) return;
+    const dir=savedDir||await lkDir();
+    const token=await lkReadStopToken(dir);
+    if(token&&await lkRequestStop(port,token)&&!await lkPing(port)){
+      lkServers.delete(port);
+      lkSaveServers();
+    }
+  }));
+}
 // publica (o actualiza) un enlace. html = el .html de siempre; pre = {id: Blob} partes pre-renderizadas
 async function lkPublish(kind,slug,name,html,ref,thumb,pre){ if(!NEU) throw new Error('los enlaces en vivo son del programa de PC (en el navegador usa «Descargar para OBS»)');
   const root=await lkDir(), d=join(root,kind+'-'+slug); await Neutralino.filesystem.createDirectory(root).catch(()=>{}); await Neutralino.filesystem.createDirectory(d).catch(()=>{});
@@ -104,7 +265,7 @@ setInterval(async()=>{ if(!NEU||busy) return; const r=lkReg(); for(const v of Ob
 function lkCopy(txt,who){ (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>say(who||'lkStatus','Copiado: '+txt)).catch(()=>{ say(who||'lkStatus','Cópialo a mano: '+txt); }); }
 function lkList(){ const box=$('lkList'); if(!box) return; const r=Object.values(lkReg()); box.innerHTML=r.length?r.map(v=>`<div class="lkrow"><img src="${esc(v.thumb||'')}" alt="" width="96" height="54"><div><b>${esc(v.name)}</b><br><code>${esc(v.url)}</code><br><small class="hint">${esc(v.path)}</small></div>
   <div class="btnrow"><button data-lkc="${esc(v.url)}">Copiar enlace para OBS</button><button data-lkc="${esc(v.url)}#test">#test</button><button data-lkc="${esc(v.url)}#vertical">#vertical</button><button data-lkc="${esc(v.path)}">Copiar archivo local</button><button data-lkdel="${esc(v.kind+'/'+v.slug)}">Quitar de la lista</button></div></div>`).join(''):'<p class="hint">Todavía no hay enlaces. En Escenas: «Publicar como enlace en vivo»; en Stream y las demás pestañas: «Enlace en vivo para OBS».</p>'; }
-function lkFill(){ if(!$('lkPort')) return; $('lkPort').value=lkCfg.port; $('lkDir').value=lkCfg.dir; $('lkServer').checked=!!lkCfg.server; $('lkKeep').checked=!!lkCfg.keep; $('lkStartup').checked=!!lkCfg.startup; $('lkLight').checked=!!lkCfg.light; lkList(); }
+function lkFill(){ if(!$('lkPort')) return; $('lkPort').value=lkServerPort(); $('lkDir').value=lkCfg.dir; $('lkServer').checked=!!lkCfg.server; $('lkKeep').checked=!!lkCfg.keep; $('lkStartup').checked=!!lkCfg.startup; $('lkLight').checked=!!lkCfg.light; lkList(); }
 async function lkStartup(on){ if(!NEU) return; try{ const app=await Neutralino.os.getEnv('APPDATA'), f=join(app,'Microsoft\\Windows\\Start Menu\\Programs\\Startup\\ChokyStudio.vbs'), exe=(window.NL_ARGS&&NL_ARGS[0])||'';
     if(on&&exe){ await Neutralino.filesystem.writeFile(f,`CreateObject("WScript.Shell").Run """${exe}""", 7, False\r\n`); say('lkStatus','Se abrirá con Windows, minimizado.'); }
     else { await Neutralino.filesystem.remove(f).catch(()=>{}); say('lkStatus','Ya no se abre con Windows.'); } }catch(e){ say('lkStatus','No pude cambiar el inicio con Windows: '+errTxt(e)); } }
@@ -117,12 +278,19 @@ document.addEventListener('click',async e=>{ const b=e.target.closest('button');
   if(b.dataset.kitlink!==undefined){ const K=KIT[b.dataset.kitlink]; if(!K) return; if(!NEU){ say(b.dataset.kitlink+'_st','Los enlaces en vivo son del programa de PC. En el navegador usa «Descargar para OBS».'); return; }
     run(`Enlace en vivo · ${K.o.tab}`, async ()=>{ await K.loadAssets(); const v=await lkPublishKit(K); if(lkCfg.server) await lkStartServer(); saved={dir:true,path:v.path,size:0,count:1}; say(b.dataset.kitlink+'_st',`Enlace listo: ${v.url}. Al cambiar los ajustes, OBS se actualiza solo.`); lkCopy(v.url,b.dataset.kitlink+'_st'); }); return; } });
 document.addEventListener('change',e=>{ const t=e.target; if(!t.id||!/^lk/.test(t.id)) return;
-  if(t.id==='lkPort') lkCfg.port=clamp(+t.value||52750,1024,65535); if(t.id==='lkDir') lkCfg.dir=t.value.trim(); if(t.id==='lkServer') lkCfg.server=t.checked; if(t.id==='lkKeep') lkCfg.keep=t.checked; if(t.id==='lkLight') lkCfg.light=t.checked;
+  if(t.id==='lkPort'){ lkCfg.port=clamp(Math.round(+t.value||52750),1024,65535); t.value=lkCfg.port; }
+  if(t.id==='lkDir') lkCfg.dir=t.value.trim(); if(t.id==='lkServer') lkCfg.server=t.checked; if(t.id==='lkKeep') lkCfg.keep=t.checked; if(t.id==='lkLight') lkCfg.light=t.checked;
   if(t.id==='lkStartup'){ lkCfg.startup=t.checked; lkStartup(t.checked); } lkSave(); });
 /* v4.10: «Modo ligero» escondido (el pre-render funciona pero en las pruebas no bajó el tiempo por fotograma: ver PENDIENTES.md) */
 lkCfg.light=false;
+let lkStartupTimer;
+appBeforeExit=async()=>{
+  clearTimeout(lkStartupTimer);
+  if(!lkCfg.keep) await lkStopServer();
+};
 lkFill();
-// al abrir el programa: el servidor (si está activado); al cerrarlo: lo para salvo «seguir sirviendo»
-if(NEU){ setTimeout(()=>{ if(lkCfg.server&&Object.keys(lkReg()).length) lkStartServer().then(s=>say('lkStatus','Servidor de enlaces: '+s)); },2500);
-  try{ Neutralino.events.on('windowClose',async()=>{ if(!lkCfg.keep) await lkStopServer(); }); }catch(e){} }
+// Al abrir el programa se arranca el servidor si está activado y hay enlaces.
+if(NEU){
+  lkStartupTimer=setTimeout(()=>{ if(lkCfg.server&&Object.keys(lkReg()).length) lkStartServer().then(s=>say('lkStatus','Servidor de enlaces: '+s)); },2500);
+}
 window.__lk={cfg:()=>lkCfg, reg:lkReg, loader:lkLoader, ps:LK_PS, publish:lkPublish, publishScene:lkPublishScene, prerender:lkPrerender, slug:lkSlug, preOK:lkPreOK, publishKit:lkPublishKit, start:lkStartServer, stop:lkStopServer, ping:lkPing, afterSave:lkAfterSave};

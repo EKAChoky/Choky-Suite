@@ -33,8 +33,9 @@ const soloI = process.argv.indexOf('--solo'); if (soloI > 0) { fs.writeFileSync(
 // en package.json (appVersion). «--forzar» solo si de verdad se quiere rehacer (no se usa en el flujo normal).
 const confPath = 'app/neutralino.config.json', conf = JSON.parse(fs.readFileSync(confPath, 'utf8'));
 conf.version = VER.split('.').length === 2 ? VER + '.0' : VER;
+const nativeHtml = out.replace('<script id="native-startup">', () => '<script src="/js/neutralino.js"></script>\n<script id="native-startup">');
 if (SHARE) { const d = `releases/v${VER}/compartir`; fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(`${d}/BotonesSuscripcion-v${VER}-compartir.html`, out);
-  fs.writeFileSync('app/resources/index.html', out.replace('<script id="core">', () => '<script src="/js/neutralino.js"></script>' + String.fromCharCode(10) + '<script id="core">'));
+  fs.writeFileSync('app/resources/index.html', nativeHtml);
   Object.assign(conf, { applicationId: 'com.chokystudio.compartir', port: 52734 }); conf.modes.window.title = 'Choky Studio v' + VER + ' (edición para compartir)';
   fs.writeFileSync(confPath, JSON.stringify(conf, null, 2)); console.log(`OK v${VER} (para compartir): ${d}/BotonesSuscripcion-v${VER}-compartir.html (${out.length} bytes), app/resources/index.html`); process.exit(0); }
 Object.assign(conf, { applicationId: 'com.choky.botones', port: 52733 });
@@ -42,8 +43,7 @@ if (fs.existsSync(`releases/v${VER}/BotonesSuscripcion-v${VER}.exe`) && !process
   console.error(`build: releases/v${VER}/ ya está publicada (tiene su .exe). Sube la versión en package.json antes de compilar.`); process.exit(1); }
 fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/BotonesSuscripcion.html', out);
-const exeHtml = out.replace('<script id="core">', () => '<script src="/js/neutralino.js"></script>\n<script id="core">');
-fs.writeFileSync('app/resources/index.html', exeHtml);
+fs.writeFileSync('app/resources/index.html', nativeHtml);
 // window title + version of the .exe
 conf.modes.window.title = 'Choky Studio — Botones y plantillas v' + VER;
 fs.writeFileSync(confPath, JSON.stringify(conf, null, 2));

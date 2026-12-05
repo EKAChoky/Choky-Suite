@@ -2,9 +2,7 @@
 let dl=null;
 const status=(m)=>{ $('status').textContent=m; $('mMsg').textContent=m; };
 const prog=(p)=>{ $('bar').style.display=p===null?'none':'block'; $('barI').style.width=(p||0)*100+'%'; $('mbarI').style.width=(p||0)*100+'%'; };
-const NEU = !!(window.Neutralino && window.NL_PORT);
 let saveTo=null, saved=null, batchDir=null;
-if (NEU){ try{ Neutralino.init(); Neutralino.events.on('windowClose',()=>Neutralino.app.exit()); }catch(e){} }
 const extOf=n=>n.split('.').pop().toLowerCase();
 const KIND={webm:'Video WebM',mov:'Video MOV',mp4:'Video MP4',zip:'Archivo ZIP',png:'Imagen PNG',wav:'Audio WAV',html:'Página para OBS',json:'Copia de seguridad',svg:'Imagen SVG'};
 const WIN = (window.NL_OS||'')==='Windows';
