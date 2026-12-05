@@ -59,6 +59,8 @@ npm run test:full
 
 `npm run build` ensambla la aplicación. `npm test` ejecuta la suite general, `npm run test:unit` ejecuta las pruebas unitarias y `npm run test:full` ejecuta la suite con capturas. Por su duración, solo la suite `test:full` incluye `nocut` (modo `rapido`) y `fuzz`. Para indicar el navegador a las pruebas, define `CHOKY_CHROME` con la ruta del ejecutable de Chromium o Chrome.
 
+`tools/v46.test.mjs` se ejecuta solo en `npm run test:full`. En GitHub Actions, con Google Chrome en `ubuntu-latest`, su sección 8 falla al leer en `writeTo` (`src/app/save.js:78`) el Blob del MOV de unos 372 MB a 1920 × 1080 y 60 fps para exportar WebM y ProRes con FFmpeg. El error es «The requested file could not be read». En local, la prueba completa pasa en 156 s con Chromium.
+
 ## Estructura
 
 - `src/`: interfaz, estilos, motor compartido y lógica de la aplicación.
