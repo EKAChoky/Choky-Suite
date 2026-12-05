@@ -8,14 +8,14 @@
 //   Stream/…                 los .cs y guías de 05_StreamerBot, los .html/.js de 03_Alertas, Overlay Alertas ETC, Overlays y creditos
 //   Exportados/…             los .html que descargaste para OBS (en tu carpeta de guardado)
 //   OBS/escenas, OBS/perfiles tus colecciones de escenas de OBS (.json) y los ajustes de los perfiles (.ini y codificadores). NUNCA service.json (clave de emisión)
-//   Fuentes/…                las fuentes que instalaste tú (%LOCALAPPDATA%\Microsoft\Windows\Fonts) → RESTAURAR.bat las instala
+//   Fuentes/…                fuentes instaladas por ti (%LOCALAPPDATA%\Microsoft\Windows\Fonts o ~/.local/share/fonts)
 // «Restaurar copia»: pide confirmación, en el PC saca los archivos de fuera a una carpeta que eliges (junto con una copia de cómo
 // estaba todo antes de restaurar), escribe el almacén y recarga. Nunca borra nada.
-const SETUP_KEY = 'chokySetup', SETUP_DEF = {root:'D:\\ChokyStream', obs:true, fonts:true, sb:true, html:true};
+const SETUP_KEY = 'chokySetup', SETUP_DEF = {root:LINUX?'~/ChokyStream':'D:\\ChokyStream', obs:true, fonts:true, sb:true, html:true};
 let setupCfg = Object.assign({}, SETUP_DEF, (()=>{ try{ return JSON.parse(localStorage.getItem(SETUP_KEY)||'{}')||{}; }catch(e){ return {}; } })());
 const setupSaveCfg = ()=>{ try{ localStorage.setItem(SETUP_KEY, JSON.stringify(setupCfg)); }catch(e){} };
 const setupEnc = s=>new TextEncoder().encode(s), setupDec = u=>new TextDecoder().decode(u);
-const setupJoin = (...a)=>a.filter(Boolean).join('\\').replace(/[\\/]+/g,'\\');
+const setupJoin = (...a)=>LINUX ? a.filter(Boolean).join('/').replace(/\/+/g,'/') : a.filter(Boolean).join('\\').replace(/[\\/]+/g,'\\');
 const SETUP_MAX = 400*1048576;   // tope de archivos de fuera (400 MB): la copia nunca se hace gigante sin avisar
 const SETUP_ZIP_MAX_FILE = SETUP_MAX, SETUP_ZIP_MAX_TOTAL = 512*1048576;
 function setupStamp(){ const d=new Date(), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; }
@@ -63,19 +63,21 @@ async function setupExternal(log){ const out=[]; let total=0;
   const add=async(src,dst)=>{ try{ const st=await Neutralino.filesystem.getStats(src); if(total+st.size>SETUP_MAX){ log.push(`No cabe (tope de 400 MB): ${src}`); return; }
       const d=new Uint8Array(await Neutralino.filesystem.readBinaryFile(src)); total+=d.length; out.push({name:dst, data:d, from:src}); }catch(e){ log.push(`No se pudo leer ${src}: ${errTxt(e)}`); } };
   const files=async(dir,re)=>((await setupList(dir))||[]).filter(e=>e.type==='FILE'&&re.test(e.entry)).map(e=>e.entry);
-  const R=setupCfg.root;
-  if(setupCfg.sb) for(const f of await files(setupJoin(R,'05_StreamerBot'),/\.(cs|md|txt)$/i)) await add(setupJoin(R,'05_StreamerBot',f),'Stream/05_StreamerBot/'+f);
-  if(setupCfg.html){ for(const sub of ['03_Alertas','Overlay Alertas ETC','Overlays','creditos']) for(const f of await files(setupJoin(R,sub),/\.(html|js|css)$/i)) await add(setupJoin(R,sub,f),`Stream/${sub}/${f}`);
+  const R=await expandHome(setupCfg.root).catch(e=>{ log.push(errTxt(e)); return null; });
+  if(setupCfg.sb&&(!LINUX||R)) for(const f of await files(setupJoin(R,'05_StreamerBot'),/\.(cs|md|txt)$/i)) await add(setupJoin(R,'05_StreamerBot',f),'Stream/05_StreamerBot/'+f);
+  if(setupCfg.html){ if(!LINUX||R) for(const sub of ['03_Alertas','Overlay Alertas ETC','Overlays','creditos']) for(const f of await files(setupJoin(R,sub),/\.(html|js|css)$/i)) await add(setupJoin(R,sub,f),`Stream/${sub}/${f}`);
     // los .html para OBS que descargaste con el programa (carpeta de guardado y sus subcarpetas, 2 niveles)
     let sd=''; try{ sd=await getDir(); }catch(e){} const seen=new Set(out.map(o=>o.from.toLowerCase()));
     const walk=async(dir,rel,depth)=>{ for(const e of (await setupList(dir))||[]){ const p=setupJoin(dir,e.entry);
       if(e.type==='DIRECTORY'&&depth<2&&!/^ChokyStudio_(MiSetup|restaurado)_/.test(e.entry)) await walk(p,rel+e.entry+'/',depth+1); else if(e.type==='FILE'&&/\.html$/i.test(e.entry)&&!seen.has(p.toLowerCase())) await add(p,'Exportados/'+rel+e.entry); } };
     if(sd) await walk(sd,'',0); }
-  if(setupCfg.obs){ const A=await setupEnv('APPDATA'), base=setupJoin(A,'obs-studio','basic');
+  const H=LINUX&&(setupCfg.obs||setupCfg.fonts)?await setupEnv('HOME'):'';
+  if(setupCfg.obs){ const A=LINUX?(H&&join(H,'.config')):await setupEnv('APPDATA'), base=setupJoin(A,'obs-studio','basic');
     if(A){ for(const f of await files(setupJoin(base,'scenes'),/\.json$/i)) await add(setupJoin(base,'scenes',f),'OBS/escenas/'+f);
       for(const p of ((await setupList(setupJoin(base,'profiles')))||[]).filter(e=>e.type==='DIRECTORY'))
         for(const f of (await files(setupJoin(base,'profiles',p.entry),/\.(ini|json)$/i)).filter(f=>!/^service/i.test(f))) await add(setupJoin(base,'profiles',p.entry,f),`OBS/perfiles/${p.entry}/${f}`); } }
-  if(setupCfg.fonts){ const L=await setupEnv('LOCALAPPDATA'); if(L) for(const f of await files(setupJoin(L,'Microsoft','Windows','Fonts'),/\.(ttf|otf|ttc)$/i)) await add(setupJoin(L,'Microsoft','Windows','Fonts',f),'Fuentes/'+f); }
+  if(setupCfg.fonts){ const L=LINUX?H:await setupEnv('LOCALAPPDATA'), dir=LINUX?setupJoin(L,'.local','share','fonts'):setupJoin(L,'Microsoft','Windows','Fonts');
+    if(L) for(const f of await files(dir,/\.(ttf|otf|ttc)$/i)) await add(setupJoin(dir,f),'Fuentes/'+f); }
   return out; }
 function setupReadme(m){ const n=k=>m.files.filter(f=>f.name.startsWith(k)).length;
   return [`Copia completa de Choky Studio v${m.version} · ${new Date(m.date).toLocaleString('es-ES')}`,'',
@@ -205,7 +207,7 @@ async function setupApply(files){ const get=n=>files.find(f=>f.name===n), st=get
   $('setupRestore').addEventListener('click',()=>zf.click());
   zf.addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; say('setupSt','Leyendo la copia…');
     try{ await setupApply(await setupUnzip(await f.arrayBuffer())); }catch(err){ say('setupSt','No se pudo restaurar: '+errTxt(err)); } });
-  $('setupFromDir').addEventListener('click',async()=>{ try{ const d=await Neutralino.os.showFolderDialog('Elige la carpeta de la copia (la que tiene manifest.json)',{defaultPath:setupCfg.root}); if(!d) return;
+  $('setupFromDir').addEventListener('click',async()=>{ try{ const d=await Neutralino.os.showFolderDialog('Elige la carpeta de la copia (la que tiene manifest.json)',{defaultPath:await expandHome(setupCfg.root)}); if(!d) return;
     say('setupSt','Leyendo la carpeta…'); await setupApply(await setupReadDir(d)); }catch(err){ say('setupSt','No se pudo restaurar: '+errTxt(err)); } });
   const done=sessionStorage.getItem('chokyRestored'); if(done){ sessionStorage.removeItem('chokyRestored'); say('setupSt',done); setTimeout(()=>{ const t=document.querySelector('.tab[data-tab="ajustes"]'); if(t) t.click(); },400); } } }
 window.__setup = {setupBuild, setupUnzip, setupApply, setupStore, makeZip, cfg:()=>setupCfg};   /* para las pruebas */

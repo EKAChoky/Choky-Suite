@@ -75,18 +75,20 @@ function mbTimes(t,fps,n,shutter){ const span=shutter/360/fps, o=[]; for(let k=0
 const FF_ARGS = { prores:['-c:v','prores_ks','-profile:v','4','-pix_fmt','yuva444p10le','-alpha_bits','16','-vendor','apl0','-c:a','pcm_s16le'],
   webm:['-c:v','libvpx-vp9','-pix_fmt','yuva420p','-b:v','0','-crf','26','-row-mt','1','-deadline','good','-cpu-used','4','-auto-alt-ref','0','-c:a','libopus','-b:a','160k'] };
 const ffArgs = (fmt,src,out)=>['-y','-nostdin','-hide_banner','-loglevel','error','-i',src,...FF_ARGS[fmt],out];
-const ffCmd = (exe,args)=>args.map(a=>/^[-\w.:]+$/.test(a)?a:`"${a}"`).reduce((s,a)=>s+' '+a,`"${exe}"`);
+const ffCmd = (exe,args)=>[shq(exe), ...args.map(a=>WIN&&/^[-\w.:]+$/.test(a)?a:shq(a))].join(' ');
 let FF = null;
 async function ffFind(force){ if(FF!==null&&!force) return FF; FF=false; if(!NEU) return FF;
-  const cands=[]; try{ if(window.NL_PATH) cands.push(join(NL_PATH,'ffmpeg/ffmpeg.exe')); }catch(e){} try{ if(window.NL_CWD) cands.push(join(NL_CWD,'ffmpeg/ffmpeg.exe')); }catch(e){} cands.push('ffmpeg');
-  for(const p of [...new Set(cands)]){ try{ if(p!=='ffmpeg'&&!(await exists(p))) continue; const r=await Neutralino.os.execCommand(`"${p}" -nostdin -hide_banner -version`);
-      if(r&&r.exitCode===0&&/ffmpeg version/i.test(r.stdOut||'')){ const e=await Neutralino.os.execCommand(`"${p}" -nostdin -hide_banner -encoders`), en=(e&&e.stdOut)||'';
+  const bin=WIN?'ffmpeg/ffmpeg.exe':'ffmpeg/ffmpeg';
+  const cands=[]; try{ if(window.NL_PATH) cands.push(join(NL_PATH,bin)); }catch(e){} try{ if(window.NL_CWD) cands.push(join(NL_CWD,bin)); }catch(e){} cands.push('ffmpeg');
+  for(const p of [...new Set(cands)]){ try{ if(p!=='ffmpeg'&&!(await exists(p))) continue; const r=await Neutralino.os.execCommand(ffCmd(p,['-nostdin','-hide_banner','-version']));
+      if(r&&r.exitCode===0&&/ffmpeg version/i.test(r.stdOut||'')){ const e=await Neutralino.os.execCommand(ffCmd(p,['-nostdin','-hide_banner','-encoders'])), en=(e&&e.stdOut)||'';
         FF={path:p, ver:((r.stdOut||'').match(/ffmpeg version (\S+)/)||[])[1]||'?', prores:/prores_ks/.test(en), vp9:/libvpx-vp9/.test(en), bundled:p!=='ffmpeg'}; return FF; } }catch(e){} }
   return FF; }
 async function ffConvert(blob,fmt){ const F=await ffFind();
-  if(!F) throw new Error(NEU?'no encuentro ffmpeg (ni en la carpeta «ffmpeg» junto al programa ni instalado en Windows). Usa «MOV con transparencia» o instala ffmpeg.':'ProRes y WebM solo se crean en el programa de PC (necesita ffmpeg). Aquí usa «MOV con transparencia».');
+  if(!F) throw new Error(NEU?`no encuentro ffmpeg (ni en la carpeta «ffmpeg» junto al programa ni instalado en ${LINUX?'Linux':'Windows'}). Usa «MOV con transparencia» o instala ffmpeg.`:'ProRes y WebM solo se crean en el programa de PC (necesita ffmpeg). Aquí usa «MOV con transparencia».');
   if(fmt==='prores'&&!F.prores) throw new Error('tu ffmpeg no tiene el codificador ProRes (prores_ks).'); if(fmt==='webm'&&!F.vp9) throw new Error('tu ffmpeg no tiene el codificador VP9 (libvpx-vp9).');
-  const tmp=fix(await Neutralino.os.getPath('temp')), id=Date.now().toString(36)+Math.floor(Math.random()*1e4), src=join(tmp,`choky_${id}_in.mov`), out=join(tmp,`choky_${id}_out.${fmtExt(fmt)}`);
+  const id=Array.from(crypto.getRandomValues(new Uint8Array(16)), b=>b.toString(16).padStart(2,'0')).join('');
+  const tmp=fix(await Neutralino.os.getPath('temp')), src=join(tmp,`choky_${id}_in.mov`), out=join(tmp,`choky_${id}_out.${fmtExt(fmt)}`);
   status('Preparando la conversión…'); await writeTo(src,blob,false); status(fmt==='prores'?'Convirtiendo a ProRes 4444 con ffmpeg…':'Convirtiendo a WebM VP9 con ffmpeg…');
   let r; try{ r=await Neutralino.os.execCommand(ffCmd(F.path,ffArgs(fmt,src,out))); }
   finally{ try{ await Neutralino.filesystem.remove(src); }catch(e){} }
@@ -95,8 +97,8 @@ async function ffConvert(blob,fmt){ const F=await ffFind();
 async function moveFile(src,dst){ try{ await Neutralino.filesystem.move(src,dst); }catch(e){ await Neutralino.filesystem.copy(src,dst); try{ await Neutralino.filesystem.remove(src); }catch(_){} } }
 // botón «Comprobar ffmpeg» de Ajustes
 async function ffReport(){ const F=await ffFind(true); if(!NEU) return 'En el navegador no se puede usar ffmpeg: ProRes y WebM solo están en el programa de PC.';
-  if(!F) return 'No encuentro ffmpeg. Pon la carpeta «ffmpeg» (con ffmpeg.exe) junto al programa, o instala ffmpeg en Windows. Mientras tanto usa «MOV con transparencia».';
-  return `ffmpeg ${F.ver} (${F.bundled?'el que va con el programa':'el instalado en Windows'}): ProRes 4444 ${F.prores?'✓':'✗ (falta prores_ks)'} · WebM VP9 ${F.vp9?'✓':'✗ (falta libvpx-vp9)'}.`; }
+  if(!F) return `No encuentro ffmpeg. Pon la carpeta «ffmpeg» (con ${LINUX?'ffmpeg':'ffmpeg.exe'}) junto al programa, o instala ffmpeg en ${LINUX?'Linux':'Windows'}. Mientras tanto usa «MOV con transparencia».`;
+  return `ffmpeg ${F.ver} (${F.bundled?'el que va con el programa':LINUX?'el instalado en Linux':'el instalado en Windows'}): ProRes 4444 ${F.prores?'✓':'✗ (falta prores_ks)'} · WebM VP9 ${F.vp9?'✓':'✗ (falta libvpx-vp9)'}.`; }
 // Ajustes: calidad + comprobar ffmpeg; casilla «Guías» de la vista previa
 qualPanel($('qualMore'),true);
 { const g=$('guides'); if(g){ g.checked=!!QUAL.guides; g.addEventListener('change',()=>{ QUAL.guides=g.checked; qualSave(); document.querySelectorAll('[data-q="guides"]').forEach(x=>{ x.checked=QUAL.guides; }); }); } }

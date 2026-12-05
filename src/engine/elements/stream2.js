@@ -183,13 +183,15 @@ function drawCreditos(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha);
     let g=ctx.createLinearGradient(0,0,0,fh); g.addColorStop(0,base); g.addColorStop(1,rgba(base,0)); ctx.fillStyle=g; ctx.fillRect(0,0,W,fh);
     g=ctx.createLinearGradient(0,H-fh,0,H); g.addColorStop(0,rgba(base,0)); g.addColorStop(1,base); ctx.fillStyle=g; ctx.fillRect(0,H-fh,W,fh); ctx.restore(); } }
 const CR_FONTS = [...S2_FONTS];
+const CR_LINUX = typeof window!=='undefined' && window.NL_OS==='Linux';
+const CR_DIR = CR_LINUX ? '~/ChokyStream/creditos' : 'D:\\ChokyStream\\creditos';
 ELEMENTS.creditos = { label:'Créditos', tab:'stream', live:true, autoplay:true, full:true, opaque:c=>c.bgMode!=='trans',
   hint:'Tus créditos de fin de directo con los datos que va guardando tu acción «Créditos - Registrar» de Streamer.bot. Cada sección puede rodar (como siempre) o aparecer y desaparecer (estilo película), y con un tema elegido se viste entero con él.',
-  obsHint:'Guarda el .html en D:\\ChokyStream\\creditos (junto a creditos-data.js). En OBS: fuente de Navegador → Archivo local → este .html, y marca «Actualizar el navegador cuando la escena se active». Empieza solo al cargar.',
+  obsHint:`Guarda el .html en ${CR_DIR} (junto a creditos-data.js). En OBS: fuente de Navegador → Archivo local → este .html, y marca «Actualizar el navegador cuando la escena se active». Empieza solo al cargar.`,
   defaults:{eyebrow:'Créditos del directo', title:'GRACIAS,\nMANADA', endTitle:'¡NOS VEMOS\nEN EL PRÓXIMO!', endSub:'@iChokyTV · Twitch · YouTube · Kick',
     secs:CR_ALL.map(([k])=>crRowDef(k)), chatTop:true, legend:true, who:'none', whoFrame:'auto', bgMode:'dark', colorMode:'auto', cMor:'#6B3FA0', cAzu:'#7B5EF8', cTxt:'#f3f0ff', cMut:'#b9b0d6',
     fT:'Orbitron', fB:'Rajdhani', fTheme:true, hStyle:'auto', parts:100, size:100, sTitle:100, sHead:100, sNames:100, gap:100, ls:0, lh:100, cols:'auto', align:'center',
-    vel:1, reveal:true, fadeLen:1.6, hold:4, dataPath:'D:\\ChokyStream\\creditos\\creditos-data.js', tema:'none', pos:'c'},
+    vel:1, reveal:true, fadeLen:1.6, hold:4, dataPath:CR_DIR+(CR_LINUX?'/':'\\')+'creditos-data.js', tema:'none', pos:'c'},
   upgrade(c){ c.secs=crRows(c); },
   fields:[{k:'_t',t:'h',label:'Textos'},{k:'eyebrow',t:'text',label:'Texto pequeño de arriba'},{k:'title',t:'area',label:'Título (una línea por renglón)'},{k:'endTitle',t:'area',label:'Cierre (una línea por renglón)'},{k:'endSub',t:'text',label:'Debajo del cierre'},
     {k:'secs',t:'rows',label:'Secciones en este orden (↑ ↓ para moverlas; desmarca las que no quieras). Modo «Rodar» = de abajo arriba; «Aparecer y desaparecer» = estilo película, con su transición y tiempos (las listas largas salen en páginas). Título, Leyenda y Cierre usan los textos de arriba.',max:14,
@@ -221,7 +223,9 @@ ELEMENTS.creditos = { label:'Créditos', tab:'stream', live:true, autoplay:true,
     return [['in',clamp(tin,0.02,Math.max(0.3,tm.roll-1))],['end',Math.max(0.5,tm.roll-0.4)]]; },
   usesPhoto:c=>c.who==='photo', noLayout:['card','posV','posH','offX','offY','font'],
   draw(ctx,W,H,t,c,alpha){ drawCreditos(ctx,W,H,t,c,alpha); }, still:c=>3, idle:()=>[0,0], name:c=>'Creditos',
-  obsHead(c){ const p=String(c.dataPath||'').trim(), u=p?'file:///'+p.replace(/\\/g,'/').replace(/^\/+/,'').split('/').map(encodeURIComponent).join('/').replace(/^([A-Za-z])%3A/,'$1:'):'';
+  obsHead(c){ const p=String(c.dataPath||'').trim();
+    // OBS carga el archivo contiguo cuando la ruta usa ~, que no es una ruta de archivo absoluta.
+    const u=p&&!(CR_LINUX&&p.startsWith('~/'))?'file:///'+p.replace(/\\/g,'/').replace(/^\/+/,'').split('/').map(encodeURIComponent).join('/').replace(/^([A-Za-z])%3A/,'$1:'):'';
     return '<script src="creditos-data.js"><\/script>'+(u?'<script src="'+u+'"><\/script>':''); } };
 
 // ======================= SALUDO =======================
