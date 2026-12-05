@@ -29,10 +29,14 @@ function layFit(){ const top=$('pvTop'); if(!top||top.hidden) return;
   if(curTab==='escenas'&&typeof seFitStage==='function'){ try{ seFitStage(); }catch(e){} } }
 // alto disponible para el lienzo de Escenas dentro de la zona de arriba
 function layScAvail(){ const top=$('pvTop'), sc=$('scTop'); if(!top||!sc||sc.hidden) return 0; let used=0; [...sc.children].forEach(el=>{ if(el.id!=='scStage'&&!el.hidden&&el.offsetHeight) used+=el.offsetHeight+6; }); return Math.max(120, top.clientHeight-used-12); }
+let layFitFrame=null;
 function layTab(id){ const top=$('pvTop'), sp=$('pvSplit'), sc=$('scTop'); if(!top) return;
   const esc=id==='escenas', pv=TAB_PREVIEW.has(id)||esc;
   top.hidden=sp.hidden=!pv; sc.hidden=!esc; if(esc) $('monitor').hidden=true;
-  $('setArea').classList.toggle('full',!pv); $('setArea').scrollTop=0; requestAnimationFrame(layFit); }
+  $('setArea').classList.toggle('full',!pv); $('setArea').scrollTop=0;
+  if (layFitFrame!==null) cancelAnimationFrame(layFitFrame);
+  layFitFrame=pv ? requestAnimationFrame(()=>{ layFitFrame=null; layFit(); }) : null;
+}
 { const sp=$('pvSplit');
   if(sp){ let drag=null;
     sp.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; drag={y:e.clientY, h:$('pvTop').getBoundingClientRect().height}; sp.setPointerCapture(e.pointerId); sp.classList.add('drag'); e.preventDefault(); });

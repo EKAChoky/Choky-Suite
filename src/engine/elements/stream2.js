@@ -4,9 +4,9 @@
 // ejemplo en la vista previa. Lo que deben recordar (contadores, top, hype) va en LIVE, que el .html guarda en el navegador de OBS.
 const S2_PLAT = {tw:{n:'TWITCH',c:'#9146FF'}, yt:{n:'YOUTUBE',c:'#FF2A2A'}, kick:{n:'KICK',c:'#53FC18'}, kk:{n:'KICK',c:'#53FC18'}};
 // «día de directo»: cambia a las 6:00 (como tus acciones de Streamer.bot)
-const streamDay = d=>{ const x=new Date((d||new Date()).getTime()-6*3600e3); return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate(); };
+const streamDay = d=>{ const x=new Date((d||new Date(streamNow())).getTime()-6*3600e3); return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate(); };
 const s2Num = v=>{ const m=/[\d.,]+/.exec(String(v??'')); if(!m) return 0; let s=m[0]; if(/,\d{1,2}$/.test(s)) s=s.replace(/\./g,'').replace(',','.'); else s=s.replace(/[.,](?=\d{3}\b)/g,'').replace(',','.'); return parseFloat(s)||0; };
-const s2Now = c=>(c&&c._nowMs)||Date.now();
+const s2Now = c=>(c&&c._nowMs)||streamNow();
 const S2_FONTS = ['Orbitron','Rajdhani','Inter','Roboto','Montserrat','Poppins'].map(f=>[f,f]);   // las que van siempre dentro del .html de OBS
 
 // ======================= CRÉDITOS =======================
@@ -269,14 +269,14 @@ ELEMENTS.saludo = { label:'Saludo', tab:'stream', live:true, chat:true,
     const u=String(ev.user||'').trim().toLowerCase(); if(!u) return; if(String(c.bots||'').toLowerCase().split(/[\s,;]+/).filter(Boolean).includes(u)) return;
     if(ev.kind==='chat'){ const m=String(ev.message||''); if(m.startsWith('!')||!salIsGreeting(m)) return; }
     const day=streamDay(); if(!L.sal||L.sal.day!==day) L.sal={day,seen:[],last:0};
-    const key=p+':'+u; if(L.sal.seen.includes(key)) return; const now=Date.now(); if(now-(L.sal.last||0)<(+c.cooldown||0)*1000*0.999&&L.sal.last) { L.sal.skip=(L.sal.skip||0)+1; return; }
+    const key=p+':'+u; if(L.sal.seen.includes(key)) return; const now=streamNow(); if(now-(L.sal.last||0)<(+c.cooldown||0)*1000*0.999&&L.sal.last) { L.sal.skip=(L.sal.skip||0)+1; return; }
     L.sal.seen.push(key); if(L.sal.seen.length>3000) L.sal.seen.splice(0,1000); L.sal.last=now; ev._sal=true; if(salStack(c)){ ev._salQ=true; SAL_RT.q.push(ev); } },
   trigger:(c,ev)=>{ if(ev._sal!==true) return false; if(!salStack(c)) return true; if(SAL_RT.started) return false; SAL_RT.started=true; return true; }, bboxT:c=>[1.0,1.6,2.4,Math.max(1.1,elDur(c)-0.6)],
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const max=salMax(c), ev0=c._ev||{user:c.user,platform:c.platform,message:c.message};
     if(max<2) return this.one(ctx,W,H,t,c,alpha,ev0,0);
     /* v4.5.1: al medir «nada se corta» se dibujan TODOS los huecos de la pila (antes solo uno) */
     if(c._bbm){ for(let i=0;i<max;i++) this.one(ctx,W,H,t,c,alpha,ev0,i); return; }
-    if(salStack(c)){ const R=SAL_RT, now=Date.now(), D=salDur(c); R.started=true;
+    if(salStack(c)){ const R=SAL_RT, now=streamNow(), D=salDur(c); R.started=true;
       if(c._ev&&!c._ev._salQ&&!R.seen.has(c._ev)){ R.seen.add(c._ev); R.q.push(c._ev); }    // #test
       R.act=R.act.filter(a=>now-a.t0<D*1000); while(R.act.length<max&&R.q.length){ R.act.push({ev:R.q.shift(),t0:now,slot:R.act.length}); if((R.n=(R.n||0)+1)>1&&c._cue) c._cue(); }
       R.act.forEach((a,i)=>{ a.slot+=(i-a.slot)*0.18; if(Math.abs(i-a.slot)<0.01) a.slot=i; });
@@ -360,10 +360,10 @@ ELEMENTS.retos = { label:'Contador de retos', tab:'stream', live:true, persistab
   onLive(c,ev,L){ if(ev.kind!=='reto'&&ev.kind!=='contador') return; const lab=String(ev.label||ev.message||'MUERTES').toUpperCase();
     if(!c.anyLabel&&lab!==String(c.label||'MUERTES').toUpperCase()) return; L.retos=L.retos||{}; const key=String(c.label||'MUERTES').toUpperCase(), prev=L.retos[key]?L.retos[key].v:(+c.value||0);
     let v=ev.value!==undefined?+ev.value:ev.amount!==undefined?+ev.amount:prev+1; if(ev.delta!==undefined) v=prev+(+ev.delta||0); v=Math.max(0,Math.round(v)||0);
-    L.retos[key]={v, prev, at:Date.now(), label:c.anyLabel?lab:key}; },
+    L.retos[key]={v, prev, at:streamNow(), label:c.anyLabel?lab:key}; },
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const D=elDur(c); if(t>=D) return;
     const key=String(c.label||'MUERTES').toUpperCase(), live=(LIVE.retos||{})[key], inO=typeof inObs==='function'&&inObs();
-    let v=+c.value||0, prev=v, sinceHit=999; if(live&&inO){ v=live.v; prev=live.prev; sinceHit=(Date.now()-live.at)/1000; } else if(!inO){ prev=v; v=v+(t>=1.2?1:0); sinceHit=t-1.2; }
+    let v=+c.value||0, prev=v, sinceHit=999; if(live&&inO){ v=live.v; prev=live.prev; sinceHit=(streamNow()-live.at)/1000; } else if(!inO){ prev=v; v=v+(t>=1.2?1:0); sinceHit=t-1.2; }
     const lab=(live&&inO&&live.label)||key, u=unitOf(W,H)*(+c.scale||1)*(H>W?1.3:1), F=`"${c.font||'Orbitron'}", Inter, sans-serif`, P=palOf(c), T=themeFor(c,alpha);
     const c1=c.colorMode==='tema'&&P.T?P.acc2:(c.c1||'#6B3FA0'), c2=c.colorMode==='tema'&&P.T?P.acc:(c.c2||'#7B5EF8');
     ctx.font=`900 ${22*u}px ${F}`; const lw=ctx.measureText(lab).width+3*u*lab.length; ctx.font=`900 ${48*u}px ${F}`; const nw=Math.max(84*u,ctx.measureText(String(v)).width+24*u);
@@ -385,7 +385,7 @@ ELEMENTS.retos = { label:'Contador de retos', tab:'stream', live:true, persistab
 // Mini clasificación en vivo: más mensajes, subs (y regalos), apoyos (bits, Kicks, Super Chats) y raids. Se reinicia en cada directo (6:00).
 const TOP_CATS = [['chat','Más mensajes','msg'],['subs','Subs y regalos',''],['apoyos','Más apoyo',''],['raids','Raids','pers.']];
 const TOP_DEMO = {chat:{pato_lucas:84,'Mariana G':41,kenzo_mx:37,ManadaFiel_88:22},subs:{DonPixel:5,ManadaFiel_88:1,'Andrea Ruiz':1},apoyos:{nocturno_gg:500,FanKick:100,'Luis Toledo':5},raids:{LaCuevaDelGamer:32}};
-function topAdd(L,cat,user,n){ const day=streamDay(); if(!L.top||L.top.day!==day) L.top={day,chat:{},subs:{},apoyos:{},raids:{}}; const t=L.top[cat]; if(!t||!user) return; t[user]=(t[user]||0)+n; L.top.at=Date.now(); }
+function topAdd(L,cat,user,n){ const day=streamDay(); if(!L.top||L.top.day!==day) L.top={day,chat:{},subs:{},apoyos:{},raids:{}}; const t=L.top[cat]; if(!t||!user) return; t[user]=(t[user]||0)+n; L.top.at=streamNow(); }
 ELEMENTS.top = { label:'Top del directo', tab:'stream', live:true, chat:true, persistable:true,
   hint:'Mini clasificación que se actualiza sola: quién escribe más en el chat, quién regala más subs, quién apoya más (bits, Kicks, Super Chats) y los raids. Empieza de cero en cada directo.',
   obsHint:'Marca «Siempre visible». Se reinicia solo cada día a las 6:00 (o con la acción que mande {"choky":"top-reset"}).',
@@ -426,10 +426,10 @@ ELEMENTS.hype = { label:'Barra de hype', tab:'stream', live:true, chat:true, per
   fields:[{k:'title',t:'text',label:'Título'},{k:'top',t:'text',label:'Texto al llegar arriba'},{k:'cool',t:'range',label:'Se enfría (puntos por segundo)',min:0.2,max:6,step:0.1},
     {k:'chatW',t:'range',label:'Puntos por mensaje del chat',min:0,max:10,step:0.5},{k:'mult',t:'range',label:'Fuerza de los eventos',min:20,max:300,step:10,unit:' %'},{k:'dur',t:'range',label:'Duración (videos)',min:4,max:60,step:1,unit:' s'}],
   sounds:[['in','Aparece','in','whoosh'],['win','Llega arriba','bell','chime']], dur:c=>c._persist?Infinity:Math.max(4,+c.dur||12), cues:c=>[['in',0.02],['win',Math.min(elDur(c)-0.5,6.4)]],
-  onLive(c,ev,L){ const now=Date.now(); let w=ev.kind==='chat'?(+c.chatW||0):(HYPE_W[ev.kind]||0)*(+c.mult||100)/100;
+  onLive(c,ev,L){ const now=streamNow(); let w=ev.kind==='chat'?(+c.chatW||0):(HYPE_W[ev.kind]||0)*(+c.mult||100)/100;
     if(ev.kind==='bits') w=Math.min(40,s2Num(ev.amount)/25)*(+c.mult||100)/100; if(ev.kind==='kicks') w=Math.min(40,s2Num(ev.amount)/10)*(+c.mult||100)/100; if(!w) return;
     let v=hypeNow(L,c,now)+w; if(v>=100&&!(L.hypeMax&&now-L.hypeMax<6000)){ L.hypeMax=now; v=100; } L.hype={v:Math.min(100,v),at:now}; },
-  draw(ctx,W,H,t,c,alpha){ const inO=typeof inObs==='function'&&inObs(), now=Date.now();
+  draw(ctx,W,H,t,c,alpha){ const inO=typeof inObs==='function'&&inObs(), now=streamNow();
     let v, since=99; if(inO){ v=hypeNow(LIVE,c,now); if(LIVE.hypeMax) since=(now-LIVE.hypeMax)/1000; }
     else { v=t<6.4?Math.min(100,8+t*14.5+Math.sin(t*5)*3):Math.max(55,100-(t-6.4)*6); since=t>=6.4?t-6.4:99; }
     const f=streamFrame(ctx,W,H,t,c,alpha,620,104,[0.35,since<99?Math.max(0,t-since):null]); if(!f) return; const {k,x,y,w,h,F,P,T}=f;

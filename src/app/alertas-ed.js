@@ -42,7 +42,7 @@ function alxForm(){ const cx=alxGet(alxKind), ty=alertType(alCfg,alxKind), E=s=>
   <input type="file" id="alxFile" accept="image/png,image/webp,image/gif,image/jpeg,video/webm,video/mp4" hidden><input type="file" id="alxFiles" multiple accept="image/*,video/webm,video/mp4,audio/*" hidden>
   <p class="status" id="alxSt" role="status"></p>`;
   $('alxSnd').value=ty.snd; }
-function alxTest(){ getAC().resume(); alPlay(alxKind); }
+function alxTest(){ if(curTab==='alertas'){ unlockTabAudio(); alPlay(alxKind); } }
 $('alx').addEventListener('input',e=>{ const el=e.target, k=el.dataset.x; if(!k||el.tagName==='SELECT'||el.type==='checkbox') return;
   const v=el.type==='range'||el.type==='number'?+el.value:el.value; alxPut(alxKind,{[k]:v}); const sp=el.parentElement.querySelector('span'); if(sp&&el.type==='range') sp.textContent=el.value+' %';
   if(curTab==='alertas'&&alPv.kind===alxKind&&el.type!=='text') replay(); });
@@ -88,5 +88,10 @@ async function alxImport(files){ const done=[], miss=[];
 // la tabla de arriba y este editor comparten el sonido: si cambia uno, se repinta el otro
 const _alRender=renderAlRows; renderAlRows=function(){ _alRender(); if($('alx')&&$('alxKind')) alxForm(); };
 const _alRefs=alertRefs; alertRefs=function(set){ _alRefs(set); Object.values(alCfg.types||{}).forEach(t=>t&&t.cx&&t.cx.file&&set.add(t.cx.file)); };
+alxPlayVideo=video=>{ if(curTab==='alertas') video.play().catch(()=>{}); };
+addTabLife('alertas', {
+  onHide(){ Object.values(ALX_VID).forEach(video=>video?.pause()); },
+  onShow(){ Object.values(ALX_VID).forEach(video=>{ if(video) alxPlayVideo(video); }); }
+});
 alxForm(); alxLoadAll(); setTimeout(()=>{ try{ alxForm(); }catch(e){} },0);   // otra vez cuando ya existen las fuentes del kit
 window.__alx={job:()=>alertJob(),cfg:()=>alCfg,get:alxGet,put:alxPut,form:alxForm,setFile:alxSetFile,import:alxImport,kind:k=>{ alxKind=k; alxForm(); }};

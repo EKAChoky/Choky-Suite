@@ -4,29 +4,101 @@ let obsCfg = Object.assign({}, OBSWS_DEF); try{ Object.assign(obsCfg, JSON.parse
 const obsSave = ()=>{ try{ localStorage.setItem(OBSWS_KEY, JSON.stringify(obsCfg)); }catch(e){} };
 $('obsHost').value=obsCfg.host; $('obsPort').value=obsCfg.port; $('obsPass').value=obsCfg.password;
 [['obsHost','host'],['obsPort','port'],['obsPass','password']].forEach(([i,k])=>$(i).addEventListener('input',()=>{ obsCfg[k]=k==='port'?(+$(i).value||4455):$(i).value; obsSave(); }));
-let obsTry = null;
-// conecta, pide la lista de entradas (para elegir el micro) y escucha 3 s los niveles: así se ve cuál se mueve al hablar
-$('obsTest').addEventListener('click',()=>{ if(obsTry){ obsTry.stop(); obsTry=null; } say('obsStatus','Conectando con OBS…'); say('obsInputs','');
-  const lv={}; let done=false;
-  obsTry=obsConnect(obsCfg,{ onLevels:ins=>ins.forEach(i=>{ lv[i.name]=Math.max(lv[i.name]||0,i.mul); }),
-    onStatus:async (s,i)=>{ if(s==='connected'){ say('obsStatus','Conectado a OBS ✓ Habla un poco: en 3 s te digo qué entrada se mueve.');
-        try{ const list=await obsTry.inputs(); $('obsInputsDL').innerHTML=list.map(x=>`<option value="${esc(x.name)}">`).join('');
-          setTimeout(()=>{ if(done) return; done=true; const rows=list.map(x=>{ const m=lv[x.name]||0, db=m>0?Math.round(20*Math.log10(m)):null; return `${x.name}${db!==null?` (${db} dB)`:''}`; });
-            say('obsInputs','Tus entradas: '+(rows.join(' · ')||'ninguna')+'. Escribe la de tu micro en la Mascota reactiva (o déjalo vacío y se elige sola).'); if(obsTry){ obsTry.stop(); obsTry=null; } },3000); }
-        catch(e){ say('obsInputs','Conectado, pero OBS no dio la lista de entradas: '+errTxt(e)); } }
-      else if(s==='auth') say('obsStatus','OBS pide contraseña o la contraseña no es correcta: '+(i.error||'revísala.'));
-      else if(s==='disconnected'&&!done) say('obsStatus','Sin conexión con OBS: ¿está abierto y con el servidor WebSocket habilitado (puerto '+(obsCfg.port||4455)+')? Lo sigo intentando…'); } }); });
+let obsSample = null;
+// Conecta, pide las entradas y acumula tres segundos de niveles mientras Ajustes está visible.
+function stopObsSample(){
+  if (!obsSample) return;
+  const { connection, timer, deadline } = obsSample;
+  obsSample.connection=null;
+  if (timer !== null){
+    clearTimeout(timer);
+    obsSample.timer=null;
+    obsSample.remaining=Math.max(0,deadline-performance.now());
+  }
+  connection?.stop();
+}
+function startObsSample(){
+  const sample=obsSample;
+  if (!sample || sample.connection) return;
+  const connection=obsConnect(obsCfg,{
+    onLevels:ins=>ins.forEach(i=>{ sample.levels.set(i.name,Math.max(sample.levels.get(i.name)||0,i.mul)); }),
+    onStatus:async (status, info)=>{
+      if (status==='connected'){
+        say('obsStatus','Conectado a OBS ✓ Habla un poco para probar qué entrada se mueve.');
+        try{
+          const list=await connection.inputs();
+          if (sample.connection!==connection) return;
+          $('obsInputsDL').innerHTML=list.map(x=>`<option value="${esc(x.name)}">`).join('');
+          clearTimeout(sample.timer);
+          sample.deadline=performance.now()+sample.remaining;
+          sample.timer=setTimeout(()=>{
+            const rows=list.map(({name})=>{
+              const peak=sample.levels.get(name);
+              return peak ? `${name} (${Math.round(20*Math.log10(peak))} dB)` : name;
+            });
+            say('obsInputs','Tus entradas: '+(rows.join(' · ')||'ninguna')+'. Escribe la de tu micro en la Mascota reactiva (o déjalo vacío y se elige sola).');
+            stopObsSample();
+            obsSample=null;
+          },sample.remaining);
+        }catch(e){ if(sample.connection===connection) say('obsInputs','Conectado, pero OBS no dio la lista de entradas: '+errTxt(e)); }
+      }else if(status==='auth') say('obsStatus','OBS pide contraseña o la contraseña no es correcta: '+(info.error||'revísala.'));
+      else if(status==='disconnected') say('obsStatus','Sin conexión con OBS: ¿está abierto y con el servidor WebSocket habilitado (puerto '+(obsCfg.port||4455)+')? Lo sigo intentando…');
+    }
+  });
+  sample.connection=connection;
+}
+$('obsTest').addEventListener('click',()=>{
+  stopObsSample();
+  obsSample={ levels:new Map(), connection:null, remaining:3000, timer:null, deadline:0 };
+  say('obsStatus','Conectando con OBS…'); say('obsInputs','');
+  startObsSample();
+});
+addTabLife('ajustes',{onHide:stopObsSample,onShow:startObsSample});
 window.__obsCfg=()=>obsCfg;   /* para las pruebas */
 
-// micrófono en la vista previa (para ajustar la sensibilidad y el umbral en vivo)
-let rxMic = null;
-async function rxMicToggle(){ if(rxMic){ rxMic.stop(); rxMic=null; RX_LIVE.src='none'; say('stream_st','Micrófono apagado: la vista previa usa una voz de ejemplo.'); return; }
-  try{ const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}), a=getAC(); await a.resume();
-    const src=a.createMediaStreamSource(st), an=a.createAnalyser(); an.fftSize=1024; src.connect(an); const buf=new Float32Array(an.fftSize);
-    const iv=setInterval(()=>{ an.getFloatTimeDomainData(buf); let p=0; for(let i=0;i<buf.length;i++){ const v=Math.abs(buf[i]); if(v>p) p=v; } rxFeed(p,'mic'); },33);
-    rxMic={stop(){ clearInterval(iv); st.getTracks().forEach(t=>t.stop()); try{ src.disconnect(); }catch(e){} }};
-    say('stream_st','Micrófono encendido: habla y mira cómo reacciona. Ajusta «Sensibilidad» y «Umbral». Pulsa otra vez para apagarlo.'); }
-  catch(e){ say('stream_st','No pude usar el micrófono ('+errTxt(e)+'). Revisa el permiso del micrófono en Windows.'); } }
+// Se detienen las pistas al salir. La intención de probar el micro se conserva al volver.
+let rxMic=null, rxMicWanted=false, rxMicRequest=null;
+function stopRxMic(){
+  rxMicRequest=null;
+  rxMic?.stop();
+  rxMic=null;
+  RX_LIVE.src='none';
+}
+async function startRxMic(){
+  if (curTab!=='stream' || !rxMicWanted || rxMic || rxMicRequest) return;
+  const request={};
+  rxMicRequest=request;
+  let stream;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if (rxMicRequest!==request) { stream.getTracks().forEach(track=>track.stop()); return; }
+    const a=getAC(), src=a.createMediaStreamSource(stream), an=a.createAnalyser();
+    an.fftSize=1024; src.connect(an);
+    const buf=new Float32Array(an.fftSize);
+    const iv=setInterval(()=>{
+      an.getFloatTimeDomainData(buf);
+      let peak=0;
+      for (const value of buf) peak=Math.max(peak,Math.abs(value));
+      rxFeed(peak,'mic');
+    },33);
+    rxMic={stop(){ clearInterval(iv); stream.getTracks().forEach(track=>track.stop()); src.disconnect(); }};
+    resumeTabAudio();
+    say('stream_st','Micrófono encendido: habla y mira cómo reacciona. Ajusta «Sensibilidad» y «Umbral». Pulsa otra vez para apagarlo.');
+  }catch(e){
+    stream?.getTracks().forEach(track=>track.stop());
+    if (rxMicRequest===request){
+      rxMicWanted=false;
+      say('stream_st','No pude usar el micrófono ('+errTxt(e)+'). Revisa el permiso del micrófono en Windows.');
+    }
+  }finally{ if (rxMicRequest===request) rxMicRequest=null; }
+}
+function rxMicToggle(){
+  rxMicWanted=!rxMicWanted;
+  if (rxMicWanted) return startRxMic();
+  stopRxMic();
+  say('stream_st','Micrófono apagado: la vista previa usa una voz de ejemplo.');
+}
+addTabLife('stream',{onHide:stopRxMic,onShow:startRxMic});
 window.__rxMic=()=>!!rxMic;
 
 // nivel de un audio (pico cada 10 ms) → envolvente para el video

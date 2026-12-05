@@ -25,9 +25,9 @@ const SE_SAMPLE = {follow:{kind:'follow',platform:'tw',user:'Pepito'}, sub:{kind
 function seSimulate(L,what){ const c=L._c; if(!c) return; const el=elOf(c), now=SC.lastT||0;
   if(c.kind==='sc_alertas'||(L.beh||{}).mode==='events'){ const ev=Object.assign({},SE_SAMPLE[what]||SE_SAMPLE.follow); L._c=Object.assign({},c,{_ev:ev}); SC.simPlay[L.id]={t0:now,D:scDurOf(L,L._c)+0.3}; return 'Simulando: '+what; }
   if(c.kind==='saludo'){ if(what==='x1'){ L._c=Object.assign({},c,{_ev:el.sample,maxOn:1}); SC.simPlay[L.id]={t0:now,D:elDur(L._c)}; } else { delete SC.freeze[L.id]; L._dirty=true; } return 'Simulando: '+(what==='x1'?'un saludo':'tres saludos'); }
-  if(c.kind==='emotes'){ SC.simLive.add(L.id); if(what==='chat') emoSimulate(14); else EMO_Q.push(what==='lluvia'?{kind:'lluvia',emote:'🎉',count:50}:Object.assign({},SE_SAMPLE.giftbomb)); setTimeout(()=>SC.simLive.delete(L.id),16000); return 'Simulando la lluvia'; }
-  if(c.kind==='chatbox'){ SC.simLive.add(L.id); ['¡holaaa! 🎉','qué buen directo 🔥','GG','saludos desde México 💜'].forEach((m,i)=>setTimeout(()=>el.onLive(c,{kind:'chat',platform:['tw','kick','yt'][i%3],user:['pato_lucas','kenzo_mx','Mariana G'][i%3],message:m},LIVE),i*500)); setTimeout(()=>SC.simLive.delete(L.id),30000); return 'Simulando el chat'; }
-  if(el.onLive){ SC.simLive.add(L.id); const ev=Object.assign({},SE_SAMPLE[what]||SE_SAMPLE.bits); try{ el.onLive(c,ev,LIVE); }catch(e){} setTimeout(()=>SC.simLive.delete(L.id),c.kind==='jarra'?14000:20000); return 'Simulando: '+what; }
+  if(c.kind==='emotes'){ SC.simLive.add(L.id); if(what==='chat') emoSimulate(14,sceneTimers.after,sceneTimers.now,()=>curTab==='escenas'); else EMO_Q.push(what==='lluvia'?{kind:'lluvia',emote:'🎉',count:50}:Object.assign({},SE_SAMPLE.giftbomb)); sceneTimers.after(()=>SC.simLive.delete(L.id),16000); return 'Simulando la lluvia'; }
+  if(c.kind==='chatbox'){ SC.simLive.add(L.id); ['¡holaaa! 🎉','qué buen directo 🔥','GG','saludos desde México 💜'].forEach((m,i)=>sceneTimers.after(()=>withSceneTime(()=>el.onLive(c,{kind:'chat',platform:['tw','kick','yt'][i%3],user:['pato_lucas','kenzo_mx','Mariana G'][i%3],message:m},LIVE)),i*500)); sceneTimers.after(()=>SC.simLive.delete(L.id),30000); return 'Simulando el chat'; }
+  if(el.onLive){ SC.simLive.add(L.id); const ev=Object.assign({},SE_SAMPLE[what]||SE_SAMPLE.bits); try{ withSceneTime(()=>el.onLive(c,ev,LIVE)); }catch(e){} sceneTimers.after(()=>SC.simLive.delete(L.id),c.kind==='jarra'?14000:20000); return 'Simulando: '+what; }
   return ''; }
 // el momento fijo de cada capa: el que eligió el usuario, la simulación en curso o (peor caso) su momento más grande
 function seFreezeMap(t){ const m=Object.assign({},SC.freeze);
@@ -78,7 +78,7 @@ document.querySelector('[data-page="escenas"]').addEventListener('click',e=>{ co
   if(b.id==='scSimGo'&&L){ const m=seSimulate(L,$('scSimSel').value); say('scSt',m); return; }
   if(b.id==='scFramesFromGuides'){ seFramesFromGuides(); return; }
   if(b.id==='scWorst'){ SC.worst=!SC.worst; b.setAttribute('aria-pressed',SC.worst); if(!SC.worst){ $('scOverlap').textContent=''; window.__scWorst=null; } return; }
-  if(b.id==='scScrubOff'){ if(SC.tFix!==null){ SC.t0=performance.now()-SC.tFix*1000; SC.tFix=null; } return; }
+  if(b.id==='scScrubOff'){ if(SC.tFix!==null){ SC.t0=sceneTimers.now()-SC.tFix*1000; SC.tFix=null; } return; }
   if(b.id==='scGroup'){ if(SC.multi.size<2){ say('scSt','Elige dos o más capas con Mayús + clic para agruparlas.'); return; } seMark(); const g='G'+Date.now().toString(36); SC.S.layers.forEach(x=>{ if(SC.multi.has(x.id)) x.group=g; }); seSave(); seAll(); say('scSt',`Grupo de ${SC.multi.size} capas (al elegir una se eligen todas).`); return; }
   if(b.id==='scUngroup'){ seMark(); let n=0; SC.S.layers.forEach(x=>{ if((SC.multi.has(x.id)||(L&&x.id===L.id))&&x.group){ delete x.group; n++; } }); seSave(); seAll(); say('scSt',n?'Grupo deshecho.':'Esa capa no está en un grupo.'); return; }
   if(b.id==='scPresetSave'){ const name=$('scPresetName').value, ex=Object.values(scStore.scenes).find(x=>x.name===name&&x.id!==SC.S.id), copy=JSON.parse(seJSON(SC.S)); copy.name=name;

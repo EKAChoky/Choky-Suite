@@ -30,7 +30,7 @@ const tbody=$('lrows');
 tbody.addEventListener('click',async e=>{ const b=e.target.closest('button[data-a]'); if(!b) return; const i=+b.closest('tr').dataset.i, a=b.dataset.a, R=list.rows;
   if(a==='del') R.splice(i,1); else if(a==='dup') R.splice(i+1,0,{...JSON.parse(JSON.stringify(R[i])),id:++rid,name:R[i].name+' (copia)'});
   else if(a==='up'&&i>0) [R[i-1],R[i]]=[R[i],R[i-1]]; else if(a==='down'&&i<R.length-1) [R[i+1],R[i]]=[R[i],R[i+1]];
-  else if(a==='prev'){ const j=await jobFrom(R[i].snap); await ensureFont([j.cfg.font]); startPv([j],[`Fila ${i+1}: ${R[i].name}`],0); return; }
+  else if(a==='prev'){ const tab=curTab, j=await jobFrom(R[i].snap); await ensureFont([j.cfg.font]); if(curTab!==tab) return; startPv([j],[`Fila ${i+1}: ${R[i].name}`],0); return; }
   renderList(); });
 tbody.addEventListener('change',e=>{ const el=e.target; if(el.dataset.a!=='on') return; const i=+el.closest('tr').dataset.i; list.rows[i].on=el.checked; renderList(); });
 tbody.addEventListener('input',e=>{ const el=e.target; if(el.dataset.a!=='name') return; list.rows[+el.closest('tr').dataset.i].name=el.value; saveCur(); });
@@ -50,6 +50,6 @@ $('lDel').addEventListener('click',()=>{ const n=$('lSel').value; if(!n) return;
   const ls=lists(); delete ls[n]; try{ localStorage.setItem(LKEY,JSON.stringify(ls)); }catch(e){} assetGC(); renderList(); say('lStatus','Lista "'+n+'" borrada.'); });
 function shuffled(a){ const b=[...a]; for(let j=b.length-1;j>0;j--){ const r=Math.floor(Math.random()*(j+1)); [b[j],b[r]]=[b[r],b[j]]; } return b; }
 $('lTest').addEventListener('click',async ()=>{ if(pv){ endPv(); return; } const rows=list.rows.filter(r=>r.on); if(!rows.length){ say('lStatus','La lista no tiene filas activas.'); return; }
-  const ord = list.mode==='order' ? rows : shuffled(rows); const jobs=[]; for(const r of ord) jobs.push(await jobFrom(r.snap));
-  await ensureFont(jobs.map(j=>j.cfg.font)); startPv(jobs, ord.map(r=>`Probando lista: ${r.name}`), +list.gap||0); $('lTest').textContent='Detener'; });
+  const tab=curTab, ord = list.mode==='order' ? rows : shuffled(rows); const jobs=[]; for(const r of ord) jobs.push(await jobFrom(r.snap));
+  await ensureFont(jobs.map(j=>j.cfg.font)); if(curTab!==tab) return; startPv(jobs, ord.map(r=>`Probando lista: ${r.name}`), +list.gap||0); $('lTest').textContent='Detener'; });
 

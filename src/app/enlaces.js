@@ -275,12 +275,58 @@ async function lkPublishLight(S){ return lkPublishScene(S); }
 const seSave0 = seSave;
 seSave = function(){ seSave0(); try{ if(SC.S) lkAfterSave(SC.S); }catch(e){} }; window.__sc.save=seSave;
 // ---- elementos de las pestañas (Stream, Redes…): publicar el elemento como enlace; se actualiza solo al cambiar ----
-async function lkPublishKit(K,c){ const sn=K.snapshot(), E=elOf(sn.cfg), st=K.state(); const rows=obsRows([sn]); const kind=K.o.tab, slug=lkSlug(sn.cfg.kind);
-  const html=obsHTML(rows,{id:'kit_'+kind+'_'+st.kind,mode:'order',every:+st.exp.obsEvery||0,first:+st.exp.obsFirst||0,once:false,onShow:!!st.exp.obsShow,dyn:!!st.exp.obsDyn,persist:!!(E.persistable&&(st.exp.persist||E.alwaysOn)),live:!!E.live});
-  const tc=document.createElement('canvas'); tc.width=192; tc.height=108; try{ elDraw(tc.getContext('2d'),192,108,E.still?E.still(sn.cfg):1,sn.cfg,true); }catch(e){}
-  return lkPublish(kind,slug,E.label,html,{tab:kind,kind:sn.cfg.kind,h:hashStr(JSON.stringify(sn.cfg))},tc.toDataURL('image/jpeg',0.7)); }
-setInterval(async()=>{ if(!NEU||busy) return; const r=lkReg(); for(const v of Object.values(r)){ if(!v.ref||!v.ref.tab) continue; const K=KIT[v.ref.tab]; if(!K||K.state().kind!==v.ref.kind) continue;
-    const h=hashStr(JSON.stringify(K.snapshot().cfg)); if(h!==v.ref.h){ try{ await lkPublishKit(K); }catch(e){} } } },2000);
+function lkKitOptions(K, sn){
+  const {exp}=K.state(), E=elOf(sn.cfg);
+  return {id:'kit_'+K.o.tab+'_'+sn.cfg.kind,mode:'order',every:+exp.obsEvery||0,first:+exp.obsFirst||0,
+    once:false,onShow:!!exp.obsShow,dyn:!!exp.obsDyn,persist:!!(E.persistable&&(exp.persist||E.alwaysOn)),live:!!E.live};
+}
+function lkKitSharedHash(){
+  // El HTML también incorpora datos globales editados en Ajustes y Temas.
+  return hashStr(JSON.stringify([profSnap(), mascotSrc(), profile.mascot, mascotShapeNow(), userThemes, FIT_MARGIN,
+    sbCfg.host, sbCfg.port, sbCfg.endpoint, sbCfg.src, obsCfg.host, obsCfg.port]));
+}
+function lkKitHash(sn, options, sharedHash){
+  return hashStr(JSON.stringify([sn, options, sharedHash, shapeFor(sn.photo), options.dyn ? cal : null]));
+}
+async function lkPublishKit(K, sn=K.snapshot(), options=lkKitOptions(K,sn), h=lkKitHash(sn,options,lkKitSharedHash())){
+  const E=elOf(sn.cfg), tab=K.o.tab, kind=sn.cfg.kind;
+  const html=obsHTML(obsRows([sn]),options);
+  let thumb;
+  if (curTab===tab && K.state().kind===kind){
+    const tc=document.createElement('canvas'); tc.width=192; tc.height=108;
+    try{ elDraw(tc.getContext('2d'),192,108,E.still?E.still(sn.cfg):1,sn.cfg,true); thumb=tc.toDataURL('image/jpeg',0.7); }catch(e){}
+  }
+  return lkPublish(tab,lkSlug(kind),E.label,html,{tab,kind,h},thumb);
+}
+// Los enlaces publicados se actualizan desde cualquier pestaña. Solo se dibuja la miniatura visible.
+if (NEU){
+  let updating=false;
+  setInterval(async()=>{
+    if (busy || updating) return;
+    const entries=Object.values(lkReg());
+    if (!entries.length) return;
+    let sharedHash;
+    updating=true;
+    try{
+      for (const entry of entries){
+        if (busy) break;
+        const ref=entry?.ref;
+        const K=ref?.tab && KIT[ref.tab];
+        if (!K?.o?.kinds.includes(ref.kind)) continue;
+        try{
+          sharedHash ??= lkKitSharedHash();
+          const sn=K.snapshot(ref.kind), options=lkKitOptions(K,sn), h=lkKitHash(sn,options,sharedHash);
+          if (h!==ref.h){
+            sharedHash=undefined;
+            await lkPublishKit(K,sn,options,h);
+          }
+        }catch(e){}
+      }
+    }finally{
+      updating=false;
+    }
+  },2000);
+}
 // ---- panel «Enlaces en vivo» (Ajustes) y «Mis enlaces de OBS» ----
 function lkCopy(txt,who,secret=false){ (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject())
   .then(()=>say(who||'lkStatus',secret?'Enlace con contraseñas copiado.':'Copiado: '+txt))

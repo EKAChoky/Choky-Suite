@@ -4,6 +4,7 @@
 function wrapLines(ctx,txt,maxW,maxLines){ const words=String(txt||'').split(/\s+/).filter(Boolean), L=[]; let cur='';
   for(const w of words){ const t2=cur?cur+' '+w:w; if(ctx.measureText(t2).width>maxW && cur){ L.push(cur); cur=w; } else cur=t2; } if(cur) L.push(cur);
   if(maxLines && L.length>maxLines){ const rest=L.slice(maxLines-1).join(' '); L.length=maxLines-1; let s=rest; while(ctx.measureText(s+'…').width>maxW && s.length>1) s=s.slice(0,-1); L.push(s+(s===rest?'':'…')); } return L; }
+let streamNow = ()=>Date.now();
 const inObs = ()=>typeof OBS!=='undefined'||(typeof window!=='undefined'&&!!window.__inObs);   // .html de la pestaña Stream o de una escena
 // marco común: entrada con rebote, salida, tema detrás, panel. Devuelve null si no se ve.
 function streamFrame(ctx,W,H,t,c,alpha,w,h,beats){ kitClear(ctx,W,H,c,alpha);
@@ -63,12 +64,12 @@ ELEMENTS.meta = { label:'Meta', tab:'stream', live:true, persistable:true, hint:
   dur:c=>c._persist?Infinity:Math.max(4,+c.dur||10),
   cues(c){ const g=goalOf(c), ev=[['in',0.02],['fill',0.5]]; if(g.cur>=g.target) ev.push(['win',1.75]); return ev; },
   onLive(c,ev,L){ const n=ev.kind==='goal'?null:(ev.kind==='giftbomb'||ev.kind==='giftmember')?(+ev.amount||1):1;
-    if(ev.kind==='goal'){ if(ev.current!==undefined) L.goal=+ev.current||0; if(ev.target!==undefined) L.goalTarget=+ev.target||0; L.goalAt=Date.now(); return; }
+    if(ev.kind==='goal'){ if(ev.current!==undefined) L.goal=+ev.current||0; if(ev.target!==undefined) L.goalTarget=+ev.target||0; L.goalAt=streamNow(); return; }
     const want=c.source==='follow'?['follow']:c.source==='sub'?['sub','resub','gift','giftbomb','member','giftmember']:c.source==='any'?['follow','sub','resub','gift','giftbomb','member','giftmember']:[];
-    if(want.includes(ev.kind)){ L.goalPrev=L.goal??(+c.current||0); L.goal=(L.goal??(+c.current||0))+n; L.goalAt=Date.now(); } },
+    if(want.includes(ev.kind)){ L.goalPrev=L.goal??(+c.current||0); L.goal=(L.goal??(+c.current||0))+n; L.goalAt=streamNow(); } },
   draw(ctx,W,H,t,c,alpha){ const f=streamFrame(ctx,W,H,t,c,alpha,600,118,[0.35,null]); if(!f) return; const {k,x,y,w,h,F,P,T}=f;
     const g=goalOf(c); let shown;
-    if(g.live&&LIVE.goalAt){ const q=easeIO(clamp((Date.now()-LIVE.goalAt)/1200)); shown=lerp(+(LIVE.goalPrev??g.cur),g.cur,q); } else shown=g.cur*easeIO(clamp((t-0.5)/1.2));
+    if(g.live&&LIVE.goalAt){ const q=easeIO(clamp((streamNow()-LIVE.goalAt)/1200)); shown=lerp(+(LIVE.goalPrev??g.cur),g.cur,q); } else shown=g.cur*easeIO(clamp((t-0.5)/1.2));
     const fr=clamp(shown/g.target), reached=g.cur>=g.target, win=reached?clamp((t-1.75)/0.4):0;
     ctx.textBaseline='alphabetic'; ctx.textAlign='left'; const tf=fitText(ctx,reached&&win>0?c.done:c.title,w*0.6,26*k,800,F);
     ctx.font=`800 ${tf.size}px ${F}`; ctx.fillStyle=reached&&win>0?P.acc:P.ink; ctx.fillText(tf.txt,x+26*k,y+44*k);
@@ -98,9 +99,9 @@ ELEMENTS.ultimo = { label:'Último evento', tab:'stream', live:true, persistable
     const f=streamFrame(ctx,W,H,t,c,alpha,380,24+items.length*46,[0.35]); if(!f) return; const {k,x,y,w,F,P}=f;
     items.forEach((g,i)=>{ const a=clamp((t-0.3-i*0.1)/0.3), live=(LIVE.last||{})[g], v=live?live.user:(inObs()?c.fallback:c['ej_'+g]);
       const amt=c.amount&&live&&live.amount!==undefined&&String(live.amount)!==''?` · ${live.amount}${g==='raid'?' personas':''}`:''; const v2=String(v??'')+amt;
-      const recent=live&&Date.now()-live.at<4000, ry=y+12*k+i*46*k+23*k; ctx.globalAlpha=f.op*a; ctx.textBaseline='middle'; ctx.textAlign='left';
+      const recent=live&&streamNow()-live.at<4000, ry=y+12*k+i*46*k+23*k; ctx.globalAlpha=f.op*a; ctx.textBaseline='middle'; ctx.textAlign='left';
       ctx.font=`700 ${16*k}px ${F}`; ctx.fillStyle=P.mute; ctx.fillText(lab[g].toUpperCase(),x+22*k,ry-9*k);
-      const vf=fitText(ctx,v2,w-44*k,22*k,800,F); ctx.font=`800 ${vf.size}px ${F}`; ctx.fillStyle=recent&&Math.floor(Date.now()/250)%2?P.ink:P.acc; ctx.fillText(vf.txt,x+22*k,ry+12*k); });
+      const vf=fitText(ctx,v2,w-44*k,22*k,800,F); ctx.font=`800 ${vf.size}px ${F}`; ctx.fillStyle=recent&&Math.floor(streamNow()/250)%2?P.ink:P.acc; ctx.fillText(vf.txt,x+22*k,ry+12*k); });
     f.done(); },
   still:c=>2, name:c=>'UltimoEvento' };
 
@@ -128,12 +129,12 @@ function capState(c,t){ const per=Math.max(2,+c.rotS||8), mode=c.show||'sub', li
     const mk=(e,i)=>{ const g=gs.length===1?gs[0]:gs[i%gs.length], nm=(c['ej_'+g]&&i<gs.length)?c['ej_'+g]:e[0]; return {g,user:nm,amount:g==='sub'?undefined:e[1],months:g==='sub'?e[1]:undefined,kind:e[2]||g}; };
     const P=gs.length===1?3.5:Math.min(per,3.5), idx=Math.floor(Math.max(0,t-0.6)/P), i0=idx%L.length; return {cur:mk(L[i0],i0), prev:idx>0?mk(L[(idx-1)%L.length],(idx-1)%L.length):null, p:idx>0?clamp((t-0.6-idx*P)/0.55):1}; }
   const last=(typeof LIVE!=='undefined'&&LIVE.last)||{}, have=CAP_GROUPS.filter(g=>last[g]);
-  let g=mode; if(mode==='reciente') g=have.sort((a,b)=>(last[b].at||0)-(last[a].at||0))[0]||'sub'; else if(mode==='rot'){ const gs=have.length?have:CAP_GROUPS; g=gs[Math.floor(Date.now()/1000/per)%gs.length]; }
+  let g=mode; if(mode==='reciente') g=have.sort((a,b)=>(last[b].at||0)-(last[a].at||0))[0]||'sub'; else if(mode==='rot'){ const gs=have.length?have:CAP_GROUPS; g=gs[Math.floor(streamNow()/1000/per)%gs.length]; }
   const d=last[g], cur=d?{g,user:d.user,amount:d.amount,months:d.months,kind:d.kind||g,at:d.at}:{g,user:c.fallback||'—',kind:g,empty:true};
   const key=g+'|'+cur.user+'|'+(cur.at||0); let R=CAP_RT.get(c); if(!R){ R={key,cur,prev:null,t0:0}; CAP_RT.set(c,R); }
-  if(R.key!==key){ R.prev=R.cur; R.cur=cur; R.key=key; R.t0=Date.now(); if(cur.at&&Date.now()-cur.at<5000&&c._cue) try{ c._cue(); }catch(e){} }
-  return {cur:R.cur, prev:R.prev, p:R.prev?clamp((Date.now()-R.t0)/550):1}; }
-const capStore = (c,ev,L)=>{ const g=LAST_GROUP[ev.kind]; if(g){ L.last=L.last||{}; L.last[g]={user:ev.user,amount:ev.amount,months:ev.months,kind:ev.kind,at:Date.now()}; } };
+  if(R.key!==key){ R.prev=R.cur; R.cur=cur; R.key=key; R.t0=streamNow(); if(cur.at&&streamNow()-cur.at<5000&&c._cue) try{ c._cue(); }catch(e){} }
+  return {cur:R.cur, prev:R.prev, p:R.prev?clamp((streamNow()-R.t0)/550):1}; }
+const capStore = (c,ev,L)=>{ const g=LAST_GROUP[ev.kind]; if(g){ L.last=L.last||{}; L.last[g]={user:ev.user,amount:ev.amount,months:ev.months,kind:ev.kind,at:streamNow()}; } };
 ELEMENTS.capsula = { label:'Último evento · Cápsula', tab:'stream', live:true, persistable:true,
   hint:'Etiqueta pequeña de una línea para una esquina del directo: icono, nombre y cantidad («x 56» meses, «x 500» bits). Cambia con una animación suave cuando llega un evento nuevo (Streamer.bot).',
   defaults:{show:'sub', rotS:8, anim:'flip', fallback:'—', ej_sub:'Laurita', ej_follow:'Pepito', ej_tip:'BitsMan', ej_raid:'AmigoStreamer', colores:'tema', c1:'#7B5EF8', c2:'#FF3D7F', dur:12, pos:'bl', scale:1, glow:true, etiqueta:false},
@@ -234,7 +235,7 @@ ELEMENTS.pregunta = { label:'Pregunta al chat', tab:'stream', live:true, chat:tr
     const n=(c.opts||[]).slice(0,4).length, m=/^\s*!?\s*([a-d]|[1-4])\s*[.)!]*\s*$/i.exec(String(ev.message||'')); if(!m) return;
     let i='abcd'.indexOf(m[1].toLowerCase()); if(i<0) i=+m[1]-1; if(i<0||i>=n) return;
     const key=pollKey(c); if(!L.poll||L.poll.key!==key||L.poll.sid!==POLL_SID) L.poll={key,sid:POLL_SID,v:{}};
-    L.poll.v[(ev.platform||'')+':'+String(ev.user||'').toLowerCase()]=i; L.poll.at=Date.now(); },
+    L.poll.v[(ev.platform||'')+':'+String(ev.user||'').toLowerCase()]=i; L.poll.at=streamNow(); },
   draw(ctx,W,H,t,c,alpha){ const opts=(c.opts||[]).slice(0,4), k0=unitOf(W,H)*(+c.scale||1);
     ctx.font=`800 ${26*k0}px "${c.font||'Rajdhani'}", Inter, sans-serif`; const qLines=wrapLines(ctx,c.question,370*k0,2);
     const f=streamFrame(ctx,W,H,t,c,alpha,480,70+qLines.length*30+opts.length*52+34,[0.35]); if(!f) return; const {k,x,y,w,h,F,P}=f;

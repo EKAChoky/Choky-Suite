@@ -17,8 +17,9 @@ function alxGif(key){ const g=ALX_GIF[key]; if(g) return g; const st=ALX_GIF[key
       for(let i=0;i<n;i++){ const {image}=await dec.decode({frameIndex:i}); const d=Math.max(0.02,(image.duration||100000)/1e6); st.frames.push({img:image,t0:st.total,d}); st.total+=d; } st.ready=true; }).catch(()=>{}); }catch(e){}
   return st; }
 // WebM / MP4: un <video> en bucle, sin sonido (el sonido es el de la alerta)
+let alxPlayVideo = video=>video.play().catch(()=>{});
 function alxVid(key){ if(ALX_VID[key]) return ALX_VID[key]; let v=null;
-  try{ const url=ALX_SRC[key]; if(url&&typeof document!=='undefined'){ v=document.createElement('video'); v.muted=true; v.loop=true; v.playsInline=true; v.src=url; v.play().catch(()=>{}); } }catch(e){}
+  try{ const url=ALX_SRC[key]; if(url&&typeof document!=='undefined'){ v=document.createElement('video'); v.muted=true; v.loop=true; v.playsInline=true; v.src=url; alxPlayVideo(v); } }catch(e){}
   return ALX_VID[key]=v; }
 // lo que se dibuja: {draw(ctx,cx,cy,h,t), ar (ancho/alto)}
 function alxMedia(cx){

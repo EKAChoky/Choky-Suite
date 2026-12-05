@@ -18,10 +18,10 @@ function obsConnect(o, h){ o=o||{}; let ws=null, tries=0, timer=null, stopped=fa
   const status=(s,i)=>{ try{ h.onStatus&&h.onStatus(s,i||{}); }catch(e){} };
   const sched=()=>{ if(stopped||timer) return; const d=Math.min(5000,1000+tries*1000); tries++; timer=setTimeout(()=>{ timer=null; go(); },d); };
   const send=(op,d)=>{ try{ ws&&ws.readyState===1&&ws.send(JSON.stringify({op,d})); }catch(e){} };
-  function request(type,data){ return new Promise((res,rej)=>{ const id='r'+(++reqN); pend[id]={res,rej}; send(6,{requestType:type,requestId:id,requestData:data||{}}); setTimeout(()=>{ if(pend[id]){ delete pend[id]; rej(new Error('OBS no respondió')); } },5000); }); }
+  function request(type,data){ return new Promise((res,rej)=>{ const id='r'+(++reqN); const deadline=setTimeout(()=>{ delete pend[id]; rej(new Error('OBS no respondió')); },5000); pend[id]={res,rej,deadline}; send(6,{requestType:type,requestId:id,requestData:data||{}}); }); }
   function go(){ if(stopped) return; status('connecting');
     try{ ws=new WebSocket('ws://'+(o.host||'127.0.0.1')+':'+(+o.port||4455)); }catch(e){ status('disconnected',{error:String(e.message||e)}); sched(); return; }
-    ws.onmessage=e=>{ let m; try{ m=JSON.parse(e.data); }catch(err){ return; } const d=m.d||{};
+    ws.onmessage=e=>{ if(stopped) return; let m; try{ m=JSON.parse(e.data); }catch(err){ return; } const d=m.d||{};
       if(m.op===0){ const id={rpcVersion:1,eventSubscriptions:OBS_SUB_VOLUME};
         if(d.authentication){ const password=o.password||hashSecret('obspass');
           if(!password){ status('auth',{error:'OBS pide contraseña: escríbela en Ajustes → OBS (WebSocket)'}); }
@@ -30,11 +30,13 @@ function obsConnect(o, h){ o=o||{}; let ws=null, tries=0, timer=null, stopped=fa
       else if(m.op===2){ tries=0; status('connected',{version:d.negotiatedRpcVersion}); }
       else if(m.op===5&&d.eventType==='InputVolumeMeters'){ const ins=(d.eventData&&d.eventData.inputs)||[];
         try{ h.onLevels&&h.onLevels(ins.map(i=>({name:String(i.inputName||''), mul:Math.max(0,...(i.inputLevelsMul||[]).map(ch=>+(ch&&ch[1])||0))}))); }catch(err){} }
-      else if(m.op===7){ const p=pend[d.requestId]; if(p){ delete pend[d.requestId]; if(d.requestStatus&&d.requestStatus.result) p.res(d.responseData||{}); else p.rej(new Error((d.requestStatus&&d.requestStatus.comment)||'error de OBS')); } } };
-    ws.onclose=e=>{ status(e.code===4009?'auth':'disconnected',{code:e.code, error:e.code===4009?'contraseña incorrecta':''}); ws=null; sched(); };
+      else if(m.op===7){ const p=pend[d.requestId]; if(p){ clearTimeout(p.deadline); delete pend[d.requestId]; if(d.requestStatus&&d.requestStatus.result) p.res(d.responseData||{}); else p.rej(new Error((d.requestStatus&&d.requestStatus.comment)||'error de OBS')); } } };
+    ws.onclose=e=>{ if(stopped) return; status(e.code===4009?'auth':'disconnected',{code:e.code, error:e.code===4009?'contraseña incorrecta':''}); ws=null; sched(); };
     ws.onerror=()=>{}; }
   go();
-  return { stop(){ stopped=true; clearTimeout(timer); try{ ws&&ws.close(); }catch(e){} }, request,
+  return { stop(){ stopped=true; clearTimeout(timer);
+      for(const [id,p] of Object.entries(pend)){ clearTimeout(p.deadline); delete pend[id]; p.rej(new Error('Conexión a OBS cerrada')); }
+      try{ ws&&ws.close(); }catch(e){} }, request,
     async inputs(){ const r=await request('GetInputList'); return (r.inputs||[]).map(i=>({name:i.inputName, kind:i.inputKind||i.unversionedInputKind||''})); } };
 }
 // elige la entrada del micro: la que tenga ese nombre; si no hay nombre, la que parezca un micro (mic, aux, shure…); si no, la más fuerte

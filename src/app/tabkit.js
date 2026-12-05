@@ -142,7 +142,7 @@ function makeKit(o){
     if(t.type==='checkbox'&&(t.dataset.f||t.dataset.x||t.dataset.rows)) t.dispatchEvent(new Event('input',{bubbles:true}));
     if(t.type==='color'&&t.dataset.f&&(fOf(t.dataset.f)||{}).t==='tcol') K.render(); });
   root.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return;
-    if(b.dataset.kind){ st.kind=b.dataset.kind; save(); K.render(); await K.loadAssets(); replay(); return; }
+    if(b.dataset.kind){ st.kind=b.dataset.kind; save(); K.render(); await K.loadAssets(); if(curTab===o.tab) replay(); return; }
     if(b.dataset.t){ setC('tema',b.dataset.t); const T=THEMES[b.dataset.t]; if(T&&T.font&&KIT_FONTS.includes(T.font)) setC('font',T.font); K.render(); replay(); return; }
     const rk=b.dataset.rowadd||b.dataset.rowdel||b.dataset.rowup||b.dataset.rowdown;
     if(rk){ const f=fOf(rk), rows=cloneJ(K.cfg()[rk]||[]), i=b.closest('tr')?+b.closest('tr').dataset.ri:-1;
@@ -156,7 +156,7 @@ function makeKit(o){
     if(b.dataset.extra!==undefined){ const x=o.extra[+b.dataset.extra]; await K.loadAssets(); x.run(K, kitResolve(Object.assign(K.cfg(),{_photo:photo}))); return; }
     if(b.dataset.img){ K.imgFor=b.dataset.img; K.pickImage(); return; }
     if(b.dataset.noimg){ setC(b.dataset.noimg,''); assetGC(); K.render(); return; }
-    if(b.dataset.ptest){ const j=K.job(), x=events(j).find(v=>v.e===b.dataset.ptest); getAC().resume().then(()=>{ if(x) playNow(x.buf,x.vol); }); return; } });
+    if(b.dataset.ptest){ const j=K.job(), x=events(j).find(v=>v.e===b.dataset.ptest); unlockTabAudio().then(()=>{ if(x&&curTab===o.tab) playNow(x.buf,x.vol); }); return; } });
   const ifile=document.createElement('input'); ifile.type='file'; ifile.accept='image/*'; ifile.hidden=true; root.appendChild(ifile);
   K.pickImage=()=>ifile.click();
   const afile=document.createElement('input'); afile.type='file'; afile.accept='audio/*'; afile.hidden=true; root.appendChild(afile);
@@ -181,7 +181,7 @@ function makeKit(o){
     $(id('pload')).disabled=$(id('pdel')).disabled=!names.length; };
   $(id('psave')).addEventListener('click',()=>{ const n=$(id('pname')).value.trim(); if(!n){ say(id('st'),'Escribe un nombre para el preset.'); return; }
     const p=presetsK(); p[n]={kind:st.kind,cfg:cloneJ(st.cfgs[st.kind]||{})}; try{ localStorage.setItem(PKEY,JSON.stringify(p)); say(id('st'),`Preset "${n}" guardado.`); }catch(e){ say(id('st'),'No se pudo guardar: '+e.message); } K.listPresets(); });
-  $(id('pload')).addEventListener('click',async()=>{ const n=$(id('psel')).value, p=presetsK()[n]; if(!p) return; st.kind=p.kind; st.cfgs[p.kind]=cloneJ(p.cfg); save(); K.render(); await K.loadAssets(); replay(); say(id('st'),`Preset "${n}" cargado.`); });
+  $(id('pload')).addEventListener('click',async()=>{ const n=$(id('psel')).value, p=presetsK()[n]; if(!p) return; st.kind=p.kind; st.cfgs[p.kind]=cloneJ(p.cfg); save(); K.render(); await K.loadAssets(); if(curTab===o.tab) replay(); say(id('st'),`Preset "${n}" cargado.`); });
   $(id('pdel')).addEventListener('click',()=>{ const n=$(id('psel')).value; if(!n||!confirm(`¿Borrar el preset "${n}"?`)) return; const p=presetsK(); delete p[n]; try{ localStorage.setItem(PKEY,JSON.stringify(p)); }catch(e){} assetGC(); K.listPresets(); });
   K.refs=set=>{ Object.values(st.cfgs).forEach(c=>cfgRefs(c,set)); Object.values(presetsK()).forEach(p=>cfgRefs(p.cfg,set)); };
   // ---------- exportar ----------
@@ -203,9 +203,9 @@ function makeKit(o){
       await deliver(name, await out.convertToBlob({type:'image/png'})); }); });
   $(id('wav')).addEventListener('click',()=>{ const j=K.job(); if(!events(j).length){ say(id('st'),'Este elemento no tiene sonidos activados.'); return; }
     run(`${K.fname(j.cfg)}_audio.wav`, async n=>{ await deliver(n, toWav(await mixAudio([{job:j,t0:0}],elDur(j.cfg)))); }); });
-  K.snapshot=()=>{ const c=cloneJ(st.cfgs[st.kind]||{}); c.kind=st.kind; const full=Object.assign(defOf(st.kind),c), snd={};
-    const rs=kitResolve(Object.assign({},full)); (el().sounds||[]).forEach(([e])=>{ if(rs['s_'+e]==='file'&&rs['f_'+e]) snd[e]={k:rs['f_'+e],n:rs['n_'+e]||'propio'}; });
-    return {cfg:full, photo:(el().usesPhoto&&el().usesPhoto(full)&&photoURL)?assetPut(photoURL):null, snd}; };
+  K.snapshot=(kind=st.kind)=>{ const c=cloneJ(st.cfgs[kind]||{}); c.kind=kind; const full=Object.assign(defOf(kind),c), E=ELEMENTS[kind], snd={};
+    const rs=kitResolve(Object.assign({},full)); (E.sounds||[]).forEach(([e])=>{ if(rs['s_'+e]==='file'&&rs['f_'+e]) snd[e]={k:rs['f_'+e],n:rs['n_'+e]||'propio'}; });
+    return {cfg:full, photo:(E.usesPhoto&&E.usesPhoto(full)&&photoURL)?assetPut(photoURL):null, snd}; };
   $(id('list')).addEventListener('click',()=>{ try{ const sn=K.snapshot(); addRow(sn, `${TAB_INFO[o.tab][0]} · ${elOf(sn.cfg).label}`); say(id('st'),'Añadido a la Lista (pestaña Suscripción, panel Lista). Puedes mezclarlo con botones y otros elementos.'); }
     catch(e){ say(id('st'),e.message); } });
   $(id('obs')).addEventListener('click',()=>{ const sn=K.snapshot(), c=sn.cfg, E=elOf(c); if(st.exp.bg==='tunnel'&&!E.tunnel) c.bg='tunnel';   // v4.6: el túnel también en OBS
