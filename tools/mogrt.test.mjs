@@ -57,7 +57,8 @@ C.check(big[0] > small[0] && big[1] > small[1], `La caja crece con el texto (${s
 const scl = exprs.find(x => /back\(p\)/.test(x.e) && /100\*s\*f/.test(x.e)).e, s0 = run(scl, { thisComp: comp({}, {}), time: 0.05 }), s1 = run(scl, { thisComp: comp({}, {}), time: 0.5 }), s2 = run(scl, { thisComp: comp({}, {}), time: 2 }), s3 = run(scl, { thisComp: comp({}, {}), time: 4.98 });
 C.check(s0[0] < 60 && s1[0] > 100 && Math.abs(s2[0] - 100) < 0.01 && s3[0] < 20, `Entrada «Pop con rebote»: crece, se pasa (rebote ${s1[0].toFixed(0)} %), se queda al 100 % y sale (${s0[0].toFixed(0)} → ${s1[0].toFixed(0)} → ${s2[0].toFixed(0)} → ${s3[0].toFixed(0)})`);
 // ---------- After Effects de verdad (si está instalado) ----------
-const roots = ['C:/Program Files/Adobe'].filter(fs.existsSync).flatMap(r => fs.readdirSync(r).filter(d => /After Effects/i.test(d)).map(d => path.join(r, d, 'Support Files', 'AfterFX.exe'))).filter(fs.existsSync);
+const adobeRoots = process.platform === 'win32' ? ['C:/Program Files/Adobe'] : [];
+const roots = adobeRoots.filter(fs.existsSync).flatMap(r => fs.readdirSync(r).filter(d => /After Effects/i.test(d)).map(d => path.join(r, d, 'Support Files', 'AfterFX.exe'))).filter(fs.existsSync);
 if (roots.length) { try { execFileSync(roots[0], ['-r', path.resolve('after-effects/ChokyCarteles.jsx')], { env: Object.assign({}, process.env, { CHOKY_HEADLESS: '1' }), timeout: 1800000 });
     const m = fs.existsSync('after-effects/mogrt') ? fs.readdirSync('after-effects/mogrt').filter(f => f.endsWith('.mogrt')) : []; C.check(m.length === 36, `After Effects real: ${m.length} .mogrt en after-effects/mogrt`); }
   catch (e) { C.check(false, 'After Effects real: ' + e.message); } }

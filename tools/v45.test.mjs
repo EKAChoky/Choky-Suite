@@ -4,12 +4,13 @@
 // lado a lado = color + máscara en el mismo vídeo. Exportaciones reales con un programa de PC simulado + ffmpeg (WebM VP9 con alfa,
 // Track Matte 3840×1080, carpeta de Premiere) y ffprobe. Capturas: test-out/v45/stingers_*.png
 // Uso: npm run build && node tools/v45.test.mjs [stingers|backup|todo]
-import { ffx, fpx, shxAsync } from './proc.mjs';
+import { ffx, fpx, shxAsync, skip } from './proc.mjs';
 import fs from 'fs';
 import path from 'path';
 import { execFileSync, execSync } from 'child_process';
-import puppeteer from 'puppeteer';
-import { sleep, checker, openApp, exportBtn, kitSet, probe, fileUrl, exe } from './kit-helpers.mjs';
+if (process.platform !== 'win32') skip('requiere el PC simulado de Windows, tar.exe y Compress-Archive');
+const { default: puppeteer } = await import('puppeteer');
+const { sleep, checker, openApp, exportBtn, kitSet, probe, fileUrl, exe } = await import('./kit-helpers.mjs');
 const OUT = path.resolve('test-out/v45'), C = checker(), PART = process.argv[2] || 'todo', TAR = 'C:/Windows/System32/tar.exe';
 fs.mkdirSync(OUT, { recursive: true });
 // app con un «programa de PC» simulado (Neutralino) que escribe de verdad en disco y ejecuta ffmpeg

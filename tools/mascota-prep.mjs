@@ -3,11 +3,12 @@
 // mismo rectángulo (los márgenes transparentes fuera) para que sigan alineados, y mascota.json con la articulación de la pata.
 // Uso: node tools/mascota-prep.mjs [carpeta de origen]
 import fs from 'fs'; import path from 'path'; import puppeteer from 'puppeteer-core';
+import { requireChrome } from './kit-helpers.mjs';
+const exe = requireChrome();
 const SRC = process.argv[2] || 'D:/ChokyStream/01_Mascota/generadas', OUT = 'assets/mascota';
 const files = { full: 'perrita choky.png', body: 'perrita_cuerpo.png', paw: 'perrita_pata.png', master: '00_master_transparente.png' };
 fs.mkdirSync(OUT + '/originales', { recursive: true });
 for (const f of Object.values(files)) { if (!fs.existsSync(path.join(SRC, f))) throw new Error('falta ' + f + ' en ' + SRC); fs.copyFileSync(path.join(SRC, f), path.join(OUT, 'originales', f)); }   // copia, nunca mover
-const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
 const b = await puppeteer.launch({ executablePath: exe, headless: 'new' }); const p = await b.newPage();
 const u = f => 'data:image/png;base64,' + fs.readFileSync(path.join(OUT, 'originales', f)).toString('base64');
 const r = await p.evaluate(async (B, P, M) => {

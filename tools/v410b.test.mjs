@@ -1,9 +1,10 @@
 // v4.10 (2/2): ENLACES EN VIVO (se actualiza al guardar sin perder contadores; sin servidor ni app sigue la última versión) y PRE-RENDER
 // (WebM VP9 con alfa en bucle perfecto, menos trabajo por fotograma, solo se rehace lo que cambió). Uso: npm run build && node tools/run.mjs tools/v410b.test.mjs
 import fs from 'fs'; import path from 'path';
-import { ffx, fpx, onCleanup, killTree } from './proc.mjs';
-import { sleep, fileUrl, checker, openPC } from './kit-helpers.mjs';
+import { ffx, fpx, onCleanup, killTree, skip } from './proc.mjs';
 import { execFileSync } from 'child_process';
+if (process.platform !== 'win32') skip('solo Windows hasta F0');
+const { sleep, fileUrl, checker, openPC } = await import('./kit-helpers.mjs');
 const OUT = path.resolve('test-out/v410b'), C = checker(), LPORT = 52761;
 // el servidor de enlaces de la prueba se cierra siempre (aunque la prueba falle o se pase de tiempo)
 const killSrv = () => { try { const o = execFileSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" | Where-Object { $_.CommandLine -like '*test-out*chokyserver.ps1*' } | ForEach-Object { $_.ProcessId }"], { timeout: 30000, windowsHide: true }).toString(); o.split(/s+/).filter(Boolean).forEach(p => killTree(+p)); } catch (e) {} };

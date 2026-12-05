@@ -2,13 +2,13 @@
 // Renders the same configs with versions/v3.0/build/BotonesSuscripcion-v3.0.html and dist/BotonesSuscripcion.html
 // (the global draw() of each page) and compares a hash of every frame's pixels.
 // Uso: npm run build && node tools/identity.test.mjs
-import puppeteer from 'puppeteer';
-import fs from 'fs';
-import path from 'path';
+import { existsSync } from 'node:fs';
+import { skip } from './proc.mjs';
 
 const OLD = 'versions/v3.0/build/BotonesSuscripcion-v3.0.html', NEW = 'dist/BotonesSuscripcion.html';
-const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
-const fileUrl = p => 'file:///' + path.resolve(p).replace(/\\/g, '/');
+if (!existsSync(OLD)) skip(`falta la referencia de v3.0: ${OLD}`);
+const { default: puppeteer } = await import('puppeteer');
+const { exe, fileUrl } = await import('./kit-helpers.mjs');
 const browser = await puppeteer.launch({ headless: true, executablePath: exe, protocolTimeout: 600000 });
 
 const BASE = { plat: 'yt', name: 'Choky', sub: '@iChokyTV · 1.4 K suscriptores', verified: true, b1: 'SUSCRIBIRSE', b2: 'SUSCRITO', theme: 'dark', font: 'Roboto',

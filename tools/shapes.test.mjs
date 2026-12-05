@@ -2,13 +2,13 @@
 import puppeteer from 'puppeteer';
 import fs from 'fs';
 import path from 'path';
-const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
+import { exe, fileUrl } from './kit-helpers.mjs';
 const b = await puppeteer.launch({ headless: true, executablePath: exe });
 const p = await b.newPage(); await p.setViewport({ width: 1300, height: 920 });
 const errs = []; p.on('pageerror', e => errs.push(e.message));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fail = m => { console.error('FALLO formas:', m); process.exitCode = 1; };
-await p.goto('file:///' + path.resolve('dist/BotonesSuscripcion.html').split(path.sep).join('/'));
+await p.goto(fileUrl('dist/BotonesSuscripcion.html'));
 await p.evaluate(() => localStorage.clear()); await p.reload(); await sleep(1200);
 // foto de prueba: cuadro rojo con franja azul (generada aquí)
 const png = await p.evaluate(async () => { const c = new OffscreenCanvas(200, 200), x = c.getContext('2d'); x.fillStyle = '#f00'; x.fillRect(0, 0, 200, 200); x.fillStyle = '#00f'; x.fillRect(0, 80, 200, 40);
