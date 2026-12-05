@@ -1,4 +1,4 @@
-fill(); listPresets(); renderList(); renderCal(); setPhoto(photoURL); ensureFont(); requestAnimationFrame(loop);
+fill(); listPresets(); renderList(); renderCal(); setPhoto(photoURL); ensureFont();
 assetLoadFiles().then(loadProfileImages);
 try{ showTab(localStorage.getItem('chokyTab')||'sub'); }catch(e){ showTab('sub'); }
 

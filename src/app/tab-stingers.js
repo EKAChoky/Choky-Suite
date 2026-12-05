@@ -43,4 +43,4 @@ function stgTlDraw(K){ const L=K._tl; if(!L||!L.cv.isConnected) return; const x=
     info:c=>'«Exportar» = stinger clásico para OBS. Para que la escena nueva aparezca dentro de la forma usa «Track Matte para OBS». Guía con los ajustes exactos de OBS y Premiere: GUIA_STINGERS.md.',
     extra:[{label:'Track Matte para OBS (lado a lado)', run:K=>stgTrackMatte(K)},{label:'Clip para Premiere (+ máscara)', run:K=>stgPremiere(K)}]});
   const r0=K.render; K.render=()=>{ r0(); let tl=document.getElementById('stingers_tl'); if(!tl){ tl=document.createElement('div'); tl.id='stingers_tl'; tl.className='stgtl'; const inf=document.getElementById('stingers_info'); inf.parentNode.insertBefore(tl,inf); } stgTimeline(K); };
-  K.render(); (function loop(){ if(curTab==='stingers') stgTlDraw(K); requestAnimationFrame(loop); })(); }
+  K.render(); addTabLife('stingers', lifeFrame(()=>stgTlDraw(K))); }

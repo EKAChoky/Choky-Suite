@@ -1,7 +1,7 @@
 // ---------- PESTAÑA TEMAS (v4.4 M4): crear, duplicar, editar, borrar, exportar e importar tus temas, sin tocar código ----------
 // Vista previa en directo en 5 elementos (botón, QR, Saludo, Cartel y Alerta). Tus temas salen en todos los selectores de tema,
 // en el calendario (Temas dinámicos), Packs y Escenas, y viajan dentro de los .html de OBS con sus imágenes.
-const TM = {id:null, raf:0, t0:performance.now(), dirty:0};
+const TM = {id:null, dirty:0};
 function themeChipsHTML(){ return `<div class="chips">${tChip('none')}</div>`+THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(t2=>THEMES[t2].group===g); return ts.length?`<p class="tgl">${esc(l)}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join(''); }
 // vuelve a pintar todos los selectores de tema (al crear, renombrar, borrar o importar)
 function refreshThemeUIs(){ const html=themeChipsHTML();
@@ -45,9 +45,10 @@ function tmPrevCfgs(id){ const base=k=>kitResolve(Object.assign({kind:k},KIT_COM
   const p=PLAT.yt, sub=Object.assign({},DEF,{plat:'yt',name:profile.name||'Choky',sub:'@tu canal',verified:true,b1:p.b1,b2:p.b2,theme:'dark',font:(THEMES[id]||{}).font||'Roboto',bell:true,cursor:true,confetti:true,shadow:true,dur:6,scale:1.3,pos:'c',bg:'alpha',tema:id,aspect:'16:9',fxSize:40,fxGlow:100});
   const A=Object.assign(cloneJ(ALERT_DEF),{tema:id}); let al=null; try{ al=Object.assign(alertFlat(A,Object.assign({kind:'follow',platform:'tw'},ALERT_SAMPLE.follow)),{aspect:'16:9'}); }catch(e){}
   return [['Botón',sub],['QR',base('qr')],['Saludo',base('saludo')],['Cartel',base('cartel_consejo')],['Alerta',al]].filter(x=>x[1]); }
-function tmLoop(now){ TM.raf=requestAnimationFrame(tmLoop); if(curTab!=='temas'||!TM.id) return; const cvs=document.querySelectorAll('#tmPrev canvas'); if(!cvs.length) return;
+const themeTimers = lifeTimers('temas'), themeStart = themeTimers.now();
+function tmLoop(){ if(!TM.id) return; const cvs=document.querySelectorAll('#tmPrev canvas'); if(!cvs.length) return;
   if(!TM.cfgs||TM.cfgsFor!==JSON.stringify(userThemes[TM.id])){ TM.cfgs=tmPrevCfgs(TM.id); TM.cfgsFor=JSON.stringify(userThemes[TM.id]); }
-  TM.cfgs.forEach(([l,c],i)=>{ const cv=cvs[i]; if(!cv) return; const x=cv.getContext('2d'), D=Math.min(elDur(c),8), t=((now-TM.t0)/1000)%(isFinite(D)?D+0.6:8);
+  TM.cfgs.forEach(([l,c],i)=>{ const cv=cvs[i]; if(!cv) return; const x=cv.getContext('2d'), D=Math.min(elDur(c),8), t=((themeTimers.now()-themeStart)/1000)%(isFinite(D)?D+0.6:8);
     try{ elDraw(x,cv.width,cv.height,Math.min(t,isFinite(D)?D:t),c,true); }catch(e){ x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,cv.width,cv.height); x.fillStyle='#f88'; x.font='12px Inter'; x.fillText(String(e.message).slice(0,60),8,20); } }); }
 // ---------- página ----------
 { const root=document.querySelector('[data-page="temas"]');
@@ -78,7 +79,8 @@ function tmLoop(now){ TM.raf=requestAnimationFrame(tmLoop); if(curTab!=='temas'|
   $('tmImp').addEventListener('click',()=>$('tmFile').click());
   $('tmFile').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; const r=new FileReader();
     r.onload=async()=>{ try{ const n=utImport(JSON.parse(r.result)); await utLoadImgs(); tmRender(); say('tmStatus',`Importados ${n} temas.`); }catch(err){ say('tmStatus','No se pudo importar: '+err.message); } }; r.readAsText(f); });
-  TAB_HOOKS.temas=async()=>{ await utLoadImgs(); tmRender(); if(!TM.raf) TM.raf=requestAnimationFrame(tmLoop); };
+  TAB_HOOKS.temas=async()=>{ await utLoadImgs(); if(curTab==='temas') tmRender(); };
+  addTabLife('temas', lifeFrame(tmLoop));
   TAB_READY.add('temas'); tmRender(); utLoadImgs(); }
 // importa un .json de temas (o la parte de una copia de seguridad); nunca pisa: si el id existe, crea otro
 function utImport(d){ if(!d||typeof d!=='object'||!d.themes||typeof d.themes!=='object') throw new Error('este archivo no tiene temas de Choky Studio');

@@ -43,7 +43,10 @@ function fxSampleImage(){ const c=document.createElement('canvas'); c.width=1280
   x.fillStyle='#FFE7A8'; x.beginPath(); x.arc(930,300,70,0,TAU); x.fill(); [['#5B4A7A',430,0.5],['#3E3358',520,0.8],['#2A2340',600,1.3]].forEach(([col,y,f])=>{ x.fillStyle=col; x.beginPath(); x.moveTo(0,720); for(let X=0;X<=1280;X+=20) x.lineTo(X,y+Math.sin(X/1280*Math.PI*2*f+f)*50+Math.sin(X/90)*8); x.lineTo(1280,720); x.closePath(); x.fill(); });
   x.fillStyle='#1B1626'; x.beginPath(); x.arc(560,520,34,0,TAU); x.fill(); x.fillRect(530,550,60,120); x.fillStyle='rgba(255,255,255,.85)'; x.font='700 26px Inter, sans-serif'; x.fillText('Imagen de ejemplo',40,680); return c.toDataURL('image/jpeg',0.9); }
 function fxApplyBg(){ const cv=$('cv'); if(!cv) return; const want=curTab==='efectos'&&fxBg?`url("${fxBg}") center/cover no-repeat`:''; if(cv.dataset.fxbg!==want){ cv.style.background=want; cv.dataset.fxbg=want; } }
-setInterval(fxApplyBg,300);
+addTabLife('efectos', {
+  onShow:fxApplyBg,
+  onHide(){ const cv=$('cv'); cv.style.background=''; cv.dataset.fxbg=''; }
+});
 function fxPickBg(){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*,video/*'; inp.onchange=async()=>{ const f=inp.files[0]; if(!f) return;
     try{ if(/^video\//.test(f.type)){ const v=document.createElement('video'); v.muted=true; v.src=URL.createObjectURL(f); await new Promise((r,j)=>{ v.onloadeddata=r; v.onerror=()=>j(new Error('no pude abrir ese video')); });
         v.currentTime=Math.min(1,(v.duration||2)/2); await new Promise(r=>{ v.onseeked=r; }); const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0); fxBg=c.toDataURL('image/jpeg',0.88); URL.revokeObjectURL(v.src); }

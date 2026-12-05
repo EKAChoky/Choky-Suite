@@ -13,14 +13,14 @@ async function loadProfileImages(){
   await mascotApply();
   for(const n of profile.nets) if(n.icon && !netIconImgs[n.icon]) netIconImgs[n.icon]=await loadImg(assetGet(n.icon));
   drawPfMascot(); renderNets(); }
-let pfT0=performance.now();
-function drawPfMascot(){ const c=$('pfMascot'), x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height); drawMascot(x,c.width/2,c.height-8,190,(performance.now()-pfT0)/1000,'peek');
+const profileTimers=lifeTimers('ajustes'), pfT0=profileTimers.now();
+function drawPfMascot(){ const c=$('pfMascot'), x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height); drawMascot(x,c.width/2,c.height-8,190,(profileTimers.now()-pfT0)/1000,'peek');
   const s=mascotSrc(), sel=$('pfMascotSrc'); if(sel){ const o=MASCOT_SRCS().map(([v,l])=>`<option value="${v}" ${v===s?'selected':''}>${esc(l)}</option>`).join(''); if(sel.dataset.o!==o){ sel.innerHTML=o; sel.dataset.o=o; } }
   $('pfMascotReset').hidden=!profile.mascot;
   $('pfMascotInfo').textContent = {perrita:'Tu perrita: respira y saluda con la pata (en Saludo, alertas, intros y todas las pestañas que usan la mascota).',perrita_foto:'Tu perrita, foto original sin animar.',
     dibujada:'Mascota dibujada en código (orejas, parpadeo y lengua animados).',propia:'Usando tu imagen subida. Se ve en las alertas y en todas las pestañas que usan la mascota.'}[s]; }
 $('pfMascotSrc').addEventListener('change',async e=>{ profile.mascotSrc=e.target.value; saveProfile(); await mascotApply(); drawPfMascot(); say('pfStatus','Mascota cambiada en todas las pestañas.'); });
-setInterval(()=>{ if(curTab==='ajustes') drawPfMascot(); },80);
+addTabLife('ajustes', lifeInterval(drawPfMascot,80));
 
 function fillProfile(){ $('pfName').value=profile.name||''; $('pfC1').value=profile.colors[0]||'#6B3FA0'; $('pfC2').value=profile.colors[1]||'#7B5EF8'; renderNets(); drawPfMascot(); }
 $('pfName').addEventListener('input',()=>{ profile.name=$('pfName').value; saveProfile(); });
@@ -110,5 +110,5 @@ function shapeEditor(box,which){ const get=()=>which==='photo'?photoShapeNow():m
 const SHAPE_ED = [...document.querySelectorAll('.shapeEd')].map(b=>shapeEditor(b,b.dataset.shape));
 applyMascotShape(); SHAPE_ED.forEach(e=>e.render());
 new MutationObserver(()=>SHAPE_ED.forEach(e=>e.render())).observe($('thumb'),{attributes:true});
-setInterval(()=>{ if(curTab==='ajustes') SHAPE_ED[1]&&SHAPE_ED[1].draw(); },120);
+addTabLife('ajustes', lifeInterval(()=>SHAPE_ED[1]?.draw(),120));
 window.__shapes={curJob:()=>curJob(), photoShapeNow, photo:()=>photo, setTab:t=>{ curTab=t; }};

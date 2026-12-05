@@ -30,7 +30,7 @@ $('alTemas').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if
 // probar
 $('alTests').innerHTML=Object.entries(ALERT_TYPES).map(([k2,v])=>`<button class="chip" data-al="${k2}">${esc(v.label)}</button>`).join('');
 function alPlay(kind, ev){ alPv={kind, platform:(ev&&ev.platform)||$('alTestPlat').value, ev:ev||null}; if(curTab!=='alertas') return; ensureFont([alCfg.font]); replay(); }
-$('alTests').addEventListener('click',e=>{ const b=e.target.closest('[data-al]'); if(b){ getAC().resume(); alPlay(b.dataset.al); } });
+$('alTests').addEventListener('click',e=>{ const b=e.target.closest('[data-al]'); if(b){ unlockTabAudio(); alPlay(b.dataset.al); } });
 function alertFromLive(ev){ if(ALERT_TYPES[ev.kind] && curTab==='alertas') alPlay(ev.kind, ev); }   // eventos reales de Streamer.bot en la vista previa
 
 // tabla de tipos
@@ -51,7 +51,7 @@ $('alRows').addEventListener('input',e=>{ const el=e.target, a=el.dataset.a, k2=
 $('alRows').addEventListener('change',async e=>{ const el=e.target, a=el.dataset.a, k2=el.closest('tr[data-k]')?.dataset.k; if(!k2) return;
   if(a==='on'){ alSet(k2,'on',el.checked); renderAlRows(); }
   if(a==='snd'){ if(el.value==='file'){ alFileFor=k2; $('alSndFile').click(); el.value=alertType(alCfg,k2).snd; return; } alSet(k2,'snd',el.value); await alLoadFile(k2); renderAlRows(); } });
-$('alRows').addEventListener('click',e=>{ const b=e.target.closest('button[data-a=play]'); if(b){ getAC().resume(); alPlay(b.closest('tr').dataset.k); } });
+$('alRows').addEventListener('click',e=>{ const b=e.target.closest('button[data-a=play]'); if(b){ unlockTabAudio(); alPlay(b.closest('tr').dataset.k); } });
 $('alSndFile').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!alFileFor) return; const r=new FileReader();
   r.onload=async()=>{ try{ const k=assetPut(r.result); alCfg.types[alFileFor]=Object.assign({},alCfg.types[alFileFor]||{},{snd:'file',file:k,fileName:f.name}); saveAl(); assetGC(); await alLoadFile(alFileFor); renderAlRows(); say('alStatus','Sonido propio puesto en '+ALERT_TYPES[alFileFor].label+'.'); }
     catch(err){ say('alStatus','No se pudo guardar el sonido: '+err.message); } }; r.readAsDataURL(f); });

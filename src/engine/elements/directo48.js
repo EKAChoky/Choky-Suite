@@ -107,7 +107,7 @@ ELEMENTS.emotes = { label:'Lluvia de emotes', tab:'stream', live:true, chat:true
   dur:c=>c._persist?Infinity:Math.max(4,+c.dur||12), idle:()=>[0,0], still:c=>4,
   onLive(c,ev){ if(['chat','lluvia','supersticker'].includes(ev.kind)||EMO_BIG[ev.kind]){ if(ev.kind==='chat') (ev.emotes||[]).forEach(e=>{ if(e.name) EMO_NAMES.set(e.name.toLowerCase(),e.url); }); EMO_Q.push(ev); if(EMO_Q.length>200) EMO_Q.splice(0,EMO_Q.length-200); } },
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha);
-    const s=emoSim(c,W,H), live=typeof inObs==='function'&&inObs(), sim=!live&&typeof window!=='undefined'&&window.__emoSimUntil>Date.now(); if(t<s.t-0.05){ s.t=0; s.ps=[]; s.pend=[]; s.n=0; s.cool=new Map(); s.combo=new Map(); }
+    const s=emoSim(c,W,H), live=typeof inObs==='function'&&inObs(), sim=!live&&typeof window!=='undefined'&&window.__emoSimUntil>emoDemoNow(); if(t<s.t-0.05){ s.t=0; s.ps=[]; s.pend=[]; s.n=0; s.cool=new Map(); s.combo=new Map(); }
     let steps=0; while(s.t+EMO_DT<=t+1e-9&&steps<240){
       if(live||sim){ while(EMO_Q.length) emoQueue(s,c,emoRequest(c,EMO_Q.shift())); }
       else { const k=Math.floor(s.t/0.18), k2=Math.floor((s.t+EMO_DT)/0.18); if(k2>k){ const j=k2; emoQueue(s,c,{items:[{emoji:EMO_DEMO[j%EMO_DEMO.length],key:EMO_DEMO[j%EMO_DEMO.length]}],chat:true,user:'demo'+(j%7),mode:c.mode});
@@ -134,10 +134,11 @@ ELEMENTS.emotes = { label:'Lluvia de emotes', tab:'stream', live:true, chat:true
     ctx.restore(); window.__emoN=s.ps.length; window.__emoModes=[...new Set(s.ps.map(p=>p.mode))]; window.__emoCombo=Math.max(window.__emoCombo||0,...s.ps.map(p=>p.combo||0)); },
   name:c=>'LluviaDeEmotes' };
 // v4.10: «Simular chat» (vista previa y Escenas): mensajes de ejemplo con emotes (imágenes) y emoji durante unos segundos
-function emoSimulate(n){ const mk=col=>{ const c=new OffscreenCanvas(56,56), x=c.getContext('2d'); x.fillStyle=col; x.beginPath(); x.arc(28,28,26,0,TAU); x.fill(); x.fillStyle='#fff'; x.fillRect(16,18,8,10); x.fillRect(32,18,8,10); x.fillRect(18,36,20,5); return c; };
-  if(typeof window!=='undefined'){ window.__emoSimUntil=Date.now()+15000; if(!window.__emoSimImgs) window.__emoSimImgs=['#9146FF','#53FC18','#FF0033'].map(col=>{ const cv=mk(col), cnv=document.createElement('canvas'); cnv.width=56; cnv.height=56; cnv.getContext('2d').drawImage(cv,0,0); return cnv.toDataURL(); }); }
+let emoDemoNow = ()=>Date.now();
+function emoSimulate(n, schedule=setTimeout, now=()=>Date.now(), visible=()=>true){ const mk=col=>{ const c=new OffscreenCanvas(56,56), x=c.getContext('2d'); x.fillStyle=col; x.beginPath(); x.arc(28,28,26,0,TAU); x.fill(); x.fillStyle='#fff'; x.fillRect(16,18,8,10); x.fillRect(32,18,8,10); x.fillRect(18,36,20,5); return c; };
+  if(typeof window!=='undefined'){ emoDemoNow=()=>visible()?now():Infinity; window.__emoSimUntil=now()+15000; if(!window.__emoSimImgs) window.__emoSimImgs=['#9146FF','#53FC18','#FF0033'].map(col=>{ const cv=mk(col), cnv=document.createElement('canvas'); cnv.width=56; cnv.height=56; cnv.getContext('2d').drawImage(cv,0,0); return cnv.toDataURL(); }); }
   const users=['pato_lucas','Mariana_G','kenzo_mx','DonPixel','Laurita','ManadaFiel'], texts=['jajaja 😂','🔥🔥🔥','LOL 😂','te quiero 💜','👏👏','GG 🎉'];
-  for(let i=0;i<(n||12);i++) setTimeout(()=>{ const u=users[i%users.length], img=window.__emoSimImgs[i%3], same=i%4===3;
+  for(let i=0;i<(n||12);i++) schedule(()=>{ const u=users[i%users.length], img=window.__emoSimImgs[i%3], same=i%4===3;
     EMO_Q.push({kind:'chat',platform:['tw','kick','yt'][i%3],user:u,message:same?'Kappa':texts[i%texts.length],emotes:same||i%2?[{name:'Kappa',url:window.__emoSimImgs[0]}]:[{name:'emo'+i,url:img}]}); },i*260); }
 
 // ======================= LISTA DE EVENTOS =======================
@@ -145,7 +146,7 @@ function emoSimulate(n){ const mk=col=>{ const c=new OffscreenCanvas(56,56), x=c
 // cantidad. El nuevo entra deslizando. Se guarda al recargar la fuente y empieza de cero cada día a las 6:00 (como el Top).
 const EVL_KINDS = {follow:'Follow', sub:'Sub', resub:'Sub', member:'Miembro', gift:'Regalo', giftmember:'Regalo', giftbomb:'Regalos', bits:'Bits', kicks:'Kicks', superchat:'Super Chat', supersticker:'Super Sticker', tip:'Propina', raid:'Raid'};
 const EVL_DEMO = [['follow','tw','Pepito'],['sub','yt','Laurita',null,3],['bits','tw','BitsMan','500'],['raid','kick','AmigoStreamer','23'],['giftbomb','tw','Regalón','10'],['kicks','kick','FanKick','100'],['superchat','yt','Generoso','$5.00'],['follow','kick','kenzo_mx']];
-function evlItems(c,t){ if(typeof inObs==='function'&&inObs()&&!c._bbm){ const L=LIVE.evl; if(!L||L.day!==streamDay()) return []; const now=Date.now(); return L.items.map(it=>Object.assign({},it,{age:(now-it.at)/1000})); }
+function evlItems(c,t){ if(typeof inObs==='function'&&inObs()&&!c._bbm){ const L=LIVE.evl; if(!L||L.day!==streamDay()) return []; const now=streamNow(); return L.items.map(it=>Object.assign({},it,{age:(now-it.at)/1000})); }
   const per=2.6, k=Math.floor(Math.max(0,t)/per), out=[]; for(let i=0;i<10;i++){ const j=k-i+8, d=EVL_DEMO[((j%8)+8)%8]; out.push({kind:d[0],platform:d[1],user:d[2],amount:d[3]||undefined,months:d[4]||undefined,age:(Math.max(0,t)-k*per)+i*per}); } return out; }
 ELEMENTS.eventos = { label:'Lista de eventos', tab:'stream', live:true, persistable:true, alwaysOn:true,
   hint:'Los últimos eventos del directo uno debajo de otro: follows, subs, regalos, bits, Kicks, Super Chats y raids, con su plataforma y cantidad. El nuevo entra deslizando. Se guarda aunque recargues la fuente y empieza de cero cada día a las 6:00.',
@@ -160,7 +161,7 @@ ELEMENTS.eventos = { label:'Lista de eventos', tab:'stream', live:true, persista
   idle:()=>[0,0], still:c=>2.2,
   onLive(c,ev,L){ if(ev.kind==='eventos-reset'){ L.evl={day:streamDay(),items:[]}; return; } if(!EVL_KINDS[ev.kind]) return;
     if(!L.evl||L.evl.day!==streamDay()) L.evl={day:streamDay(),items:[]};
-    L.evl.items.unshift({kind:ev.kind,platform:ev.platform,user:ev.user,amount:ev.amount,months:ev.months,at:Date.now()}); if(L.evl.items.length>30) L.evl.items.length=30; },
+    L.evl.items.unshift({kind:ev.kind,platform:ev.platform,user:ev.user,amount:ev.amount,months:ev.months,at:streamNow()}); if(L.evl.items.length>30) L.evl.items.length=30; },
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const D=elDur(c); if(t>=D) return; const N=clamp(+c.n||5,3,10), items=evlItems(c,t).slice(0,N+1);
     const T=themeFor(c,alpha), P=palOf(c), u=unitOf(W,H)*(+c.scale||1), F=`"${c.font||'Rajdhani'}", Inter, sans-serif`, rowH=50*u, gap=8*u, w=420*u, head=c.showTitle!==false?44*u:0;
     const h=head+N*(rowH+gap)+(c.estilo==='panel'?20*u:0), {x,y}=place(W,H,c,w,h,40), op=clamp(t/0.25)*(c._persist?1:1-clamp((t-(D-0.4))/0.4)); if(op<=0.003) return;
@@ -201,9 +202,16 @@ function jarPos(i,jw,jh,r){ const per=Math.max(1,Math.floor((jw-r*0.5)/(r*2))), 
 // se queda X s y se va por donde vino (o se desvanece como un fantasma). Lo que llega mientras se ve se suma a la cola (nunca se pisa).
 // El nivel de la jarra se guarda entre apariciones (de cero cada día a las 6:00). «Siempre visible» sigue como opción.
 const JAR_T = {enter:650, fall:900, gap:140, exit:700};
-const JAR_SND = {landed:-1, ac:null};
+const JAR_SND = {landed:-1, ac:null, trackAudio:null};
 function jarClink(c){ if(!(typeof inObs==='function'&&inObs())) return; window.__jarClinks=(window.__jarClinks||0)+1; const name=c.s_coin||'moneda', vol=c.v_coin===undefined?0.6:+c.v_coin; if(!vol||name==='none') return;
-  try{ const a=JAR_SND.ac||(JAR_SND.ac=new AudioContext({sampleRate:SR})); if(a.state!=='running') a.resume(); const d=synth(name), b=a.createBuffer(1,d.length,SR); b.copyToChannel(d,0);
+  try{
+    if (!JAR_SND.ac){
+      JAR_SND.ac = new AudioContext({sampleRate:SR});
+      JAR_SND.trackAudio?.(JAR_SND.ac);
+    }
+    const a = JAR_SND.ac;
+    if(a.state!=='running') a.resume().catch(()=>{});
+    const d=synth(name), b=a.createBuffer(1,d.length,SR); b.copyToChannel(d,0);
     const s=a.createBufferSource(), g=a.createGain(); s.buffer=b; s.playbackRate.value=0.94+Math.random()*0.12; g.gain.value=vol; s.connect(g).connect(a.destination); s.start(); }catch(e){} }
 // episodios (cuándo se ve): las monedas que caen seguidas forman uno; termina «quieto» s después de la última
 function jarEpisodes(times,stay){ const eps=[]; let e=null; for(const t of times){ if(!e||t-JAR_T.enter>e.end){ e={start:t-JAR_T.enter,end:t+JAR_T.fall+stay,first:t}; eps.push(e); } else e.end=Math.max(e.end,t+JAR_T.fall+stay); } return eps; }
@@ -222,14 +230,14 @@ ELEMENTS.jarra = { label:'Jarra de apoyos', tab:'stream', live:true, persistable
   cues:c=>{ const q=[['in',c.modo==='siempre'?0.02:0.3]]; if(!inObs()){ const D=Math.max(4,+c.dur||16); for(let i=0;i<10;i++){ const t=1.3+i*JAR_T.gap/1000+JAR_T.fall*0.6/1000; if(t<D) q.push(['coin',t]); } } return q; },
   idle:()=>[0,0], still:c=>c.modo==='siempre'?9:4,
   onLive(c,ev,L){ if(ev.kind==='jarra-reset'){ L.jar={day:streamDay(),n:0,times:[]}; return; } const n=jarAdd(c,ev); if(!n) return;
-    if(!L.jar||L.jar.day!==streamDay()) L.jar={day:streamDay(),n:0,times:[]}; const J=L.jar, now=Date.now(), stay=clamp(+c.quieto||6,2,20)*1000, last=J.times.length?J.times[J.times.length-1]:-1e15;
+    if(!L.jar||L.jar.day!==streamDay()) L.jar={day:streamDay(),n:0,times:[]}; const J=L.jar, now=streamNow(), stay=clamp(+c.quieto||6,2,20)*1000, last=J.times.length?J.times[J.times.length-1]:-1e15;
     const visible=c.modo!=='siempre'&&now<last+JAR_T.fall+stay;   /* se está viendo: a la cola; si no, primero entra la jarra */
     let t0=c.modo==='siempre'?Math.max(now,last+JAR_T.gap):visible?Math.max(now,last+JAR_T.gap):now+JAR_T.enter; const m=Math.min(n,60);
     for(let i=0;i<m;i++) J.times.push(t0+i*JAR_T.gap); J.n+=n; if(J.times.length>120) J.times.splice(0,J.times.length-120);
     const amt=ev.amount!==undefined&&ev.amount!==''?String(ev.amount):''; J.last={user:ev.user||'',kind:ev.kind,amt,n,at:t0}; },
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const D=elDur(c); if(t>=D) return; const live=typeof inObs==='function'&&inObs()&&!c._bbm, meta=Math.max(1,+c.meta||200), apoyo=c.modo!=='siempre';
     const stay=clamp(+c.quieto||6,2,20)*1000; let now, times, total, lastEv;
-    if(live){ const J=LIVE.jar&&LIVE.jar.day===streamDay()?LIVE.jar:{n:0,times:[]}; now=Date.now(); times=J.times; total=J.n; lastEv=J.last; }
+    if(live){ const J=LIVE.jar&&LIVE.jar.day===streamDay()?LIVE.jar:{n:0,times:[]}; now=streamNow(); times=J.times; total=J.n; lastEv=J.last; }
     else if(apoyo){ const P=Math.max(8000,stay+5000), q=(t*1000)%P; now=q; times=Array.from({length:10},(_,i)=>1300+i*JAR_T.gap); total=40+10; lastEv={user:'BitsMan',amt:'1000',kind:'bits',at:1300}; }
     else { now=t*1000; times=[]; total=Math.floor(Math.min(meta*0.8,(t%30)*6)); }
     // ¿se ve? (modo «solo cuando hay apoyo»)
@@ -291,14 +299,14 @@ ELEMENTS.subathon = { label:'Temporizador subathon', tab:'stream', live:true, pe
     {k:'sDolar',t:'range',label:'Por cada dólar de Super Chat',min:0,max:120,step:1,unit:' s'},{k:'sRaid',t:'range',label:'Por raid',min:0,max:600,step:10,unit:' s'},{k:'sFollow',t:'range',label:'Por follow',min:0,max:60,step:1,unit:' s'},
     {k:'dur',t:'range',label:'Duración (videos)',min:4,max:60,step:1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh'],['add','Tiempo añadido','click','pop']], dur:c=>c._persist?Infinity:Math.max(4,+c.dur||12), cues:()=>[['in',0.02]], idle:()=>[0,0], still:c=>4.6,
-  onLive(c,ev,L){ const now=Date.now(); if(!L.sbt) L.sbt={end:now+(+c.inicio||120)*60000,paused:false,rem:0,last:null};
+  onLive(c,ev,L){ const now=streamNow(); if(!L.sbt) L.sbt={end:now+(+c.inicio||120)*60000,paused:false,rem:0,last:null};
     const S=L.sbt, left=()=>S.paused?S.rem:Math.max(0,S.end-now), set=ms=>{ if(S.paused) S.rem=Math.max(0,ms); else S.end=now+Math.max(0,ms); };
     if(ev.kind==='subathon'){ const op=String(ev.op||'').toLowerCase(), m=+ev.min||0;
       if(op==='pausa'&&!S.paused){ S.rem=left(); S.paused=true; } else if(op==='sigue'&&S.paused){ S.end=now+S.rem; S.paused=false; }
       else if(op==='reinicia') { S.paused=false; S.end=now+(m>0?m:(+c.inicio||120))*60000; } else if(op==='suma'&&m) { set(left()+m*60000); S.last={s:m*60,user:sbText(ev.user||'',40),at:now}; }
       return; }
     const s=sbtSecs(c,ev); if(s>0){ set(left()+s*1000); S.last={s,user:ev.user,at:now}; } },
-  draw(ctx,W,H,t,c,alpha){ const live=typeof inObs==='function'&&inObs()&&!c._bbm, S=live?LIVE.sbt:null, now=Date.now();
+  draw(ctx,W,H,t,c,alpha){ const live=typeof inObs==='function'&&inObs()&&!c._bbm, S=live?LIVE.sbt:null, now=streamNow();
     const left=live?(S?(S.paused?S.rem:Math.max(0,S.end-now))/1000:(+c.inicio||120)*60):Math.max(0,(+c.inicio||120)*60-t+Math.floor(t/4)*60), paused=live&&S&&S.paused;
     const last=live?(S&&S.last):{s:60,user:'Laurita',at:0}, lastAge=live?(last?(now-last.at)/1000:99):(t%4);
     const f=streamFrame(ctx,W,H,t,c,alpha,360,132,[0.35]); if(!f) return; const {k,x,y,w,h,F,P,T}=f;
@@ -329,8 +337,8 @@ ELEMENTS.chatbox = { label:'Chat en pantalla', tab:'stream', live:true, chat:tru
     {k:'dur',t:'range',label:'Duración (videos)',min:4,max:60,step:1,unit:' s'}],
   sounds:[], noSoundPanel:true, cues:()=>[], dur:c=>c._persist?Infinity:Math.max(4,+c.dur||12), idle:()=>[0,0], still:c=>6,
   onLive(c,ev){ if(ev.kind!=='chat') return; const pl=ev.platform; if((pl==='tw'&&c.on_tw===false)||(pl==='yt'&&c.on_yt===false)||(pl==='kick'&&c.on_kick===false)) return;
-    if(emoBots(c).has(String(ev.user||'').toLowerCase())) return; CHAT_LOG.push({user:ev.user||'?',platform:pl,text:ev.message||'',emotes:ev.emotes||[],at:Date.now()}); if(CHAT_LOG.length>60) CHAT_LOG.splice(0,CHAT_LOG.length-60); },
-  draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const D=elDur(c); if(t>=D) return; const live=typeof inObs==='function'&&inObs()&&!c._bbm, now=live?Date.now():t*1000;
+    if(emoBots(c).has(String(ev.user||'').toLowerCase())) return; CHAT_LOG.push({user:ev.user||'?',platform:pl,text:ev.message||'',emotes:ev.emotes||[],at:streamNow()}); if(CHAT_LOG.length>60) CHAT_LOG.splice(0,CHAT_LOG.length-60); },
+  draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const D=elDur(c); if(t>=D) return; const live=typeof inObs==='function'&&inObs()&&!c._bbm, now=live?streamNow():t*1000;
     const N=clamp(+c.max||8,3,20), fade=(+c.fade||0)*1000; let msgs;
     if(live) msgs=CHAT_LOG.slice(-N);
     else { const k=Math.floor(t/1.6); msgs=[]; for(let i=Math.max(0,k-N+1);i<=k;i++){ const d=CHAT_DEMO[i%CHAT_DEMO.length]; msgs.push({platform:d[0],user:d[1],text:d[2],emotes:d[3].map(n=>({name:n,url:(typeof window!=='undefined'&&window.__emoSimImgs&&window.__emoSimImgs[0])||''})).filter(e=>e.url),at:i*1600}); } }
