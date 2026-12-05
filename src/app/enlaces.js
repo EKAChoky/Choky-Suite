@@ -327,7 +327,7 @@ if __name__ == "__main__":
     main()
 `;
 
-const shq = s => "'" + s.replaceAll("'", "'\\''") + "'";
+const lkShellQuote = s => "'" + s.replaceAll("'", "'\\''") + "'";
 async function lkProtocol(port){
   try {
     const r=await fetch(`http://127.0.0.1:${port}/__ping`,{signal:AbortSignal.timeout(900),cache:'no-store'});
@@ -400,7 +400,7 @@ async function lkLaunchServer(){
       const root=dir.startsWith('/')?dir:'./'+dir;
       const server=join(root,'chokyserver.py'), tokenFile=join(root,'.choky-stop.token');
       await Neutralino.filesystem.writeFile(server,LK_PY);
-      await Neutralino.os.execCommand(`setsid -f python3 -I ${shq(server)} --port ${port} --root ${shq(root)} --token ${shq(tokenFile)} </dev/null >/dev/null 2>&1`,{background:true});
+      await Neutralino.os.execCommand(`setsid -f python3 -I ${lkShellQuote(server)} --port ${port} --root ${lkShellQuote(root)} --token ${lkShellQuote(tokenFile)} </dev/null >/dev/null 2>&1`,{background:true});
     } else {
       await Neutralino.filesystem.writeFile(join(dir,'chokyserver.ps1'),LK_PS);
       // wscript hereda la carpeta de trabajo y recibe solo el puerto.

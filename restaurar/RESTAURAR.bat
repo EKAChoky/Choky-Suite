@@ -3,6 +3,7 @@ chcp 65001 >nul
 setlocal EnableExtensions
 title Restaurar ChokyStream (Choky Studio v4.5)
 rem ---------------------------------------------------------------------------
+rem  Solo para Windows.
 rem  Partes automaticas y SEGURAS de la reinstalacion (los pasos estan en RESTAURAR_TODO.md):
 rem   1. Instala solo para tu usuario las fuentes que encuentre (sin permisos de administrador)
 rem   2. Crea accesos directos en el escritorio (Choky Studio, Streamer.bot, carpeta ChokyStream)

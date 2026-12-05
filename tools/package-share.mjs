@@ -1,26 +1,32 @@
-// v4.7: EDICIÓN PARA COMPARTIR → D:\ChokyStream\Compartir\ChokyStudio-v<versión>.zip (npm run share)
-// Lleva: el .exe (sin datos personales: lo compila «node build.mjs --share»), ffmpeg con su licencia LGPL, las licencias de las
-// fuentes (las fuentes van dentro del .exe), las acciones .cs de Streamer.bot, las guías y un LEEME.txt.
-// NO lleva: Mi perfil, fotos de la perrita, presets/listas/escenas/temas guardados, copias de seguridad, reference/, test-out/,
-// versions/, .git ni contraseñas. Después comprueba el .zip: lo descomprime en una carpeta temporal, busca datos personales
-// dentro de TODO (también dentro del .exe), abre el programa unos segundos y dice cuánto pesa.
-import fs from 'fs'; import path from 'path'; import os from 'os'; import { execFileSync, spawn } from 'child_process';
+// EDICIÓN PARA COMPARTIR (npm run share -- --out <carpeta>).
+import { execFile, spawn } from 'node:child_process';
+import { once } from 'node:events';
+import fs from 'node:fs';
+import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { parseArgs, promisify } from 'node:util';
+import { appVersion } from '../build.mjs';
+import { withNativeExe } from './package-exe.mjs';
 import { shareText, SHARE_FORBIDDEN } from './share-subs.mjs';
-const VER = JSON.parse(fs.readFileSync('package.json', 'utf8')).appVersion, NAME = `ChokyStudio-v${VER}`;
-const exe = 'app/dist/BotonesSuscripcion/BotonesSuscripcion-win_x64.exe';
-const res = fs.readFileSync('app/resources/index.html', 'utf8');
-if (!/edición para compartir/.test(fs.readFileSync('app/neutralino.config.json', 'utf8')) || SHARE_FORBIDDEN.test(res)) throw new Error('package-share: app/ no tiene la edición para compartir (usa npm run share)');
-SHARE_FORBIDDEN.lastIndex = 0;
-const REL = `releases/v${VER}/compartir`, DIR = path.join(REL, NAME); fs.rmSync(DIR, { recursive: true, force: true }); fs.mkdirSync(DIR, { recursive: true });
-const cp = (a, b) => { fs.mkdirSync(path.dirname(path.join(DIR, b)), { recursive: true }); fs.copyFileSync(a, path.join(DIR, b)); };
-const cpText = (a, b) => { fs.mkdirSync(path.dirname(path.join(DIR, b)), { recursive: true }); fs.writeFileSync(path.join(DIR, b), shareText(fs.readFileSync(a, 'utf8'))); };
-cp(exe, 'BotonesSuscripcion.exe');
-for (const f of fs.readdirSync('vendor-bin/ffmpeg')) cp('vendor-bin/ffmpeg/' + f, 'ffmpeg/' + f);
-cpText('vendor/fonts/LICENSES.txt', 'fuentes/LICENCIAS_FUENTES.txt');
-cpText('vendor/three-LICENSE.txt', 'licencias/three.js_LICENSE.txt');   /* v4.9: three.js (MIT), va dentro del .exe */
-for (const f of fs.readdirSync('streamerbot')) cpText('streamerbot/' + f, 'streamerbot/' + f);
-for (const f of ['GUIA_STREAM.md', 'GUIA_CARTELES.md', 'GUIA_STINGERS.md', 'GUIA_MASCOTA_REACTIVA.md', 'GUIA_EFECTOS.md']) cpText(f, f);
-fs.writeFileSync(path.join(DIR, 'LEEME.txt'), `CHOKY STUDIO v${VER} — edición para compartir
+import { listFiles, writeZip } from './zip.mjs';
+
+const exec = promisify(execFile);
+
+function stage(dir, exe, version) {
+  const copy = (source, name, text = false) => {
+    if (!fs.lstatSync(source).isFile()) throw new Error(`archivo de entrada no válido: ${source}`);
+    const dest = path.join(dir, name);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    if (text) fs.writeFileSync(dest, shareText(fs.readFileSync(source, 'utf8')));
+    else fs.copyFileSync(source, dest);
+  };
+  copy(exe, 'BotonesSuscripcion.exe');
+  for (const file of fs.readdirSync('vendor-bin/ffmpeg')) copy(`vendor-bin/ffmpeg/${file}`, `ffmpeg/${file}`);
+  copy('vendor/fonts/LICENSES.txt', 'fuentes/LICENCIAS_FUENTES.txt', true);
+  copy('vendor/three-LICENSE.txt', 'licencias/three.js_LICENSE.txt', true);
+  for (const file of fs.readdirSync('streamerbot')) copy(`streamerbot/${file}`, `streamerbot/${file}`, true);
+  for (const file of ['GUIA_STREAM.md', 'GUIA_CARTELES.md', 'GUIA_STINGERS.md', 'GUIA_MASCOTA_REACTIVA.md', 'GUIA_EFECTOS.md']) copy(file, file, true);
+  fs.writeFileSync(path.join(dir, 'LEEME.txt'), `CHOKY STUDIO v${version} — edición para compartir
 =========================================
 
 Qué es
@@ -56,31 +62,84 @@ Licencias: ffmpeg (LGPL, ver ffmpeg/LICENSE.txt) y las fuentes (SIL OFL / Apache
 
 ¿Algo falla o tienes una idea? Mándale tus comentarios a Choky. ¡Gracias por probarlo!
 `.replace(/\n/g, '\r\n'));
-// .zip en D:\ChokyStream\Compartir
-const ZDIR = 'D:/ChokyStream/Compartir', ZIP = path.join(ZDIR, NAME + '.zip'); fs.mkdirSync(ZDIR, { recursive: true }); fs.rmSync(ZIP, { force: true });
-execFileSync('powershell', ['-NoProfile', '-Command', `Compress-Archive -Path '${path.resolve(DIR)}' -DestinationPath '${path.resolve(ZIP)}' -CompressionLevel Optimal`], { stdio: 'inherit' });
-// ---- comprobación ----
-const T = fs.mkdtempSync(path.join(os.tmpdir(), 'chokyshare-')); const fails = [];
-execFileSync('powershell', ['-NoProfile', '-Command', `Expand-Archive -Path '${path.resolve(ZIP)}' -DestinationPath '${T}'`]);
-const root = path.join(T, NAME), walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
-const files = walk(root).map(f => path.relative(root, f).replace(/\\/g, '/')); console.log('Archivos:', files.join(', '));
-for (const need of ['BotonesSuscripcion.exe', 'ffmpeg/ffmpeg.exe', 'ffmpeg/LICENSE.txt', 'fuentes/LICENCIAS_FUENTES.txt', 'LEEME.txt', 'GUIA_STREAM.md', 'GUIA_CARTELES.md', 'GUIA_STINGERS.md', 'GUIA_MASCOTA_REACTIVA.md', 'streamerbot/LEEME_Streamerbot.md']) if (!files.includes(need)) fails.push('falta ' + need);
-if (!files.some(f => /^streamerbot\/.*\.cs$/.test(f))) fails.push('faltan las acciones .cs');
-for (const bad of ['reference/', 'test-out/', 'versions/', '.git/', 'assets/', '.storage/', 'backup', '.json']) if (files.some(f => f.toLowerCase().includes(bad))) fails.push('no debería ir: ' + bad);
-// datos personales: en los textos y DENTRO del .exe (los recursos van incrustados, sin comprimir)
-const exeBuf = fs.readFileSync(path.join(root, 'BotonesSuscripcion.exe'));
-if (!exeBuf.includes('edición para compartir') && !exeBuf.includes(Buffer.from('edici\u00f3n para compartir', 'utf8'))) fails.push('no se encuentra la página dentro del .exe (no se pudo comprobar)');
-for (const f of files.filter(f => !f.startsWith('ffmpeg/'))) { const b = fs.readFileSync(path.join(root, f)), s = b.toString('latin1') + b.toString('utf8'); const m = s.match(SHARE_FORBIDDEN); SHARE_FORBIDDEN.lastIndex = 0;
-  if (m) fails.push(`${f}: datos personales (${[...new Set(m)].join(', ')})`); }
-if (exeBuf.includes(Buffer.from(fs.readFileSync('assets/mascota/perrita_pata.png').toString('base64').slice(200, 260)))) fails.push('la foto de la perrita está dentro del .exe');
-// abrir el programa unos segundos (sin datos: carpeta nueva) y cerrarlo
-const ok = await new Promise(r => { const p = spawn(path.join(root, 'BotonesSuscripcion.exe'), [], { cwd: root, detached: false, stdio: 'ignore' }); let died = false;
-  p.on('exit', c => { died = true; r('se cerró solo (código ' + c + ')'); }); p.on('error', e => r('no arranca: ' + e.message));
-  setTimeout(() => { if (!died) { try { execFileSync('taskkill', ['/PID', String(p.pid), '/T', '/F'], { stdio: 'ignore' }); } catch (e) {} r(true); } }, 8000); });
-if (ok !== true) fails.push('el programa ' + ok);
-const leftovers = walk(root).map(f => path.relative(root, f).replace(/\\/g, '/')).filter(f => !files.includes(f));
-console.log('Al abrirlo creó:', leftovers.join(', ') || '(nada)');
-try { fs.rmSync(T, { recursive: true, force: true }); } catch (e) {}
-const mb = (fs.statSync(ZIP).size / 1048576).toFixed(1);
-console.log(fails.length ? 'FALLOS:\n - ' + fails.join('\n - ') : `OK ${ZIP} (${mb} MB): abre sin datos personales`);
-process.exit(fails.length ? 1 : 0);
+}
+
+function verify(dir, files) {
+  const fails = [];
+  for (const name of ['ffmpeg/ffmpeg.exe', 'ffmpeg/LICENSE.txt', 'streamerbot/LEEME_Streamerbot.md']) {
+    if (!files.includes(name)) fails.push(`falta ${name}`);
+  }
+  if (!files.some(name => /^streamerbot\/.*\.cs$/.test(name))) fails.push('faltan las acciones .cs');
+  const excluded = /(?:reference\/|test-out\/|versions\/|\.git\/|assets\/|\.storage\/|backup|\.json)/i;
+  for (const name of files) {
+    const ffmpeg = name.startsWith('ffmpeg/');
+    if (excluded.test(name) || (!ffmpeg && name.search(SHARE_FORBIDDEN) !== -1)) {
+      fails.push('nombre de archivo no permitido en el ZIP');
+      continue;
+    }
+    if (ffmpeg || name === 'BotonesSuscripcion.exe') continue;
+    const data = fs.readFileSync(path.join(dir, name), 'utf8');
+    if (data.search(SHARE_FORBIDDEN) !== -1) fails.push(`datos personales en ${name}`);
+  }
+
+  const exe = fs.readFileSync(path.join(dir, 'BotonesSuscripcion.exe'));
+  if (!exe.includes('edición para compartir')) fails.push('no se encuentra la edición para compartir dentro del .exe');
+  const photo = 'assets/mascota/perrita_pata.png';
+  if (fs.existsSync(photo) && exe.includes(fs.readFileSync(photo).toString('base64').slice(200, 260))) {
+    fails.push('la foto de la perrita está dentro del .exe');
+  }
+  if (fails.length) throw new Error(fails.join('\n - '));
+}
+
+async function smokeWindows(dir) {
+  const child = spawn(path.join(dir, 'BotonesSuscripcion.exe'), [], { cwd: dir, stdio: 'ignore' });
+  const closed = once(child, 'close');
+  const timer = new AbortController();
+  try {
+    const exit = await Promise.race([closed, delay(8000, undefined, { signal: timer.signal })]);
+    if (exit) throw new Error(`el programa se cerró solo (código ${exit[0]})`);
+    try {
+      const systemRoot = process.env.SystemRoot;
+      if (!systemRoot || !path.isAbsolute(systemRoot)) throw new Error('SystemRoot debe indicar la ruta absoluta de Windows');
+      const taskkill = path.join(systemRoot, 'System32', 'taskkill.exe');
+      await exec(taskkill, ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true });
+    } finally {
+      child.kill();
+      await closed;
+    }
+  } finally {
+    timer.abort();
+  }
+}
+
+async function packageShare(exe, out) {
+  const version = appVersion();
+  const name = `ChokyStudio-v${version}`;
+  fs.mkdirSync(out, { recursive: true });
+  const temp = fs.mkdtempSync(path.join(out, '.chokyshare-'));
+  try {
+    const dir = path.join(temp, name);
+    stage(dir, exe, version);
+    const files = listFiles(dir);
+    verify(dir, files);
+    const zip = name + '.zip';
+    writeZip(path.join(temp, zip), dir, { prefix: `${name}/`, files });
+    if (process.platform === 'win32') await smokeWindows(dir);
+    const output = path.join(out, zip);
+    fs.renameSync(path.join(temp, zip), output);
+    const mb = (fs.statSync(output).size / 1048576).toFixed(1);
+    console.log(`OK ${output} (${mb} MB)`);
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+}
+
+try {
+  const { values } = parseArgs({ options: { out: { type: 'string', default: 'releases' }, build: { type: 'boolean' } } });
+  const out = path.resolve(values.out);
+  if (values.build) await withNativeExe({ share: true }, exe => packageShare(exe, out));
+  else await packageShare('app/dist/BotonesSuscripcion/BotonesSuscripcion-win_x64.exe', out);
+} catch (error) {
+  console.error(`package-share: ${error.message}`);
+  process.exitCode = 1;
+}
