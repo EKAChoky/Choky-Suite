@@ -78,7 +78,16 @@ async function deliver(name, data){
   if (NEU && saveTo){ await writeTo(saveTo, blob, true); saved={path:saveTo,size:blob.size}; return; }
   saved = await download(name, blob);
 }
+function safeRel(name){
+  const rel = name.replace(/\\/g,'/');
+  const reserved = /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?: *\.|$)/i;
+  if(/[:\x00-\x1f\x7f-\x9f]/.test(rel) || rel.split('/').some(part=>!part || /[. ]$/.test(part) || reserved.test(part))){
+    throw new Error('ruta no permitida: '+name);
+  }
+  return rel;
+}
 async function deliverInto(fname, blob){ // un archivo de un lote
+  fname = safeRel(fname);
   if (blob && blob.__file){ if(!(NEU&&batchDir)) throw new Error('este formato solo se puede guardar en el programa de PC'); await moveFile(blob.__file, join(batchDir,fname)); }
   else if (NEU && batchDir){ await writeTo(join(batchDir,fname), blob, false); }
   else await download(fname, blob);
