@@ -2,6 +2,8 @@
 // .html de OBS y acciones .cs, sacado del código. Además compara con versiones anteriores (git): ningún tipo, opción, tema,
 // pestaña ni exportación puede haber desaparecido. Uso: node tools/inventario.mjs [etiqueta git para comparar, por defecto todas]
 import fs from 'fs'; import vm from 'vm'; import { execFileSync } from 'child_process';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { assemble, coreOf } from './assemble.mjs';
 const VER = JSON.parse(fs.readFileSync('package.json', 'utf8')).appVersion;
 // motor de una versión: del árbol actual o de una etiqueta git (src/ sacado a una carpeta temporal)
@@ -23,7 +25,7 @@ const lost = [], tmp = fs.mkdtempSync('test-out/inv-');
 for (const tag of tags) {
   const d = tmp + '/' + tag; fs.mkdirSync(d, { recursive: true });
   try { execFileSync('git', ['archive', tag, 'src', 'tools/assemble.mjs', '-o', d + '/x.tar']); execFileSync('tar', ['-xf', 'x.tar'], { cwd: d }); } catch (e) { continue; }
-  let html; try { const m = await import('file:///' + process.cwd().replace(/\\/g, '/') + '/' + d + '/tools/assemble.mjs?' + tag); html = m.assemble(); } catch (e) { try { html = fs.readFileSync(d + '/src/index.html', 'utf8'); } catch (e2) { continue; } }
+  let html; try { const m = await import(pathToFileURL(path.resolve(d, 'tools/assemble.mjs')).href + '?' + tag); html = m.assemble(); } catch (e) { try { html = fs.readFileSync(d + '/src/index.html', 'utf8'); } catch (e2) { continue; } }
   if (!html.includes('<script id="core">')) continue; const old = snapshot(html); if (old.err) continue;
   for (const [k, el] of Object.entries(old.els)) { const n = now.els[k]; if (!n) { lost.push(`${tag}: tipo «${el.label}» (${k})`); continue; }
     for (const f of el.fields) { const nf = n.fields.find(x => x.k === f.k); if (!nf) { lost.push(`${tag}: ${k}.${f.k} («${f.label}»)`); continue; }

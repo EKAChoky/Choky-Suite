@@ -2,6 +2,7 @@
 // hojas de capturas de cada tema, todas las exportaciones, listas, OBS (lista, #next, #test) y temas dinámicos por fecha.
 // Uso: npm run build && node tools/test.mjs [--4k]   → resultados en test-out/
 import { fpx } from './proc.mjs';
+import { exe, fileUrl } from './kit-helpers.mjs';
 import puppeteer from 'puppeteer';
 import fs from 'fs';
 import path from 'path';
@@ -9,13 +10,11 @@ import { execFileSync } from 'child_process';
 
 const OUT = path.resolve('test-out'), SHOTS = path.join(OUT, 'shots'), DL = path.join(OUT, 'downloads');
 fs.rmSync(OUT, { recursive: true, force: true }); [SHOTS, DL].forEach(d => fs.mkdirSync(d, { recursive: true }));
-const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
 const browser = await puppeteer.launch({ headless: true, protocolTimeout: 900000, executablePath: exe, args: ['--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage(); await page.setViewport({ width: 1300, height: 1000 });
 const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('dialog', d => d.accept());
 const cdp = await page.createCDPSession(); await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: DL });
-const fileUrl = p => 'file:///' + path.resolve(p).replace(/\\/g, '/');
 await page.goto(fileUrl('dist/BotonesSuscripcion.html'));
 await page.evaluate(() => localStorage.clear()); await page.reload(); await new Promise(r => setTimeout(r, 800));
 const fails = []; const check = (ok, msg) => { console.log((ok ? '  OK  ' : '  FALLO ') + msg); if (!ok) fails.push(msg); };

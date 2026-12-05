@@ -5,10 +5,17 @@ export function track(b) { const pid = b.process() && b.process().pid; const off
 import puppeteer from 'puppeteer';
 import fs from 'fs';
 import path from 'path';
+import { pathToFileURL } from 'node:url';
 import { execFileSync, execSync } from 'child_process';
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
-export const fileUrl = p => 'file:///' + path.resolve(p).split(path.sep).join('/');
-export const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p));
+export const fileUrl = p => pathToFileURL(path.resolve(p)).href;
+export const exe = process.env.CHOKY_CHROME || (process.platform === 'win32'
+  ? ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p))
+  : undefined);
+export function requireChrome() {
+  if (!exe) throw new Error('Define CHOKY_CHROME con la ruta al ejecutable de Chrome o Chromium.');
+  return exe;
+}
 export function checker() { const fails = [], errors = []; return { fails, errors, check(ok, msg) { console.log((ok ? '  OK  ' : '  FALLO ') + msg); if (!ok) fails.push(msg); },
   done(label) { console.log('\nErrores de página:', errors.length ? errors : 'ninguno'); if (errors.length) fails.push('errores de página');
     console.log(fails.length ? `\n${fails.length} FALLOS:\n- ` + fails.join('\n- ') : `\n${label}: TODO OK`); return fails.length ? 1 : 0; } }; }
@@ -54,7 +61,8 @@ export async function openPC(dir, label, C, env = {}) { const VIDEO = path.join(
   await pg.exposeFunction('__fsRm', p => { fs.rmSync(p, { force: true }); return true; });
   await pg.exposeFunction('__fsMove', (a, b) => { fs.renameSync(a, b); return true; });
   await pg.exposeFunction('__exec', (cmd, o) => shxAsync(cmd, o || {}));
-  await pg.evaluateOnNewDocument((VIDEO, TMP, ENV) => { window.__picks = []; window.NL_PORT = 1; window.NL_OS = 'Windows'; window.NL_PATH = VIDEO;
+  const nlOS = process.env.CHOKY_NL_OS || (process.platform === 'win32' ? 'Windows' : 'Linux');
+  await pg.evaluateOnNewDocument((VIDEO, TMP, ENV, OS) => { window.__picks = []; window.NL_PORT = 1; window.NL_OS = OS; window.NL_PATH = VIDEO;
     const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
     const unb = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
     window.Neutralino = { init() {}, events: { on() {} }, app: { exit() {} },
@@ -65,7 +73,7 @@ export async function openPC(dir, label, C, env = {}) { const VIDEO = path.join(
         readDirectory: async p => { const r = await window.__fsList(p); if (!r) throw { code: 'NE_FS_NOPATHE', message: 'no existe' }; return r; },
         writeFile: async (p, s) => window.__fsWrite(p, b64(new TextEncoder().encode(s)), false),
         writeBinaryFile: async (p, buf) => window.__fsWrite(p, b64(buf), false), appendBinaryFile: async (p, buf) => window.__fsWrite(p, b64(buf), true), remove: async p => window.__fsRm(p), move: async (a, b) => window.__fsMove(a, b), copy: async () => { throw new Error('no'); } } };
-  }, VIDEO, TMP, env);
+  }, VIDEO, TMP, env, nlOS);
   await pg.goto(fileUrl(process.env.APP_HTML || 'dist/BotonesSuscripcion.html')); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await sleep(1200);
   return { b2, pg, VIDEO, TMP }; }
 export const waitModal = async (pg, sel) => { await pg.bringToFront(); await pg.click(sel);
