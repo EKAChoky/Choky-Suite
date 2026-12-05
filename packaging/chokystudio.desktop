@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Choky Studio
+Comment=Editor de rótulos y plantillas para streaming
+Exec=chokystudio
+Icon=chokystudio
+Terminal=false
+Categories=AudioVideo;Graphics;
