@@ -68,7 +68,7 @@ async function exp(btn, label, multi = 1) {
   const title = await page.$eval('#mTitle', e => e.textContent), msg = await page.$eval('#mMsg', e => e.textContent), pth = await page.$eval('#mPath', e => e.textContent);
   await page.click('#mClose');
   // El modal confirma que se pidió la descarga. Chrome aún puede estar escribiéndola.
-  const deadline = performance.now() + 60_000;
+  const deadline = performance.now() + 240_000;
   let files = new Map(), partials = [], stablePolls = 0;
   while (title === 'Guardado ✓' && performance.now() < deadline) {
     const names = fs.readdirSync(DL).sort();

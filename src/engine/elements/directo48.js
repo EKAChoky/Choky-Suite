@@ -191,7 +191,9 @@ ELEMENTS.eventos = { label:'Lista de eventos', tab:'stream', live:true, persista
 // ======================= JARRA DE APOYOS =======================
 // Bits, Kicks, subs y Super Chats llenan una jarra de monedas que caen y rebotan. Meta con su número. Empieza de cero cada día a las 6:00.
 const JAR_COINS = {bits:100, kicks:100};   // 1 moneda cada 100
-function jarAdd(c,ev){ const k=ev.kind, a=parseFloat(String(ev.amount||'').replace(/[^\d.]/g,''))||0;
+function jarAdd(c,ev){ const k=ev.kind;
+  if(c.soloBits&&k!=='bits') return 0;
+  const a=parseFloat(String(ev.amount||'').replace(/[^\d.]/g,''))||0;
   if(JAR_COINS[k]) return Math.max(1,Math.floor(a/JAR_COINS[k])); if(['sub','resub','member'].includes(k)) return +c.porSub||5; if(['gift','giftmember','giftbomb'].includes(k)) return (+c.porSub||5)*Math.max(1,a||1);
   if(['superchat','supersticker','tip'].includes(k)) return Math.max(1,Math.round(a||1)*(+c.porDolar||2)); if(k==='follow') return +c.porFollow||0; return 0; }
 // posición de la moneda i dentro de la jarra (de abajo arriba, en filas que se tocan)
@@ -218,8 +220,9 @@ function jarEpisodes(times,stay){ const eps=[]; let e=null; for(const t of times
 ELEMENTS.jarra = { label:'Jarra de apoyos', tab:'stream', live:true, persistable:true, alwaysOn:true,
   hint:'Una jarra que se llena de monedas con los bits, Kicks, subs y Super Chats. Por defecto solo aparece cuando llega un apoyo: entra, recoge las monedas una a una (con tintineo), enseña quién fue, se queda unos segundos y se va. Con meta. Empieza de cero cada día a las 6:00.',
   obsHint:'En OBS siempre está activa (no hace falta marcar nada): en el modo «Solo cuando hay apoyo» no se ve hasta que llega uno. Para vaciarla a mano: una acción que mande {"choky":"jarra-reset"}.',
-  defaults:{title:'JARRA DE APOYOS', meta:200, porSub:5, porDolar:2, porFollow:0, modo:'apoyo', entrada:'zoom', salida:'mismo', quieto:6, pos:'bl', scale:1, dur:16, s_coin:'moneda', v_coin:0.6},
+  defaults:{title:'JARRA DE APOYOS', meta:200, porSub:5, porDolar:2, porFollow:0, soloBits:false, modo:'apoyo', entrada:'zoom', salida:'mismo', quieto:6, pos:'bl', scale:1, dur:16, s_coin:'moneda', v_coin:0.6},
   fields:[{k:'title',t:'text',label:'Título'},{k:'meta',t:'range',label:'Meta (monedas)',min:20,max:500,step:10},
+    {k:'soloBits',t:'check',label:'Solo bits'},
     {k:'modo',t:'select',label:'Cuándo se ve',rerender:true,opts:[['apoyo','Solo cuando hay apoyo (entra, recoge y se va)'],['siempre','Siempre visible']]},
     {k:'entrada',t:'select',label:'Cómo entra',opts:[['zoom','Zoom suave'],['abajo','Desde abajo'],['lado','Desde su lado (izquierda o derecha, según dónde esté)'],['fundido','Fundido']],show:c=>c.modo!=='siempre'},
     {k:'salida',t:'select',label:'Cómo se va',opts:[['mismo','Por donde vino'],['fantasma','Se desvanece como un fantasma']],show:c=>c.modo!=='siempre'},
