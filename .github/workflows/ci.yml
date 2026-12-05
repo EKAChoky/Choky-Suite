@@ -53,6 +53,9 @@ jobs:
           CHOKY_CHROME: /snap/bin/chromium
           # El snap tiene su propio /tmp y debe poder acceder al perfil de Puppeteer.
           PUPPETEER_TMP_DIR: ${{ runner.temp }}
+          # El snap de Chromium no lee el /tmp del runner. En CI fallan v46 y secretos
+          # al leer exportaciones. Con TMPDIR, os.tmpdir() apunta a una ruta accesible.
+          TMPDIR: ${{ runner.temp }}
         run: npm test
 
   security:
