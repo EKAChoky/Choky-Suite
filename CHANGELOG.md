@@ -4,6 +4,7 @@
 - **CI:** GitHub Actions para compilar, ejecutar pruebas unitarias y pruebas de navegador en Linux.
 - **Seguridad:** #1 contraseñas fuera de los HTML exportados; #2 servidor de enlaces endurecido; #3 restauración de ZIP protegida contra zip-slip; #4 CSP con hashes y `nativeAllowList` reducida.
 - **Pestañas (#10):** al cambiar de pestaña se pausan la animación, el sonido y los temporizadores.
+- **Empaquetado (#9):** recetas para Arch Linux y Fedora y comando `npm run dist` para preparar las distribuciones de Windows, Arch y Fedora.
 - **Pruebas:** preparadas para ejecutarse en Linux.
 
 ## v4.10 — 2026-12-03
@@ -77,10 +78,10 @@ Copia completa de la v4.6.1 en `versions/v4.6.1/`. Decisiones en `NOTES_v4.7.md`
   - Subir otra mascota: márgenes recortados y hasta 1600 px.
   - Saludo: el icono por defecto ahora es la mascota (la mano sigue como opción).
   - Las imágenes originales se copian en `assets/mascota/originales/` y no se tocan.
-- **Edición para compartir** (`npm run share`): `D:\ChokyStream\Compartir\ChokyStudio-v4.7.zip` (≈59 MB).
+- **Edición para compartir** (`npm run share`): genera `ChokyStudio-v<versión>.zip` en `releases/` por defecto. Para elegir otra carpeta, usa `npm run share -- --out <carpeta>`.
   - Se abre con doble clic, sin instalar nada. Lleva ffmpeg con su licencia, las licencias de las fuentes, las acciones .cs, las guías y un LEEME.txt.
   - Sin tus datos: «TuCanal», @tucanal, la mascota dibujada y otra identidad de app.
-  - El .zip se comprueba solo: lo descomprime, busca datos personales (también dentro del .exe) y abre el programa.
+  - El empaquetador comprueba los archivos antes de crear el ZIP y prueba el arranque en Windows.
 - **Revisión a fondo:**
   - El build comprueba que todo el código compila: un comentario `//` a mitad de línea rompía la app sin avisar.
   - `choky_alerta_propia.cs` ya compila en cualquier Streamer.bot (usaba una función local de C# 7).

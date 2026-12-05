@@ -197,8 +197,8 @@ by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and a
   - Uploads are trimmed (`trimAlpha`) and capped at 1600 px.
 - **Share edition** (`npm run share`):
   - `build.mjs --share` applies `tools/share-subs.mjs` (TuCanal/@tucanal…, no MASCOT_BUILTIN, other applicationId/port) and fails if anything in `SHARE_FORBIDDEN` is left.
-  - `tools/package-share.mjs` builds `D:/ChokyStream/Compartir/ChokyStudio-v<ver>.zip` and verifies it (unzip, grep for personal data including inside the exe, start the exe for 8 s).
-  - After `npm run share`, `app/` holds the share build: run `npm run build`/`npm run exe` again for the personal one.
+  - `tools/package-share.mjs` writes `ChokyStudio-v<ver>.zip` to `releases/` by default. Set the output directory with `npm run share -- --out <directory>`.
+  - `npm run share` builds the share executable in a temporary project. The script checks the staged files before creating the ZIP and runs an 8-second launch test on Windows.
 - **build.mjs** compiles every `<script>` with `vm.Script` (syntax errors stop the build).
 - **QA tools:**
   - `tools/inventario.mjs`: INVENTARIO_v<ver>.md, plus a comparison with every git tag.
