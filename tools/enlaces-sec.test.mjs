@@ -174,9 +174,10 @@ const startupCode = source.slice(source.indexOf('async function lkStartupLinux')
 const startupCalls = [];
 const fakeHome = '/tmp/configuración simulada';
 const desktop = join(fakeHome, '.config', 'autostart', 'chokystudio-enlaces.desktop');
+const startupWindow = { NL_OS: 'Linux', NL_CWD: '/opt/Choky Studio', NL_ARGS: ['./Choky %Studio'] };
 const enableStartup = runInNewContext(`${startupCode}\nlkStartup`, {
   NEU: true, join, say() {}, errTxt: error => { throw error; },
-  window: { NL_OS: 'Linux', NL_CWD: '/opt/Choky Studio', NL_ARGS: ['./Choky %Studio'] },
+  window: startupWindow,
   Neutralino: {
     os: { getEnv: async key => { assert.equal(key, 'HOME'); return fakeHome; } },
     filesystem: {
@@ -194,7 +195,15 @@ assert.deepEqual(startupCalls, [
   ['write', desktop, '[Desktop Entry]\nType=Application\nName=Choky Studio\nExec="/opt/Choky Studio/Choky %%Studio"\nPath=/opt/Choky Studio\nTerminal=false\n'],
   ['remove', desktop],
 ]);
+startupCalls.length = 0;
+startupWindow.NL_CWD = fakeHome;
+startupWindow.NL_ARGS = ['/usr/lib/chokystudio/neutralino-linux_x64', '--path=/usr/lib/chokystudio', '--res-mode=directory'];
+await enableStartup(true);
+assert.deepEqual(startupCalls.at(-1), [
+  'write', desktop, '[Desktop Entry]\nType=Application\nName=Choky Studio\nExec="/usr/bin/chokystudio"\nPath=/tmp/configuración simulada\nTerminal=false\n',
+], 'el autoarranque del paquete usa el lanzador que configura los recursos');
 console.log('OK enlaces-sec (arranque y autoarranque Linux simulados)');
+if (process.argv.includes('--unit')) process.exit(0);
 
 function available(command, args) {
   const probe = spawnSync(command, args, { stdio: 'ignore', timeout: 10000, windowsHide: true });

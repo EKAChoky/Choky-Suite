@@ -552,6 +552,7 @@ async function lkStartupLinux(on){
     let exe=window.NL_ARGS?.[0];
     if(!exe||!cwd||/[\r\n]/.test(exe+cwd)) throw new Error('No se encontró la ruta de Choky Studio');
     if(exe.includes('/')&&!exe.startsWith('/')) exe=join(cwd,exe.replace(/^\.\//,''));
+    if(exe.startsWith('/usr/lib/chokystudio/')) exe='/usr/bin/chokystudio';
     // Primero se escapa el argumento Exec y después el valor de la entrada de escritorio.
     const escapeValue=s=>s.replaceAll('\\','\\\\');
     const exec=escapeValue(exe.replace(/["\\$`]/g,'\\$&').replaceAll('%','%%'));
