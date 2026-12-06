@@ -12,4 +12,4 @@ makeKit({tab:'finales', kinds:['endscreen','gracias'],
 // v4.6: el túnel en MP4 (es opaco: no necesita transparencia). Bucle perfecto: dura exactamente el bucle
 function tnExportMP4(K){ const st=K.state(), c0=K.cfg(), [W,H]=K.dims(c0), fps=+st.exp.fps;
   run(`${K.fname(c0)}_${W}x${H}_${fps}fps_fondo.mp4`, async name=>{ await K.loadAssets(); const j=K.job('alpha'), D=elDur(j.cfg);
-    const blob=await renderVideo(name,[{job:j,t0:0,D}],D,'mp4',frameProg('Codificando '),{dims:[W,H],fps}); if(cancel||!blob) return; await deliver(name,blob); }); }
+    const blob=await renderVideo(name,[{job:j,t0:0,D}],D,'mp4',frameProg('Codificando '),{dims:[W,H],fps}); if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliver(name,blob); }); }

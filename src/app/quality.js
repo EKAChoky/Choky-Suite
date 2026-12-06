@@ -84,17 +84,53 @@ async function ffFind(force){ if(FF!==null&&!force) return FF; FF=false; if(!NEU
       if(r&&r.exitCode===0&&/ffmpeg version/i.test(r.stdOut||'')){ const e=await Neutralino.os.execCommand(ffCmd(p,['-nostdin','-hide_banner','-encoders'])), en=(e&&e.stdOut)||'';
         FF={path:p, ver:((r.stdOut||'').match(/ffmpeg version (\S+)/)||[])[1]||'?', prores:/prores_ks/.test(en), vp9:/libvpx-vp9/.test(en), bundled:p!=='ffmpeg'}; return FF; } }catch(e){} }
   return FF; }
+async function ffTempDir(){
+  const tmp=await Neutralino.os.getPath('temp');
+  if(!tmp) throw new Error('No se encontró la carpeta temporal.');
+  const prefix=join(tmp,'choky-ffmpeg-');
+  if(WIN){
+    // La carpeta hereda la ACL de la ubicación temporal de Windows.
+    const id=Array.from(crypto.getRandomValues(new Uint8Array(16)), b=>b.toString(16).padStart(2,'0')).join('');
+    const dir=prefix+id;
+    await Neutralino.filesystem.createDirectory(dir);
+    return dir;
+  }
+  // mktemp crea el directorio privado de forma atómica antes de escribir datos.
+  const r=await Neutralino.os.execCommand(`mktemp -d -- ${shq(prefix+'XXXXXXXXXXXX')}`);
+  const dir=(r.stdOut||'').replace(/\n$/,'');
+  if(r.exitCode!==0 || !dir.startsWith(prefix) || !/^[a-z0-9]{12}$/i.test(dir.slice(prefix.length))){
+    throw new Error('No se pudo crear una carpeta temporal privada para FFmpeg.');
+  }
+  return dir;
+}
+async function ffRemoveTemp(dir){
+  for(const name of ['input.mov','output.mov','output.webm']){
+    try{ await Neutralino.filesystem.remove(join(dir,name)); }catch(e){}
+  }
+  try{ await Neutralino.filesystem.remove(dir); }catch(e){}
+}
 async function ffConvert(blob,fmt){ const F=await ffFind();
   if(!F) throw new Error(NEU?`no encuentro ffmpeg (ni en la carpeta «ffmpeg» junto al programa ni instalado en ${LINUX?'Linux':'Windows'}). Usa «MOV con transparencia» o instala ffmpeg.`:'ProRes y WebM solo se crean en el programa de PC (necesita ffmpeg). Aquí usa «MOV con transparencia».');
   if(fmt==='prores'&&!F.prores) throw new Error('tu ffmpeg no tiene el codificador ProRes (prores_ks).'); if(fmt==='webm'&&!F.vp9) throw new Error('tu ffmpeg no tiene el codificador VP9 (libvpx-vp9).');
-  const id=Array.from(crypto.getRandomValues(new Uint8Array(16)), b=>b.toString(16).padStart(2,'0')).join('');
-  const tmp=fix(await Neutralino.os.getPath('temp')), src=join(tmp,`choky_${id}_in.mov`), out=join(tmp,`choky_${id}_out.${fmtExt(fmt)}`);
-  status('Preparando la conversión…'); await writeTo(src,blob,false); status(fmt==='prores'?'Convirtiendo a ProRes 4444 con ffmpeg…':'Convirtiendo a WebM VP9 con ffmpeg…');
-  let r; try{ r=await Neutralino.os.execCommand(ffCmd(F.path,ffArgs(fmt,src,out))); }
-  finally{ try{ await Neutralino.filesystem.remove(src); }catch(e){} }
-  if(!r||r.exitCode!==0) throw new Error('ffmpeg no pudo convertir el video: '+String((r&&(r.stdErr||r.stdOut))||'sin respuesta').trim().slice(-300));
-  const st=await Neutralino.filesystem.getStats(out); return {__file:out, size:st.size}; }
-async function moveFile(src,dst){ try{ await Neutralino.filesystem.move(src,dst); }catch(e){ await Neutralino.filesystem.copy(src,dst); try{ await Neutralino.filesystem.remove(src); }catch(_){} } }
+  const dir=await ffTempDir(), src=join(dir,'input.mov'), out=join(dir,`output.${fmtExt(fmt)}`);
+  let result;
+  try{
+    status('Preparando la conversión…'); await writeTo(src,blob,false); status(fmt==='prores'?'Convirtiendo a ProRes 4444 con ffmpeg…':'Convirtiendo a WebM VP9 con ffmpeg…');
+    const r=await Neutralino.os.execCommand(ffCmd(F.path,ffArgs(fmt,src,out)));
+    if(!r||r.exitCode!==0) throw new Error('ffmpeg no pudo convertir el video: '+String((r&&(r.stdErr||r.stdOut))||'sin respuesta').trim().slice(-300));
+    const st=await Neutralino.filesystem.getStats(out);
+    if(cancel) return null;
+    result={__file:out, tempDir:dir, size:st.size};
+    return result;
+  }finally{ if(!result) await ffRemoveTemp(dir); }
+}
+async function moveFFFile(file,dst){
+  try{
+    if(!dst) throw new Error('este formato solo se puede guardar en el programa de PC');
+    try{ await Neutralino.filesystem.move(file.__file,dst); }
+    catch(e){ await Neutralino.filesystem.copy(file.__file,dst); }
+  }finally{ await ffRemoveTemp(file.tempDir); }
+}
 // botón «Comprobar ffmpeg» de Ajustes
 async function ffReport(){ const F=await ffFind(true); if(!NEU) return 'En el navegador no se puede usar ffmpeg: ProRes y WebM solo están en el programa de PC.';
   if(!F) return `No encuentro ffmpeg. Pon la carpeta «ffmpeg» (con ${LINUX?'ffmpeg':'ffmpeg.exe'}) junto al programa, o instala ffmpeg en ${LINUX?'Linux':'Windows'}. Mientras tanto usa «MOV con transparencia».`;

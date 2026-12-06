@@ -68,7 +68,7 @@ export async function openPC(dir, label, C, env = {}) { const VIDEO = path.join(
   await pg.exposeFunction('__fsWrite', (p, b64, app) => { const b = Buffer.from(b64, 'base64'); if (app) fs.appendFileSync(p, b); else fs.writeFileSync(p, b); return true; });
   await pg.exposeFunction('__fsRead', p => fs.readFileSync(p).toString('base64'));
   await pg.exposeFunction('__fsList', p => { try { return fs.readdirSync(p, { withFileTypes: true }).map(e => ({ entry: e.name, type: e.isDirectory() ? 'DIRECTORY' : 'FILE' })); } catch (e) { return null; } });
-  await pg.exposeFunction('__fsRm', p => { fs.rmSync(p, { force: true }); return true; });
+  await pg.exposeFunction('__fsRm', p => { fs.rmSync(p, { recursive: true, force: true }); return true; });
   await pg.exposeFunction('__fsMove', (a, b) => { fs.renameSync(a, b); return true; });
   await pg.exposeFunction('__exec', (cmd, o) => shxAsync(cmd, o || {}));
   const nlOS = process.env.CHOKY_NL_OS || (process.platform === 'win32' ? 'Windows' : 'Linux');

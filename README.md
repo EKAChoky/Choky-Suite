@@ -65,6 +65,12 @@ npm run test:full
 
 `tools/v46.test.mjs` se ejecuta solo en `npm run test:full`. En GitHub Actions, con Google Chrome en `ubuntu-latest`, su sección 8 falla al leer en `writeTo` (`src/app/save.js:78`) el Blob del MOV de unos 372 MB a 1920 × 1080 y 60 fps para exportar WebM y ProRes con FFmpeg. El error es «The requested file could not be read». En local, la prueba completa pasa en 156 s con Chromium.
 
+### Edición para compartir
+
+Ejecuta `npm run share` desde la raíz con Node.js 22.2 o posterior. La carpeta de salida del ZIP es `dist/compartir` por defecto. Puedes cambiarla con `CHOKY_SHARE_OUT` o con `npm run share -- --out ruta`, que tiene prioridad sobre la variable de entorno. Las rutas relativas se resuelven desde el directorio de trabajo.
+
+Tanto en Linux como en Windows, el empaquetado usa Node.js y requiere el runtime de Neutralino 6.9.0 en `app/bin/neutralino-win_x64.exe` y FFmpeg para Windows con su licencia en `vendor-bin/ffmpeg/ffmpeg.exe` y `vendor-bin/ffmpeg/LICENSE.txt`. El ZIP se destina a Windows. La comprobación de arranque del `.exe` solo se ejecuta al empaquetar en Windows. Para generar solo el HTML de prueba ejecuta `node build.mjs --share`.
+
 ## Estructura
 
 - `src/`: interfaz, estilos, motor compartido y lógica de la aplicación.

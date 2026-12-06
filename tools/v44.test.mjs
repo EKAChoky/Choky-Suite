@@ -166,7 +166,7 @@ try {
   await pg.exposeFunction('__fsStat', p => { try { const s = fs.statSync(p); return { size: s.size, isFile: s.isFile(), isDirectory: s.isDirectory() }; } catch (e) { return null; } });
   await pg.exposeFunction('__fsMkdir', p => { fs.mkdirSync(p, { recursive: true }); return true; });
   await pg.exposeFunction('__fsWrite', (p, b64, app) => { const b = Buffer.from(b64, 'base64'); if (app) fs.appendFileSync(p, b); else fs.writeFileSync(p, b); return true; });
-  await pg.exposeFunction('__fsRm', p => { fs.rmSync(p, { force: true }); return true; });
+  await pg.exposeFunction('__fsRm', p => { fs.rmSync(p, { recursive: true, force: true }); return true; });
   await pg.exposeFunction('__fsMove', (a, b) => { fs.renameSync(a, b); return true; });
   await pg.exposeFunction('__exec', (cmd, o) => shxAsync(cmd, o || {}));
   await pg.evaluateOnNewDocument((VIDEO, TMP) => { window.NL_PORT = 1; window.NL_OS = 'Windows';
@@ -189,6 +189,6 @@ try {
   C.check(/codec_name=prores/.test(ppr) && /pix_fmt=yuva444p/.test(ppr) && /4444/.test(ppr) && /pcm_s16le/.test(ppr), 'ffprobe ProRes: ' + ppr.replace(/\s+/g, ' ').trim());
   const wm = await runPC('webm', 'WebM VP9 con alfa'); const pwm = fpx(['-v', 'error', '-show_entries', 'stream=codec_name:stream_tags=alpha_mode', '-of', 'compact', wm]).toString();
   C.check(/codec_name=vp9/.test(pwm) && /alpha_mode=1/.test(pwm) && /opus/.test(pwm), 'ffprobe WebM: ' + pwm.replace(/\s+/g, ' ').trim());
-  const tmpLeft = fs.readdirSync(TMP).filter(f => f.startsWith('choky_')); C.check(tmpLeft.length === 0, 'No quedan temporales de ffmpeg' + (tmpLeft.length ? ': ' + tmpLeft.join(', ') : ''));
+  const tmpLeft = fs.readdirSync(TMP).filter(f => /^choky[-_]/.test(f)); C.check(tmpLeft.length === 0, 'No quedan temporales de ffmpeg' + (tmpLeft.length ? ': ' + tmpLeft.join(', ') : ''));
   await b2.close(); }
 process.exit(C.done('V4.4 (M1 + M2 + M4)'));

@@ -43,7 +43,7 @@ Streamer.bot (pestaña *Platforms*).
 ### Probar sin esperar a un follow
 - Lo más fácil: en Choky Studio, botones de **Probar**.
 - En OBS: desmarca *Archivo local* y pega la ruta del archivo con algo al final, por ejemplo
-  `file:///C:/Users/TU_USUARIO/Videos/Botones de suscripcion/Alertas_OBS.html#test-follow`
+  `file:///C:/MisOverlays/Alertas_OBS.html#test-follow` (usa la ruta real de tu archivo).
   - `#test-follow`, `#test-sub`, `#test-raid`, `#test-bits`, `#test-superchat`, `#test-giftbomb`… (varias con `&`)
   - `#test-sub-kick` / `#test-sub-yt` → la prueba con el color de Kick o YouTube
   - `#left` o `#right` → esquina

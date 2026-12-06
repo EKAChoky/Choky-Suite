@@ -85,7 +85,7 @@ async function download(name, blob){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   return {name,size:blob.size,browser:true}; }
 async function deliver(name, data){
-  if (data && data.__file){ if(NEU&&saveTo){ await moveFile(data.__file, saveTo); saved={path:saveTo,size:data.size}; return; } throw new Error('este formato solo se puede guardar en el programa de PC'); }   // v4.4: archivo ya hecho por ffmpeg
+  if (data && data.__file){ await moveFFFile(data, NEU&&saveTo); saved={path:saveTo,size:data.size}; return; }
   const blob = data instanceof Blob ? data : new Blob([data]);
   if (NEU && saveTo){ await writeTo(saveTo, blob, true); saved={path:saveTo,size:blob.size}; return; }
   saved = await download(name, blob);
@@ -99,8 +99,9 @@ function safeRel(name){
   return rel;
 }
 async function deliverInto(fname, blob){ // un archivo de un lote
-  fname = safeRel(fname);
-  if (blob && blob.__file){ if(!(NEU&&batchDir)) throw new Error('este formato solo se puede guardar en el programa de PC'); await moveFile(blob.__file, join(batchDir,fname)); }
+  try{ fname = safeRel(fname); }
+  catch(e){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); throw e; }
+  if (blob && blob.__file){ await moveFFFile(blob, NEU&&batchDir&&join(batchDir,fname)); }
   else if (NEU && batchDir){ await writeTo(join(batchDir,fname), blob, false); }
   else await download(fname, blob);
   saved = saved || {dir:true, path:batchDir, size:0, count:0, browser:!NEU}; saved.size+=blob.size; saved.count++; }
