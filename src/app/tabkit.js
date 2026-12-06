@@ -57,9 +57,9 @@ function makeKit(o){
       return `<div class="kitrows"><span class="hint">${lab}</span><div class="scroll"><table class="tbl"><thead><tr>${f.cols.map(cl=>`<th>${esc(cl.label)}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr data-ri="${i}">${f.cols.map(cl=>`<td>${cl.t==='select'
         ?`<select data-rows="${f.k}" data-c="${cl.k}">${cl.opts.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(r[cl.k])?'selected':''}>${esc(b)}</option>`).join('')}</select>`
         :cl.t==='check'?`<input type="checkbox" data-rows="${f.k}" data-c="${cl.k}" ${r[cl.k]?'checked':''}>`
-        :`<input type="${cl.t==='number'?'number':'text'}" ${cl.t==='number'?'step="any"':''} data-rows="${f.k}" data-c="${cl.k}" value="${esc(r[cl.k]??'')}">`}</td>`).join('')}<td class="acts"><button data-rowup="${f.k}" aria-label="Subir">↑</button><button data-rowdown="${f.k}" aria-label="Bajar">↓</button><button data-rowdel="${f.k}" aria-label="Quitar">✕</button></td></tr>`).join('')}</tbody></table></div>
+        :`<input type="${cl.t==='number'?'number':'text'}" ${cl.t==='number'?'step="any"':''} data-rows="${f.k}" data-c="${cl.k}" value="${esc(r[cl.k]??'')}"${cl.maxLength?` maxlength="${cl.maxLength}"`:''}>`}</td>`).join('')}<td class="acts"><button data-rowup="${f.k}" aria-label="Subir">↑</button><button data-rowdown="${f.k}" aria-label="Bajar">↓</button><button data-rowdel="${f.k}" aria-label="Quitar">✕</button></td></tr>`).join('')}</tbody></table></div>
         ${rows.length<(f.max||6)?`<button data-rowadd="${f.k}">Añadir fila</button>`:''}</div>`; }
-    return `<label>${lab}<input type="${f.t==='number'?'number':f.t==='color'?'color':'text'}" ${da} value="${esc(v)}" ${f.list?`list="${f.list}"`:''} ${f.min!==undefined?`min="${f.min}"`:''} ${f.max!==undefined?`max="${f.max}"`:''} ${f.step?`step="${f.step}"`:''}></label>`; };
+    return `<label>${lab}<input type="${f.t==='number'?'number':f.t==='color'?'color':'text'}" ${da} value="${esc(v)}" ${f.list?`list="${f.list}"`:''} ${f.min!==undefined?`min="${f.min}"`:''} ${f.max!==undefined?`max="${f.max}"`:''} ${f.step?`step="${f.step}"`:''}${f.maxLength?` maxlength="${f.maxLength}"`:''}></label>`; };
   const sndHTML=c=>(el().sounds||[]).map(([e,lab])=>`<div class="snd"><label>${esc(lab)}<select data-snd="${e}"><option value="auto">Del tema</option>${sndOpts}</select></label>
       <label>Volumen<input type="range" data-vol="${e}" min="0" max="1.5" step="0.05" value="${+c['v_'+e]}"></label><button class="mini" data-ptest="${e}" aria-label="Probar ${esc(lab)}">▶</button>
       <p class="fn">${c['s_'+e]==='file'?'Archivo: '+esc(c['n_'+e]||'propio'):''}</p></div>`).join('');
@@ -100,7 +100,7 @@ function makeKit(o){
     if(o.kinds.length>1){ document.querySelectorAll(P('kinds')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===st.kind)); say(id('khint'),E.hint||''); }
     say(id('warn'), o.warn?o.warn(kitResolve(c)):''); say(id('info'), o.info?o.info(kitResolve(c)):'');
     $(id('form')).innerHTML=(E.fields||[]).filter(f=>!f.show||f.show(c)).map(f=>fieldHTML(f,c)+(f.hint?`<p class="hint">${esc(f.hint)}</p>`:'')).join('');
-    o.renderContent?.($(id('form')),c);
+    o.renderContent?.($(id('form')),c,K.cfg);
     const lc=Object.assign({},c,{posV:posV(c.pos),posH:posH(c.pos)}), lay=LAY.filter(f=>!(E.noLayout||[]).includes(f.k)&&!(o.tab==='contador'&&/^fx/.test(f.k)));
     $(id('lay')).innerHTML=lay.map(f=>fieldHTML(Object.assign({},f,{k:'L_'+f.k}),Object.fromEntries(Object.entries(lc).map(([a,b])=>['L_'+a,b])))).join('')+'<p class="hint">X/Y en píxeles de 1080p (se escalan solos a 1440p y 4K). Tamaño 100 % = el normal.</p>';
     const tnc=Object.assign({},c,{bg:st.exp.bg}), tnOn=tnActive(tnc); $(id('tnset')).hidden=!tnOn;   // v4.6: panel del túnel solo cuando se usa

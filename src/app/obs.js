@@ -4,6 +4,7 @@
 function obsPlayer(){
   const cv=document.getElementById('c'), ctx=cv.getContext('2d'); let ac=null, busy=false; const synthC={}, fileC={}, imgs=[], waiting=[];
   if(ROWS.some(r=>r.cfg.kind==='destacado')) destacadoEscucharOBS();
+  if(ROWS.some(r=>r.cfg.kind==='prediccion')) prediccionEscucharOBS();
   function fit(){ const r=window.devicePixelRatio||1; cv.width=Math.round(innerWidth*r); cv.height=Math.round(innerHeight*r); ctx.clearRect(0,0,cv.width,cv.height); }
   addEventListener('resize',fit); fit();
   ROWS.forEach((r,i)=>{ if(r.photo){ const im=new Image(); im.onload=()=>{ imgs[i]=im; }; im.src=r.photo; } });
