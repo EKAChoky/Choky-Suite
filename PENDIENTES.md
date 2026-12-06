@@ -3,6 +3,9 @@
 La v4.10 se cerró antes de tiempo: no quedaba uso de la suscripción. Lo que funciona está en `CHANGELOG.md` y `NOTES_v4.10.md`; esto es lo que falta.
 
 ## Sin terminar o sin probar del todo
+- [ ] Integrar el chat de TikTok mediante TikFinity.
+- [ ] Mostrar dos chats de YouTube simultáneamente.
+- [ ] Mostrar emotes de TikTok cuando la integración entregue sus imágenes.
 - [x] **Enlaces en vivo:** probados con `v410b` y todo OK: se actualizan al guardar en ~2,7 s, conservan los contadores, no se quedan en blanco sin servidor y funcionan como archivo local.
 - [x] Avisar al exportar un MP4 sin audio por falta de soporte AAC.
 - [ ] **«Modo ligero» (pre-render) ESCONDIDO.**
