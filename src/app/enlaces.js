@@ -461,7 +461,7 @@ async function lkPrerender(S,onProg){ if(!NEU) return {}; const W=S.W, H=S.H, ro
     const {job,D}=seVideoJob(S1,{vmode:'loop',vert:false,fps:60}); job.cfg=Object.assign({},job.cfg); (job.cfg._cues||[]).length=0;
     const L0=S.layers.find(L=>L.id===id), b0=L0?seBox(L0):null, dims=id==='__bg'?[W,H]:[W,H];
     let blob=await renderVideo(fname,[{job,t0:0,D}],D,'webm',(a,n)=>{ if(onProg) onProg(i,parts.length,a,n); },{dims,fps:60,noBlur:true});
-    if(!blob) continue; if(blob.__file) await moveFile(blob.__file,path); else await writeTo(path,blob,false); out[id]='pre/'+fname; stats.rendered++; }
+    if(!blob) continue; if(blob.__file) await moveFFFile(blob,path); else await writeTo(path,blob,false); out[id]='pre/'+fname; stats.rendered++; }
   window.__lkPreStats=stats; return out; }
 // las capas pre-renderizadas en un .html: cada una ocupa la escena entera (se renderizan a pantalla completa) → se cambian por «pantallas»
 function lkPreScene(S,pre){ const S2=JSON.parse(seJSON(S)); S2.layers.forEach(L=>{ if(pre[L.id]){ L.box={x:0,y:0,w:S.W,h:S.H,rot:0}; L.bx=undefined; L.tf={}; L.anim={in:'none',out:'none',d:0.45}; } }); return S2; }

@@ -1,11 +1,12 @@
 // v4.7: la MASCOTA REAL (la perrita: cuerpo + pata que saluda + respiración) en todas partes y en los .html de OBS;
 // DIRECTO DE 6 HORAS simulado (reloj ×120) en los .html en vivo con el Streamer.bot falso: memoria, nodos y CPU estables;
 // COPIA → RESTAURAR en un perfil vacío; EDICIÓN PARA COMPARTIR sin datos personales. Capturas en test-out/qa47/.
-// Uso: npm run build && node tools/v47.test.mjs   (la edición para compartir: npm run share antes, si no se salta esa parte)
+// Uso: node build.mjs && node build.mjs --share && node tools/run.mjs tools/v47.test.mjs
 import fs from 'fs';
 import path from 'path';
 import { startFakeSB, SAMPLE } from './fake-sb.mjs';
 import { sleep, fileUrl, checker, openApp, exportBtn, kitKind, kitSet } from './kit-helpers.mjs';
+import { SHARE_FORBIDDEN } from './share-subs.mjs';
 const OUT = path.resolve('test-out/v47'), QA = path.resolve('test-out/qa47'), C = checker(), PORT = 18097, K = 120;
 fs.mkdirSync(QA, { recursive: true });
 const sb = await startFakeSB({ port: PORT });
@@ -121,9 +122,9 @@ try {
 
   console.log('\n6) Edición para compartir (sin datos personales)');
   const shareHtml = 'releases/v' + JSON.parse(fs.readFileSync('package.json', 'utf8')).appVersion + '/compartir/BotonesSuscripcion-v' + JSON.parse(fs.readFileSync('package.json', 'utf8')).appVersion + '-compartir.html';
-  if (!fs.existsSync(shareHtml)) C.check(false, 'Falta ' + shareHtml + ' (npm run share)');
+  if (!fs.existsSync(shareHtml)) C.check(false, 'Falta ' + shareHtml + ' (node build.mjs --share)');
   else { const src = fs.readFileSync(shareHtml, 'utf8');
-    C.check(!/ichokytv|ELChoky|"body":"data:image/i.test(src), 'El programa para compartir no lleva @, enlaces ni fotos de Choky');
+    C.check(!SHARE_FORBIDDEN.test(src), 'El programa para compartir no lleva alias, rutas, enlaces ni fotos personales');
     const sp = await browser.newPage(); await sp.setViewport({ width: 1300, height: 1000 }); const serr = []; sp.on('pageerror', e => serr.push(e.message));
     await sp.goto(fileUrl(shareHtml)); await sp.evaluate(() => localStorage.clear()); await sp.reload(); await sleep(1200);
     const s0 = await sp.evaluate(() => ({ name: __mascot.profile().name, nets: __mascot.profile().nets.map(n => n.handle).join(' '), src: __mascot.src(), parts: !!mascotParts, b: __mascot.srcs().map(o => o[0]).join(','), title: document.title }));

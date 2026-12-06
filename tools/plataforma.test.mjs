@@ -28,7 +28,12 @@ for arg do
   if [ "$prev" = '-i' ]; then input=$arg; fi
   prev=$arg
 done
+dir=$(dirname -- "$input")
+test "$dir" = "$(dirname -- "$prev")"
+test "$(stat -c %a -- "$dir")" = 700
+basename -- "$dir" >> ffmpeg-temporales.txt
 cp -- "$input" "$prev"
+if grep -q 'fallo' "$input"; then exit 1; fi
 `, { mode: 0o700 });
 
   const { b2, pg } = await openPC(path.join(work, 'pc'), 'Linux', C);
@@ -47,12 +52,23 @@ cp -- "$input" "$prev"
     await __exp.run('video.mov', async name => {
       await __exp.deliver(name, await __q.ffConvert(new Blob(['MOV de prueba']), 'prores'));
     });
-    return { title: document.getElementById('mTitle').textContent, msg: document.getElementById('mMsg').textContent, ff: await __q.ffFind() };
+    const title = document.getElementById('mTitle').textContent;
+    const msg = document.getElementById('mMsg').textContent;
+    let failure;
+    try { await __q.ffConvert(new Blob(['fallo']), 'prores'); }
+    catch (error) { failure = error.message; }
+    return { title, msg, failure, ff: await __q.ffFind() };
   }, output, target, work);
 
   C.check(result.ff?.path === path.join(ffDir, 'ffmpeg'), 'Linux detecta el ffmpeg incluido sin extensión');
   C.check(result.title === 'Guardado ✓' && fs.existsSync(target) && fs.readFileSync(target, 'utf8') === 'MOV de prueba',
     `La exportación conserva la ruta literal y el contenido (${result.title} · ${result.msg})`);
+  const tempLog = path.join(work, 'ffmpeg-temporales.txt');
+  const tempNames = fs.existsSync(tempLog) ? fs.readFileSync(tempLog, 'utf8').trim().split('\n') : [];
+  C.check(tempNames.length === 2 && new Set(tempNames).size === 2 && tempNames.every(name => /^choky-ffmpeg-[\w-]+$/.test(name)),
+    'FFmpeg usa un directorio privado (0700) y distinto en cada conversión');
+  C.check(/ffmpeg no pudo convertir/.test(result.failure) && fs.readdirSync(output).sort().join(',') === 'ffmpeg,video.mov',
+    'Se eliminan los temporales tras guardar y tras un fallo con salida parcial');
   C.check(!fs.existsSync(path.join(work, 'PWN')), 'El shell no evaluó la sustitución de la ruta');
 } finally {
   try { await browser?.close(); }

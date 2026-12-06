@@ -11,6 +11,7 @@ import { shareText, SHARE_FORBIDDEN } from './share-subs.mjs';
 import { listFiles, writeZip } from './zip.mjs';
 
 const exec = promisify(execFile);
+const ffmpegDir = 'vendor-bin/ffmpeg';
 
 function stage(dir, exe, version) {
   const copy = (source, name, text = false) => {
@@ -21,7 +22,7 @@ function stage(dir, exe, version) {
     else fs.copyFileSync(source, dest);
   };
   copy(exe, 'BotonesSuscripcion.exe');
-  for (const file of fs.readdirSync('vendor-bin/ffmpeg')) copy(`vendor-bin/ffmpeg/${file}`, `ffmpeg/${file}`);
+  for (const file of fs.readdirSync(ffmpegDir)) copy(`${ffmpegDir}/${file}`, `ffmpeg/${file}`);
   copy('vendor/fonts/LICENSES.txt', 'fuentes/LICENCIAS_FUENTES.txt', true);
   copy('vendor/three-LICENSE.txt', 'licencias/three.js_LICENSE.txt', true);
   for (const file of fs.readdirSync('streamerbot')) copy(`streamerbot/${file}`, `streamerbot/${file}`, true);
@@ -73,17 +74,18 @@ function verify(dir, files) {
   const excluded = /(?:reference\/|test-out\/|versions\/|\.git\/|assets\/|\.storage\/|backup|\.json)/i;
   for (const name of files) {
     const ffmpeg = name.startsWith('ffmpeg/');
-    if (excluded.test(name) || (!ffmpeg && name.search(SHARE_FORBIDDEN) !== -1)) {
+    if (excluded.test(name) || name.search(SHARE_FORBIDDEN) !== -1) {
       fails.push('nombre de archivo no permitido en el ZIP');
       continue;
     }
-    if (ffmpeg || name === 'BotonesSuscripcion.exe') continue;
+    if ((ffmpeg && !/\.(?:txt|md|html)$/i.test(name)) || name === 'BotonesSuscripcion.exe') continue;
     const data = fs.readFileSync(path.join(dir, name), 'utf8');
     if (data.search(SHARE_FORBIDDEN) !== -1) fails.push(`datos personales en ${name}`);
   }
 
   const exe = fs.readFileSync(path.join(dir, 'BotonesSuscripcion.exe'));
   if (!exe.includes('edición para compartir')) fails.push('no se encuentra la edición para compartir dentro del .exe');
+  if (exe.toString('utf8').search(SHARE_FORBIDDEN) !== -1) fails.push('datos personales en BotonesSuscripcion.exe');
   const photo = 'assets/mascota/perrita_pata.png';
   if (fs.existsSync(photo) && exe.includes(fs.readFileSync(photo).toString('base64').slice(200, 260))) {
     fails.push('la foto de la perrita está dentro del .exe');
@@ -135,11 +137,15 @@ async function packageShare(exe, out) {
 }
 
 try {
-  const { values } = parseArgs({ options: { out: { type: 'string', default: 'releases' }, build: { type: 'boolean' } } });
-  const out = path.resolve(values.out);
+  const { values } = parseArgs({ options: { out: { type: 'string' }, build: { type: 'boolean' } } });
+  const out = path.resolve(values.out ?? (process.env.CHOKY_SHARE_OUT || 'dist/compartir'));
+  for (const file of ['ffmpeg.exe', 'LICENSE.txt']) {
+    const source = path.join(ffmpegDir, file);
+    if (!fs.lstatSync(source, { throwIfNoEntry: false })?.isFile()) throw new Error(`falta ${source}; prepara FFmpeg para Windows y su licencia antes de empaquetar`);
+  }
   if (values.build) await withNativeExe({ share: true }, exe => packageShare(exe, out));
   else await packageShare('app/dist/BotonesSuscripcion/BotonesSuscripcion-win_x64.exe', out);
 } catch (error) {
-  console.error(`package-share: ${error.message}`);
+  fs.writeSync(2, `package-share: ${error.message}\n`);
   process.exitCode = 1;
 }

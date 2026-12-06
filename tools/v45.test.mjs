@@ -21,7 +21,7 @@ export async function openPC(dir, label, env = {}) { const VIDEO = path.join(dir
   await pg.exposeFunction('__fsWrite', (p, b64, app) => { const b = Buffer.from(b64, 'base64'); if (app) fs.appendFileSync(p, b); else fs.writeFileSync(p, b); return true; });
   await pg.exposeFunction('__fsRead', p => fs.readFileSync(p).toString('base64'));
   await pg.exposeFunction('__fsList', p => { try { return fs.readdirSync(p, { withFileTypes: true }).map(e => ({ entry: e.name, type: e.isDirectory() ? 'DIRECTORY' : 'FILE' })); } catch (e) { return null; } });
-  await pg.exposeFunction('__fsRm', p => { fs.rmSync(p, { force: true }); return true; });
+  await pg.exposeFunction('__fsRm', p => { fs.rmSync(p, { recursive: true, force: true }); return true; });
   await pg.exposeFunction('__fsMove', (a, b) => { fs.renameSync(a, b); return true; });
   await pg.exposeFunction('__exec', (cmd, o) => shxAsync(cmd, o || {}));
   await pg.evaluateOnNewDocument((VIDEO, TMP, ENV) => { window.__picks = []; window.NL_PORT = 1; window.NL_OS = 'Windows'; window.NL_PATH = VIDEO;

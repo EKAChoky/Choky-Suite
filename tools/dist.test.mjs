@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { inflateRawSync } from 'node:zlib';
-import { SHARE_FORBIDDEN } from './share-subs.mjs';
+import { SHARE_FORBIDDEN, shareText } from './share-subs.mjs';
 import { writeZip } from './zip.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -17,6 +17,7 @@ const exec = promisify(execFile);
 const env = { ...process.env };
 delete env.NEUTRALINO_BIN;
 delete env.NEUTRALINO_BIN_DIR;
+delete env.CHOKY_SHARE_OUT;
 const run = (script, args = [], options = {}) => exec(process.execPath, [join(root, script), ...args], { cwd: root, env, ...options });
 
 function workspace(t) {
@@ -32,6 +33,64 @@ function packagingWorkspace(t) {
   }
   return cwd;
 }
+
+test('el filtro de share detecta handles y rutas personales sin tocar la marca', () => {
+  const handles = ['EKAChoky', 'ELChoky', '@iChokyTV_clips', '@iChokyTV_directos', '@ChokyPlay', '@chokyvlogs', '@CosasdeOtrosGames'];
+  for (const handle of handles) {
+    for (const spelling of [handle, handle.toUpperCase()]) {
+      assert.notEqual(spelling.search(SHARE_FORBIDDEN), -1, spelling);
+      assert.equal(shareText(spelling).search(SHARE_FORBIDDEN), -1, spelling);
+    }
+  }
+  for (const personal of [String.raw`C:\Users\alguien`, String.raw`c:\\Users\\alguien`, 'file:///C:/Users/alguien',
+    '/home/alguien', 'file:///home/alguien', 'D:/ChokyStream', String.raw`d:\\ChokyStream\\Overlays`]) {
+    assert.notEqual(personal.search(SHARE_FORBIDDEN), -1, personal);
+  }
+  for (const neutral of ['Choky Studio', 'chokyProfile', 'ChokyPlayer', 'https://example.org/home/ayuda', 'C:/UsersGuide', 'D:/MiStream']) {
+    assert.equal(neutral.search(SHARE_FORBIDDEN), -1, neutral);
+    assert.equal(shareText(neutral), neutral);
+  }
+});
+
+test('share crea un ZIP con el destino por defecto, variable o argumento', { skip: process.platform === 'win32' }, async t => {
+  const cwd = packagingWorkspace(t);
+  const guides = ['GUIA_STREAM.md', 'GUIA_CARTELES.md', 'GUIA_STINGERS.md', 'GUIA_MASCOTA_REACTIVA.md', 'GUIA_EFECTOS.md'];
+  for (const name of ['package.json', 'streamerbot', 'vendor/fonts/LICENSES.txt', 'vendor/three-LICENSE.txt', ...guides]) {
+    cpSync(join(root, name), join(cwd, name), { recursive: true });
+  }
+  const exeDir = join(cwd, 'app/dist/BotonesSuscripcion');
+  const exe = join(exeDir, 'BotonesSuscripcion-win_x64.exe');
+  const ffmpeg = join(cwd, 'vendor-bin/ffmpeg');
+  mkdirSync(exeDir, { recursive: true });
+  mkdirSync(ffmpeg, { recursive: true });
+  writeFileSync(exe, 'edición para compartir');
+  writeFileSync(join(ffmpeg, 'ffmpeg.exe'), 'ffmpeg de prueba');
+  writeFileSync(join(ffmpeg, 'LICENSE.txt'), 'licencia de prueba');
+
+  const { appVersion } = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'));
+  const name = `ChokyStudio-v${appVersion}`;
+  const withShareOut = { ...env, CHOKY_SHARE_OUT: 'variable de salida' };
+  for (const [out, args, options] of [
+    ['dist/compartir', [], { cwd }],
+    [withShareOut.CHOKY_SHARE_OUT, [], { cwd, env: withShareOut }],
+    ['ruta explícita', ['--out', 'ruta explícita'], { cwd, env: withShareOut }],
+  ]) {
+    await run('tools/package-share.mjs', args, options);
+    const zip = readFileSync(join(cwd, out, `${name}.zip`));
+    assert.equal(zip.readUInt32LE(0), 0x04034b50);
+    const guide = `${name}/streamerbot/LEEME_Streamerbot.md`;
+    assert.ok(zip.includes(guide));
+    assert.ok(zip.includes(`${name}/ffmpeg/ffmpeg.exe`));
+  }
+
+  const refused = join(cwd, 'rechazado');
+  writeFileSync(exe, 'edición para compartir\n/home/alguien/privado');
+  await assert.rejects(run('tools/package-share.mjs', ['--out', refused], { cwd }), /datos personales.*\.exe/);
+  writeFileSync(exe, 'edición para compartir');
+  writeFileSync(join(cwd, 'GUIA_STREAM.md'), 'file:///C:/Users/alguien/privado');
+  await assert.rejects(run('tools/package-share.mjs', ['--out', refused], { cwd }), /datos personales en GUIA_STREAM\.md/);
+  assert.equal(existsSync(join(refused, `${name}.zip`)), false);
+});
 
 function buildWorkspace(t) {
   const cwd = packagingWorkspace(t);
