@@ -11,7 +11,8 @@ La v4.10 se cerró antes de tiempo: no quedaba uso de la suscripción. Lo que fu
     - Pausa: 0,38 → 0,54 ms;
     - Final: 0,35 → 0,58 ms;
     - Juego: 0,43 → 0,57 ms.
-  - Falta medir con escenas más pesadas o a 1440p, o pre-renderizar varias capas juntas en un solo video. Para volver a mostrarlo, quita `hidden` de `#lkLight` y la línea `lkCfg.light=false` de `enlaces.js`.
+  - Medido (#16, `node tools/medir-ligero.mjs`, Chromium con render por software, 12-16 capas): empeora en 3 de 4 casos (Parallax 1080p 14,9 → 59,4 ms y 1440p 30,3 → 259,5 ms; Túneles y parallax 1440p 692 → 888 ms) y solo mejora en Túneles y parallax a 1080p (675 → 137 ms, 80 %). **Decisión: sigue oculto.** Con GPU real en OBS podría variar; medir allí antes de activarlo.
+  - Pendiente histórico: pre-renderizar varias capas juntas en un solo video. Para volver a mostrarlo, quita `hidden` de `#lkLight` y la línea `lkCfg.light=false` de `enlaces.js`.
 - [ ] **Pre-render en el editor:** usar los videos en caché también en el editor. Ahora solo los usa OBS.
 - [ ] **Campo «Pre-renderizar» por capa** (auto / sí / no) en el panel de la capa. El motor ya lo lee (`L.pre`), pero falta la interfaz.
 - [ ] **«Seguir sirviendo a OBS» en la bandeja del sistema:** Neutralino no tiene bandeja. Ahora el servidor sigue solo al cerrar la app.
