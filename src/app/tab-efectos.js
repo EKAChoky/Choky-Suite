@@ -17,7 +17,7 @@ async function fxPack(K){ const st=K.state(), [W,H]=K.dims(K.cfg()), fps=+st.exp
     for(let i=0;i<list.length;i++){ if(cancel) return; const [nm,p]=list[i], c=fxPackCfg(K,p), D=elDur(c), cut=stgCut(c), tag=`_corte${Math.round(cut*1000)}ms_f${Math.round(cut*fps)}`, n2=String(i+1).padStart(2,'0');
       for(const [out,f,suf] of [['classic',fmt,`.${ext}`],['matte','mp4','_mascara.mp4']]){ const one=Object.assign({},c,{stgOut:out}); if(out==='matte') (elOf(one).sounds||[]).forEach(([e])=>{ one['v_'+e]=0; });
         const fname=`${n2}_${nm}${tag}_${W}x${H}_${fps}fps${suf}`; let blob=await renderVideo(fname,[{job:{cfg:one,ub:{}},t0:0,D}],D,f,(a,b)=>{ prog((k+a/b)/N); status(`Transición ${i+1} de ${list.length} · ${out==='matte'?'máscara':'clip'} · fotograma ${a+1} de ${b}…`); },{dims:[W,H],fps});
-        if(cancel||!blob) return; await deliverInto(fname,blob); blob=null; k++; await new Promise(r=>setTimeout(r,20)); }
+        if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliverInto(fname,blob); blob=null; k++; await new Promise(r=>setTimeout(r,20)); }
       lines.push(`${n2}  ${nm.replace(/_/g,' ')}  ·  ${D.toFixed(2)} s  ·  corte en ${Math.round(cut*1000)} ms (fotograma ${Math.round(cut*fps)})`); }
     // hoja con todas en el momento del corte
     const cols=6, rows=Math.ceil(list.length/cols), tw=320, th=Math.round(tw*H/W), sheet=new OffscreenCanvas(cols*tw,rows*(th+26)), sx=sheet.getContext('2d'); sx.fillStyle='#22202A'; sx.fillRect(0,0,sheet.width,sheet.height);

@@ -48,7 +48,7 @@ function seVideoNow(){ const S=SC.S, e=SC.exp, vert=!!(e.orient==='v'&&S.v), fmt
   run(name, async n=>{ await seLoadAll(S); const {job,D,S:RS}=seVideoJob(S,{vmode:e.vmode,vert,fps,fill:seHasBg(S)?'#000000':e.bgc});
     let crop=null; if(cropOn){ const b=sceneContentBox(RS,{vert}); if(b){ const k=ow/W; crop={x:Math.floor(b.x*k/2)*2,y:Math.floor(b.y*k/2)*2,w:Math.max(2,Math.ceil(b.w*k/2)*2),h:Math.max(2,Math.ceil(b.h*k/2)*2)}; crop.w=Math.min(crop.w,ow-crop.x); crop.h=Math.min(crop.h,oh-crop.y); } }
     const T0=job.cfg._T0; const blob=await renderVideo(n,[{job,t0:0,D}],D,fmt,frameProg('Codificando '),{dims:[ow,oh],fps,crop,before:t=>seBeforeFrame(RS,t,T0)});
-    if(cancel||!blob) return; await deliver(n,blob); }); }
+    if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliver(n,blob); }); }
 function sePngNow(){ const S=SC.S, e=SC.exp, vert=!!(e.orient==='v'&&S.v), [W,H]=scDims(S,{vert}), cropOn=e.crop&&!seHasBg(S);
   run(`Escena_${plain(S.name)||'escena'}${vert?'_vertical':''}${cropOn?'_recorte':''}_${W}x${H}.png`, async n=>{ await seLoadAll(S); const RS=sePrepRuntime(seRuntimeScene(S)); RS.layers.forEach(x=>{ if((x.beh||{}).mode==='events') x.vis=false; });
     const t=Math.max(0,+e.still||5); await seBeforeFrame(RS,t,0); const oc=new OffscreenCanvas(W,H); sceneDraw(oc.getContext('2d'),W,H,RS,t,{alpha:true,vert,allVisible:false});

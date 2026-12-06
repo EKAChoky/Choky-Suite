@@ -117,6 +117,6 @@ async function rxExportFile(K,f){ let ab; try{ ab=await rxDecode(f); }catch(e){ 
   run(`MascotaReactiva_${base}_${W}x${H}_${fps}fps_${fmt==='mp4'?'croma.mp4':fmtTail(fmt)}`, async name=>{ await K.loadAssets(); const j=K.job(fmt==='mp4'?st.exp.bg:'alpha');
     j.cfg=Object.assign({},j.cfg,{_env:rxEnvelope(ab)}); delete j.cfg._persist;
     const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg('Codificando '),{dims:[W,H],fps,extraAudio:ab});
-    if(cancel||!blob) return; await deliver(name,blob); }); }
+    if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliver(name,blob); }); }
 window.__rxExportFile=(f)=>rxExportFile(KIT.stream,f);   /* para las pruebas */
 window.__rxEnvelope=rxEnvelope;

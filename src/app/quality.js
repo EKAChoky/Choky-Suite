@@ -103,7 +103,12 @@ async function ffTempDir(){
   }
   return dir;
 }
-async function ffRemoveTemp(dir){ try{ await Neutralino.filesystem.remove(dir); }catch(e){} }
+async function ffRemoveTemp(dir){
+  for(const name of ['input.mov','output.mov','output.webm']){
+    try{ await Neutralino.filesystem.remove(join(dir,name)); }catch(e){}
+  }
+  try{ await Neutralino.filesystem.remove(dir); }catch(e){}
+}
 async function ffConvert(blob,fmt){ const F=await ffFind();
   if(!F) throw new Error(NEU?`no encuentro ffmpeg (ni en la carpeta «ffmpeg» junto al programa ni instalado en ${LINUX?'Linux':'Windows'}). Usa «MOV con transparencia» o instala ffmpeg.`:'ProRes y WebM solo se crean en el programa de PC (necesita ffmpeg). Aquí usa «MOV con transparencia».');
   if(fmt==='prores'&&!F.prores) throw new Error('tu ffmpeg no tiene el codificador ProRes (prores_ks).'); if(fmt==='webm'&&!F.vp9) throw new Error('tu ffmpeg no tiene el codificador VP9 (libvpx-vp9).');

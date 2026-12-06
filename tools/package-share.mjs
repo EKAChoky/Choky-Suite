@@ -7,7 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { parseArgs, promisify } from 'node:util';
 import { appVersion } from '../build.mjs';
 import { withNativeExe } from './package-exe.mjs';
-import { shareText, SHARE_FORBIDDEN } from './share-subs.mjs';
+import { shareText, SHARE_FORBIDDEN, SHARE_FORBIDDEN_BINARY } from './share-subs.mjs';
 import { listFiles, writeZip } from './zip.mjs';
 
 const exec = promisify(execFile);
@@ -72,20 +72,21 @@ function verify(dir, files) {
   }
   if (!files.some(name => /^streamerbot\/.*\.cs$/.test(name))) fails.push('faltan las acciones .cs');
   const excluded = /(?:reference\/|test-out\/|versions\/|\.git\/|assets\/|\.storage\/|backup|\.json)/i;
+  const textFile = /\.(?:md|txt|html|js|json|cs)$/i;
   for (const name of files) {
-    const ffmpeg = name.startsWith('ffmpeg/');
     if (excluded.test(name) || name.search(SHARE_FORBIDDEN) !== -1) {
       fails.push('nombre de archivo no permitido en el ZIP');
       continue;
     }
-    if ((ffmpeg && !/\.(?:txt|md|html)$/i.test(name)) || name === 'BotonesSuscripcion.exe') continue;
+    if (name === 'BotonesSuscripcion.exe') continue;
     const data = fs.readFileSync(path.join(dir, name), 'utf8');
-    if (data.search(SHARE_FORBIDDEN) !== -1) fails.push(`datos personales en ${name}`);
+    const forbidden = textFile.test(name) ? SHARE_FORBIDDEN : SHARE_FORBIDDEN_BINARY;
+    if (forbidden.test(data)) fails.push(`datos personales en ${name}`);
   }
 
   const exe = fs.readFileSync(path.join(dir, 'BotonesSuscripcion.exe'));
   if (!exe.includes('edición para compartir')) fails.push('no se encuentra la edición para compartir dentro del .exe');
-  if (exe.toString('utf8').search(SHARE_FORBIDDEN) !== -1) fails.push('datos personales en BotonesSuscripcion.exe');
+  if (SHARE_FORBIDDEN_BINARY.test(exe.toString('utf8'))) fails.push('datos personales en BotonesSuscripcion.exe');
   const photo = 'assets/mascota/perrita_pata.png';
   if (fs.existsSync(photo) && exe.includes(fs.readFileSync(photo).toString('base64').slice(200, 260))) {
     fails.push('la foto de la perrita está dentro del .exe');

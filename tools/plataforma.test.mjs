@@ -38,6 +38,10 @@ if grep -q 'fallo' "$input"; then exit 1; fi
 
   const { b2, pg } = await openPC(path.join(work, 'pc'), 'Linux', C);
   browser = b2;
+  await pg.exposeFunction('__removeNonRecursive', p => {
+    if (fs.lstatSync(p).isDirectory()) fs.rmdirSync(p);
+    else fs.unlinkSync(p);
+  });
   const result = await pg.evaluate(async (output, target, cwd) => {
     window.NL_PATH = output;
     const os = Neutralino.os;
@@ -46,6 +50,7 @@ if grep -q 'fallo' "$input"; then exit 1; fi
     os.getPath = n => n === 'temp' ? output : getPath(n);
     os.showSaveDialog = async () => target;
     os.execCommand = (cmd, opts) => execCommand(cmd, { ...opts, cwd });
+    Neutralino.filesystem.remove = p => window.__removeNonRecursive(p);
     __q.resetFF();
 
     // Usa el guardado real de la app sin renderizar vídeo para el binario simulado.
@@ -57,7 +62,27 @@ if grep -q 'fallo' "$input"; then exit 1; fi
     let failure;
     try { await __q.ffConvert(new Blob(['fallo']), 'prores'); }
     catch (error) { failure = error.message; }
-    return { title, msg, failure, ff: await __q.ffFind() };
+
+    const originalRender = renderVideo;
+    renderVideo = async () => {
+      const file = await __q.ffConvert(new Blob(['exportación cancelada']), 'prores');
+      document.getElementById('mCancel').click();
+      return file;
+    };
+    const cancellations = [];
+    try {
+      for (const [exportVideo, kit] of [[stgTrackMatte, __kit.stingers], [tnExportMP4, __kit.intros]]) {
+        document.getElementById('mClose').click();
+        exportVideo(kit);
+        while (document.getElementById('mTitle').textContent === 'Exportando…') {
+          await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        cancellations.push(document.getElementById('mTitle').textContent);
+      }
+    } finally {
+      renderVideo = originalRender;
+    }
+    return { title, msg, failure, cancellations, ff: await __q.ffFind() };
   }, output, target, work);
 
   C.check(result.ff?.path === path.join(ffDir, 'ffmpeg'), 'Linux detecta el ffmpeg incluido sin extensión');
@@ -65,10 +90,12 @@ if grep -q 'fallo' "$input"; then exit 1; fi
     `La exportación conserva la ruta literal y el contenido (${result.title} · ${result.msg})`);
   const tempLog = path.join(work, 'ffmpeg-temporales.txt');
   const tempNames = fs.existsSync(tempLog) ? fs.readFileSync(tempLog, 'utf8').trim().split('\n') : [];
-  C.check(tempNames.length === 2 && new Set(tempNames).size === 2 && tempNames.every(name => /^choky-ffmpeg-[\w-]+$/.test(name)),
+  C.check(tempNames.length === 4 && new Set(tempNames).size === 4 && tempNames.every(name => /^choky-ffmpeg-[\w-]+$/.test(name)),
     'FFmpeg usa un directorio privado (0700) y distinto en cada conversión');
-  C.check(/ffmpeg no pudo convertir/.test(result.failure) && fs.readdirSync(output).sort().join(',') === 'ffmpeg,video.mov',
+  C.check(/ffmpeg no pudo convertir/.test(result.failure) && tempNames.slice(0, 2).every(name => !fs.existsSync(path.join(output, name))),
     'Se eliminan los temporales tras guardar y tras un fallo con salida parcial');
+  C.check(result.cancellations.every(title => title === 'Cancelado') && fs.readdirSync(output).sort().join(',') === 'ffmpeg,video.mov',
+    'Track Matte y Escenas eliminan los temporales si se cancela al terminar el render');
   C.check(!fs.existsSync(path.join(work, 'PWN')), 'El shell no evaluó la sustitución de la ruta');
 } finally {
   try { await browser?.close(); }

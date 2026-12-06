@@ -63,8 +63,9 @@ test('share crea un ZIP con el destino por defecto, variable o argumento', { ski
   const ffmpeg = join(cwd, 'vendor-bin/ffmpeg');
   mkdirSync(exeDir, { recursive: true });
   mkdirSync(ffmpeg, { recursive: true });
-  writeFileSync(exe, 'edición para compartir');
-  writeFileSync(join(ffmpeg, 'ffmpeg.exe'), 'ffmpeg de prueba');
+  const buildMetadata = '\0/home/alguien/runtime\0builder@gmail.com\0';
+  writeFileSync(exe, `edición para compartir${buildMetadata}`);
+  writeFileSync(join(ffmpeg, 'ffmpeg.exe'), `ffmpeg de prueba${buildMetadata}`);
   writeFileSync(join(ffmpeg, 'LICENSE.txt'), 'licencia de prueba');
 
   const { appVersion } = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'));
@@ -84,9 +85,15 @@ test('share crea un ZIP con el destino por defecto, variable o argumento', { ski
   }
 
   const refused = join(cwd, 'rechazado');
-  writeFileSync(exe, 'edición para compartir\n/home/alguien/privado');
-  await assert.rejects(run('tools/package-share.mjs', ['--out', refused], { cwd }), /datos personales.*\.exe/);
-  writeFileSync(exe, 'edición para compartir');
+  writeFileSync(exe, 'edición para compartir\0iChokyTV');
+  await assert.rejects(run('tools/package-share.mjs', ['--out', refused], { cwd }), /datos personales en BotonesSuscripcion\.exe/);
+  writeFileSync(exe, `edición para compartir${buildMetadata}`);
+  writeFileSync(join(ffmpeg, 'ffmpeg.exe'), 'ffmpeg\0ELChoky');
+  await assert.rejects(run('tools/package-share.mjs', ['--out', refused], { cwd }), /datos personales en ffmpeg\/ffmpeg\.exe/);
+  writeFileSync(join(ffmpeg, 'ffmpeg.exe'), `ffmpeg de prueba${buildMetadata}`);
+  writeFileSync(join(ffmpeg, 'LICENSE.txt'), 'contacto de prueba: builder@gmail.com');
+  await assert.rejects(run('tools/package-share.mjs', ['--out', refused], { cwd }), /datos personales en ffmpeg\/LICENSE\.txt/);
+  writeFileSync(join(ffmpeg, 'LICENSE.txt'), 'licencia de prueba');
   writeFileSync(join(cwd, 'GUIA_STREAM.md'), 'file:///C:/Users/alguien/privado');
   await assert.rejects(run('tools/package-share.mjs', ['--out', refused], { cwd }), /datos personales en GUIA_STREAM\.md/);
   assert.equal(existsSync(join(refused, `${name}.zip`)), false);

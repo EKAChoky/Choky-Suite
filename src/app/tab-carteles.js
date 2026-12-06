@@ -11,7 +11,7 @@ function crtSerie(K){ const st=K.state(), c0=K.cfg(), kind=st.kind;
       const one=kitResolve(Object.assign({},c0,{kind,num,total:lines.length,texto:lines[i],bg:fmt==='mp4'?st.exp.bg:'alpha',bgc:st.exp.bgc})); await ensureFont([one.font]);
       const D=elDur(one), fname=`${String(i+1).padStart(2,'0')}_${tag}_${num}_${plain(crtPlain(lines[i])).slice(0,40)||'texto'}.${ext}`.replace(/__+/g,'_');
       let blob=fmt==='png'?null:await renderVideo(fname,[{job:{cfg:one,ub:{}},t0:0,D}],D,fmt,(f,N)=>{ prog((i+f/N)/lines.length); status(`${tag} ${i+1} de ${lines.length} · fotograma ${f+1} de ${N}…`); },{dims:[W,H],fps});
-      if(cancel||!blob) return; await deliverInto(fname,blob); blob=null; await new Promise(r=>setTimeout(r,30)); }
+      if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliverInto(fname,blob); blob=null; await new Promise(r=>setTimeout(r,30)); }
     await deliverInto('LEEME.txt', new Blob([`Serie de ${lines.length} carteles (${ELEMENTS[kind].label}) · ${W}×${H} · ${fps} fps · ${fmt.toUpperCase()}\nCreado con Choky Studio v${VERSION}\n\n`+lines.map((l,i)=>`${String(i+1).padStart(2,'0')}: ${crtPlain(l)}`).join('\n')],{type:'text/plain'})); },{folder:true}); }
 makeKit({tab:'carteles', kinds:CRT_KINDS_LIST, defaults:Object.fromEntries(CRT_KINDS_LIST.map(k=>[k,{tema:'amarillo'}])),
   warn:c=>crtWarn(c),

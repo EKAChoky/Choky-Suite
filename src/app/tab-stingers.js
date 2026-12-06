@@ -9,14 +9,14 @@ function stgOne(K,out,extra){ return Object.assign(kitResolve(Object.assign({},K
 // Track Matte lado a lado (un solo archivo con alfa)
 function stgTrackMatte(K){ const st=K.state(), c0=kitResolve(K.cfg()), [W,H]=K.dims(c0), fps=+st.exp.fps, fmt=STG_ALPHA(st.exp.fmt);
   run(`${K.fname(c0)}_TrackMatte${stgTag(c0,fps)}_${2*W}x${H}_${fps}fps_${fmtTail(fmt)}`, async name=>{ await K.loadAssets(); const one=stgOne(K,'sbs'), D=elDur(one);
-    const blob=await renderVideo(name,[{job:{cfg:one,ub:K.job().ub},t0:0,D}],D,fmt,frameProg('Track Matte · '),{dims:[2*W,H],fps}); if(cancel||!blob) return; await deliver(name,blob); }); }
+    const blob=await renderVideo(name,[{job:{cfg:one,ub:K.job().ub},t0:0,D}],D,fmt,frameProg('Track Matte · '),{dims:[2*W,H],fps}); if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliver(name,blob); }); }
 // Premiere: carpeta con el clip clásico, el color del Track Matte y la máscara (MP4 en blanco y negro, sin sonido) + LEEME
 function stgPremiere(K){ const st=K.state(), c0=kitResolve(K.cfg()), [W,H]=K.dims(c0), fps=+st.exp.fps, fmt=STG_ALPHA(st.exp.fmt==='webm'?'prores':st.exp.fmt), ext=fmtExt(fmt), tag=stgTag(c0,fps), base=K.fname(c0);
   const parts=[['classic',`01_${base}_clasico${tag}_${W}x${H}_${fps}fps.${ext}`,fmt],['tmColor',`02_${base}_mate_color_${W}x${H}_${fps}fps.${ext}`,fmt],['matte',`03_${base}_mate_mascara_${W}x${H}_${fps}fps.mp4`,'mp4']];
   run(`${base}_Premiere`, async ()=>{ await K.loadAssets(); const ub=K.job().ub;
     for(let i=0;i<parts.length;i++){ if(cancel) return; const [out,fname,f]=parts[i], one=stgOne(K,out); if(out==='matte') stgMute(one); const D=elDur(one);
       let blob=await renderVideo(fname,[{job:{cfg:one,ub:out==='matte'?{}:ub},t0:0,D}],D,f,(k,N)=>{ prog((i+k/N)/parts.length); status(`Clip ${i+1} de ${parts.length} · fotograma ${k+1} de ${N}…`); },{dims:[W,H],fps});
-      if(cancel||!blob) return; await deliverInto(fname,blob); blob=null; await new Promise(r=>setTimeout(r,30)); }
+      if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliverInto(fname,blob); blob=null; await new Promise(r=>setTimeout(r,30)); }
     const cut=stgCut(c0);
     await deliverInto('LEEME.txt', new Blob([[`Stinger «${elOf(c0).label}» · ${W}×${H} · ${fps} fps · ${elDur(c0).toFixed(2)} s · corte en ${Math.round(cut*1000)} ms (fotograma ${Math.round(cut*fps)})`,
       `Creado con Choky Studio v${VERSION}`,'',
