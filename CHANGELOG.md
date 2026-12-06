@@ -1,6 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
 ## Sin publicar
+- **Modo ligero (#16).** Nuevo banco manual `tools/medir-ligero.mjs` (fuera de `npm test`). Con escenas pesadas el pre-render empeora 3 de 4 casos en Chromium con render por software, así que el modo ligero sigue oculto.
 - El paso «Instalar FFmpeg» de CI lleva el nombre de la tarea que ejecuta.
 - En CI, `test:ci` cuenta los `SKIP` como fallos salvo para los comandos permitidos expresamente.
 - El ejecutor reintenta cerrar el árbol de procesos si falla el primer intento y conserva los códigos de salida por tiempo agotado o interrupción.
