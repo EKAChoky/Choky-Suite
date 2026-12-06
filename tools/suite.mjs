@@ -8,6 +8,8 @@ const win = process.platform === 'win32';
 const allowedCiSkips = new Set([
   // La referencia histórica de v3.0 no se versiona y falta en el checkout de CI.
   'node tools/run.mjs tools/identity.test.mjs',
+  // Los ajustes de fábrica de Adobe se obtienen de una instalación local.
+  'node tools/run.mjs tools/v49.test.mjs',
   // Estas pruebas requieren Windows. Allí también debe fallar un SKIP.
   ...(win ? [] : [
     'node tools/run.mjs tools/v45.test.mjs',

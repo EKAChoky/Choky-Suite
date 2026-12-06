@@ -8,6 +8,9 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 import { checkPrfpset } from './prfpset-check.mjs';
 import { sleep, fileUrl, checker, openApp, exportBtn, kitKind, kitSet, probe, openPC, waitModal } from './kit-helpers.mjs';
+import { skip } from './proc.mjs';
+const FACT = 'reference/premiere/Factory_en_US.prfpset';
+const hasFactoryPreset = fs.existsSync(FACT);
 const OUT = path.resolve('test-out/v49'), QA = path.resolve('test-out/qa49'), C = checker(); fs.mkdirSync(QA, { recursive: true });
 const { browser, page, DL } = await openApp(OUT);
 page.on('pageerror', e => C.errors.push('app: ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|WebSocket/.test(m.text())) C.errors.push('app: ' + m.text()); });
@@ -15,11 +18,9 @@ const reDL = async () => { const cdp = await page.createCDPSession(); await cdp.
 const sheet = async (name, list, w = 300) => { const html = '<body style="margin:0;background:#333;font:12px sans-serif;color:#fff">' + list.map(([n, u]) => `<div style="display:inline-block;margin:2px;vertical-align:top"><img src="${u}" style="width:${w}px;background:repeating-conic-gradient(#555 0 25%,#444 0 50%) 0 0/16px 16px"><br>${n}</div>`).join('') + '</body>';
   const p2 = await browser.newPage(); await p2.setViewport({ width: 1320, height: 900 }); await p2.setContent(html); await sleep(400); await p2.screenshot({ path: path.join(QA, name), fullPage: true }); await p2.close(); await page.bringToFront(); };
 try {
-  console.log('\n1) Presets de Premiere (.prfpset) comprobados contra los de fábrica');
+  console.log('\n1) Exportación de presets de Premiere (.prfpset)');
   const P = await page.evaluate(() => __prAll()); for (const [k, x] of Object.entries(P)) fs.writeFileSync(path.join(OUT, k + '.prfpset'), x);
-  const FACT = 'reference/premiere/Factory_en_US.prfpset';
-  if (!fs.existsSync(FACT)) C.check(false, 'Falta ' + FACT + ' (copia de los presets de fábrica de Premiere para comparar)');
-  else { const F = fs.readFileSync(FACT, 'utf8'); const self = checkPrfpset(F, F); C.check(self.ok && self.presets === 54, `El comprobador acepta el archivo de fábrica de Adobe (${self.presets} presets)`);
+  if (hasFactoryPreset) { const F = fs.readFileSync(FACT, 'utf8'); const self = checkPrfpset(F, F); C.check(self.ok && self.presets === 54, `El comprobador acepta el archivo de fábrica de Adobe (${self.presets} presets)`);
     for (const [k, x] of Object.entries(P)) { const r = checkPrfpset(x, F); C.check(r.ok, `${k}.prfpset: misma estructura que los de fábrica (${r.presets} presets, ${r.keyframes} fotogramas clave) ${r.errs.slice(0, 3).join(' | ')}`); }
     const names = checkPrfpset(P.clips, F).names; const want = ['Zoom de golpe 110%', 'Zoom de golpe 120%', 'Zoom de golpe 140%', 'Zoom lento (4 s)', 'Sacudida suave', 'Sacudida fuerte', 'Terremoto', 'Golpe + flash (1 de 2: golpe)', 'Golpe + flash (2 de 2: flash)', 'Rebote de escala', 'Inclinación dramática', 'Entrada con desenfoque de movimiento', 'Salida con desenfoque de movimiento', 'Congelado con zoom'];
     C.check(want.every(n => names.includes(n)), 'Están todos: ' + want.join(', ')); }
@@ -134,4 +135,8 @@ try {
 } catch (e) { C.fails.push('excepción: ' + e.message); console.error(e); }
 await browser.close();
 if (C.errors.length) C.fails.push(...C.errors.slice(0, 10));
+// skip() termina el proceso. Solo se llama tras ejecutar los demás checks sin fallos.
+if (!C.fails.length && !hasFactoryPreset) {
+  skip(`Comparación con Adobe omitida. Falta ${FACT}. En Premiere Pro, abre Efectos > menú del panel > Exportar ajustes preestablecidos, exporta los de fábrica y cópialos a reference/premiere/`);
+}
 console.log(C.fails.length ? `\nV4.9: ${C.fails.length} fallos\n - ` + C.fails.join('\n - ') : '\nV4.9: TODO OK'); process.exit(C.fails.length ? 1 : 0);
