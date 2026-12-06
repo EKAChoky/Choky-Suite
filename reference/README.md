@@ -9,7 +9,7 @@
 | [`saludo/`](saludo/) | Acción de saludos de Ciri y fragmento de la plantilla de alertas del autor | Sin licencia de redistribución declarada | No sin permiso del autor. |
 | [`contador-animado.html`](contador-animado.html) | Herramienta de contador animado del autor | Sin licencia de redistribución declarada | No sin permiso del autor. |
 
-Los archivos WOFF2 del generador declaran sus licencias en los metadatos. La copia minificada de `neutralino.js` identifica la versión 6.4.0 y su proyecto publica la [licencia MIT del cliente](https://github.com/neutralinojs/neutralino.js/#license).
+Las licencias de Inter (SIL OFL 1.1), Roboto (Apache-2.0) y `neutralino.js` (MIT) son las de sus proyectos de origen; los archivos copiados no incluyen el texto de la licencia, solo la versión 6.4.0 de `neutralino.js` consta en el propio archivo. Pendiente: añadir los avisos de licencia originales junto a ellos si se redistribuyen.
 
 ## Obtener los ajustes de Premiere Pro
 
