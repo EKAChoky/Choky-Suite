@@ -1,6 +1,10 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
 ## Sin publicar
+- El paso «Instalar FFmpeg» de CI lleva el nombre de la tarea que ejecuta.
+- En CI, `test:ci` cuenta los `SKIP` como fallos salvo para los comandos permitidos expresamente.
+- El ejecutor reintenta cerrar el árbol de procesos si falla el primer intento y conserva los códigos de salida por tiempo agotado o interrupción.
+- La exportación MP4 avisa si el navegador no admite AAC y el archivo se guarda sin audio.
 - **Jarra de apoyos (#15).** La opción «Solo bits» en Stream y Escenas limita a los bits los apoyos que añaden monedas a la cola. Está desactivada por defecto.
 - **Pruebas (#9 F0b):** `npm run test:ci` continúa tras los fallos de pruebas en el CI de navegador, resume el resultado y la duración de cada paso y se detiene si falla la compilación.
 - **Pruebas (#9 F0b).** `tools/v47.test.mjs` pasa a `test:full` porque el directo de 6 h simuladas agota los 10 min de `run.mjs` con renderizado por software en CI. `tools/test.mjs` espera descargas con tamaño estable y sin archivos `.crdownload` antes de analizarlas.

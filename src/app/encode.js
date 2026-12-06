@@ -101,6 +101,11 @@ async function renderVideo(name, segs, total, fmt, onProg, o){
   if (!conf) throw new Error('tu equipo no soporta H.264 a esta resolución; prueba 1080p.');
   const mixed=await mixAudio(segs,total,o&&o.extraAudio), aConf={codec:'mp4a.40.2',sampleRate:SR,numberOfChannels:2,bitrate:192000}; let aOK=false;
   if (mixed && 'AudioEncoder' in window){ try{ aOK=(await AudioEncoder.isConfigSupported(aConf)).supported; }catch(e){} }
+  if (mixed && !aOK){
+    const warning='El MP4 se exporta sin audio porque este navegador no admite AAC.';
+    status(warning);
+    if(!fellBack?.includes(warning)) fellBack=fellBack ? `${warning} ${fellBack}` : warning;
+  }
   const mo={target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:fps},fastStart:'in-memory'};
   if (aOK) mo.audio={codec:'aac',numberOfChannels:2,sampleRate:SR};
   const muxer=new Mp4Muxer.Muxer(mo);
