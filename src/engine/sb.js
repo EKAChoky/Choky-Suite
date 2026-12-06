@@ -27,8 +27,47 @@ function sbPick(o, keys, depth=3){ if(!o||typeof o!=='object') return undefined;
 const sbText = (v,max=200,keepJoiner=false)=>String(v??'').replace(keepJoiner
   ? /[\u0000-\u001f\u007f\u200b-\u200c\u200e-\u200f\u202a-\u202e]/g
   : /[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,max);
+function sbMusicText(value) {
+  if (typeof value !== 'string') return '';
+  const clean = value.replace(/[\p{Cc}\u200b-\u200c\u200e-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/gu, '').trim();
+  const chars = [];
+  for (const char of clean) {
+    if (chars.length === 80) return chars.slice(0, 79).join('') + '…';
+    chars.push(char);
+  }
+  return clean;
+}
+const SB_COVER_MAX = 512 * 1024;
+function sbMusicCover(value) {
+  if (typeof value !== 'string' || value.length > SB_COVER_MAX * 3 + 32) return '';
+  if (/^https?:\/\//i.test(value)) {
+    if (value.length > SB_COVER_MAX || /[\s\p{Cc}]/u.test(value)) return '';
+    try {
+      const url = new URL(value);
+      return url.hostname && !url.username && !url.password ? value : '';
+    } catch { return ''; }
+  }
+  const header = /^data:image\/(?:png|jpeg|webp)(;base64)?,/i.exec(value);
+  if (!header) return '';
+  const payload = value.slice(header[0].length);
+  if (header[1]) {
+    if (payload.length > Math.ceil(SB_COVER_MAX / 3) * 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(payload)) return '';
+    const length = payload.replace(/=+$/, '').length;
+    if (length % 4 === 1 || (length !== payload.length && payload.length % 4 !== 0)) return '';
+    return Math.floor(length * 3 / 4) <= SB_COVER_MAX ? value : '';
+  }
+  if (!payload || /[^\x21-\x7e]|#|%(?![0-9a-f]{2})/i.test(payload)) return '';
+  return payload.replace(/%[0-9a-f]{2}/gi, 'x').length <= SB_COVER_MAX ? value : '';
+}
+function sbMusicSeconds(value) {
+  const n = typeof value === 'number' || typeof value === 'string' ? Number(value) : NaN;
+  return Number.isNaN(n) ? 0 : Math.min(86400, Math.max(0, n));
+}
 const SB_NAME = ['displayName','display_name','userName','user_name','username','name','login','user_login'];
 function sbNormalize(kind, src, d){ d=d||{};
+  if (kind === 'musica') return { kind, platform:SB_PLAT[src] || 'custom', title:sbMusicText(d.title),
+    artist:sbMusicText(d.artist), cover:sbMusicCover(d.cover), position:sbMusicSeconds(d.position),
+    duration:sbMusicSeconds(d.duration), playing:d.playing === true };
   const who = kind==='raid' ? (sbPick(d,['from_broadcaster_user_name','fromBroadcasterName','from_broadcaster_name','fromBroadcasterUserName','raiderName'],2) ?? sbPick(d.from_broadcaster||d.fromBroadcaster||d.raider||d,SB_NAME))
     : (sbPick(d.user||d.gifter||d.sender||d,SB_NAME) ?? sbPick(d,SB_NAME));
   const num = keys=>{ const v=sbPick(d,keys); return v===undefined?undefined:v; };
@@ -83,10 +122,12 @@ function sbConnect(o, h){
   const status=(s,i)=>{ try{ h.onStatus&&h.onStatus(s,i||{}); }catch(e){} };
   function custom(d){ if(!d||typeof d!=='object') return; const cm=ciriMsg(d); if(cm){ if(cm.ev) emit(cm.ev,d,'ciri'); else h.onCommand&&h.onCommand(cm.cmd); return; }
     const c=d.choky!==undefined?d:(d.data&&d.data.choky!==undefined?d.data:null); if(!c) return;
+    const command=sbText(c.choky,20);
+    if(command==='musica') return emit(sbNormalize('musica','General',c),d,'custom');
     if(c.choky==='alert'){ h.onEvent&&h.onEvent({kind:sbText(c.type||'follow',20), platform:sbText(c.platform||'custom',10), user:sbText(c.user||'Alguien',60),
       amount:c.amount!==undefined?sbText(c.amount,24):undefined, months:+c.months||undefined, message:c.message?sbText(c.message,160):undefined,
       avatar:typeof c.avatar==='string'&&/^https?:\/\//.test(c.avatar)?c.avatar:undefined}, c); }
-    else h.onCommand&&h.onCommand(Object.assign({},c,{choky:sbText(c.choky,20)})); }
+    else h.onCommand&&h.onCommand(Object.assign({},c,{choky:command})); }
   function handle(p){ try{ h.onRaw&&h.onRaw(p); }catch(e){}
     if(p&&p.event&&p.event.source&&p.event.type){ const key=p.event.source+'.'+p.event.type;
       if(key==='General.Custom') return custom(p.data);
