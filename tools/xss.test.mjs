@@ -50,6 +50,7 @@ try {
     localStorage.setItem('subBtnListCur', JSON.stringify(savedList));
     localStorage.setItem('chokyTab_rotulos', JSON.stringify({ kind: 'inferior', cfgs: { inferior: { name: probe } } }));
     localStorage.setItem('chokyTab_comentarios', JSON.stringify({ kind: 'comentario', cfgs: { comentario: { name: probe, text: probe } } }));
+    localStorage.setItem('chokyTab_ssn', JSON.stringify({ nameColor: invalidColor, font: probe, bubbleColor: '#223344' }));
     localStorage.setItem('subBtnCal', JSON.stringify([{ name: probe, tema: 'none', rule: { t: 'fija', m: 1, d: 1 }, on: true }]));
     localStorage.setItem('chokyAlerts', JSON.stringify({ types: { follow: { title: probe } } }));
     localStorage.setItem('chokyThemes', JSON.stringify({ [probe]: { name: probe } }));
@@ -99,6 +100,38 @@ try {
   assert.equal(await value('#alRows [data-k=follow] [data-a=title]'), probe, 'Título de alerta');
   const theme = await page.$$eval('#alTemas .tchip', (chips, probe) => chips.find(chip => chip.textContent === probe)?.dataset.t, probe);
   assert.equal(theme, probe, 'Identificador y nombre del tema personalizado');
+
+  await page.click('[data-tab=stream]');
+  await page.click('#ssnEditor summary');
+  await page.waitForFunction(() => document.querySelector('#ssnPreview').shadowRoot.querySelector('#chatcontainer>div'));
+  const ssn = await page.evaluate(() => {
+    const scope = document.querySelector('#ssnPreview').shadowRoot;
+    const row = scope.querySelector('#chatcontainer>div');
+    const initial = getComputedStyle(row).backgroundColor;
+    const color = document.querySelector('[data-ssn="bubbleColor"]');
+    color.value = '#334455';
+    color.dispatchEvent(new Event('input', { bubbles: true }));
+    return { initial, updated: getComputedStyle(row).backgroundColor,
+      injected: getComputedStyle(scope.querySelector('.name')).getPropertyValue('--choky-probe'),
+      markup: Boolean(scope.querySelector('[data-xss-probe]')) };
+  });
+  assert.deepEqual(ssn, { initial: 'rgb(34, 51, 68)', updated: 'rgb(51, 68, 85)', injected: '', markup: false });
+  const copied = await page.evaluate(async () => {
+    const clipboard = [];
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { clipboard.push(text); } } });
+    document.querySelector('#ssnBase').value = 'https://example.invalid/dock.html?token=demo#preview';
+    document.querySelector('#ssnCopyCss').click();
+    document.querySelector('#ssnCopyLink').click();
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(clipboard[0]);
+    const rules = cssSheet => Array.from(cssSheet.cssRules, rule => rule.cssText).join('\n');
+    const previewSheet = document.querySelector('#ssnPreview').shadowRoot.adoptedStyleSheets.at(-1);
+    return { cssMatches: rules(sheet) === rules(previewSheet),
+      linkMatches: decodeURIComponent(atob(new URL(clipboard[1]).searchParams.get('cssb64'))) === clipboard[0],
+      urlStored: localStorage.getItem('chokyTab_ssn').includes('example.invalid') };
+  });
+  assert.deepEqual(copied, { cssMatches: true, linkMatches: true, urlStored: false });
+
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   assert.equal(await page.$(probeSelector), null, 'El marcado se conserva como texto');
   assert.deepEqual(await page.evaluate(() => window.__xssViolations), []);

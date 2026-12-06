@@ -225,6 +225,48 @@
 </div>
 </section>
 <section class="page" data-page="stream" hidden><div class="soon"><h2>Stream</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
+<template id="ssnEditorTemplate">
+  <details id="ssnEditor">
+    <summary>Estilos para Social Stream Ninja</summary>
+    <div class="grid">
+      <fieldset>
+        <legend>Estilo</legend>
+        <div class="row">
+          <label>Fuente<select data-ssn="font"></select></label>
+          <label>Animación de entrada<select data-ssn="animation">
+            <option value="none">Ninguna</option><option value="slide">Deslizar</option><option value="rise">Subir</option>
+            <option value="zoom">Zoom</option><option value="fade">Fundido</option>
+          </select></label>
+        </div>
+        <label><span>Tamaño de letra <output data-ssn-value="size"></output></span><input type="range" data-ssn="size"></label>
+        <div class="row">
+          <label>Texto<input type="color" data-ssn="textColor"></label>
+          <label>Nombre<input type="color" data-ssn="nameColor"></label>
+          <label>Fondo de burbuja<input type="color" data-ssn="bubbleColor"></label>
+          <label>Borde<input type="color" data-ssn="borderColor"></label>
+        </div>
+        <button type="button" id="ssnPalette">Usar colores del tema de Stream</button>
+        <label><span>Radio de burbuja <output data-ssn-value="radius"></output></span><input type="range" data-ssn="radius"></label>
+        <label><span>Ancho máximo <output data-ssn-value="maxWidth"></output></span><input type="range" data-ssn="maxWidth"></label>
+        <div class="checks"><label><input type="checkbox" data-ssn="shadow">Sombra de burbuja</label></div>
+        <label>URL base de SSN<input id="ssnBase" type="password" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="ssnHint"></label>
+        <p class="hint" id="ssnHint">Pega el enlace de tu overlay. La app no guarda esta URL. Usa el enlace copiado como fuente de navegador o pega el CSS en «CSS personalizado» de OBS.</p>
+        <div class="btnrow">
+          <button type="button" id="ssnCopyCss">Copiar CSS</button>
+          <button type="button" class="go" id="ssnCopyLink">Copiar enlace</button>
+        </div>
+        <p class="status" id="ssnStatus" role="status"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Vista previa</legend>
+        <div id="ssnPreview"></div>
+        <p class="hint" id="ssnPreviewUnavailable" hidden>Este navegador no admite la vista previa.</p>
+        <div class="btnrow"><button type="button" id="ssnReplay">Repetir entrada</button></div>
+        <p class="hint">Mensajes de ejemplo. La compatibilidad depende de la página y la versión de SSN que uses.</p>
+      </fieldset>
+    </div>
+  </details>
+</template>
 <section class="page" data-page="rotulos" hidden><div class="soon"><h2>Rótulos</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="comentarios" hidden><div class="soon"><h2>Comentarios</h2><p>Cargando…</p></div></section>
 <section class="page" data-page="intros" hidden><div class="soon"><h2>Intros y escenas</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
@@ -575,6 +617,7 @@ if(NEU){
 //@include app/alertas.js
 //@include app/alertas-ed.js
 //@include app/tabkit.js
+//@include app/ssn-estilo.js
 //@include app/tab-stream.js
 //@include app/reactiva-ui.js
 //@include app/premiere.js
