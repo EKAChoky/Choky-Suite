@@ -3,7 +3,7 @@
 ## M1 · Efectos en un clic (pestaña nueva «Efectos»)
 
 ### Presets de Premiere (.prfpset) — `app/premiere.js`, comprobados con `tools/prfpset-check.mjs`
-- **Ejemplos de Adobe.** Para estudiar el formato copié a `reference/premiere/` (solo copia; los originales no se tocan) los presets de fábrica de Premiere Pro 2026 de este PC:
+- **Ejemplos de Adobe.** El análisis de v4.9 usó los siguientes archivos de fábrica de Premiere Pro 2026. Los presets se conservan como referencia local en `reference/premiere/` y se excluyen del árbol actual de Git. Consulta [reference/README.md](reference/README.md).
   - `LocalizedPresets/en_US` y `es_ES/Effect Presets/Factory Presets.prfpset`;
   - las 3 plantillas de proyecto en inglés, descomprimidas en XML.
 - **Qué traen esos ejemplos:**

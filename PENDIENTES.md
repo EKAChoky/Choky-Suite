@@ -1,6 +1,6 @@
 # Pendiente después de la v4.10
 
-La v4.10 se cerró antes de tiempo: no quedaba uso de la suscripción. Lo que funciona está en `CHANGELOG.md` y `NOTES_v4.10.md`; esto es lo que falta.
+Los cambios del tag v4.10 y los posteriores están en [CHANGELOG.md](CHANGELOG.md). Las pruebas realizadas y las que quedan están en [QA_v4.10.md](QA_v4.10.md).
 
 ## Sin terminar o sin probar del todo
 - [ ] **Estilos para Social Stream Ninja (#12, P6).** Versión de SSN probada: ninguna aún. El usuario debe probar los selectores y el enlace con su versión de SSN y sus fuentes de navegador en OBS, incluidos el chat, las reacciones y el mensaje destacado.
@@ -12,7 +12,7 @@ La v4.10 se cerró antes de tiempo: no quedaba uso de la suscripción. Lo que fu
 - [x] Avisar al exportar un MP4 sin audio por falta de soporte AAC.
 - [ ] **«Modo ligero» (pre-render) ESCONDIDO.**
   - Funciona: WebM VP9 con alfa a 60 fps, bucle sin salto, y solo rehace lo que cambió.
-  - Pero en las 3 escenas de prueba **no bajó** el tiempo por fotograma en OBS:
+  - En las 3 escenas de la prueba automatizada `v410b` aumentó el tiempo por fotograma:
     - Pausa: 0,38 → 0,54 ms;
     - Final: 0,35 → 0,58 ms;
     - Juego: 0,43 → 0,57 ms.
@@ -22,6 +22,7 @@ La v4.10 se cerró antes de tiempo: no quedaba uso de la suscripción. Lo que fu
 - [ ] **Campo «Pre-renderizar» por capa** (auto / sí / no) en el panel de la capa. El motor ya lo lee (`L.pre`), pero falta la interfaz.
 - [ ] **«Seguir sirviendo a OBS» en la bandeja del sistema:** Neutralino no tiene bandeja. Ahora el servidor sigue solo al cerrar la app.
 - [ ] **«Iniciar con Windows minimizado»:** escribe `ChokyStudio.vbs` en la carpeta Inicio, pero no se ha probado en un Windows real.
+- [ ] **QA del usuario:** probar el ZIP publicado y las fuentes en OBS real en Windows, los eventos y la reconexión con Streamer.bot, el audio AAC del MP4, el RPM en Fedora y la asociación de la ventana al lanzador en Arch y Fedora (`StartupWMClass`). La lista incluye también GPU, SSN y Sonando ahora con reproductor real. [QA_v4.10.md](QA_v4.10.md)
 
 ## Proceso de publicación que faltó
 - [x] Renombrar a «Instalar FFmpeg» el paso de CI que solo instala FFmpeg.
@@ -30,11 +31,12 @@ La v4.10 se cerró antes de tiempo: no quedaba uso de la suscripción. Lo que fu
 - [ ] Pasar `npm run test:full` (incluye nocut y fuzz, que superan los 10 min de `run.mjs` en Linux con render por software; no corren en CI).
 - [ ] Reducir el tiempo de la prueba de directo de 6 h simuladas en `tools/v47.test.mjs` y reincorporarla a `npm test` cuando termine dentro de los 10 min de `run.mjs` con Google Chrome y renderizado por software en CI.
 - [ ] Diagnosticar por qué la sección 8 de `tools/v46.test.mjs` falla en Google Chrome del runner de GitHub Actions (`ubuntu-latest`) al leer el Blob del MOV en `writeTo` (`src/app/save.js:78`). Comprobar si hay un límite de memoria o de almacenamiento de blobs y reincorporar la prueba a `npm test` una vez resuelto el fallo.
-- [ ] Generar `INVENTARIO_v4.10.md` (`node tools/run.mjs tools/inventario.mjs`).
-- [ ] Hacer `QA_v4.10.md`.
-- [ ] Actualizar CONTEXT.md, RESUMEN_PARA_CLAUDE.md, ESTADO_OBS.md y GUIA_STREAM.md con la v4.10.
-- [ ] Crear el `.exe` (`npm run exe`) y el zip para compartir (`npm run share`).
-- [ ] Poner la etiqueta `v4.10` en git cuando todo lo anterior esté hecho.
+- [x] Generar [INVENTARIO_v4.10.md](INVENTARIO_v4.10.md) con `npm run inventario -- v4.10`.
+- [x] Documentar las pruebas, el CI y las comprobaciones del usuario en [QA_v4.10.md](QA_v4.10.md).
+- [x] Actualizar `CONTEXT.md`, `RESUMEN_PARA_CLAUDE.md`, `ESTADO_OBS.md` y `GUIA_STREAM.md` con v4.10 y los cambios posteriores. Corregir la referencia local a los presets de Adobe en `PLAN.md`, `CONTEXT.md` y `NOTES_v4.9.md`.
+- [x] Publicar el ZIP portable con el `.exe` de Windows (comprobado en el release v4.10 de GitHub). El arranque del ejecutable en Windows queda pendiente de prueba.
+- [x] Etiquetar `v4.10`. El tag local apunta a `6f86a16`.
+- [ ] Cotejar los adjuntos del release con `gh release view v4.10` desde un entorno con acceso a GitHub. La consulta de esta sesión quedó bloqueada.
 
 ## Reglas nuevas
 Ver la memoria `choky-test-timeouts`:

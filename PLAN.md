@@ -4,7 +4,7 @@ Status: **done** (2026-12-01). M0–M11 finished; tag `v4.0`. Final run: 232 che
 
 ## 0. What I found (starting point)
 
-- Project: `D:\ChokyStream\Programas\botones-suscripcion-proyecto\botones-suscripcion`, git repo, clean tree, tags `v2.0`, `v3.0`. `appVersion` = 3.0.
+- Project: Choky Studio, git repo, clean tree, tags `v2.0`, `v3.0`. `appVersion` = 3.0.
 - The whole app is one file, `src/index.html` (1 719 lines, 164 KB): CSS, the UI markup, `<script id="core">` (PLAT, 26 THEMES, FX_BACK/FX_DECO/FX_OVER, SHAPES, particles, `timeline()`, `draw()`, SND + `synth()`, calendar) and the main script (UI, presets, Lista, calendar editor, backup .json, OBS `PLAYER` + `obsHTML()`, Neutralino saving, `makeZip`, `rleFrame`, `movMux`, `renderVideo`).
 - `draw()` is the only renderer and is **card-specific**: the themes hook into the card's own timeline (`tl.click`, `tl.bellT`) and geometry (`cardW`, `cardH`, button/bell x).
 - `versions/` has only `v2.0` (the v3.0 snapshot is missing); `releases/v3.0/` exists. `versions/` and `releases/` are git-ignored, so they're only on disk.
@@ -75,7 +75,7 @@ Left sidebar with 11 tabs (Suscripción, QR, Redes, Alertas, Stream, Rótulos, I
 **Lista** and **Calendario de festividades** become drawers available from every tab ("Añadir a la lista" on every tab). In the sidebar footer: version + save folder.
 
 ### 1.5 Mi perfil (Ajustes tab)
-Global `profile` object (localStorage `chokyProfile`, included in the backup .json): display name, photo, mascot (transparent PNG kept with alpha, downscaled to max 768 px), brand colors `#6B3FA0 / #7B5EF8`, networks list (id, platform type, handle, URL, bar color, text color, optional uploaded icon, on/off). Pre-filled with: YouTube @iChokyTV, Twitch ichokytv, Kick kick.com/ichokytv, TikTok @ichokytv, Instagram @ichokytv_clips, Linktree https://linktr.ee/ELChoky, Discord https://discord.gg/JMsqCVeQXm. You can add/remove networks. Every tab reads from it (QR defaults, Redes, Fin del directo, end screens, alerts).
+Global `profile` object (localStorage `chokyProfile`, included in the backup .json): display name, photo, mascot (transparent PNG kept with alpha, downscaled to max 768 px), brand colors `#6B3FA0 / #7B5EF8`, networks list (id, platform type, handle, URL, bar color, text color, optional uploaded icon, on/off). The profile supports adding and removing networks. Every tab reads from it (QR defaults, Redes, Fin del directo, end screens, alerts).
 Platform "icons" = simple original generic shapes in platform colors (play-triangle-in-rounded-rect, chat-bubble, K-ish block letter in a plain font, note glyph, camera-outline square, tree/link, controller-ish bubble). No logos copied. You can upload your own icon per network.
 
 ### 1.6 Streamer.bot layer (shared by Alertas + Stream)
@@ -170,6 +170,6 @@ Saved in the project on 2026-12-01. In M8 I read it first; the tab must keep **e
 11. **Storage**: if the browser storage is not enough, assets are saved as files next to the .exe (exe version).
 12. **End screen**: 2 video boxes + subscribe circle centered below + "Mira este video".
 13. **Alertas size**: default **18 %** of the canvas width in horizontal (small) and **60 %** in vertical, adjustable with a **slider** in Alertas.
-14. **Git**: `versions/` and `releases/` stay out of git (on disk, never deleted); `reference/` is committed.
+14. **Git**. `versions/` y `releases/` son copias locales. Los presets de fábrica de Adobe se obtienen localmente en `reference/premiere/` y se excluyen del árbol actual de Git. Consulta [reference/README.md](reference/README.md).
 
 Status: **GO given on 2026-12-01.** Progress is tracked in the commits (one or more per milestone).

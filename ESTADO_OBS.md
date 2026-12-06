@@ -1,6 +1,6 @@
-# Estado de los elementos para OBS (Choky Studio 4.5)
+# Estado de los elementos para OBS (Choky Studio v4.10 y cambios posteriores)
 
-Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4.3.2. Las filas de Saludo y Créditos ya cuentan lo que añade la v4.3.2.
+La sección 12 recoge el estado actual. Las secciones anteriores conservan las pruebas y notas de sus respectivas versiones. Los resultados de esta revisión están en [QA_v4.10.md](QA_v4.10.md).
 
 > **Cómo se probó:** todo con un **Streamer.bot simulado**. Es un servidor WebSocket de pruebas que manda los mismos mensajes que el tuyo: eventos, «Ciri - Alertas», «Ciri - Saludos», chat y comandos `{"choky":…}`. Los `.cs` se compilaron con .NET contra un Streamer.bot falso y se probaron los permisos.
 > **Nada se probó con tu Streamer.bot real**, porque no lo toco. Lo primero que tienes que hacer en directo es una prueba corta con `#test` y con tus botones.
@@ -30,7 +30,7 @@ Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4
 |---|---|---|---|---|---|---|
 | **Alertas** (pestaña Alertas) | Sí | Sí | Eventos nativos (Follow, Sub, Cheer, Raid… de Twitch, YouTube y Kick) y/o **«Ciri - Alertas»** (ya la tienes). En Ajustes → Streamer.bot, «Automático» para que no se repitan. | Completo. La «alerta con diseño propio» lleva su diseño y solo toma los efectos del tema. | sim. (alerts, alertx, ciri) | Tu overlay viejo también enseña las alertas: usa **uno** de los dos. Los canjes especiales (Flashbang, VOZ HACKEADA…) siguen solo en el viejo. |
 | **Saludo** | Sí | Sí | **«Ciri - Saludos»** (ya la tienes) **o** los mensajes del chat (opción «Detectarlo aquí»; Streamer.bot tiene que mandar los eventos de chat, que es lo normal). | **Completo desde la v4.3.2** (colores, insignia, icono, partículas, entrada y salida del tema, sonidos y temas dinámicos). Sin tema se ve como siempre. | sim. (stream2) | Tu overlay viejo también enseña los saludos: usa **uno**. En una Escena salen de uno en uno (los 3 a la vez solo en su propio .html). |
-| **Créditos** | Sí | No hace falta el WebSocket | **«Créditos - Registrar»** (escribe `creditos-data.js`) y **«Créditos - Reiniciar»**. Ya las tienes; no hay que cambiar nada. | **Completo desde la v4.3.2** (fondo, colores, títulos, fuentes, partículas, marco de la mascota y temas dinámicos), más modos por sección. | Con un `creditos-data.js` de prueba en el mismo formato que el tuyo | El .html tiene que estar en `D:\ChokyStream\creditos` (junto a `creditos-data.js`) y la fuente con «Actualizar al activar la escena». |
+| **Créditos** | Sí | No hace falta el WebSocket | **«Créditos - Registrar»** (escribe `creditos-data.js`) y **«Créditos - Reiniciar»**. Ya las tienes; no hay que cambiar nada. | **Completo desde la v4.3.2** (fondo, colores, títulos, fuentes, partículas, marco de la mascota y temas dinámicos), más modos por sección. | Con un `creditos-data.js` de prueba en el mismo formato que el tuyo | El .html tiene que estar en `creditos/` (junto a `creditos-data.js`) y la fuente con «Actualizar al activar la escena». |
 | **Shoutout** | Sí | Sí | **Nuevo:** `choky_shoutout.cs` + comando **`!so`** (y si quieres, el disparador **Raid**). | Completo | sim. + C# compilado (permisos, plataforma, `!so kick`, `!so yt`, raid) | La foto sale de Twitch. En Kick y YouTube sale la inicial si no hay foto. |
 | **Meta** | Sí | Sí | Cuenta sola con los eventos o con «Ciri - Alertas». Para poner el objetivo: **nuevo** `choky_meta.cs` + **`!meta`** (opcional). | Completo | sim. | Recuerda el número en el navegador de OBS. Si borras la caché de OBS, empieza de cero. |
 | **Último evento** | Sí | Sí | Eventos nativos o «Ciri - Alertas». | Completo | sim. | — |
@@ -61,7 +61,7 @@ Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4
    1. Streamer.bot → **Servers/Clients → WebSocket Server**: activado, puerto **8080**, dirección 127.0.0.1.
    2. Choky Studio → **Ajustes → Streamer.bot** → «Probar conexión» → tiene que decir *conectado*. Deja **Automático**.
 2. **Créditos** (10 min, sin Streamer.bot)
-   1. Stream → Créditos → ajústalo → **Descargar para OBS** → guárdalo en `D:\ChokyStream\creditos`.
+   1. Stream → Créditos → ajústalo → **Descargar para OBS** → guárdalo en `creditos/`.
    2. OBS, escena final: **Navegador** → Archivo local → ese .html → 2560 × 1440 → marca **«Actualizar el navegador cuando la escena se active»**.
    3. Quita u oculta la fuente vieja `creditos.html`.
 3. **Elegir quién enseña las alertas y los saludos** (lo más delicado)
@@ -173,7 +173,7 @@ Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4
   - Los Rótulos con tema funden su decoración al salir.
   - La mascota de las alertas se funde al salir.
   - El sonido de entrada de los Créditos coincide con el primer texto.
-- **Copia de tu OBS:** Ajustes → «Copia de seguridad completa» guarda tus colecciones de escenas y perfiles (sin la clave de emisión). Para reinstalar Windows: `D:\ChokyStream\RESTAURAR_TODO.md`.
+- **Copia de tu OBS:** Ajustes → «Copia de seguridad completa» guarda tus colecciones de escenas y perfiles (sin la clave de emisión). Para reinstalar Windows: `restaurar/RESTAURAR_TODO.md`.
 
 ## 8. Novedades de la v4.6 para OBS
 - **Fondo túnel** (Intros y escenas → «Fondo túnel»): «Descargar para OBS (.html)» con **«Siempre visible»** marcado → Fuente de navegador a pantalla completa. Se repite sin fin y sin saltos. No necesita Streamer.bot.
@@ -209,4 +209,18 @@ Fecha: 2 de diciembre de 2026. Son las respuestas a tus preguntas antes de la v4
 - **Opción «3D»** (Diseño, Suscripción, Alertas): sale igual en OBS, en perspectiva real con WebGL. Si el PC no tuviera WebGL, se ve plano, sin errores.
 - **Fondo con parallax:** fuente de navegador con «Siempre visible» o como fondo de una Escena. Es ligero.
 - **Los efectos de la pestaña Efectos y el pack de transiciones** son para Premiere, pero los clips con alfa también sirven en OBS como fuente multimedia o stinger.
+
+## 12. Estado desde v4.10
+
+| Función | Uso en OBS | Pendiente de comprobar |
+|---|---|---|
+| Chat en pantalla | HTML de Stream o capa de Escenas. Recibe mensajes de Twitch, YouTube y Kick por Streamer.bot. Después del tag permite elegir deslizamiento, subida, zoom, fundido o mensajes sin animación. | Conexión, emotes y animaciones con Streamer.bot y OBS reales. |
+| Pared de emojis | HTML de Stream o capa de Escenas. Los emojis Unicode configurados saltan y se iluminan cuando aparecen en el chat. Disponible después del tag. | Mensajes de las plataformas conectadas con Streamer.bot real. |
+| Estilos para Social Stream Ninja | En Stream se previsualizan chat, reacciones y destacado. Copia el CSS a la fuente de navegador o usa el enlace generado. Disponible después del tag. | Selectores y enlace con la versión de SSN instalada. |
+| Sonando ahora | HTML de Stream o capa de Escenas. Usa el evento `musica` que envía Streamer.bot con canción, artista, portada y progreso. Hay modo demo en OBS. Disponible después del tag. | Reproductor real y sus cambios de reproducción en OBS. |
+| Mascota, Lluvia de emotes y Escenas | El tag añadió oscurecimiento en reposo, más estilos de lluvia y marcos transparentes, transformaciones, grupos y controles de previsualización en Escenas. | Micrófono, eventos y composición con transparencia en OBS real. |
+| Enlaces en vivo | La app de escritorio permite republicar al guardar. El `index.html` de la publicación también se puede cargar como archivo local. | Validar arranque, actualización, contadores y recuperación en Windows con OBS real. |
+| Modo ligero | El pre-render a WebM con alfa sigue oculto y forzado a apagado. En Chromium por software, tres de cuatro casos medidos empeoraron. | Medir con GPU real en OBS antes de habilitarlo. |
+
+La edición de escritorio usa Neutralino. Windows tiene distribución portable y hay recetas para Arch y Fedora. El HTML compilado de la aplicación se genera en `dist/` y se excluye de Git. Los HTML para OBS se exportan desde la aplicación. Para generar el ZIP de Windows para compartir en otra carpeta, usa `npm run share -- --out <carpeta>`. [packaging/README.md](packaging/README.md)
 
