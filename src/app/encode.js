@@ -126,5 +126,8 @@ async function renderVideo(name, segs, total, fmt, onProg, o){
   return new Blob([muxer.target.buffer],{type:'video/mp4'});
 }
 const frameProg=(pre)=>(i,N)=>{ prog(i/N); status(`${pre}fotograma ${i+1} de ${N}…`); };
-window.__exp={run,deliver};   /* diagnóstico para las pruebas */
+window.__exp={run,deliver,
+  get renderVideo(){ return renderVideo; },
+  set renderVideo(render){ renderVideo=render; }
+};   /* diagnóstico para las pruebas */
 

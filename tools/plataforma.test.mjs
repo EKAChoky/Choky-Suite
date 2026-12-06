@@ -63,24 +63,24 @@ if grep -q 'fallo' "$input"; then exit 1; fi
     try { await __q.ffConvert(new Blob(['fallo']), 'prores'); }
     catch (error) { failure = error.message; }
 
-    const originalRender = renderVideo;
-    renderVideo = async () => {
+    const originalRender = __exp.renderVideo;
+    __exp.renderVideo = async () => {
       const file = await __q.ffConvert(new Blob(['exportación cancelada']), 'prores');
       document.getElementById('mCancel').click();
       return file;
     };
     const cancellations = [];
     try {
-      for (const [exportVideo, kit] of [[stgTrackMatte, __kit.stingers], [tnExportMP4, __kit.intros]]) {
+      for (const kit of [__kit.stingers, __kit.intros]) {
         document.getElementById('mClose').click();
-        exportVideo(kit);
+        kit.o.extra[0].run(kit);
         while (document.getElementById('mTitle').textContent === 'Exportando…') {
           await new Promise(resolve => setTimeout(resolve, 10));
         }
-        cancellations.push(document.getElementById('mTitle').textContent);
+        cancellations.push(document.getElementById('modal').hidden ? null : document.getElementById('mTitle').textContent);
       }
     } finally {
-      renderVideo = originalRender;
+      __exp.renderVideo = originalRender;
     }
     return { title, msg, failure, cancellations, ff: await __q.ffFind() };
   }, output, target, work);
