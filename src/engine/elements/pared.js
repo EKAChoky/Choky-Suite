@@ -4,8 +4,8 @@ const PARED_RATE = 10;
 const PARED_REACTIONS = 30;
 const PARED_PULSE_MS = 700;
 const PARED_SEGMENTS = new Intl.Segmenter(undefined, { granularity:'grapheme' });
-// Evita que un dígito, un símbolo de texto o una parte de un emoji compuesto cuenten solos.
-const PARED_PART = String.raw`(?:\p{Emoji_Modifier_Base}\uFE0F?\p{Emoji_Modifier}|(?=\p{Extended_Pictographic})(?:\p{Emoji_Presentation}\uFE0F?|\p{Emoji}\uFE0F))`;
+// © y ® requieren el selector emoji. Los dígitos, # y * requieren una secuencia de tecla.
+const PARED_PART = String.raw`(?:\p{Emoji_Modifier_Base}\uFE0F?\p{Emoji_Modifier}|[©®]\uFE0F|(?![\x00-\x7F©®])\p{Extended_Pictographic}\uFE0F?)`;
 const PARED_EMOJI = new RegExp(
   String.raw`^(?:${PARED_PART}(?:\u200D${PARED_PART})*|\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3|\u{1F3F4}[\u{E0061}-\u{E007A}]{2,7}\u{E007F})$`,
   'u'
@@ -38,11 +38,13 @@ function paredReceive(c, ev) {
   if (ev.kind !== 'chat' || typeof ev.message !== 'string' || PARED_SEEN.has(ev)) return;
   // OBS entrega el mismo objeto a cada fila o capa.
   PARED_SEEN.add(ev);
+  const emojis = paredEmojis(ev.message.slice(0, PARED_MESSAGE_LIMIT));
+  if (!emojis.size) return;
   const now = streamNow();
   if (PARED_CHAT.length && now < PARED_CHAT[PARED_CHAT.length-1].at) PARED_CHAT.length = 0;
   while (PARED_CHAT.length && now - PARED_CHAT[0].at >= 1000) PARED_CHAT.shift();
   if (PARED_CHAT.length >= PARED_RATE) return;
-  PARED_CHAT.push({ at:now, emojis:paredEmojis(ev.message.slice(0, PARED_MESSAGE_LIMIT)) });
+  PARED_CHAT.push({ at:now, emojis });
 }
 
 function paredReactions(wall, now) {

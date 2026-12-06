@@ -61,6 +61,29 @@ test('reacciona a secuencias Unicode completas recibidas desde Streamer.bot', ()
   assert.deepEqual(frame(1250), before);
 });
 
+test('reacciona a símbolos pictográficos sin selector de presentación emoji', () => {
+  const { receive, frame } = setup({ emojis: '❤️ ☺️ ✌️ ♥️ ☀️' });
+  const before = frame(0);
+  receive('❤ ☺ ✌ ♥ ☀');
+  assert.deepEqual(reacting(before, frame(200)), ['❤️', '☺️', '✌️', '♥️', '☀️']);
+});
+
+test('ignora dígitos, #, * y símbolos de marca sin selector emoji', () => {
+  const { receive, frame } = setup({ emojis: '123 # * © ® 1️⃣ #️⃣ *️⃣ ©️ ®️' });
+  const before = frame(0);
+  assert.deepEqual(glyphs(before), ['1️⃣', '#️⃣', '*️⃣', '©️', '®️']);
+  receive('123 # * © ®');
+  assert.deepEqual(frame(200), before);
+});
+
+test('cincuenta mensajes sin emojis dejan disponible todo el cupo', () => {
+  const { receive, frame } = setup({ emojis: faces.slice(0, 11).join(' ') });
+  const before = frame(0);
+  for (let i = 0; i < 50; i++) receive(`Hola ${i} # * © ®`);
+  faces.slice(0, 11).forEach(emoji => receive(emoji));
+  assert.deepEqual(reacting(before, frame(200)), faces.slice(0, 10));
+});
+
 test('limita a diez mensajes por segundo aunque OBS entregue cada evento a dos capas', () => {
   const { receiveStreamerBot, frame } = setup({ emojis: faces.slice(0, 12).join(' ') });
   const before = frame(0);
