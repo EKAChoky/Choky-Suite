@@ -2,6 +2,7 @@ app/.storage/
 app/.tmp/
 app/bin/
 app/dist/
+/app/resources/index.html
 dist/
 node_modules/
 reference/premiere/Factory_*.prfpset
