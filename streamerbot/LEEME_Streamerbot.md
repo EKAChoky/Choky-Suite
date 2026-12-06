@@ -91,6 +91,45 @@ cambiar la esquina, saltar la alerta que está saliendo, sacar una alerta de pru
 - **Shoutout**: una fuente aparte con el .html del Shoutout. Sale con `!so NOMBRE` y, si lo marcaste, al recibir un raid.
 - Todo esto también se puede meter en la **Lista** junto con los botones de suscripción.
 
+### Sonando ahora (#14)
+
+Añádelo en Stream o como capa de Escenas y exporta el HTML a OBS. La vista previa muestra una canción de ejemplo. Para verla también en la fuente de OBS, activa «Modo demo en OBS» antes de exportar.
+
+En vivo, envía el evento `musica` al iniciar la reproducción, cambiar de canción, pausar, reanudar o saltar a otro punto. Repite el estado periódicamente para que una fuente que se acaba de abrir lo reciba. `title` y `artist` son texto, `position` y `duration` van en segundos (0–86 400) y `playing` es un booleano. Usa `cover` vacío, una URL HTTPS o una URL `data:image/png`, `data:image/jpeg` o `data:image/webp` con hasta 128 KiB de datos. Con `title` y `artist` vacíos se oculta la tarjeta.
+
+Al cargar una portada HTTPS, la fuente de navegador de OBS hace una petición al servidor de la imagen, que puede registrar tu dirección IP. Usa solo URLs de confianza.
+
+```json
+{
+  "choky": "musica",
+  "title": "Luces de medianoche",
+  "artist": "Órbita Norte",
+  "cover": "https://example.com/portada.webp",
+  "position": 42,
+  "duration": 216,
+  "playing": true
+}
+```
+
+Para probar el envío, crea una acción en Streamer.bot con una subacción **Execute C# Code** y ejecútala con la fuente de OBS abierta y el modo demo desactivado. Al enlazar tu reproductor, sustituye los valores de ejemplo por sus datos. [Guía de acciones C# de Streamer.bot](https://docs.streamer.bot/api/csharp/guide/intro)
+
+```csharp
+using Newtonsoft.Json;
+
+public class CPHInline
+{
+    public bool Execute()
+    {
+        var data = new {
+            choky = "musica", title = "Luces de medianoche", artist = "Órbita Norte",
+            cover = "", position = 42, duration = 216, playing = true
+        };
+        CPH.WebsocketBroadcastJson(JsonConvert.SerializeObject(data));
+        return true;
+    }
+}
+```
+
 ## 6. ¿Qué eventos se usan?
 - **Twitch**: Follow, Sub, ReSub, GiftSub, GiftBomb, Cheer (bits), Raid.
 - **YouTube**: NewSubscriber (suscriptor nuevo = follow), SuperChat, SuperSticker, NewSponsor y MemberMileStone (miembros), MembershipGift.

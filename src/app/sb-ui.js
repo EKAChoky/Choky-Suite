@@ -59,7 +59,15 @@ $('sbTest').addEventListener('click',()=>{ if(sbLive) sbLive.stop(); say('sbLast
       if(s==='connected'){ const src=Object.entries(i.subs||{}).filter(([k2])=>k2!=='General').map(([k2,v])=>`${k2} (${v.length})`).join(', ');
         m=`Conectado a Streamer.bot ${i.version||''} (${i.name||'tu PC'}). Escuchando: ${src||'ningún evento'}.`+(i.old?' Ojo: es una versión antigua; usa Streamer.bot 1.0 o superior (Kick lo necesita).':''); }
       say('sbStatus',m); },
-    onEvent:ev=>{ say('sbLast',`Último evento: ${(ALERT_TYPES[ev.kind]||{label:ev.kind}).label} de ${ev.user} (${(NET_TYPES[ev.platform]||{label:ev.platform}).label}). En la pestaña Alertas se ve en la vista previa.`); alertFromLive(ev); },
+    onEvent:ev=>{
+      if(ev.kind==='musica'){
+        const title=ev.title ? ' · '+ev.title : '';
+        say('sbLast',`Último evento: Sonando ahora${title}.`);
+      }else{
+        say('sbLast',`Último evento: ${(ALERT_TYPES[ev.kind]||{label:ev.kind}).label} de ${ev.user} (${(NET_TYPES[ev.platform]||{label:ev.platform}).label}). En la pestaña Alertas se ve en la vista previa.`);
+      }
+      alertFromLive(ev);
+    },
     onCommand:c=>say('sbLast','Comando de Choky Studio recibido: '+c.choky) });
   $('sbStop').hidden=false; });
 $('sbStop').addEventListener('click',()=>{ if(sbLive){ sbLive.stop(); sbLive=null; } $('sbStop').hidden=true; say('sbStatus','Desconectado.'); });
