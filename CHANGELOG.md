@@ -1,6 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
 ## Sin publicar
+- **Compilación (#5).** El HTML nativo se genera en `dist/` y la edición para compartir usa su propia configuración de Neutralino.
 - **Estilos para Social Stream Ninja (#12).** Stream muestra chat, reacciones y un mensaje destacado mientras editas fuente, colores, burbujas y animación. Copia el CSS personalizado o el enlace para OBS. La URL base solo se usa durante la sesión.
 - **Sonando ahora (#14).** Tarjeta con canción, artista, portada y progreso de Streamer.bot en Stream, Escenas y OBS. Admite los colores del tema y una demo animada.
 - **Licencias (#7).** Los ajustes de fábrica de Adobe se mantienen solo como referencia local. Siguen en el historial de Git. Eliminarlos de allí requiere reescribirlo, una decisión pendiente del usuario.

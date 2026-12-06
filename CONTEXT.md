@@ -29,7 +29,7 @@ Git commits use `-c user.name=Choky -c user.email=noreply@local` (no global iden
 
 **Source is split, the build joins it.** `src/index.html` is a shell with `//@include path` / `/*@include path*/`
 lines; `tools/assemble.mjs` replaces them with the files (relative to `src/`). `/*@vendor file*/` (only in build.mjs)
-inlines `vendor/<file>`. Result: one offline html (`dist/BotonesSuscripcion.html`, `app/resources/index.html`).
+inlines `vendor/<file>`. The build writes `dist/BotonesSuscripcion.html` and prepares native HTML under each distribution target in `dist/`.
 - `src/engine/*` → `<script id="core">` = the shared engine. It is **embedded verbatim in every exported OBS/alert
   html**, so it must not touch the DOM or app state. Order matters (see the include list in `src/index.html`).
   - `base.js` (utils, PLAT), `layout.js` (canvas formats, anchors, offsets), `registry.js` (ELEMENTS),
@@ -434,7 +434,7 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 - `reference/contador-animado.html` — the user's original counter tool (spec for the Contador tab).
 - Tests: `tools/calendar.test.mjs` (unit), `tools/identity.test.mjs` (card pixels = v3.0), `tools/alerts.test.mjs` (fake Streamer.bot), `tools/test.mjs` (every export, lists, OBS, dynamic themes; `--4k`). Review tools: `tools/sheets.mjs <dir> [group]` (engine contact sheets), `tools/ui-shots.mjs <dir> [tabs]` (UI screenshots).
 - `CHANGELOG.md`; `PLAN.md`; `versions/` = snapshots of old versions; `releases/` = built html + exe per version (both git-ignored, never delete).
-- `build.mjs` — assembles src, replaces `__VERSION__`, inlines fonts + muxer + vendor files → `dist/BotonesSuscripcion.html` + `releases/v<ver>/`, writes `app/resources/index.html` (adds `/js/neutralino.js`), window title/version in `app/neutralino.config.json`, copies `streamerbot/`.
+- `build.mjs` — assembles src, replaces `__VERSION__`, inlines fonts, muxer and vendor files, and writes the web HTML to `dist/` and `releases/v<ver>/`. Each native build writes its HTML (with `/js/neutralino.js`) and config to `dist/<target>/`. `--share` uses `dist/compartir/`.
 - `app/` — Neutralino 6.9.0 project (`neutralino.config.json`: fixed port 52733 so localStorage persists, `exitProcessOnClose`, window 1300×920, logging off, `storage.*` allowed). `app/icon.ico` is put into the exe by `tools/set-icon.mjs`.
 - `npm run build` → HTML only. `npm run exe` → full `dist/BotonesSuscripcion.exe` + `releases/v<ver>/`. `npm test` → everything above.
 

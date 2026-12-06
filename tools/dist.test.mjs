@@ -33,15 +33,24 @@ function packagingWorkspace(t) {
   return cwd;
 }
 
-test('build genera configuraciones y HTML nativos para los tres destinos', async () => {
-  const sourceConfig = readFileSync(join(root, 'app/neutralino.config.json'), 'utf8');
-  const sourceIndex = readFileSync(join(root, 'app/resources/index.html'));
+function buildWorkspace(t) {
+  const cwd = packagingWorkspace(t);
+  for (const name of ['streamerbot', 'after-effects', 'restaurar']) {
+    cpSync(join(root, name), join(cwd, name), { recursive: true });
+  }
+  return cwd;
+}
+
+test('build genera configuraciones y HTML nativos para los tres destinos', async t => {
+  const cwd = buildWorkspace(t);
+  const configPath = join(cwd, 'app/neutralino.config.json');
+  const sourceConfig = readFileSync(configPath, 'utf8');
   const original = JSON.parse(sourceConfig);
   assert.equal(original.nativeAllowList.length, 22);
-  await run('build.mjs');
+  await run('build.mjs', [], { cwd });
 
   for (const target of ['arch', 'fedora', 'windows']) {
-    const dir = join(root, 'dist', target);
+    const dir = join(cwd, 'dist', target);
     const rawConfig = readFileSync(join(dir, 'neutralino.config.json'), 'utf8');
     const config = JSON.parse(rawConfig);
     assert.equal(config.dataLocation, target === 'windows' ? 'app' : 'system', target);
@@ -52,8 +61,27 @@ test('build genera configuraciones y HTML nativos para los tres destinos', async
     assert.ok(html.includes('<script src="/js/neutralino.js"></script>'), target);
     assert.equal(html.search(SHARE_FORBIDDEN), -1, target);
   }
-  assert.equal(readFileSync(join(root, 'app/neutralino.config.json'), 'utf8'), sourceConfig);
-  assert.deepEqual(readFileSync(join(root, 'app/resources/index.html')), sourceIndex);
+  assert.equal(readFileSync(configPath, 'utf8'), sourceConfig);
+  assert.equal(existsSync(join(cwd, 'app/resources/index.html')), false);
+});
+
+test('build --share genera su configuración en dist/compartir y conserva la de app', async t => {
+  const cwd = packagingWorkspace(t);
+  const configPath = join(cwd, 'app/neutralino.config.json');
+  const sourceConfig = readFileSync(configPath, 'utf8');
+  const { appVersion } = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'));
+
+  await run('build.mjs', ['--share'], { cwd });
+
+  const shareDir = join(cwd, 'dist/compartir');
+  const shareConfig = JSON.parse(readFileSync(join(shareDir, 'neutralino.config.json'), 'utf8'));
+  assert.equal(shareConfig.applicationId, 'com.chokystudio.compartir');
+  assert.equal(shareConfig.port, 52734);
+  assert.equal(shareConfig.modes.window.title, `Choky Studio v${appVersion} (edición para compartir)`);
+  assert.ok(existsSync(join(shareDir, 'resources/index.html')));
+  assert.ok(existsSync(join(cwd, `releases/v${appVersion}/compartir/BotonesSuscripcion-v${appVersion}-compartir.html`)));
+  assert.equal(readFileSync(configPath, 'utf8'), sourceConfig);
+  assert.equal(existsSync(join(cwd, 'app/resources/index.html')), false);
 });
 
 test('dist falla con una indicación clara si no hay binario local', async t => {
@@ -87,10 +115,7 @@ test('dist arma Linux con el binario de app/bin o de NEUTRALINO_BIN_DIR', async 
 });
 
 test('build y dist eliminan los restos de un destino anterior', async t => {
-  const cwd = packagingWorkspace(t);
-  for (const name of ['streamerbot', 'after-effects', 'restaurar']) {
-    cpSync(join(root, name), join(cwd, name), { recursive: true });
-  }
+  const cwd = buildWorkspace(t);
   mkdirSync(join(cwd, 'app/bin'));
   writeFileSync(join(cwd, 'app/bin/neutralino-linux_x64'), 'binario arch');
   const target = join(cwd, 'dist/arch');
