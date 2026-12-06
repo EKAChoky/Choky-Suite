@@ -95,7 +95,9 @@ cambiar la esquina, saltar la alerta que está saliendo, sacar una alerta de pru
 
 Añádelo en Stream o como capa de Escenas y exporta el HTML a OBS. La vista previa muestra una canción de ejemplo. Para verla también en la fuente de OBS, activa «Modo demo en OBS» antes de exportar.
 
-En vivo, envía el evento `musica` al iniciar la reproducción, cambiar de canción, pausar, reanudar o saltar a otro punto. Repite el estado periódicamente para que una fuente que se acaba de abrir lo reciba. `title` y `artist` son texto, `position` y `duration` van en segundos (0–86 400) y `playing` es un booleano. Usa `cover` vacío, una URL HTTP/HTTPS o una URL `data:image/png`, `data:image/jpeg` o `data:image/webp` con hasta 512 KiB de datos. Con `title` y `artist` vacíos se oculta la tarjeta.
+En vivo, envía el evento `musica` al iniciar la reproducción, cambiar de canción, pausar, reanudar o saltar a otro punto. Repite el estado periódicamente para que una fuente que se acaba de abrir lo reciba. `title` y `artist` son texto, `position` y `duration` van en segundos (0–86 400) y `playing` es un booleano. Usa `cover` vacío, una URL HTTPS o una URL `data:image/png`, `data:image/jpeg` o `data:image/webp` con hasta 128 KiB de datos. Con `title` y `artist` vacíos se oculta la tarjeta.
+
+Al cargar una portada HTTPS, la fuente de navegador de OBS hace una petición al servidor de la imagen, que puede registrar tu dirección IP. Usa solo URLs de confianza.
 
 ```json
 {

@@ -28,7 +28,7 @@ function musicaCover(ctx, cover, x, y, size, palette) {
 
 ELEMENTS.musica = {
   label:'Sonando ahora', tab:'stream', live:true, persistable:true, alwaysOn:true,
-  hint:'Streamer.bot: manda un JSON con choky «musica», title, artist, cover (HTTP/HTTPS o data:image PNG, JPEG o WebP de hasta 512 KiB), position y duration en segundos y playing (true/false). La guía de Streamer.bot incluye el ejemplo de acción.',
+  hint:'Streamer.bot: manda un JSON con choky «musica», title, artist, cover (HTTPS o data:image PNG, JPEG o WebP de hasta 128 KiB), position y duration en segundos y playing (true/false). La guía de Streamer.bot incluye el ejemplo de acción.',
   obsHint:'La tarjeta aparece al recibir la canción desde Streamer.bot. Activa «Modo demo en OBS» para ver el ejemplo sin conexión.',
   defaults:{ portada:true, barra:true, size:100, alineacion:'left', estilo:'panel', demo:false },
   fields:[

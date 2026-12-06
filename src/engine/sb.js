@@ -37,27 +37,28 @@ function sbMusicText(value) {
   }
   return clean;
 }
-const SB_COVER_MAX = 512 * 1024;
+const SB_COVER_DATA_MAX = 128 * 1024;
 function sbMusicCover(value) {
-  if (typeof value !== 'string' || value.length > SB_COVER_MAX * 3 + 32) return '';
-  if (/^https?:\/\//i.test(value)) {
-    if (value.length > SB_COVER_MAX || /[\s\p{Cc}]/u.test(value)) return '';
+  if (typeof value !== 'string') return '';
+  if (/^https:\/\//i.test(value)) {
+    if (value.length > 512 * 1024 || /[\s\p{Cc}]/u.test(value)) return '';
     try {
       const url = new URL(value);
       return url.hostname && !url.username && !url.password ? value : '';
     } catch { return ''; }
   }
+  if (value.length > SB_COVER_DATA_MAX * 3 + 32) return '';
   const header = /^data:image\/(?:png|jpeg|webp)(;base64)?,/i.exec(value);
   if (!header) return '';
   const payload = value.slice(header[0].length);
   if (header[1]) {
-    if (payload.length > Math.ceil(SB_COVER_MAX / 3) * 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(payload)) return '';
+    if (payload.length > Math.ceil(SB_COVER_DATA_MAX / 3) * 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(payload)) return '';
     const length = payload.replace(/=+$/, '').length;
     if (length % 4 === 1 || (length !== payload.length && payload.length % 4 !== 0)) return '';
-    return Math.floor(length * 3 / 4) <= SB_COVER_MAX ? value : '';
+    return Math.floor(length * 3 / 4) <= SB_COVER_DATA_MAX ? value : '';
   }
   if (!payload || /[^\x21-\x7e]|#|%(?![0-9a-f]{2})/i.test(payload)) return '';
-  return payload.replace(/%[0-9a-f]{2}/gi, 'x').length <= SB_COVER_MAX ? value : '';
+  return payload.replace(/%[0-9a-f]{2}/gi, 'x').length <= SB_COVER_DATA_MAX ? value : '';
 }
 function sbMusicSeconds(value) {
   const n = typeof value === 'number' || typeof value === 'string' ? Number(value) : NaN;

@@ -86,15 +86,26 @@ test('limita segundos, convierte NaN en cero y requiere un booleano para animar'
   assert.equal(bounded.duration, 86400);
 });
 
-test('permite solo URLs HTTP(S) o datos de PNG, JPEG y WebP de hasta 512 KiB', () => {
+test('permite solo URLs HTTPS o datos de PNG, JPEG y WebP', () => {
   const { normalize } = setup();
-  for (const cover of ['javascript:alert(1)', 'file:///local.webp', 'data:text/html,<script>', 'data:image/svg+xml,<svg/>',
-    'https://', 'data:image/png;base64,@@@@', 'data:image/png;base64,' + Buffer.alloc(512*1024+1).toString('base64')]) {
+  for (const cover of ['http://example.com/a.png', 'javascript:alert(1)', 'file:///local.webp',
+    'data:text/html,<script>', 'data:image/svg+xml,<svg/>', 'https://', 'data:image/png;base64,@@@@']) {
     assert.equal(normalize({ cover }).cover, '', cover.slice(0, 45));
   }
-  for (const cover of ['http://example.com/a.png', 'https://example.com/a.webp', 'data:image/jpeg;base64,/9g=',
-    'data:image/webp,%52%49%46%46', 'data:image/png;base64,' + Buffer.alloc(512*1024).toString('base64')]) {
+  for (const cover of ['https://example.com/a.webp', 'data:image/jpeg;base64,/9g=', 'data:image/webp,%52%49%46%46']) {
     assert.equal(normalize({ cover }).cover, cover);
+  }
+});
+
+test('limita los datos de portada a 128 KiB decodificados', () => {
+  const { normalize } = setup();
+  const limit = 128 * 1024;
+  const base64Cover = size => 'data:image/png;base64,' + Buffer.alloc(size).toString('base64');
+  const percentCover = size => 'data:image/webp,' + '%52'.repeat(size);
+  for (const cover of [base64Cover, percentCover]) {
+    const atLimit = cover(limit);
+    assert.ok(normalize({ cover:atLimit }).cover === atLimit, 'acepta 128 KiB');
+    assert.ok(normalize({ cover:cover(limit + 1) }).cover === '', 'rechaza 128 KiB más un byte');
   }
 });
 
