@@ -90,6 +90,7 @@ function scenePlayer(){
       if(m==='events'){ const c=L._c||{}; if(c.kind==='sc_alertas') push(L,Object.assign({kind:'follow',platform:'tw'},ALERT_SAMPLE.follow)); else { const el=elOf(c); push(L,el.sample||null); } } }); o.showT0=t; }
   function onHash(){ hashCmds(); o.vert=vert; if(test) setTimeout(testAll,300); } onHash(); addEventListener('hashchange',onHash);
   addEventListener('obsSourceVisibleChanged',e=>{ if(e.detail&&e.detail.visible) o.showT0=T(); });
+  if(S.layers.some(L=>L._c?.kind==='destacado')) destacadoEscucharOBS();
   // Streamer.bot: datos en vivo (meta, último evento…) y capas de eventos (alertas en cola, shoutout…)
   function live(ev){ S.layers.forEach(L=>{ const c=L._c; if(!c) return; const el=elOf(c); try{ if(el.onLive) el.onLive(c,ev,LIVE); }catch(e){}
       if((L.beh||{}).mode==='events'){ if(c.kind==='sc_alertas'){ if(ALERT_TYPES[ev.kind]) push(L,ev); } else if(el.trigger&&el.trigger(c,ev)) push(L,ev); } }); saveLive(); }

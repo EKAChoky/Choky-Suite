@@ -25,8 +25,8 @@ function sbPick(o, keys, depth=3){ if(!o||typeof o!=='object') return undefined;
   return undefined; }
 // solo texto plano, sin caracteres de control
 const sbText = (v,max=200,keepJoiner=false)=>String(v??'').replace(keepJoiner
-  ? /[\u0000-\u001f\u007f\u200b-\u200c\u200e-\u200f\u202a-\u202e]/g
-  : /[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,max);
+  ? /[\u0000-\u001f\u007f\u061c\u200b-\u200c\u200e-\u200f\u202a-\u202e\u2066-\u2069]/g
+  : /[\u0000-\u001f\u007f\u061c\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,max);
 function sbMusicText(value) {
   if (typeof value !== 'string') return '';
   const clean = value.replace(/[\p{Cc}\u200b-\u200c\u200e-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/gu, '').trim();
@@ -69,6 +69,9 @@ function sbNormalize(kind, src, d){ d=d||{};
   if (kind === 'musica') return { kind, platform:SB_PLAT[src] || 'custom', title:sbMusicText(d.title),
     artist:sbMusicText(d.artist), cover:sbMusicCover(d.cover), position:sbMusicSeconds(d.position),
     duration:sbMusicSeconds(d.duration), playing:d.playing === true };
+  if (kind === 'destacar') return { kind, platform:sbText(d.platform,12) || 'custom',
+    user:sbText(typeof d.user === 'string' ? d.user : '',60) || 'Alguien',
+    message:typeof d.message === 'string' ? sbText(d.message,160,true) : '' };
   const who = kind==='raid' ? (sbPick(d,['from_broadcaster_user_name','fromBroadcasterName','from_broadcaster_name','fromBroadcasterUserName','raiderName'],2) ?? sbPick(d.from_broadcaster||d.fromBroadcaster||d.raider||d,SB_NAME))
     : (sbPick(d.user||d.gifter||d.sender||d,SB_NAME) ?? sbPick(d,SB_NAME));
   const num = keys=>{ const v=sbPick(d,keys); return v===undefined?undefined:v; };
@@ -122,9 +125,10 @@ function sbConnect(o, h){
   const sched=()=>{ if(stopped||timer) return; const d=Math.min(5000,1000+tries*1000); tries++; timer=setTimeout(()=>{ timer=null; go(); },d); };
   const status=(s,i)=>{ try{ h.onStatus&&h.onStatus(s,i||{}); }catch(e){} };
   function custom(d){ if(!d||typeof d!=='object') return; const cm=ciriMsg(d); if(cm){ if(cm.ev) emit(cm.ev,d,'ciri'); else h.onCommand&&h.onCommand(cm.cmd); return; }
-    const c=d.choky!==undefined?d:(d.data&&d.data.choky!==undefined?d.data:null); if(!c) return;
-    const command=sbText(c.choky,20);
-    if(command==='musica') return emit(sbNormalize('musica','General',c),d,'custom');
+    const isCustom=x=>x&&(x.choky!==undefined||x.kind==='destacar');
+    const c=isCustom(d)?d:isCustom(d.data)?d.data:null; if(!c) return;
+    const command=sbText(c.choky??c.kind,20);
+    if(command==='musica'||command==='destacar') return emit(sbNormalize(command,'General',c),d,'custom');
     if(c.choky==='alert'){ h.onEvent&&h.onEvent({kind:sbText(c.type||'follow',20), platform:sbText(c.platform||'custom',10), user:sbText(c.user||'Alguien',60),
       amount:c.amount!==undefined?sbText(c.amount,24):undefined, months:+c.months||undefined, message:c.message?sbText(c.message,160):undefined,
       avatar:typeof c.avatar==='string'&&/^https?:\/\//.test(c.avatar)?c.avatar:undefined}, c); }
@@ -138,7 +142,7 @@ function sbConnect(o, h){
       if(kind==='giftbomb') lastBomb[ev.platform+ev.user]=Date.now();
       if(kind==='gift' && Date.now()-(lastBomb[ev.platform+ev.user]||0)<15000) return;   // regalos de una bomba que llegan sueltos
       emit(ev,p,'native'); }
-    else if(p && (p.choky!==undefined||p.overlay==='ciri-alertas')) custom(p); }
+    else if(p && (p.choky!==undefined||p.kind==='destacar'||p.overlay==='ciri-alertas')) custom(p); }
   async function go(){ if(stopped) return; status('connecting');
     let authFailed=false;
     const authError=error=>{

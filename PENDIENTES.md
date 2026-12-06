@@ -5,6 +5,7 @@ Los cambios del tag v4.10 y los posteriores están en [CHANGELOG.md](CHANGELOG.m
 ## Sin terminar o sin probar del todo
 - [ ] **Estilos para Social Stream Ninja (#12, P6).** Versión de SSN probada: ninguna aún. El usuario debe probar los selectores y el enlace con su versión de SSN y sus fuentes de navegador en OBS, incluidos el chat, las reacciones y el mensaje destacado.
 - [ ] **Sonando ahora (#14, P8):** el usuario probará el HTML de OBS con su reproductor real (Spotify, YouTube Music u otro) conectado a Streamer.bot.
+- [ ] **Mensaje destacado (#17).** Probar «Destacar» y «Quitar» en una fuente de navegador con OBS real y la recepción del evento `destacar` desde Streamer.bot.
 - [ ] Integrar el chat de TikTok mediante TikFinity.
 - [ ] Mostrar dos chats de YouTube simultáneamente.
 - [ ] Mostrar emotes de TikTok cuando la integración entregue sus imágenes.

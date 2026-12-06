@@ -22,7 +22,7 @@ function obsConnect(o, h){ o=o||{}; let ws=null, tries=0, timer=null, stopped=fa
   function go(){ if(stopped) return; status('connecting');
     try{ ws=new WebSocket('ws://'+(o.host||'127.0.0.1')+':'+(+o.port||4455)); }catch(e){ status('disconnected',{error:String(e.message||e)}); sched(); return; }
     ws.onmessage=e=>{ if(stopped) return; let m; try{ m=JSON.parse(e.data); }catch(err){ return; } const d=m.d||{};
-      if(m.op===0){ const id={rpcVersion:1,eventSubscriptions:OBS_SUB_VOLUME};
+      if(m.op===0){ const id={rpcVersion:1,eventSubscriptions:h.onLevels?OBS_SUB_VOLUME:0};
         if(d.authentication){ const password=o.password||hashSecret('obspass');
           if(!password){ status('auth',{error:'OBS pide contraseña: escríbela en Ajustes → OBS (WebSocket)'}); }
           id.authentication=obsSha256B64(obsSha256B64(password+d.authentication.salt)+d.authentication.challenge); }
