@@ -24,7 +24,9 @@ function sbPick(o, keys, depth=3){ if(!o||typeof o!=='object') return undefined;
     const nx=[]; for(const [x,d] of q) if(d<depth) for(const v of Object.values(x)) if(v&&typeof v==='object'&&!Array.isArray(v)) nx.push([v,d+1]); q=nx; }
   return undefined; }
 // solo texto plano, sin caracteres de control
-const sbText = (v,max=200)=>String(v??'').replace(/[\u0000-\u001f\u007f​-‏‪-‮]/g,'').trim().slice(0,max);
+const sbText = (v,max=200,keepJoiner=false)=>String(v??'').replace(keepJoiner
+  ? /[\u0000-\u001f\u007f\u200b-\u200c\u200e-\u200f\u202a-\u202e]/g
+  : /[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,max);
 const SB_NAME = ['displayName','display_name','userName','user_name','username','name','login','user_login'];
 function sbNormalize(kind, src, d){ d=d||{};
   const who = kind==='raid' ? (sbPick(d,['from_broadcaster_user_name','fromBroadcasterName','from_broadcaster_name','fromBroadcasterUserName','raiderName'],2) ?? sbPick(d.from_broadcaster||d.fromBroadcaster||d.raider||d,SB_NAME))
@@ -36,7 +38,7 @@ function sbNormalize(kind, src, d){ d=d||{};
   if (kind==='giftbomb'||kind==='giftmember') ev.amount=num(['gifts','count','total','quantity','gift_count','giftCount','amount']);
   if (kind==='resub'||kind==='member') ev.months=num(['cumulativeMonths','cumulative_months','months','duration_months','totalMonths','streak']);
   if (kind==='superchat'||kind==='supersticker'||kind==='tip'||kind==='kicks') ev.amount=num(['formattedAmount','amountDisplay','amount_display','displayString','kicks','amount','total']);
-  const msg = sbPick(d,['message','text','comment','userMessage','user_message'],2); if(msg!==undefined && typeof msg==='string') ev.message=sbText(msg,160);
+  const msg = sbPick(d,['message','text','comment','userMessage','user_message'],2); if(msg!==undefined && typeof msg==='string') ev.message=sbText(msg,160,kind==='chat');
   const av = sbPick(d,['profileImageUrl','profile_image_url','avatar','avatarUrl','profilePicture','profile_picture'],2); if(typeof av==='string'&&/^https?:\/\//.test(av)) ev.avatar=av;
   if (ev.amount!==undefined) ev.amount=sbText(ev.amount,24); if (ev.months!==undefined) ev.months=+ev.months||undefined;
   if (kind==='chat'){ const em=sbEmotes(d,msg); if(em.length) ev.emotes=em; }   /* v4.8: emotes del chat (Lluvia de emotes) */

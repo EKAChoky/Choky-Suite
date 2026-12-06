@@ -1,6 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
 ## Sin publicar
+- **Pared de emojis (#13).** Rejilla configurable en Stream y Escenas. Sus emojis Unicode saltan y se iluminan con los colores del tema cuando aparecen en el chat de OBS (Streamer.bot).
 - **Modo ligero (#16).** Nuevo banco manual `tools/medir-ligero.mjs` (fuera de `npm test`). Con escenas pesadas el pre-render empeora 3 de 4 casos en Chromium con render por software, así que el modo ligero sigue oculto.
 - **Chat en pantalla (#11).** Cada mensaje puede aparecer sin animación, deslizarse desde el lado, subir, entrar con zoom o fundirse en el lienzo, los videos y OBS. Se mantienen las burbujas del tema y el deslizamiento como valores predeterminados.
 - El paso «Instalar FFmpeg» de CI lleva el nombre de la tarea que ejecuta.
