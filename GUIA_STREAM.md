@@ -1,4 +1,4 @@
-# Guía del directo: Alertas, Stream y Streamer.bot (Choky Studio v4.8)
+# Guía del directo: Alertas, Stream y Streamer.bot (Choky Studio v4.10 y cambios posteriores)
 
 > **Novedades de la 4.3 para el directo**
 > - Pestaña Stream: Créditos (tu rollo de siempre, con tus datos), Saludo, Contador de retos (`!muerte`), Top del directo y Barra de hype.
@@ -20,10 +20,9 @@ La guía técnica original de Streamer.bot está en la carpeta `streamerbot` que
 - **OBS**, con los archivos `.html` que exportaste.
 - **Streamer.bot**, abierto, con Twitch / YouTube / Kick conectados y su WebSocket Server encendido.
 
-Cada `.html` lleva todo dentro: dibujos, sonidos, tu mascota, tus redes y los datos para conectarse a Streamer.bot.
-Se conecta **directamente** a Streamer.bot, sin pasar por Choky Studio.
+Cada `.html` lleva los gráficos, sonidos y la configuración de conexión. La fuente se conecta directamente a Streamer.bot. De forma predeterminada, el HTML se guarda con la contraseña vacía.
 
-Choky Studio solo hace falta para **diseñar y volver a exportar**. Si cambias algo (textos, tema, sonidos, la contraseña o el puerto de Streamer.bot…), vuelve a exportar el `.html`. Después, en OBS, abre las propiedades de la fuente y pulsa **«Actualizar la caché de la página actual»**.
+Para un archivo HTML descargado, vuelve a exportar al cambiar el diseño o los ajustes de conexión y pulsa **«Actualizar la caché de la página actual»** en OBS. La sección 11 explica la opción de enlaces en vivo de escritorio.
 
 ---
 
@@ -31,11 +30,11 @@ Choky Studio solo hace falta para **diseñar y volver a exportar**. Si cambias a
 
 ### 2.1 Elige la carpeta (una sola vez)
 
-1. Crea la carpeta `D:\ChokyStream\Overlays` (o el nombre que quieras dentro de `D:\ChokyStream`).
-2. Desde la v4.3, **cada exportación abre la ventana «Guardar como» de Windows**. Elige `D:\ChokyStream\Overlays` la primera vez; las siguientes ya te la propone, porque se acuerda de la última carpeta de cada tipo de archivo.
+1. Crea una carpeta para guardar los HTML de OBS, por ejemplo `Overlays/`.
+2. Desde la v4.3, **la edición de escritorio puede abrir «Guardar como» al exportar**. Elige `Overlays/` la primera vez; las siguientes ya te la propone, porque se acuerda de la última carpeta de cada tipo de archivo.
    Si prefieres que todo vaya directo a una carpeta sin preguntar: **Ajustes** → desmarca «Preguntar dónde guardar cada archivo» → **Cambiar carpeta…**.
-3. **Excepción: los Créditos.** Guarda su `.html` en `D:\ChokyStream\creditos`, junto a `creditos-data.js`.
-4. **No muevas ni renombres** los archivos después de ponerlos en OBS. Si exportas otra vez con el mismo nombre se sobrescriben y OBS los sigue encontrando.
+3. **Excepción: los Créditos.** Guarda su `.html` en `creditos/`, junto a `creditos-data.js`.
+4. **No muevas ni renombres** los archivos después de ponerlos en OBS. Al volver a exportar, confirma que OBS apunta al archivo vigente.
 
 ### 2.2 Qué exportar
 
@@ -48,7 +47,7 @@ Choky Studio solo hace falta para **diseñar y volver a exportar**. Si cambias a
 | Último evento | Stream → **Último evento** → marca **Siempre visible** → Descargar para OBS | `UltimoEvento_OBS.html` |
 | Pregunta al chat | Stream → **Pregunta al chat** → Descargar para OBS | `…_OBS.html` (con el nombre de la pregunta) |
 | Una escena entera | Escenas → **Descargar la escena para OBS (.html)** | `Escena_<nombre>_OBS.html` |
-| **Créditos** (v4.3) | Stream → **Créditos** → Descargar para OBS → guárdalo en `D:\ChokyStream\creditos` | `Creditos_OBS.html` |
+| **Créditos** (v4.3) | Stream → **Créditos** → Descargar para OBS → guárdalo en `creditos/` | `Creditos_OBS.html` |
 | **Saludo** (v4.3) | Stream → **Saludo** → Descargar para OBS | `Saludo_OBS.html` |
 | **Contador de retos** (v4.3) | Stream → **Contador de retos** → marca **Siempre visible** → Descargar para OBS | `Contador_MUERTES_OBS.html` |
 | **Top del directo** (v4.3) | Stream → **Top del directo** → **Siempre visible** → Descargar para OBS | `TopDelDirecto_OBS.html` |
@@ -65,7 +64,7 @@ Ajustes importantes antes de exportar los de la pestaña Stream (sección **Expo
 Haz esto con cada archivo, en la escena donde lo quieras:
 
 1. En **Fuentes**, pulsa **+** → **Navegador** → ponle nombre (por ejemplo «Alertas Choky») → **Aceptar**.
-2. Marca **Archivo local** → **Examinar** → elige el `.html` de `D:\ChokyStream\Overlays`.
+2. Marca **Archivo local** → **Examinar** → elige el `.html` de `Overlays/`.
 3. **Ancho y Alto** = el tamaño de tu lienzo de OBS:
    - Lienzo horizontal: **2560 × 1440**.
    - Lienzo vertical: **1080 × 1920** (o **1440 × 2560** si exportaste ese).
@@ -89,7 +88,7 @@ Consejo: pon las Alertas y el Shoutout en una **escena aparte** (por ejemplo «O
 3. Pestaña **Servers/Clients** → **WebSocket Server**:
    - *Address* `127.0.0.1` · *Port* `8080` · *Endpoint* `/`
    - Marca **Auto Start** y **Enabled** → pulsa **Start Server** (tiene que poner *Listening*).
-   - *Authentication* (contraseña): es opcional. Si la activas, escríbela también en Choky Studio → Ajustes → Streamer.bot → Contraseña, y **vuelve a exportar todos los .html**, porque la contraseña va guardada dentro de cada archivo.
+   - *Authentication* (contraseña): es opcional. Si la activas, configúrala en Choky Studio → Ajustes → Streamer.bot. En la ventana de guardado del HTML de escritorio puedes usar «Copiar enlace con contraseñas» para la URL de OBS o activar «Incluir contraseñas dentro del .html» para futuras exportaciones privadas. Al incrustarlas, quedan sin cifrar en el archivo.
 4. Comprueba la conexión: Choky Studio → **Ajustes** → **Streamer.bot** → **Probar conexión**.
    Tiene que salir algo como «Conectado a Streamer.bot 1.0.x … Escuchando: Twitch (8), YouTube (6), Kick (6)».
 
@@ -159,7 +158,7 @@ Notas:
 
 1. ☐ Streamer.bot abierto, **WebSocket Server: Listening**, plataformas conectadas.
 2. ☐ Choky Studio → Ajustes → Streamer.bot → **Probar conexión** → «Conectado…».
-3. ☐ En OBS, cada fuente con su archivo de `D:\ChokyStream\Overlays`, el tamaño del lienzo y «Controlar audio mediante OBS».
+3. ☐ En OBS, cada fuente con su archivo de `Overlays/`, el tamaño del lienzo y «Controlar audio mediante OBS».
 4. ☐ **Alertas:** escribe `!probar follow`, `!probar sub kick` y `!probar raid` en tu chat (acción `choky_probar.cs`), o usa los «hashes» de abajo. Tienen que salir una detrás de otra, con sonido en el mezclador.
 5. ☐ **Shoutout:** escribe `!so` y el nombre de un amigo en el chat → sale la tarjeta con su foto.
 6. ☐ **Meta:** `!meta 10 20` → la barra se pone en 10 / 20. Luego `!falsofollow` (acción `choky_alerta_propia.cs`) → la Meta sube a 11, el **Último evento** pone tu nombre y sale también una alerta de follow. Al terminar, vuelve a poner el número real con `!meta`.
@@ -204,7 +203,7 @@ Sobre el botón **Test** de los disparadores de Streamer.bot: dispara **acciones
 
 ## 7. Novedades de la v4.3 en el directo (resumen)
 
-- **Créditos:** el mismo rollo que `D:\ChokyStream\creditos\creditos.html`, pero personalizable: textos, secciones y su orden, colores, fuentes, velocidad, fondo y vertical. Usa los datos de «Créditos - Registrar» (no cambies nada en Streamer.bot). Va en la escena final; mira 2.2 y 2.3.
+- **Créditos:** el mismo rollo que `creditos/creditos.html`, pero personalizable: textos, secciones y su orden, colores, fuentes, velocidad, fondo y vertical. Usa los datos de «Créditos - Registrar» (no cambies nada en Streamer.bot). Va en la escena final; mira 2.2 y 2.3.
 - **Saludo:** el primer «hola» de cada persona. Puede usar tu «Ciri - Saludos» o detectarlo solo con el chat. **Tu overlay viejo también enseña saludos**: usa solo uno (`STREAMERBOT_INVENTARIO.md`, 4.2).
 - **Contador de retos:** `!muerte`, `!muerte -1`, `!muerte 7`, `!muerte reset` y `!reto`, solo tú y tus mods (acción `choky_retos.cs`). También tus botones «Ciri - Contador». Se guarda para el próximo directo.
 - **Top del directo** y **Barra de hype:** funcionan solos con el chat y los eventos. El Top se reinicia cada día a las 6:00.
@@ -267,7 +266,7 @@ En la tabla **«Secciones»** hay una fila por sección: Título, Leyenda, Raids
 
 Lo que no cabe se hace más pequeño: **nunca se corta**. Pruébalo en la vista previa con **«ver mis datos reales»**, en horizontal y en vertical (Diseño → Formato).
 
-**En OBS no cambia nada:** guarda el .html en `D:\ChokyStream\creditos`, junto a `creditos-data.js`, y marca «Actualizar el navegador cuando la escena se active». Si ya tenías Créditos de la v4.3, sus ajustes se convierten solos. **Vuelve a descargar el .html** para tener lo nuevo.
+**En OBS no cambia nada:** guarda el .html en `creditos/`, junto a `creditos-data.js`, y marca «Actualizar el navegador cuando la escena se active». Si ya tenías Créditos de la v4.3, sus ajustes se convierten solos. **Vuelve a descargar el .html** para tener lo nuevo.
 
 ## 9. Novedades de la v4.7 en el directo
 - **La mascota es tu perrita:**
@@ -289,4 +288,16 @@ Lo que no cabe se hace más pequeño: **nunca se corta**. Pruébalo en la vista 
 - **Lista de eventos:** los últimos follows, subs, regalos, bits, Kicks, Super Chats y raids. Empieza de cero cada día a las 6:00.
 - **Jarra de apoyos y Temporizador subathon:** para el subathon, crea `!subathon` con `choky_subathon.cs`. Por ejemplo `!subathon +10`, `!subathon pausa`, `!subathon sigue`.
 - **No hace falta marcar «Siempre visible»** en estos cinco: ya sale así.
+
+## 11. Directo desde v4.10
+
+- **Escenas y Mascota reactiva.** En el tag v4.10 puedes crear marcos transparentes de chat o webcam desde las guías y ajustar capas con grupos y transformaciones libres. En Mascota reactiva, «Oscurecer cuando estoy callado» regula cómo cambia la imagen en reposo. Lluvia de emotes ofrece estilos separados para el chat, `!lluvia` y los eventos.
+- **Chat en pantalla.** Elige el tipo en Stream o añádelo como capa de Escenas. Usa «Simular chat» para revisar la vista previa. En OBS, el HTML recibe mensajes de las plataformas conectadas a Streamer.bot. Con los cambios posteriores al tag puedes elegir cómo entra cada mensaje: sin animación, deslizar, subir, zoom o fundido.
+- **Pared de emojis.** En Stream o Escenas, elige columnas, tamaño y los emojis Unicode que deberían reaccionar a los mensajes. Exporta el HTML y úsalo como fuente de navegador. En una escena puedes combinarla con el Chat en pantalla.
+- **Estilos para Social Stream Ninja.** Abre el panel en Stream para ajustar tipografía, colores, burbujas y animación en una vista previa de chat, reacciones y destacado. Copia el CSS a la fuente de navegador de OBS o pega la URL base de SSN en el editor y copia el enlace generado. Prueba el estilo con tu versión de SSN. La URL base solo se usa durante la sesión.
+- **Sonando ahora.** Elige el tipo en Stream o añádelo en Escenas. Para ver un ejemplo en OBS, activa «Modo demo en OBS» antes de exportar. Para el directo, desactiva la demo y configura tu reproductor para que Streamer.bot envíe el evento `musica`. Repite el estado periódicamente para las fuentes que se abran después. [Ejemplo de acción en Streamer.bot](streamerbot/LEEME_Streamerbot.md#sonando-ahora-14)
+- **Enlaces en vivo.** En Escenas, usa «Publicar como enlace en vivo». En las pestañas que lo ofrecen, usa «Enlace en vivo para OBS». En OBS, pega el enlace que copia «Mis enlaces de OBS» para recibir actualizaciones al guardar. También puedes usar el `index.html` de esa publicación como archivo local. La opción depende de la app de escritorio. El modo ligero con pre-render WebM permanece oculto.
+- **Distribuciones.** Para Windows, extrae el ZIP portable y abre `BotonesSuscripcion.exe`. Arch y Fedora tienen recetas de compilación con Neutralino. Si trabajas desde el código, `node build.mjs` genera el HTML de la aplicación en `dist/`, fuera de Git. Para generar la edición de Windows para compartir, usa `npm run share -- --out <carpeta>`. El ZIP sale en `dist/compartir/` por defecto. [Guía de empaquetado](packaging/README.md)
+
+Las comprobaciones con OBS en Windows, Streamer.bot, SSN y un reproductor real están pendientes. [QA_v4.10.md](QA_v4.10.md)
 

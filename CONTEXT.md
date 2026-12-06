@@ -1,9 +1,6 @@
-# Choky Studio — Botones y plantillas (formerly "Botones de suscripción") — project context
+# Contexto de Choky Studio — Botones y plantillas
 
-Desktop toolkit for a Spanish-speaking YouTuber/streamer (Choky): animated subscribe buttons, alerts, overlays,
-lower thirds, intros, counters… exported for Adobe Premiere Pro (MOV with alpha) and OBS (standalone .html).
-UI language: **Spanish**. Target: **Windows 10/11**. The exe keeps the name `BotonesSuscripcion.exe` (same WebView2
-storage → presets/lists survive). Plan and milestone status: `PLAN.md` + `git log`.
+Aplicación de escritorio en **español** para crear elementos animados, alertas, rótulos, intros, contadores y escenas. Exporta video con alfa para edición y HTML autónomo para OBS. Usa Neutralino en Windows 10/11, Arch Linux y Fedora. La edición portable de Windows conserva el nombre `BotonesSuscripcion.exe` y usa WebView2. El plan histórico está en `PLAN.md`.
 
 ## Language rule (user, 2026-12-02, v4.5.2)
 The user's audience is Latin American. Every UI string, on-screen text and user guide uses **Latin American Spanish** spelling and vocabulary:
@@ -23,7 +20,6 @@ Do not "correct" these into Spain Spanish. The v4.5 QA pass did that and had to 
 - Build the exe once at the end into `releases/v<new>/` (`npm run exe`; bump the version first), and add one line to CHANGELOG.md.
 
 **FULL PROCESS** (`versions/` snapshot + bump + all tests (`npm test`) + exe + CHANGELOG/CONTEXT) only for NEW FEATURES or when the user says "full release".
-Git commits use `-c user.name=Choky -c user.email=noreply@local` (no global identity on this machine).
 
 ## v4 architecture (read this first)
 
@@ -131,14 +127,21 @@ by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and a
 - **Comentarios tab** (`engine/elements/comentario.js`, `app/tab-comentarios.js`): `comLayout` is the reference generator's `layout()`. Likes count up and keep their format (`comLikesAt`). Test: `tools/comentarios.test.mjs` (compares sizes with the original page).
 - **Streamer.bot inventory**: `STREAMERBOT_INVENTARIO.md` (Spanish, for the user) and `RESUMEN_PARA_CLAUDE.md` (English).
   - The originals are copied read-only into `reference/` (creditos, saludo, generador-comentarios, streamerbot-original).
-  - Never touch `D:\ChokyStream\NO ACCEDAS AQUI CLAUDE`.
+
+### Cambios del tag v4.10 y posteriores
+
+- **v4.10.** Mascota reactiva con oscurecimiento en reposo, más estilos y combinaciones para Lluvia de emotes y Chat en pantalla en Stream y Escenas. Escenas incorpora marcos transparentes, transformaciones libres, grupos, presets y controles para revisar momentos de la animación. Los enlaces en vivo sirven una publicación local de OBS y actualizan el contenido al guardar. [NOTES_v4.10.md](NOTES_v4.10.md)
+- **Directo después del tag.** Chat en pantalla permite elegir sin animación, deslizamiento, subida, zoom o fundido. Pared de emojis responde a emojis Unicode del chat de Streamer.bot. El editor de Estilos para Social Stream Ninja (SSN) previsualiza chat, reacciones y un mensaje destacado, y copia CSS o el enlace para OBS. La URL base permanece en memoria durante la sesión. Sonando ahora muestra canción, artista, portada y progreso con el evento `musica` de Streamer.bot, con una demo para OBS. La Jarra de apoyos ofrece «Solo bits».
+- **Modo ligero.** El pre-render de capas usa WebM VP9 con alfa. El control sigue oculto y `lkCfg.light` se fuerza a `false`. La medición con Chromium y renderizado por software empeoró tres de los cuatro casos de prueba. Falta medir con GPU en OBS real.
+- **Empaquetado y CI.** `npm run dist -- <arch|fedora|windows>` usa un binario local de Neutralino 6.9.0 para preparar la distribución x86_64. Windows genera un ZIP portable. Las recetas de Arch y Fedora generan `.pkg.tar.zst` y RPM, respectivamente. CI ejecuta compilación, pruebas unitarias y de navegador, y análisis de seguridad. [Empaquetado](packaging/README.md) y [QA_v4.10.md](QA_v4.10.md)
+- **Artefactos después del tag.** Se versiona `src/`. El build genera `dist/BotonesSuscripcion.html` y el HTML nativo en `dist/<destino>/resources/index.html`. `app/resources/index.html` y los artefactos de `dist/` están ignorados por Git. La edición para compartir tiene su propia configuración de Neutralino y genera el ZIP en `dist/compartir/` por defecto. `npm run share -- --out <carpeta>` elige otra salida y tiene prioridad sobre `CHOKY_SHARE_OUT`.
 
 ### v4.9 systems (Efectos tab, Premiere presets, 3D)
 - **`app/premiere.js`:** `prAll()` → `{clips, adj, test}` .prfpset XML strings.
   - The structure is a 1:1 copy of Adobe's Factory Presets: Tree → Root → «Presets» bin with `HandlerEffects.EffectItemTree.PresetsBin` → bins → TreeItem → FilterPresetItem → FilterPreset → VideoFilterComponent → params.
   - Only effects with factory samples: AE.ADBE Motion, AE.ADBE Fast Blur, and PR.ADBE Convolution Kernel New (its Offset param is the flash).
   - Keyframes: `ticks,value,0,2,…` (point: `x:y`, plus `5,4,…`), with 254016000000 ticks/s and anchor 914456685542400. Eases are sampled at 30 keys/s.
-  - `tools/prfpset-check.mjs` compares every param with the factory file in `reference/premiere/` (copied from the Premiere install; never modify the original).
+  - `tools/prfpset-check.mjs` compara los parámetros con los presets de fábrica que se obtienen de una instalación de Premiere. La copia de `reference/premiere/` es local e ignorada por Git. Consulta [reference/README.md](reference/README.md).
 - **`engine/elements/efectos.js`:** 15 `fx_*` kinds via `fxDef()`, all `full:true`. The list is `FX_KINDS`.
 - **`app/tab-efectos.js`:** `makeKit({tab:'efectos'})` with extras for the presets folder, `fxPack` (24 `FX_PACK` stinger configs; the PNG comes from the Stingers kit) and a preview CSS background (`fxBg`).
   - Test hooks: `window.__fx` and `window.__t49`.
@@ -190,14 +193,14 @@ by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and a
     - breathing: period 3.6 s, anchored at the bottom;
     - the paw rotated by `mascotWave(t)` around the joint: a 1.5 s burst every 3.6 s, with a small hop.
     - The whole mascot loops every 3.6 s.
-  - `MASCOT_BUILTIN` is filled in by build.mjs from `assets/mascota/` (prepared by `tools/mascota-prep.mjs` from `D:\ChokyStream\01_Mascota\generadas`, which is only copied, never modified).
+  - `MASCOT_BUILTIN` is filled in by build.mjs from `assets/mascota/` (prepared by `tools/mascota-prep.mjs` from local source images).
     - The body has the old paw erased.
     - All layers are cropped to the same 694×885 rectangle; joint (228,888).
   - `mascotSrc()` returns `perrita` (default), `perrita_foto`, `dibujada` or `propia`. `mascotExport()` gives what goes into the .html files. The selector is `#pfMascotSrc`.
   - Uploads are trimmed (`trimAlpha`) and capped at 1600 px.
 - **Share edition** (`npm run share`):
   - `build.mjs --share` applies `tools/share-subs.mjs` (TuCanal/@tucanal…, no MASCOT_BUILTIN, other applicationId/port) and fails if anything in `SHARE_FORBIDDEN` is left.
-  - `tools/package-share.mjs` writes `ChokyStudio-v<ver>.zip` to `releases/` by default. Set the output directory with `npm run share -- --out <directory>`.
+  - `tools/package-share.mjs` genera `ChokyStudio-v<versión>.zip` en `dist/compartir/` por defecto. Cambia la carpeta con `npm run share -- --out <carpeta>`.
   - `npm run share` builds the share executable in a temporary project. The script checks the staged files before creating the ZIP and runs an 8-second launch test on Windows.
 - **build.mjs** compiles every `<script>` with `vm.Script` (syntax errors stop the build).
 - **QA tools:**
@@ -252,7 +255,7 @@ by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and a
     - `setupUnzip` handles stored and deflate entries (DecompressionStream) and strips the folder prefix of Windows-made zips. A folder can be read with `setupReadDir`.
     - `setupApply` asks for confirmation. On the PC it first writes the external files plus `antes_de_restaurar/app/almacen.json` into a new folder with `run({folder:true})`.
     - Then it writes the storage, puts a summary in `sessionStorage.chokyRestored` and reloads.
-  - **Guides:** `restaurar/RESTAURAR_TODO.md` + `restaurar/RESTAURAR.bat` are copied to the release and to `D:\ChokyStream`.
+  - **Guides:** `restaurar/RESTAURAR_TODO.md` + `restaurar/RESTAURAR.bat` are copied to the local release.
     - The .bat runs its own tail as PowerShell after the `#INICIO-POWERSHELL` marker.
     - `/prueba` = dry run.
   - **Test:** `tools/v45.test.mjs backup`. It uses a fake OBS/fonts/Streamer.bot tree and checks it is unchanged.
@@ -424,7 +427,7 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 - Calendar: `CAL_DEFAULT` in core, user copy in localStorage `subBtnCal`. Row `{name, tema, rule, before, after, on, prio}`. Rules: `fija` (m/d, optional m2/d2, crosses the year if the end is earlier), `pascua` (days from Easter Sunday, Computus), `nth` (n-th weekday of a month, -1 = last). Overlaps: higher `prio`, then the shorter window. Editor in "Calendario de festividades" (Editar / Añadir fecha propia / Restaurar); "Simular fecha" previews.
 - Unit tests: `tools/calendar.test.mjs` (`npm run test:unit`).
 
-**Versions** — `package.json` `appVersion` (window title + UI label). Current: 4.9 (see CHANGELOG.md, NOTES_v4.9.md, QA_v4.9.md, INVENTARIO_v4.9.md; 4.8 in NOTES_v4.8.md; 4.7 in NOTES_v4.7.md; 4.6 in NOTES_v4.6.md; 4.5 in NOTES_v4.5.md and QA_v4.5.md). `npm run build` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.html`; `npm run exe` → also `releases/v<ver>/BotonesSuscripcion-v<ver>.exe`. Before a new version: copy project + built files to `versions/v<old>/`, git commit + tag, bump `appVersion`, add a CHANGELOG.md entry. Never delete old `versions/` or `releases/`.
+**Versiones.** `appVersion` en `package.json` sigue en `4.10`. Los cambios posteriores al tag figuran en «Sin publicar» de [CHANGELOG.md](CHANGELOG.md). El build también deja una copia HTML en `releases/v<versión>/`. `npm run exe` prepara el ejecutable de Windows. `versions/` y `releases/` se conservan como copias locales.
 
 ## Files
 - `src/index.html` — shell (markup + include list). `src/engine/*` = core (embedded in OBS files), `src/app/*` = app script, `src/styles.css`. **Edit these.**
@@ -436,7 +439,7 @@ Test hooks: `window.__kit` (KIT) and `window.__kitResolve`.
 - `CHANGELOG.md`; `PLAN.md`; `versions/` = snapshots of old versions; `releases/` = built html + exe per version (both git-ignored, never delete).
 - `build.mjs` — assembles src, replaces `__VERSION__`, inlines fonts, muxer and vendor files, and writes the web HTML to `dist/` and `releases/v<ver>/`. Each native build writes its HTML (with `/js/neutralino.js`) and config to `dist/<target>/`. `--share` uses `dist/compartir/`.
 - `app/` — Neutralino 6.9.0 project (`neutralino.config.json`: fixed port 52733 so localStorage persists, `exitProcessOnClose`, window 1300×920, logging off, `storage.*` allowed). `app/icon.ico` is put into the exe by `tools/set-icon.mjs`.
-- `npm run build` → HTML only. `npm run exe` → full `dist/BotonesSuscripcion.exe` + `releases/v<ver>/`. `npm test` → everything above.
+- `npm run build` ensambla el HTML y los recursos de cada destino. `npm run exe` empaqueta el ejecutable de Windows. `npm run dist -- <destino>` prepara una distribución. `npm test` ejecuta la suite general, `npm run test:ci` resume todos sus pasos y `npm run test:full` incluye pruebas adicionales.
 
 ## Gotchas learned the hard way
 - v4.3: a function declared in the app block can be wrapped by reassigning it (`showTab`, `setPreviewAspect`, `renderAlRows`, `alertRefs`); `typeof X` on a `const` that is not initialised yet throws (TDZ): use try/catch.
