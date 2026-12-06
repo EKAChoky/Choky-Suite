@@ -3,6 +3,7 @@
 La v4.10 se cerró antes de tiempo: no quedaba uso de la suscripción. Lo que funciona está en `CHANGELOG.md` y `NOTES_v4.10.md`; esto es lo que falta.
 
 ## Sin terminar o sin probar del todo
+- [ ] **Estilos para Social Stream Ninja (#12, P6).** Versión de SSN probada: ninguna aún. El usuario debe probar los selectores y el enlace con su versión de SSN y sus fuentes de navegador en OBS, incluidos el chat, las reacciones y el mensaje destacado.
 - [ ] Integrar el chat de TikTok mediante TikFinity.
 - [ ] Mostrar dos chats de YouTube simultáneamente.
 - [ ] Mostrar emotes de TikTok cuando la integración entregue sus imágenes.

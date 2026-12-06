@@ -1,6 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
 ## Sin publicar
+- **Estilos para Social Stream Ninja (#12).** Stream muestra chat, reacciones y un mensaje destacado mientras editas fuente, colores, burbujas y animación. Copia el CSS personalizado o el enlace para OBS. La URL base solo se usa durante la sesión.
 - **Licencias (#7).** Los ajustes de fábrica de Adobe se mantienen solo como referencia local. Siguen en el historial de Git. Eliminarlos de allí requiere reescribirlo, una decisión pendiente del usuario.
 - **Pared de emojis (#13).** Rejilla configurable en Stream y Escenas. Sus emojis Unicode saltan y se iluminan con los colores del tema cuando aparecen en el chat de OBS (Streamer.bot).
 - **Modo ligero (#16).** Nuevo banco manual `tools/medir-ligero.mjs` (fuera de `npm test`). Con escenas pesadas el pre-render empeora 3 de 4 casos en Chromium con render por software, así que el modo ligero sigue oculto.
