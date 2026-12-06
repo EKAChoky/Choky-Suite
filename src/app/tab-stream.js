@@ -1,7 +1,8 @@
 
 // ---------- PESTAÑA STREAM ----------
 const streamTimers=lifeTimers('stream');
-const streamKit = makeKit({tab:'stream', kinds:['comandos','pausa','meta','ultimo','capsula','shoutout','pregunta','creditos','saludo','retos','top','hype','mascota_rx','emotes','eventos','jarra','subathon','chatbox','pared','musica'],
+const streamKit = makeKit({tab:'stream', kinds:['comandos','pausa','meta','ultimo','capsula','shoutout','pregunta','creditos','saludo','retos','top','hype','mascota_rx','emotes','eventos','jarra','subathon','chatbox','pared','musica','destacado'],
+  renderContent:destacadoPanel(),
   extra:[{label:'Créditos: ver mis datos reales en la vista previa', run:(K,c)=>crLoadReal(K,c)},
     {label:'🎤 Probar con mi micrófono (encender / apagar)', run:()=>rxMicToggle(), show:c=>c.kind==='mascota_rx'},
     {label:'Exportar con mi audio… (WAV, MP3 o MP4)', run:(K,c)=>rxExportAudio(K,c), show:c=>c.kind==='mascota_rx'},

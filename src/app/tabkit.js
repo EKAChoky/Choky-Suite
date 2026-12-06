@@ -100,6 +100,7 @@ function makeKit(o){
     if(o.kinds.length>1){ document.querySelectorAll(P('kinds')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===st.kind)); say(id('khint'),E.hint||''); }
     say(id('warn'), o.warn?o.warn(kitResolve(c)):''); say(id('info'), o.info?o.info(kitResolve(c)):'');
     $(id('form')).innerHTML=(E.fields||[]).filter(f=>!f.show||f.show(c)).map(f=>fieldHTML(f,c)+(f.hint?`<p class="hint">${esc(f.hint)}</p>`:'')).join('');
+    o.renderContent?.($(id('form')),c);
     const lc=Object.assign({},c,{posV:posV(c.pos),posH:posH(c.pos)}), lay=LAY.filter(f=>!(E.noLayout||[]).includes(f.k)&&!(o.tab==='contador'&&/^fx/.test(f.k)));
     $(id('lay')).innerHTML=lay.map(f=>fieldHTML(Object.assign({},f,{k:'L_'+f.k}),Object.fromEntries(Object.entries(lc).map(([a,b])=>['L_'+a,b])))).join('')+'<p class="hint">X/Y en píxeles de 1080p (se escalan solos a 1440p y 4K). Tamaño 100 % = el normal.</p>';
     const tnc=Object.assign({},c,{bg:st.exp.bg}), tnOn=tnActive(tnc); $(id('tnset')).hidden=!tnOn;   // v4.6: panel del túnel solo cuando se usa
