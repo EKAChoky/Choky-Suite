@@ -332,8 +332,10 @@ function chatTokens(m){ const em=new Map((m.emotes||[]).map(e=>[e.name,e.url])),
 ELEMENTS.chatbox = { label:'Chat en pantalla', tab:'stream', live:true, chat:true, persistable:true, alwaysOn:true,
   hint:'El chat de Twitch, Kick y YouTube en un solo recuadro (Streamer.bot): insignia de la plataforma, nombre con color, emotes como imagen y emoji, con el estilo del tema. Los mensajes viejos se desvanecen. Es opcional (si ya usas Social Stream Ninja, puedes seguir con él).',
   obsHint:'En OBS siempre está visible. Ponlo donde iba tu chat (o dentro de un «Marco de chat» de Escenas).',
-  defaults:{max:8, fade:30, estilo:'burbujas', nombres:'color', on_tw:true, on_yt:true, on_kick:true, bots:SAL_BOTS, ancho:420, pos:'br', scale:1, dur:12},
-  fields:[{k:'estilo',t:'select',label:'Estilo',opts:[['burbujas','Burbujas del tema'],['panel','Panel con el tema'],['simple','Solo texto con sombra']]},{k:'max',t:'range',label:'Mensajes a la vez',min:3,max:20,step:1},
+  defaults:{max:8, fade:30, estilo:'burbujas', entrada:'lado', nombres:'color', on_tw:true, on_yt:true, on_kick:true, bots:SAL_BOTS, ancho:420, pos:'br', scale:1, dur:12},
+  fields:[{k:'estilo',t:'select',label:'Estilo',opts:[['burbujas','Burbujas del tema'],['panel','Panel con el tema'],['simple','Solo texto con sombra']]},
+    {k:'entrada',t:'select',label:'Animación de entrada',opts:[['ninguna','Ninguna'],['lado','Deslizar desde el lado'],['subir','Subir'],['zoom','Zoom'],['fundido','Fundido']]},
+    {k:'max',t:'range',label:'Mensajes a la vez',min:3,max:20,step:1},
     {k:'fade',t:'range',label:'Los mensajes se desvanecen a los (0 = nunca)',min:0,max:300,step:5,unit:' s'},{k:'ancho',t:'range',label:'Ancho',min:260,max:900,step:10,unit:' px'},
     {k:'nombres',t:'select',label:'Color de los nombres',opts:[['color','Un color para cada persona'],['plataforma','El de su plataforma'],['tema','El del tema']]},
     {k:'on_tw',t:'check',label:'Twitch'},{k:'on_yt',t:'check',label:'YouTube'},{k:'on_kick',t:'check',label:'Kick'},{k:'bots',t:'area',label:'Ignorar (bots, separados por comas)'},
@@ -354,8 +356,22 @@ ELEMENTS.chatbox = { label:'Chat en pantalla', tab:'stream', live:true, chat:tru
       return {m,lines:lines.slice(0,4),nameW,h:Math.min(4,lines.length)*lh+2*pad*0.7}; });
     const totalH=lay.reduce((a,b)=>a+b.h+gap,0), boxH=Math.max(totalH,N*0+lh*2+2*pad), {x,y}=place(W,H,c,w,Math.max(boxH,120*u),40);
     ctx.save(); if(c.estilo==='panel'){ const G=kitG(x,y,w,boxH,u,t,[0.35],c,1); if(T) themeBack(ctx,T,G); kitPanel(ctx,c,G,T,P,18*u); }
-    let yy=y+boxH; for(let i=lay.length-1;i>=0;i--){ const L=lay[i], m=L.m, age=now-m.at, ain=easeOutBack(clamp(age/350)), out=fade>0?clamp((age-fade)/600):0, al=clamp(age/200)*(1-out); yy-=L.h+gap; if(al<=0.01||yy<y-40*u) continue;
-      ctx.save(); ctx.globalAlpha=al; ctx.translate((1-ain)*40*u,0);
+    let yy=y+boxH; for(let i=lay.length-1;i>=0;i--){ const L=lay[i], m=L.m, age=now-m.at, out=fade>0?clamp((age-fade)/600):0;
+      const al=(c.entrada==='ninguna'?1:clamp(age/200))*(1-out);
+      yy-=L.h+gap; if(age<0||al<=0.01||yy<y-40*u) continue;
+      ctx.save(); ctx.globalAlpha=al;
+      const enter=clamp(age/350);
+      if(enter<1) switch(c.entrada){
+        case 'ninguna':
+        case 'fundido': break;
+        case 'subir': ctx.translate(0,(1-enter)**3*24*u); break;
+        case 'zoom': {
+          const s=1-0.2*(1-enter)**3;
+          ctx.translate(x+w/2,yy+L.h/2); ctx.scale(s,s); ctx.translate(-x-w/2,-yy-L.h/2);
+          break;
+        }
+        default: ctx.translate((1-easeOutBack(enter))*40*u,0);
+      }
       if(c.estilo==='burbujas'){ rr(ctx,x,yy,w,L.h,14*u); ctx.fillStyle=rgba(P.bg||'#15121D',0.86); ctx.fill(); const ol=(T&&T.outline)||[P.acc,P.acc2||P.acc]; const g=ctx.createLinearGradient(x,yy,x+w,yy); g.addColorStop(0,ol[0]); g.addColorStop(1,ol[ol.length-1]); ctx.strokeStyle=g; ctx.lineWidth=2*u; ctx.stroke(); }
       if(c.estilo==='simple'){ ctx.shadowColor='rgba(0,0,0,.85)'; ctx.shadowBlur=6*u; ctx.shadowOffsetY=2*u; }
       const bx=x+pad, by=yy+pad*0.7+lh/2; if(['tw','yt','kick'].includes(m.platform)) drawNetIcon(ctx,{type:m.platform},bx+10*u,by,10*u);
