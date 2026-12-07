@@ -23,15 +23,13 @@ Pestaña **Efectos**. Hay cuatro cosas:
 |---|---|---|
 | Zooms | Zoom de golpe 110 %, 120 % y 140 % · Zoom lento (4 s) · Congelado con zoom | Movimiento (Escala, Rotación) |
 | Sacudidas | Sacudida suave · Sacudida fuerte · Terremoto (la escala sube un poco para que no se vean los bordes) | Movimiento (Posición, Escala) |
-| Golpes | Golpe + flash (2 presets: golpe y flash) · Rebote de escala · Inclinación dramática | Movimiento + Núcleo de convolución (el flash) |
+| Golpes | Golpe de escala · Rebote de escala · Inclinación dramática | Movimiento |
 | Entradas y salidas | Entrada/Salida con desenfoque de movimiento · Entrada/Salida deslizando | Desenfoque rápido (horizontal) · Movimiento |
 
-- **Golpe + flash:** son dos presets porque en los presets de Adobe cada uno lleva un solo efecto. Arrastra los dos al mismo clip.
 - **Congelado con zoom:** en Premiere, clic derecho en el clip → **Añadir fotograma congelado** y ponle este preset al trozo congelado.
 
 ### En una capa de ajuste
 Premiere **no** aplica el efecto «Movimiento» de una capa de ajuste a lo que hay debajo. Por eso `Choky_Capa_de_ajuste.prfpset` solo trae efectos que sí funcionan en una capa de ajuste:
-- Flash.
 - Golpe de desenfoque.
 - Entrada y salida con desenfoque.
 - Desenfoque de movimiento horizontal.
@@ -39,7 +37,7 @@ Premiere **no** aplica el efecto «Movimiento» de una capa de ajuste a lo que h
 Para hacer **zoom o sacudida a varios clips a la vez**: selecciónalos → clic derecho → **Anidar** y ponle el preset al anidado.
 
 ### Cómo están hechos
-- **Estructura:** es la misma de los presets de fábrica de Premiere Pro 2026, con los mismos objetos e identificadores, y solo con efectos que Adobe usa en sus propios presets. La prueba automática compara cada parámetro con el de fábrica.
+- **Estructura:** la prueba automática valida el XML, las referencias entre objetos, los efectos y los fotogramas clave de los archivos exportados.
 - **Movimiento suave:** son fotogramas clave seguidos (30 por segundo) que siguen una curva suave. Es el tipo de fotograma clave que usan los ejemplos de Adobe.
 - **No probado:** la importación dentro de Premiere no la pude probar aquí. Por eso está el archivo de prueba: importa primero ese.
 

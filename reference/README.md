@@ -13,4 +13,4 @@ Las licencias de Inter (SIL OFL 1.1), Roboto (Apache-2.0) y `neutralino.js` (MIT
 
 ## Obtener los ajustes de Premiere Pro
 
-En Premiere Pro, abre **Efectos > menú del panel > Exportar ajustes preestablecidos**, exporta los ajustes de fábrica y copia el archivo a `reference/premiere/`. La prueba `tools/v49.test.mjs` usa `Factory_en_US.prfpset`, exportado en inglés (Estados Unidos). Si exportas también los ajustes en español (España), guarda esa copia como `Factory_es_ES.prfpset`. Git ignora `reference/premiere/Factory_*.prfpset`.
+Para consultar los ajustes de fábrica localmente, en Premiere Pro abre **Efectos > menú del panel > Exportar ajustes preestablecidos** y guarda el archivo en `reference/premiere/` como `Factory_en_US.prfpset` o `Factory_es_ES.prfpset`, según el idioma. Git ignora `reference/premiere/Factory_*.prfpset`. La comprobación automática en `tools/v49.test.mjs` usa los archivos que acaba de exportar Choky Studio.
