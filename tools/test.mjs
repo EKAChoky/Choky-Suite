@@ -59,7 +59,16 @@ check(p0 !== p1, 'Espacio pausa/reanuda la vista previa');
 // ---------- 3) exportaciones sencillas ----------
 console.log('\n3) Exportaciones');
 await setVal('res', '1920'); await setVal('fps', '30');
-async function exp(btn, label, multi = 1) {
+async function exp(btn, label, multi = 1, { retryDownload = false } = {}) {
+  let result = await expAttempt(btn, multi, retryDownload ? 60_000 : 240_000);
+  if (retryDownload && result.noDownload) {
+    console.log(`  REINTENTO ${label}: ${result.details}`);
+    result = await expAttempt(btn, multi, 240_000);
+  }
+  check(result.complete, `${label}: ${result.details}`);
+  return result.paths;
+}
+async function expAttempt(btn, multi, startTimeout) {
   const stat = name => fs.statSync(path.join(DL, name), { throwIfNoEntry: false });
   const before = new Map(fs.readdirSync(DL).map(name => [name, stat(name)?.mtimeMs]));
   const t0 = Date.now();
@@ -68,7 +77,7 @@ async function exp(btn, label, multi = 1) {
   const title = await page.$eval('#mTitle', e => e.textContent), msg = await page.$eval('#mMsg', e => e.textContent), pth = await page.$eval('#mPath', e => e.textContent);
   await page.click('#mClose');
   // El modal confirma que se pidió la descarga. Chrome aún puede estar escribiéndola.
-  const deadline = performance.now() + 240_000;
+  const waitStart = performance.now(), deadline = waitStart + 240_000;
   let files = new Map(), partials = [], stablePolls = 0;
   while (title === 'Guardado ✓' && performance.now() < deadline) {
     const names = fs.readdirSync(DL).sort();
@@ -84,13 +93,19 @@ async function exp(btn, label, multi = 1) {
     files = current;
     if (!ready || !sameSizes) stablePolls = 0;
     if (ready && ++stablePolls === 3) break;
+    // Dar el plazo completo a una descarga que ya tiene archivos visibles.
+    if (!files.size && !partials.length && performance.now() - waitStart >= startTimeout) break;
     await sleep(Math.min(500, Math.max(0, deadline - performance.now())));
   }
   const complete = stablePolls === 3;
   const seen = [...files].map(([name, size]) => `${name} (${size} B)`).concat(partials).join(', ');
   const download = complete ? seen : `Descarga incompleta en ${DL} (${seen || 'sin archivos nuevos'})`;
-  check(complete, `${label}: ${title} | ${msg} ${pth} | ${download} | ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-  return complete ? [...files.keys()].map(name => path.join(DL, name)) : [];
+  return {
+    complete,
+    noDownload: title === 'Guardado ✓' && !files.size && !partials.length,
+    details: `${title} | ${msg} ${pth} | ${download} | ${((Date.now() - t0) / 1000).toFixed(1)} s`,
+    paths: complete ? [...files.keys()].map(name => path.join(DL, name)) : [],
+  };
 }
 const hasMovStreams = p => /codec_name=qtrle\|width=\d+\|height=\d+\|pix_fmt=argb/.test(p) && /pcm_s16le/.test(p);
 const [png] = await exp('still', 'PNG fijo');
@@ -128,9 +143,8 @@ const batch = await exp('lExport', 'Lista para Premiere (lote MOV)', 3);
 check(batch.length === 3 && batch.every(f => hasMovStreams(probe(f))), 'Lote: 3 MOV qtrle argb + audio: ' + batch.map(f => path.basename(f)).join(', '));
 check(batch.length === 3 && path.basename(batch[0]) === '01_YouTube_Navidad.mov' && path.basename(batch[1]) === '02_Twitch_Navidad.mov' && path.basename(batch[2]) === '03_Kick_ArcadeRetro.mov', 'Nombres numerados en orden');
 await setChk('lSingle', true);
-// El MOV único (240 MB) a veces no llega a descargarse en el runner de CI; se reintenta una vez antes de dar el fallo.
-let [comb] = await exp('lExport', 'Lista en un solo video MOV');
-if (!comb && process.env.CI) [comb] = await exp('lExport', 'Lista en un solo video MOV (reintento)');
+// Chromium puede anunciar el MOV de 240 MB sin dejar ningún archivo.
+const [comb] = await exp('lExport', 'Lista en un solo video MOV', 1, { retryDownload: true });
 const combProbe = comb ? probe(comb) : 'sin descarga completa';
 const dur = Number(/^format\|duration=([\d.]+)$/m.exec(combProbe)?.[1]);
 check(hasMovStreams(combProbe) && Math.abs(dur - (5 + 1 + 5 + 1 + 5)) < 0.2,
