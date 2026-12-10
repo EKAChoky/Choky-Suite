@@ -1,6 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
 ## Sin publicar
+- **Presets de Premiere.** Se retiran los dos destellos que usaban Núcleo de convolución y dependían de datos binarios de Adobe. El golpe de escala de «Golpe + flash» se conserva como preset independiente. La prueba de exportación funciona sin los ajustes de fábrica.
 - **Compilación (#5).** El HTML nativo se genera en `dist/` y la edición para compartir usa su propia configuración de Neutralino.
 - **Seguridad (#6).** La edición para compartir filtra más alias y rutas personales y guarda el ZIP en una carpeta configurable. FFmpeg usa un directorio temporal privado por conversión.
 - **Estilos para Social Stream Ninja (#12).** Stream muestra chat, reacciones y un mensaje destacado mientras editas fuente, colores, burbujas y animación. Copia el CSS personalizado o el enlace para OBS. La URL base solo se usa durante la sesión.

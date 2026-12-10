@@ -3,6 +3,7 @@
 Los cambios del tag v4.10 y los posteriores están en [CHANGELOG.md](CHANGELOG.md). Las pruebas realizadas y las que quedan están en [QA_v4.10.md](QA_v4.10.md).
 
 ## Sin terminar o sin probar del todo
+- [ ] **Premiere.** Probar la importación de los tres `.prfpset` exportados en Premiere Pro. Los destellos de Núcleo de convolución se retiraron al quitar el bloque binario de fábrica. Para recuperarlos hace falta verificar cómo generar sus datos y su checksum a partir de nuestros parámetros.
 - [ ] **Estilos para Social Stream Ninja (#12, P6).** Versión de SSN probada: ninguna aún. El usuario debe probar los selectores y el enlace con su versión de SSN y sus fuentes de navegador en OBS, incluidos el chat, las reacciones y el mensaje destacado.
 - [ ] **Sonando ahora (#14, P8):** el usuario probará el HTML de OBS con su reproductor real (Spotify, YouTube Music u otro) conectado a Streamer.bot.
 - [ ] **Mensaje destacado (#17).** Probar «Destacar» y «Quitar» en una fuente de navegador con OBS real y la recepción del evento `destacar` desde Streamer.bot.

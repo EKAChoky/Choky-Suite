@@ -137,11 +137,11 @@ by `assetLoadFiles()`. `assetGC()` keeps refs from presets, lists, profile and a
 - **Artefactos después del tag.** Se versiona `src/`. El build genera `dist/BotonesSuscripcion.html` y el HTML nativo en `dist/<destino>/resources/index.html`. `app/resources/index.html` y los artefactos de `dist/` están ignorados por Git. La edición para compartir tiene su propia configuración de Neutralino y genera el ZIP en `dist/compartir/` por defecto. `npm run share -- --out <carpeta>` elige otra salida y tiene prioridad sobre `CHOKY_SHARE_OUT`.
 
 ### v4.9 systems (Efectos tab, Premiere presets, 3D)
-- **`app/premiere.js`:** `prAll()` → `{clips, adj, test}` .prfpset XML strings.
-  - The structure is a 1:1 copy of Adobe's Factory Presets: Tree → Root → «Presets» bin with `HandlerEffects.EffectItemTree.PresetsBin` → bins → TreeItem → FilterPresetItem → FilterPreset → VideoFilterComponent → params.
-  - Only effects with factory samples: AE.ADBE Motion, AE.ADBE Fast Blur, and PR.ADBE Convolution Kernel New (its Offset param is the flash).
-  - Keyframes: `ticks,value,0,2,…` (point: `x:y`, plus `5,4,…`), with 254016000000 ticks/s and anchor 914456685542400. Eases are sampled at 30 keys/s.
-  - `tools/prfpset-check.mjs` compara los parámetros con los presets de fábrica que se obtienen de una instalación de Premiere. La copia de `reference/premiere/` es local e ignorada por Git. Consulta [reference/README.md](reference/README.md).
+- **`app/premiere.js`** genera tres archivos .prfpset en XML mediante `prAll()` (`clips`, `adj` y `test`).
+  - El árbol contiene Tree → Root → carpeta «Presets» con `HandlerEffects.EffectItemTree.PresetsBin` → carpetas → TreeItem → FilterPresetItem → FilterPreset → VideoFilterComponent → parámetros.
+  - Los efectos exportados son AE.ADBE Motion y AE.ADBE Fast Blur.
+  - Los fotogramas clave usan `ticks,value,0,2,…` (los puntos llevan `x:y` y `5,4,…`), con 254016000000 ticks/s y ancla 914456685542400. Las curvas se muestrean a 30 fotogramas clave por segundo.
+  - `tools/prfpset-check.mjs` valida el XML generado mediante una tabla de parámetros. Al ejecutarlo con Node, compara también con un archivo Factory local si está disponible en `reference/premiere/`. [reference/README.md](reference/README.md)
 - **`engine/elements/efectos.js`:** 15 `fx_*` kinds via `fxDef()`, all `full:true`. The list is `FX_KINDS`.
 - **`app/tab-efectos.js`:** `makeKit({tab:'efectos'})` with extras for the presets folder, `fxPack` (24 `FX_PACK` stinger configs; the PNG comes from the Stingers kit) and a preview CSS background (`fxBg`).
   - Test hooks: `window.__fx` and `window.__t49`.

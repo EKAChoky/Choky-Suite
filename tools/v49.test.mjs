@@ -1,4 +1,4 @@
-// v4.9: EFECTOS EN UN CLIC + 3D. Presets de Premiere comprobados contra los de fábrica; 15 efectos con transparencia (alfa,
+// v4.9: EFECTOS EN UN CLIC + 3D. Presets de Premiere comprobados por estructura; 15 efectos con transparencia (alfa,
 // nada cortado, MOV / ProRes / WebM reales); 24 transiciones (tapan el 100 % en el corte, máscara, nombres con el corte, pack real);
 // vista previa sobre una imagen; Texto 3D y Logo 3D a 4K (antialias, alfa sin halo negro, nunca cortado, agujeros del logo);
 // 3D en elementos (Carteles con grosor, Giro 3D, Alertas, Suscripción); fondo con parallax sin bordes; .html de OBS con three.js.
@@ -8,9 +8,6 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 import { checkPrfpset } from './prfpset-check.mjs';
 import { sleep, fileUrl, checker, openApp, exportBtn, kitKind, kitSet, probe, openPC, waitModal } from './kit-helpers.mjs';
-import { skip } from './proc.mjs';
-const FACT = 'reference/premiere/Factory_en_US.prfpset';
-const hasFactoryPreset = fs.existsSync(FACT);
 const OUT = path.resolve('test-out/v49'), QA = path.resolve('test-out/qa49'), C = checker(); fs.mkdirSync(QA, { recursive: true });
 const { browser, page, DL } = await openApp(OUT);
 page.on('pageerror', e => C.errors.push('app: ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|WebSocket/.test(m.text())) C.errors.push('app: ' + m.text()); });
@@ -20,10 +17,22 @@ const sheet = async (name, list, w = 300) => { const html = '<body style="margin
 try {
   console.log('\n1) Exportación de presets de Premiere (.prfpset)');
   const P = await page.evaluate(() => __prAll()); for (const [k, x] of Object.entries(P)) fs.writeFileSync(path.join(OUT, k + '.prfpset'), x);
-  if (hasFactoryPreset) { const F = fs.readFileSync(FACT, 'utf8'); const self = checkPrfpset(F, F); C.check(self.ok && self.presets === 54, `El comprobador acepta el archivo de fábrica de Adobe (${self.presets} presets)`);
-    for (const [k, x] of Object.entries(P)) { const r = checkPrfpset(x, F); C.check(r.ok, `${k}.prfpset: misma estructura que los de fábrica (${r.presets} presets, ${r.keyframes} fotogramas clave) ${r.errs.slice(0, 3).join(' | ')}`); }
-    const names = checkPrfpset(P.clips, F).names; const want = ['Zoom de golpe 110%', 'Zoom de golpe 120%', 'Zoom de golpe 140%', 'Zoom lento (4 s)', 'Sacudida suave', 'Sacudida fuerte', 'Terremoto', 'Golpe + flash (1 de 2: golpe)', 'Golpe + flash (2 de 2: flash)', 'Rebote de escala', 'Inclinación dramática', 'Entrada con desenfoque de movimiento', 'Salida con desenfoque de movimiento', 'Congelado con zoom'];
-    C.check(want.every(n => names.includes(n)), 'Están todos: ' + want.join(', ')); }
+  const expected = {
+    clips: ['Zoom de golpe 110%', 'Zoom de golpe 120%', 'Zoom de golpe 140%', 'Zoom lento (4 s)', 'Congelado con zoom',
+      'Sacudida suave', 'Sacudida fuerte', 'Terremoto', 'Golpe de escala', 'Rebote de escala', 'Inclinación dramática',
+      'Entrada con desenfoque de movimiento', 'Salida con desenfoque de movimiento', 'Entrada deslizando', 'Salida deslizando'],
+    adj: ['Golpe de desenfoque (capa de ajuste)', 'Entrada con desenfoque (capa de ajuste)',
+      'Salida con desenfoque (capa de ajuste)', 'Desenfoque de movimiento horizontal (capa de ajuste)'],
+    test: ['Prueba: zoom de golpe 120%'],
+  };
+  for (const [k, names] of Object.entries(expected)) {
+    const xml = P[k];
+    const parseError = await page.evaluate(source => new DOMParser().parseFromString(source, 'application/xml')
+      .querySelector('parsererror')?.textContent, xml);
+    const preset = checkPrfpset(xml);
+    C.check(!parseError && preset.ok, `${k}.prfpset: XML y estructura (${preset.presets} presets, ${preset.keyframes} fotogramas clave) ${parseError || preset.errs.join(' | ')}`);
+    C.check(preset.presets === names.length && names.every(name => preset.names.includes(name)), `${k}.prfpset: contiene los ${names.length} presets esperados`);
+  }
   // las curvas son suaves (no lineales): el zoom de golpe hace el 70 % del recorrido en el primer tercio
   const ease = await page.evaluate(() => { const {KIT,kitResolve,KIT_COMMON,DEF}=window.__t49; const x = __prAll().clips, m = /<Name>Zoom de golpe 120%<\/Name>[\s\S]*?<Name>Scale<\/Name>[\s\S]*?<Keyframes>([^<]*)</.exec(x); const k = m[1].split(';').filter(Boolean).map(s => s.split(',')).map(a => [+a[0], +a[1]]);
     const t0 = k[0][0], t1 = k[k.length - 2][0], at = f => k.find(q => q[0] >= t0 + (t1 - t0) * f)[1]; return { n: k.length, third: (at(1 / 3) - 100) / 20 }; });
@@ -135,8 +144,4 @@ try {
 } catch (e) { C.fails.push('excepción: ' + e.message); console.error(e); }
 await browser.close();
 if (C.errors.length) C.fails.push(...C.errors.slice(0, 10));
-// skip() termina el proceso. Solo se llama tras ejecutar los demás checks sin fallos.
-if (!C.fails.length && !hasFactoryPreset) {
-  skip(`Comparación con Adobe omitida. Falta ${FACT}. En Premiere Pro, abre Efectos > menú del panel > Exportar ajustes preestablecidos, exporta los de fábrica y cópialos a reference/premiere/`);
-}
 console.log(C.fails.length ? `\nV4.9: ${C.fails.length} fallos\n - ` + C.fails.join('\n - ') : '\nV4.9: TODO OK'); process.exit(C.fails.length ? 1 : 0);
