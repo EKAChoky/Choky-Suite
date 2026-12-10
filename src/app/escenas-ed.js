@@ -19,11 +19,11 @@ const SC_ADD = [
   ['De tus pestañas',[['el:sub','Suscripción'],['el:qr','QR'],['el:red','Redes: una red'],['el:redes_seq','Redes: secuencia'],['el:redes_barra','Redes: barra'],['el:redes_rot','Redes: rotador'],
     ['el:sc_alertas','Zona de alertas'],['el:comandos','Comandos'],['el:pausa','Pausa / Hidratación'],['el:meta','Meta'],['el:ultimo','Último evento'],['el:shoutout','Zona de shoutout'],['el:pregunta','Pregunta al chat'],
     ['el:contador','Contador'],['el:cuenta','Cuenta regresiva (mm:ss)'],['el:sc_clock','Cuenta atrás hasta una hora'],
-    ['el:saludo','Saludo (primer «hola»)'],['el:mascota_rx','Mascota reactiva (PNGTuber)'],['el:emotes','Lluvia de emotes'],['el:pared',ELEMENTS.pared.label],['el:musica',ELEMENTS.musica.label],['el:destacado',ELEMENTS.destacado.label],['el:eventos','Lista de eventos'],['el:jarra','Jarra de apoyos'],['el:subathon','Temporizador subathon'],['el:retos','Contador de retos'],['el:top','Top del directo'],['el:hype','Barra de hype'],['el:comentario','Comentario (YouTube, TikTok…)']]],
+    ['el:saludo','Saludo (primer «hola»)'],['el:mascota_rx','Mascota reactiva (PNGTuber)'],['el:emotes','Lluvia de emotes'],['el:pared',ELEMENTS.pared.label],['el:musica',ELEMENTS.musica.label],['el:destacado',ELEMENTS.destacado.label],['el:prediccion',ELEMENTS.prediccion.label],['el:eventos','Lista de eventos'],['el:jarra','Jarra de apoyos'],['el:subathon','Temporizador subathon'],['el:retos','Contador de retos'],['el:top','Top del directo'],['el:hype','Barra de hype'],['el:comentario','Comentario (YouTube, TikTok…)']]],
   ['Rótulos',['inferior','ubicacion','noticia','ficha','nota','comparativa','llamada','recordatorio','capitulo'].map(k=>['el:'+k,ELEMENTS[k]?ELEMENTS[k].label:k])],
   ['Pantallas listas (animadas)',SC_SCREENS.map(k=>['el:'+k,ELEMENTS[k]?ELEMENTS[k].label:k])]
 ];
-const SC_DEFMODE = {chatbox:'loop',mascota_rx:'loop',emotes:'loop',pared:'loop',musica:'loop',destacado:'loop',eventos:'loop',jarra:'loop',subathon:'loop',redes_seq:'loop',redes_barra:'loop',redes_rot:'loop',sc_alertas:'events',shoutout:'events',pausa:'every',saludo:'events',retos:'fixed',top:'fixed',hype:'fixed',intro:'loop',stinger:'loop',endscreen:'loop',gracias:'loop'};
+const SC_DEFMODE = {chatbox:'loop',mascota_rx:'loop',emotes:'loop',pared:'loop',musica:'loop',destacado:'loop',prediccion:'loop',eventos:'loop',jarra:'loop',subathon:'loop',redes_seq:'loop',redes_barra:'loop',redes_rot:'loop',sc_alertas:'events',shoutout:'events',pausa:'every',saludo:'events',retos:'fixed',top:'fixed',hype:'fixed',intro:'loop',stinger:'loop',endscreen:'loop',gracias:'loop'};
 const SUB_FIELDS = [{k:'plat',t:'select',label:'Plataforma',opts:Object.entries(PLAT).map(([k,v])=>[k,v.name||k])},{k:'name',t:'text',label:'Nombre'},{k:'sub',t:'text',label:'Texto pequeño'},
   {k:'b1',t:'text',label:'Texto del botón'},{k:'b2',t:'text',label:'Texto al pulsarlo'},{k:'verified',t:'check',label:'Verificado'},{k:'cursor',t:'check',label:'Cursor que hace clic'},
   {k:'curFrom',t:'select',label:'El cursor llega desde',opts:[['br','Abajo a la derecha'],['bl','Abajo a la izquierda'],['t','Arriba'],['r','La derecha'],['l','La izquierda']],show:c=>c.cursor!==false},
@@ -203,9 +203,9 @@ function seFrame(now){ if(!SC.S) return; const t=SC.tFix!==null?SC.tFix:(now-SC.
   if(err!==SC.err){ SC.err=err; say('scErr',err?'Aviso de la vista previa: '+err:''); }
   $('scTime').textContent=t.toFixed(1)+' s'; }
 function withSceneTime(run){
-  const previous=streamNow;
-  streamNow=sceneTimers.now;
-  try{ return run(); }finally{ streamNow=previous; }
+  const previous=streamPreviewNow;
+  streamPreviewNow=sceneTimers.now;
+  try{ return run(); }finally{ streamPreviewNow=previous; }
 }
 addTabLife('escenas', lifeFrame(()=>{
   if (busy) return;
@@ -292,9 +292,9 @@ function seField(sc,f,o,L){ if(f.show&&!f.show(o,L)) return ''; const v=o[f.k], 
   if(f.t==='rows'){ const rows=Array.isArray(v)?v:[]; return `<div class="kitrows"><span class="hint">${lab}</span><div class="scroll"><table class="tbl"><thead><tr>${f.cols.map(cl=>`<th>${esc(cl.label)}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr data-ri="${i}">${f.cols.map(cl=>`<td>${cl.t==='select'
       ?`<select data-sc="${sc}" data-rows="${f.k}" data-c="${cl.k}">${cl.opts.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(r[cl.k])?'selected':''}>${esc(b)}</option>`).join('')}</select>`
       :cl.t==='check'?`<input type="checkbox" data-sc="${sc}" data-rows="${f.k}" data-c="${cl.k}" ${r[cl.k]?'checked':''}>`
-      :`<input type="${cl.t==='number'?'number':'text'}" data-sc="${sc}" data-rows="${f.k}" data-c="${cl.k}" value="${esc(r[cl.k]??'')}">`}</td>`).join('')}<td class="acts"><button data-rowdel="${f.k}" data-sc="${sc}" aria-label="Quitar fila">✕</button></td></tr>`).join('')}</tbody></table></div>
+      :`<input type="${cl.t==='number'?'number':'text'}" data-sc="${sc}" data-rows="${f.k}" data-c="${cl.k}" value="${esc(r[cl.k]??'')}"${cl.maxLength?` maxlength="${cl.maxLength}"`:''}>`}</td>`).join('')}<td class="acts"><button data-rowdel="${f.k}" data-sc="${sc}" aria-label="Quitar fila">✕</button></td></tr>`).join('')}</tbody></table></div>
       ${rows.length<(f.max||8)?`<button data-rowadd="${f.k}" data-sc="${sc}">Añadir fila</button>`:''}</div>`; }
-  return `<label>${lab}<input type="${f.t==='number'?'number':f.t==='color'?'color':'text'}" ${da} value="${esc(v??'')}" ${f.min!==undefined?`min="${f.min}"`:''} ${f.max!==undefined?`max="${f.max}"`:''} ${f.step?`step="${f.step}"`:''}></label>`; }
+  return `<label>${lab}<input type="${f.t==='number'?'number':f.t==='color'?'color':'text'}" ${da} value="${esc(v??'')}" ${f.min!==undefined?`min="${f.min}"`:''} ${f.max!==undefined?`max="${f.max}"`:''} ${f.step?`step="${f.step}"`:''}${f.maxLength?` maxlength="${f.maxLength}"`:''}></label>`; }
 const seForm=(sc,fields,o,L)=>fields.map(f=>seField(sc,f,o,L)+(f.hint?`<p class="hint">${esc(f.hint)}</p>`:'')).join('');
 // objeto que edita cada formulario
 function seTarget(sc){ const L=seSelL(), g=seSelG();
