@@ -4,7 +4,9 @@
 function wrapLines(ctx,txt,maxW,maxLines){ const words=String(txt||'').split(/\s+/).filter(Boolean), L=[]; let cur='';
   for(const w of words){ const t2=cur?cur+' '+w:w; if(ctx.measureText(t2).width>maxW && cur){ L.push(cur); cur=w; } else cur=t2; } if(cur) L.push(cur);
   if(maxLines && L.length>maxLines){ const rest=L.slice(maxLines-1).join(' '); L.length=maxLines-1; let s=rest; while(ctx.measureText(s+'…').width>maxW && s.length>1) s=s.slice(0,-1); L.push(s+(s===rest?'':'…')); } return L; }
-let streamNow = ()=>Date.now();
+let streamPreviewNow = null;
+// Las rondas en directo usan el reloj real aunque Escenas esté simulando.
+let streamNow = (real = false) => real ? Date.now() : (streamPreviewNow?.() ?? Date.now());
 const inObs = ()=>typeof OBS!=='undefined'||(typeof window!=='undefined'&&!!window.__inObs);   // .html de la pestaña Stream o de una escena
 // marco común: entrada con rebote, salida, tema detrás, panel. Devuelve null si no se ve.
 function streamFrame(ctx,W,H,t,c,alpha,w,h,beats){ kitClear(ctx,W,H,c,alpha);

@@ -75,7 +75,7 @@ function sbNormalize(kind, src, d){ d=d||{};
   const who = kind==='raid' ? (sbPick(d,['from_broadcaster_user_name','fromBroadcasterName','from_broadcaster_name','fromBroadcasterUserName','raiderName'],2) ?? sbPick(d.from_broadcaster||d.fromBroadcaster||d.raider||d,SB_NAME))
     : (sbPick(d.user||d.gifter||d.sender||d,SB_NAME) ?? sbPick(d,SB_NAME));
   const num = keys=>{ const v=sbPick(d,keys); return v===undefined?undefined:v; };
-  const ev = {kind, platform:SB_PLAT[src]||'custom', user:sbText(who||'Alguien',60)};
+  const ev = {kind, platform:SB_PLAT[src]||'custom', user:sbText(who||'Alguien',kind==='chat'?100:60)};
   if (kind==='bits') ev.amount=num(['bits','amount']);
   if (kind==='raid') ev.amount=num(['viewers','viewerCount','viewer_count']);
   if (kind==='giftbomb'||kind==='giftmember') ev.amount=num(['gifts','count','total','quantity','gift_count','giftCount','amount']);
