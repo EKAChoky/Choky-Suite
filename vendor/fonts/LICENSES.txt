@@ -1,4 +1,12 @@
-Fuentes de Google Fonts (subconjunto latin), todas con licencia libre para incrustar:
-SIL Open Font License 1.1 (https://openfontlicense.org): Bebas Neue, Anton, Oswald, Teko, Big Shoulders Display, Orbitron, Russo One, Audiowide, Rajdhani, Bungee, Black Ops One, Luckiest Guy, Bangers, Titan One, Lilita One, Archivo Black, Rubik Mono One, Righteous, Permanent Marker, Monoton, Press Start 2P, Silkscreen, VT323, Share Tech Mono, Montserrat, Poppins, Barlow Condensed, Barlow.
-Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0): Roboto Mono.
-Cada fuente pertenece a sus autores; ver https://fonts.google.com para los créditos.
+Fuentes de Google Fonts incrustadas por Choky Studio, según los metadatos de los WOFF2.
+
+SIL Open Font License 1.1 — Anton, Archivo Black, Audiowide, Bangers, Barlow,
+Barlow Condensed, Bebas Neue, Big Shoulders Display, Black Ops One, Bungee,
+Inter, Lilita One, Monoton, Montserrat, Orbitron, Oswald, Poppins, Press Start 2P,
+Rajdhani, Righteous, Roboto, Roboto Mono, Rubik Mono One, Russo One,
+Share Tech Mono, Silkscreen, Teko, Titan One y VT323.
+
+Apache License 2.0 — Luckiest Guy y Permanent Marker.
+
+Consulta THIRD_PARTY_NOTICES.md en la raíz del repositorio para las versiones,
+los avisos de copyright y los textos completos. Inclúyelo con los compilados.
