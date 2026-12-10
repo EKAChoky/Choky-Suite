@@ -97,4 +97,5 @@ La política CSP usa hashes para autorizar los scripts y estilos empaquetados. L
 
 ## Licencia
 
-Pendiente, ver issue #7.
+El código propio de Choky Studio se publica bajo la [licencia MIT](LICENSE).
+Las fuentes, bibliotecas y demás componentes de terceros conservan sus licencias. Consulta [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) y adjúntalo al redistribuir los compilados.

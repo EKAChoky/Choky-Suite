@@ -40,6 +40,12 @@ Los cambios del tag v4.10 y los posteriores están en [CHANGELOG.md](CHANGELOG.m
 - [x] Etiquetar `v4.10`. El tag local apunta a `6f86a16`.
 - [ ] Cotejar los adjuntos del release con `gh release view v4.10` desde un entorno con acceso a GitHub. La consulta de esta sesión quedó bloqueada.
 
+## Antes de hacer público el repositorio
+
+- [ ] **Pedir a GitHub Support que retire las referencias de los PR 18 a 22** (`refs/pull/18` a `refs/pull/22`), que contienen enlaces de sesión. [Procedimiento de GitHub para retirar datos sensibles](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)
+- [ ] **Decidir si se reescribe el historial** por `reference/premiere/Factory_*.prfpset`. En esta rama, dos commits registran la incorporación y la retirada de los archivos de fábrica. Los archivos completos ya se retiraron del árbol versionado.
+- [ ] **Decidir cómo resolver el bloque de Adobe en el exportador antes de publicar.** Se confirmó una coincidencia literal de `PremiereFilterPrivateData` entre ambos presets de fábrica y [`src/app/premiere.js`](src/app/premiere.js). El HTML compilado lo incrusta. El exportador también conserva identificadores del formato de Premiere. [Comprobación del árbol actual](THIRD_PARTY_NOTICES.md#comprobación-del-árbol-actual-adobe)
+
 ## Reglas nuevas
 Ver la memoria `choky-test-timeouts`:
 - todo pasa por `tools/run.mjs`;
