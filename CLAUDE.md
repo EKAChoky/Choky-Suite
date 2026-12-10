@@ -11,6 +11,8 @@ Choky Studio (Choky-Suite): app de escritorio en español (Neutralino, HTML/JS) 
 
 Para buscar, usa `rg` con salidas acotadas y lee solo los rangos que necesites. No vuelques archivos enteros.
 
+Repo remoto: `EKAChoky/Choky-Suite` en GitHub. Necesitas `gh` autenticado (`gh auth status`) con permiso de push. Para probar la app en local usa `npm run build` y abre `dist/BotonesSuscripcion.html`, o `npm run exe` para el escritorio.
+
 ## 2. Reglas que no se negocian
 
 - **Idioma:** toda la interfaz, textos y guías en español latinoamericano («video», «celular», «mouse», «tomar»). No lo «corrijas» a español de España. Detalle en CONTEXT.md.
@@ -42,7 +44,8 @@ Los commits que quedan en `master` son los de squash que hace GitHub (así salen
 Antes de decir «listo»:
 - `npm run build` y `npm run test:unit`.
 - Pruebas de navegador del área tocada: `CHOKY_CHROME=/usr/bin/chromium node tools/run.mjs tools/<x>.test.mjs` (ajusta la ruta a tu Chromium). La suite completa es `npm test` (unos 40 minutos). `npm run smoke` para un cambio rápido.
-- Si añades una prueba nueva, regístrala en `package.json` (`test` y, si es unitaria, `test:unit`) y en `tools/suite.mjs`.
+- Si añades una prueba nueva, regístrala en `package.json` (`test` y, si es unitaria, `test:unit`). `tools/suite.mjs` solo se toca si la prueba puede saltarse (SKIP) en CI.
+- **Modos de release:** si el dueño dice «quick fix», no corras `npm test`: solo las pruebas del área y `npm run smoke` (ver CONTEXT.md, «Release modes»). La suite completa es para funcionalidades nuevas o «full release».
 - Seguridad sobre archivos modificados, sin imprimir valores secretos: `gitleaks`, `osv-scanner`, `shellcheck` (si hay `.sh`), `ruff check --select S` (si hay Python), `hadolint` (si hay Dockerfile). Si una herramienta no puede correr (por ejemplo osv sin base offline), dilo en el PR.
 - `git diff --check` limpio.
 - Pruebas conocidas como intermitentes: `tools/test.mjs` («Lista en un solo video MOV», 240 MB) y `v48` («Micrófono encendido»). Reintenta una vez (`gh run rerun <id> --failed`). Si falla igual en master, es del entorno, no de tu cambio; comprueba eso antes de culparte o de ignorarlo.
