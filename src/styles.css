@@ -176,3 +176,30 @@ main.wrap.fixedlay{max-width:none;height:100vh;display:flex;flex-direction:colum
 .tmprev canvas{width:100%;height:auto;border-radius:8px;background:repeating-conic-gradient(#2c2838 0 25%,#221f2c 0 50%) 0 0/16px 16px}
 .tmprev figcaption{font-size:12px;opacity:.8;margin-top:2px}
 .stgtl{margin:.4rem 0}.stgtl canvas{width:100%;height:auto;background:#141020;border-radius:8px;display:block}
+
+/* Controles de sonido del monitor. La zona de ajustes conserva su propio scroll. */
+#pvRow{display:flex;justify-content:center;align-items:flex-start;gap:8px;width:100%;min-height:0}
+#pvTop #pvRow .stage{margin-inline:0}
+#pvAudio{flex:0 0 clamp(176px,19vw,228px);width:clamp(176px,19vw,228px);max-height:100%;overflow:auto;overscroll-behavior:contain;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.pv-audio-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;font-size:13px}
+#pvAudio label{font-size:12px;min-width:0}
+.pv-audio-head label{display:flex;align-items:center;gap:3px;white-space:nowrap}
+#pvAudio select{width:100%;min-width:0;padding:3px 5px;font-size:12px}
+#pvAudio .snd{grid-template-columns:minmax(0,1fr) auto;gap:3px 5px;align-items:end;padding:3px 0}
+#pvAudio .snd+.snd{border-top:1px solid var(--line)}
+#pvAudio .snd .mini{grid-area:1/2;min-width:26px}
+#pvAudio .snd .fn{margin:0;overflow-wrap:anywhere}
+#pvAudio .snd .fn:empty{display:none}
+.pv-volume{display:flex;align-items:center;gap:4px;grid-column:1/-1}
+.pv-volume input{flex:1;min-width:28px;width:100%;margin:0}
+.pv-volume output{min-width:4ch;text-align:right;font:12px Inter,sans-serif;white-space:nowrap}
+#pvAudio button{min-height:24px;padding:1px 5px;font-size:11px}
+#pvAudio [aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.pv-audio-tests{display:flex;flex-wrap:wrap;gap:4px}
+@media(max-width:720px){
+  #pvRow{flex-direction:column;align-items:center;justify-content:flex-start}
+  #pvAudio{flex:0 0 auto;width:min(100%,460px);max-height:86px}
+  #pvAudioEditors>[data-audio-tab]:not([hidden]){display:flex;align-items:flex-start;gap:8px;overflow-x:auto}
+  #pvAudioEditors .snd{flex:1 0 140px}
+  #pvAudio .snd+.snd{border-top:0}
+}

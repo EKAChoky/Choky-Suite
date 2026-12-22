@@ -43,7 +43,16 @@
 </header>
 
 <div id="monitor">
-<div class="stage" id="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
+<div id="pvRow">
+  <div class="stage" id="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
+  <aside id="pvAudio" aria-label="Audio de la animación" hidden>
+    <div class="pv-audio-head"><strong>Audio</strong><label><input type="checkbox" id="prevSnd"> Oír vista previa</label></div>
+    <div id="pvAudioEditors">
+      <div id="snds" data-audio-tab="sub"></div>
+      <div id="alAudio" data-audio-tab="alertas" hidden></div>
+    </div>
+  </aside>
+</div>
 <div class="transport">
   <button class="play" id="play" aria-label="Pausar">❚❚</button>
   <input type="range" id="scrub" min="0" max="5" step="0.01" value="0" aria-label="Línea de tiempo">
@@ -108,8 +117,6 @@
 
   <fieldset>
     <legend>Sonidos</legend>
-    <div id="snds"></div>
-    <div class="checks"><label><input type="checkbox" id="prevSnd">Oír los sonidos en la vista previa</label></div>
     <button id="wav">Exportar solo el audio (.wav)</button>
     <p class="hint">Los sonidos van dentro del MP4. En el .zip transparente se incluye un .wav ya sincronizado: ponlo en la línea de tiempo justo donde empieza la secuencia. Puedes subir tus propios efectos (por ejemplo, los que sacas de Voicemod).</p>
   </fieldset>
@@ -213,7 +220,7 @@
   <fieldset class="wide">
     <legend>Tipos de alerta</legend>
     <p class="hint">En el texto: {user} = nombre, {amount} = cantidad (bits, subs regaladas, personas del raid, importe), {months} = meses. Los nombres muy largos se acortan solos.</p>
-    <div class="scroll"><table class="tbl"><thead><tr><th>Activa</th><th>Tipo</th><th>Título</th><th>Texto</th><th>Duración (s)</th><th>Sonido</th><th>Volumen</th><th></th></tr></thead><tbody id="alRows"></tbody></table></div>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Activa</th><th>Tipo</th><th>Título</th><th>Texto</th><th>Duración (s)</th><th></th></tr></thead><tbody id="alRows"></tbody></table></div>
     <input type="file" id="alSndFile" accept="audio/*" hidden>
     <button id="alReset">Restaurar textos y sonidos por defecto</button>
   </fieldset>

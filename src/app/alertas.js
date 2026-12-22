@@ -29,7 +29,7 @@ $('alTemas').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if
 
 // probar
 $('alTests').innerHTML=Object.entries(ALERT_TYPES).map(([k2,v])=>`<button class="chip" data-al="${k2}">${esc(v.label)}</button>`).join('');
-function alPlay(kind, ev){ alPv={kind, platform:(ev&&ev.platform)||$('alTestPlat').value, ev:ev||null}; if(curTab!=='alertas') return; ensureFont([alCfg.font]); replay(); }
+function alPlay(kind, ev){ const changed=alPv.kind!==kind; alPv={kind, platform:(ev&&ev.platform)||$('alTestPlat').value, ev:ev||null}; if(curTab!=='alertas') return; if(changed) renderAlertAudio(); ensureFont([alCfg.font]); replay(); }
 $('alTests').addEventListener('click',e=>{ const b=e.target.closest('[data-al]'); if(b){ unlockTabAudio(); alPlay(b.dataset.al); } });
 function alertFromLive(ev){ if(ALERT_TYPES[ev.kind] && curTab==='alertas') alPlay(ev.kind, ev); }   // eventos reales de Streamer.bot en la vista previa
 
@@ -41,21 +41,47 @@ function renderAlRows(){ $('alRows').innerHTML=Object.keys(ALERT_TYPES).map(k2=>
   <td><input type="text" data-a="title" value="${esc(ty.title)}" aria-label="Título de ${esc(ty.label)}"></td>
   <td><input type="text" data-a="text" value="${esc(ty.text)}" aria-label="Texto de ${esc(ty.label)}" style="min-width:230px"></td>
   <td><input type="number" data-a="dur" min="2.5" max="20" step="0.5" value="${+ty.dur}" aria-label="Duración de ${esc(ty.label)}"></td>
-  <td><select data-a="snd" aria-label="Sonido de ${esc(ty.label)}">${alSndOpts}</select>${ty.snd==='file'?`<div class="hint">${esc(ty.fileName||'archivo propio')}</div>`:''}</td>
-  <td><input type="range" data-a="vol" min="0" max="1.5" step="0.05" value="${+ty.vol}" aria-label="Volumen de ${esc(ty.label)}" style="min-width:90px"></td>
   <td class="acts"><button data-a="play" aria-label="Probar ${esc(ty.label)}">▶</button></td></tr>`; }).join('');
-  $('alRows').querySelectorAll('select[data-a=snd]').forEach(s=>{ s.value=alertType(alCfg,s.closest('tr').dataset.k).snd; }); }
+  renderAlertAudio(); }
 const alSet=(k2,a,v)=>{ alCfg.types[k2]=Object.assign({},alCfg.types[k2]||{},{[a]:v}); saveAl(); };
-$('alRows').addEventListener('input',e=>{ const el=e.target, a=el.dataset.a, k2=el.closest('tr[data-k]')?.dataset.k; if(!k2||!['title','text','dur','vol'].includes(a)) return;
-  alSet(k2,a,(a==='dur'||a==='vol')?+el.value:el.value); if(curTab==='alertas'&&alPv.kind===k2) replay(); });
+$('alRows').addEventListener('input',e=>{ const el=e.target, a=el.dataset.a, k2=el.closest('tr[data-k]')?.dataset.k; if(!k2||!['title','text','dur'].includes(a)) return;
+  alSet(k2,a,a==='dur'?+el.value:el.value); if(curTab==='alertas'&&alPv.kind===k2) replay(); });
 $('alRows').addEventListener('change',async e=>{ const el=e.target, a=el.dataset.a, k2=el.closest('tr[data-k]')?.dataset.k; if(!k2) return;
   if(a==='on'){ alSet(k2,'on',el.checked); renderAlRows(); }
-  if(a==='snd'){ if(el.value==='file'){ alFileFor=k2; $('alSndFile').click(); el.value=alertType(alCfg,k2).snd; return; } alSet(k2,'snd',el.value); await alLoadFile(k2); renderAlRows(); } });
+  });
 $('alRows').addEventListener('click',e=>{ const b=e.target.closest('button[data-a=play]'); if(b){ unlockTabAudio(); alPlay(b.closest('tr').dataset.k); } });
 $('alSndFile').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!alFileFor) return; const r=new FileReader();
   r.onload=async()=>{ try{ const k=assetPut(r.result); alCfg.types[alFileFor]=Object.assign({},alCfg.types[alFileFor]||{},{snd:'file',file:k,fileName:f.name}); saveAl(); assetGC(); await alLoadFile(alFileFor); renderAlRows(); say('alStatus','Sonido propio puesto en '+ALERT_TYPES[alFileFor].label+'.'); }
     catch(err){ say('alStatus','No se pudo guardar el sonido: '+err.message); } }; r.readAsDataURL(f); });
 $('alReset').addEventListener('click',()=>{ if(!confirm('¿Volver a los textos, duraciones y sonidos por defecto de todas las alertas?')) return; alCfg.types=Object.fromEntries(Object.entries(alCfg.types).filter(([k2,t])=>t&&t.cx).map(([k2,t])=>[k2,{cx:t.cx}])); saveAl(); assetGC(); renderAlRows(); });   // los diseños propios se mantienen
+function renderAlertAudio(){
+  const ty=alertType(alCfg,alPv.kind);
+  $('alAudio').innerHTML=`<label>Evento<select data-alert-audio="kind">${Object.entries(ALERT_TYPES).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('')}</select></label>
+    <div class="snd"><label>Sonido<select data-alert-audio="sound">${alSndOpts}</select></label>
+    <input type="range" data-audio-volume="hit" aria-label="Volumen de la alerta" min="0" max="1.5" step="0.05" value="${+ty.vol}">
+    <button type="button" class="mini" data-alert-audio="test" aria-label="Probar sonido de la alerta">▶</button>
+    <p class="fn">${ty.snd==='file'?esc(ty.fileName||'archivo propio'):''}</p></div>`;
+  $('alAudio').querySelector('[data-alert-audio=kind]').value=alPv.kind;
+  $('alAudio').querySelector('[data-alert-audio=sound]').value=ty.snd;
+  if(curTab==='alertas') syncPreviewAudio();
+}
+$('alAudio').addEventListener('input',e=>{
+  if(e.target.matches('[data-audio-volume]')) alSet(alPv.kind,'vol',+e.target.value);
+});
+$('alAudio').addEventListener('change',e=>{
+  const input=e.target, k=alPv.kind;
+  if(input.dataset.alertAudio==='kind'){ alPlay(input.value); return; }
+  if(input.dataset.alertAudio!=='sound') return;
+  if(input.value==='file'){ alFileFor=k; $('alSndFile').click(); input.value=alertType(alCfg,k).snd; return; }
+  alSet(k,'snd',input.value); alLoadFile(k); renderAlertAudio();
+});
+$('alAudio').addEventListener('click',async e=>{
+  if(!e.target.closest('[data-alert-audio=test]')) return;
+  await unlockTabAudio();
+  if(curTab!=='alertas') return;
+  const job=alertJob(), buf=bufFor(job.cfg,job.ub,'hit');
+  if(buf) playNow(buf,+job.cfg.v_hit,1,previewSoundKey('hit'));
+});
 function alertRefs(set){ Object.values(alCfg.types||{}).forEach(t=>t&&t.file&&set.add(t.file)); }
 
 // ---------- .html para OBS (cola de alertas + Streamer.bot) ----------

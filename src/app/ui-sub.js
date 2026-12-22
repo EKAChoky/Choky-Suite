@@ -5,7 +5,7 @@ Object.entries(SND).forEach(([k2,v])=>{ LIB[k2]=v[2]; });
 const LIBG = [['Básicos',['none','click','mouse','tick','pop','bell','ding','chime','whoosh','swoosh']],['Sonidos de los temas',Object.keys(SND)],['Propio',['file']]];
 const sndOpts = LIBG.map(([g,ks])=>`<optgroup label="${g}">${ks.map(k2=>`<option value="${k2}">${esc(LIB[k2])}</option>`).join('')}</optgroup>`).join('');
 $('snds').innerHTML = EVS.map(([e,l])=>`<div class="snd"><label>${l}<select id="s_${e}">${sndOpts}</select></label>
-  <label>Volumen<input type="range" id="v_${e}" min="0" max="1.5" step="0.05"></label>
+  <input type="range" id="v_${e}" data-audio-volume="${e}" aria-label="Volumen de ${l}" min="0" max="1.5" step="0.05">
   <button class="mini" data-test="${e}" aria-label="Probar sonido ${l}">▶</button>
   <input type="file" id="f_${e}" accept="audio/*" hidden><p class="fn" id="n_${e}"></p></div>`).join('');
 const ids = ['d3','name','sub','btn1','btn2','theme','font','accent','dur','scale','pos','bg','bgc','res','fps','s_in','s_click','s_bell','v_in','v_click','v_bell','fmt','obsEvery','obsFirst','hito','aspect','offX','offY','fxSize','fxGlow','cw','ch'];
@@ -34,7 +34,7 @@ function refresh(){
   const T = THEMES[cfg.tema]||THEMES.none;
   $('hitoWrap').hidden = cfg.tema!=='hito'; $('cdWrap').hidden = !T.countdown;
   $('temaHint').textContent = cfg.tema==='none' ? 'Sin tema: la tarjeta se ve como siempre.'
-    : 'La tarjeta empieza oscura (o clara si eliges "Tarjeta: Clara") y se transforma con los colores del tema al hacer clic y otra vez en la campana. Funciona con cualquier plataforma y en todas las exportaciones. Al elegir el tema se ponen sus sonidos, pero puedes cambiarlos abajo.';
+    : 'La tarjeta empieza oscura (o clara si eliges "Tarjeta: Clara") y se transforma con los colores del tema al hacer clic y otra vez en la campana. Funciona con cualquier plataforma y en todas las exportaciones. Al elegir el tema se ponen sus sonidos, pero puedes cambiarlos junto a la vista previa.';
   const stage = $('stage'); stage.style.backgroundImage = cfg.bg==='alpha'?'':'none';
   const tl = timeline(+cfg.dur, cfg.bell); $('scrub').max = tl.D;
   $('fmtWrap').hidden = cfg.bg!=='alpha'; $('cropWrap').hidden = cfg.bg!=='alpha';
@@ -46,9 +46,10 @@ function refresh(){
       + (chromaClash() ? 'Ojo: la tarjeta de este tema tiene colores parecidos al croma (las partículas ya se ajustan solas); mejor usa otro color de fondo. ' : '') + 'En Premiere: efecto Ultra Key y elige el color del fondo con el gotero. Para croma conviene quitar la sombra.';
   try{ const sm=imgSmall({_photo:photo},...dims()); if(sm) $('hint').textContent+=' '+sm; }catch(e){}   /* v4.4: foto pequeña para el tamaño del video */
   save();
+  if(curTab==='sub') syncPreviewAudio();
 }
-ids.forEach(i=>$(i).addEventListener('input',()=>{ const v=$(i).value; cfg[keyOf[i]||i] = (i==='dur'||i==='scale'||i.startsWith('v_')||i.startsWith('obs')||i==='offX'||i==='offY'||i==='fxSize'||i==='fxGlow'||i==='cw'||i==='ch')?+v:v; refresh(); }));
-checks.forEach(i=>$(i).addEventListener('change',()=>{ cfg[i]=$(i).checked; if(i==='obsDyn') $('lDyn').checked=cfg.obsDyn; refresh(); }));
+ids.forEach(i=>$(i).addEventListener('input',()=>{ const v=$(i).value; cfg[keyOf[i]||i] = (i==='dur'||i==='scale'||i.startsWith('v_')||i.startsWith('obs')||i==='offX'||i==='offY'||i==='fxSize'||i==='fxGlow'||i==='cw'||i==='ch')?+v:v; if(i.startsWith('v_')) save(); else refresh(); }));
+checks.forEach(i=>$(i).addEventListener('change',()=>{ cfg[i]=$(i).checked; if(i==='obsDyn') $('lDyn').checked=cfg.obsDyn; if(i==='prevSnd') save(); else refresh(); }));
 $('lDyn').addEventListener('change',()=>{ cfg.obsDyn=$('lDyn').checked; $('obsDyn').checked=cfg.obsDyn; refresh(); });
 $('plats').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; cfg.plat=b.dataset.p; Object.assign(cfg, platDefaults(cfg.plat)); if(THEMES[cfg.tema].font) cfg.font=THEMES[cfg.tema].font; fill(); ensureFont(); });
 $('font').addEventListener('change', ()=>ensureFont());

@@ -23,7 +23,11 @@ function laySet(f,save){ f=Math.max(0.15,Math.min(0.8,f)); document.documentElem
 function layFit(){ const top=$('pvTop'); if(!top||top.hidden) return;
   const mon=$('monitor'), st=$('stage');
   if(!mon.hidden){ const tr=mon.querySelector('.transport'), info=$('pvinfo');
-    const availH=Math.max(80, top.clientHeight-(tr?tr.offsetHeight:0)-(info?info.offsetHeight:0)-18), availW=Math.max(120, top.clientWidth-4);
+    const row=$('pvRow'), audio=$('pvAudio'), stacked=getComputedStyle(row).flexDirection==='column';
+    const height=Math.max(80,top.clientHeight-tr.offsetHeight-info.offsetHeight-18);
+    row.style.maxHeight=height+'px'; audio.style.maxHeight=stacked?Math.min(86,Math.floor(height*0.48))+'px':height+'px';
+    const availH=Math.max(48,height-(!audio.hidden&&stacked?audio.offsetHeight+8:0));
+    const availW=Math.max(120,top.clientWidth-4-(!audio.hidden&&!stacked?audio.offsetWidth+8:0));
     const cv=$('cv'), ar=cv.width/cv.height; let w=availW, h=w/ar; if(h>availH){ h=availH; w=h*ar; }
     st.style.width=Math.floor(w)+'px'; st.style.height=Math.floor(h)+'px'; }
   if(curTab==='escenas'&&typeof seFitStage==='function'){ try{ seFitStage(); }catch(e){} } }

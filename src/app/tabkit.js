@@ -61,7 +61,7 @@ function makeKit(o){
         ${rows.length<(f.max||6)?`<button data-rowadd="${f.k}">Añadir fila</button>`:''}</div>`; }
     return `<label>${lab}<input type="${f.t==='number'?'number':f.t==='color'?'color':'text'}" ${da} value="${esc(v)}" ${f.list?`list="${f.list}"`:''} ${f.min!==undefined?`min="${f.min}"`:''} ${f.max!==undefined?`max="${f.max}"`:''} ${f.step?`step="${f.step}"`:''}${f.maxLength?` maxlength="${f.maxLength}"`:''}></label>`; };
   const sndHTML=c=>(el().sounds||[]).map(([e,lab])=>`<div class="snd"><label>${esc(lab)}<select data-snd="${e}"><option value="auto">Del tema</option>${sndOpts}</select></label>
-      <label>Volumen<input type="range" data-vol="${e}" min="0" max="1.5" step="0.05" value="${+c['v_'+e]}"></label><button class="mini" data-ptest="${e}" aria-label="Probar ${esc(lab)}">▶</button>
+      <input type="range" data-vol="${e}" data-audio-volume="${e}" aria-label="Volumen de ${esc(lab)}" min="0" max="1.5" step="0.05" value="${+c['v_'+e]}"><button class="mini" data-ptest="${e}" aria-label="Probar ${esc(lab)}">▶</button>
       <p class="fn">${c['s_'+e]==='file'?'Archivo: '+esc(c['n_'+e]||'propio'):''}</p></div>`).join('');
   root.innerHTML=`<div class="grid">
     ${o.kinds.length>1?`<fieldset class="wide"><legend>Tipo</legend><div class="chips" id="${id('kinds')}">${o.kinds.map(k2=>`<button class="chip" data-kind="${k2}">${esc(ELEMENTS[k2].label)}</button>`).join('')}</div><p class="hint" id="${id('khint')}"></p></fieldset>`:''}
@@ -72,7 +72,7 @@ function makeKit(o){
       <div class="btnrow"><button id="${id('pload')}">Cargar</button><button id="${id('pdel')}">Borrar</button></div>
       <div class="row"><label>Nombre<input type="text" id="${id('pname')}" placeholder="Ej.: Directo Halloween"></label><button id="${id('psave')}" style="align-self:end">Guardar preset</button></div></fieldset>
     <fieldset><legend>Diseño y posición</legend><div id="${id('lay')}"></div></fieldset>
-    <fieldset><legend>Sonidos</legend><div id="${id('snds')}"></div><input type="file" id="${id('sfile')}" accept="audio/*" hidden></fieldset>
+    <input type="file" id="${id('sfile')}" accept="audio/*" hidden>
     <fieldset class="wide"><legend>Exportar</legend>
       <div class="row3"><label>Resolución<select data-x="res"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option>${o.tab!=='contador'?'<option value="v1080">Vertical 1080 × 1920</option><option value="v1440">Vertical 1440 × 2560</option>':''}<option value="custom">Personalizado</option></select></label>
         <label>FPS<select data-x="fps">${FPS_OPTS}</select></label>
@@ -95,20 +95,28 @@ function makeKit(o){
     {k:'d3',t:'select',label:'3D (perspectiva real)',opts:D3_MODES},{k:'d3Int',t:'range',label:'Intensidad del 3D',min:20,max:200,step:5,unit:' %'},
     {k:'h_anim',t:'h',label:'Animación de entrada y salida'},{k:'aIn',t:'select',label:'Entrada',opts:ANIM_IN},{k:'aOut',t:'select',label:'Salida (la misma al revés)',opts:ANIM_IN},
     {k:'aEase',t:'select',label:'Curva',opts:ANIM_EASE},{k:'aDir',t:'select',label:'Dirección',opts:ANIM_DIR},{k:'aInt',t:'range',label:'Intensidad',min:0,max:200,step:5,unit:' %'},{k:'aLen',t:'range',label:'Duración de la entrada/salida',min:0.2,max:2,step:0.05,unit:' s'}];
-  // ---------- pintar / rellenar ----------
+  const audio=document.createElement('div');
+  audio.id=id('snds'); audio.dataset.audioTab=o.tab; audio.hidden=true;
+  $('pvAudioEditors').append(audio);
+  const counterAudio=o.tab==='contador'?new Set(['tick','f_tick','tickW','endS','f_end','vol']):new Set();
+    // ---------- pintar / rellenar ----------
   K.render=()=>{ const c=K.cfg(), E=el();
     if(o.kinds.length>1){ document.querySelectorAll(P('kinds')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===st.kind)); say(id('khint'),E.hint||''); }
     say(id('warn'), o.warn?o.warn(kitResolve(c)):''); say(id('info'), o.info?o.info(kitResolve(c)):'');
-    $(id('form')).innerHTML=(E.fields||[]).filter(f=>!f.show||f.show(c)).map(f=>fieldHTML(f,c)+(f.hint?`<p class="hint">${esc(f.hint)}</p>`:'')).join('');
+    $(id('form')).innerHTML=(E.fields||[]).filter(f=>!counterAudio.has(f.k)&&(!f.show||f.show(c))).map(f=>fieldHTML(f,c)+(f.hint?`<p class="hint">${esc(f.hint)}</p>`:'')).join('');
     o.renderContent?.($(id('form')),c,K.cfg);
     const lc=Object.assign({},c,{posV:posV(c.pos),posH:posH(c.pos)}), lay=LAY.filter(f=>!(E.noLayout||[]).includes(f.k)&&!(o.tab==='contador'&&/^fx/.test(f.k)));
     $(id('lay')).innerHTML=lay.map(f=>fieldHTML(Object.assign({},f,{k:'L_'+f.k}),Object.fromEntries(Object.entries(lc).map(([a,b])=>['L_'+a,b])))).join('')+'<p class="hint">X/Y en píxeles de 1080p (se escalan solos a 1440p y 4K). Tamaño 100 % = el normal.</p>';
     const tnc=Object.assign({},c,{bg:st.exp.bg}), tnOn=tnActive(tnc); $(id('tnset')).hidden=!tnOn;   // v4.6: panel del túnel solo cuando se usa
     if(tnOn){ $(id('tn')).innerHTML=TN_FIELDS.filter(f=>!(f.k==='tn_loop'&&(c.loopLen&&c.bgMode==='tunnel'))&&(!f.show||f.show(c))).map(f=>fieldHTML(f,c)).join(''); say(id('tninfo'),tnInfo(c,c.bgMode==='tunnel'&&c.loopLen?c.loopLen:tnLoopOf(c))); }
     root.querySelectorAll('[data-extra]').forEach(b=>{ const x=o.extra[+b.dataset.extra]; b.hidden=!!(x.show&&!x.show(c)); });
-    $(id('snds')).closest('fieldset').hidden=!!E.noSoundPanel;
-    $(id('snds')).innerHTML=sndHTML(c)||'<p class="hint">Este tipo no tiene sonidos.</p>';
-    $(id('snds')).querySelectorAll('select[data-snd]').forEach(s=>{ s.value=c['s_'+s.dataset.snd]||'auto'; });
+    if(counterAudio.size){
+      audio.innerHTML='<input type="range" data-f="vol" data-audio-volume="main" aria-label="Volumen del contador" min="0" max="100" step="1" value="'+ (+c.vol) +'">'+
+        (E.fields||[]).filter(f=>counterAudio.has(f.k)&&f.k!=='vol'&&(!f.show||f.show(c))).map(f=>fieldHTML(f,c)).join('')+
+        '<div class="pv-audio-tests"><button data-ptest="tick">▶ Tic</button><button data-ptest="tickW">▶ Aviso</button><button data-ptest="end">▶ Final</button></div>';
+    } else audio.innerHTML=E.noSoundPanel?'':sndHTML(c);
+    audio.querySelectorAll('select[data-snd]').forEach(s=>{ s.value=c['s_'+s.dataset.snd]||'auto'; });
+    if(curTab===o.tab) syncPreviewAudio();
     document.querySelectorAll(P('temas')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===(c.tema||'none')));
     root.querySelectorAll('[data-x]').forEach(x=>{ const v=st.exp[x.dataset.x]; if(x.type==='checkbox') x.checked=!!v; else x.value=v; });
     root.querySelector('[data-xs=bgc]').hidden=st.exp.bg!=='custom'; root.querySelector('[data-xs=custom]').hidden=st.exp.res!=='custom'; root.querySelector('[data-xs=fmt]').hidden=st.exp.bg!=='alpha';
@@ -127,7 +135,7 @@ function makeKit(o){
   // ---------- eventos ----------
   const num=(f,v)=>f&&['number','range'].includes(f.t)?(+v||0):v;
   const fOf=k2=>(el().fields||[]).concat(TN_FIELDS).find(f=>f.k===k2);
-  root.addEventListener('input',e=>{ const t=e.target;
+  for(const target of [root,audio]) target.addEventListener('input',e=>{ const t=e.target;
     if(t.dataset.f){ const k2=t.dataset.f;
       if(k2.startsWith('L_')){ const k3=k2.slice(2); if(k3==='posV'||k3==='posH'){ const c=K.cfg(); setC('pos',posOf(k3==='posV'?t.value:posV(c.pos),k3==='posH'?t.value:posH(c.pos))); }
         else setC(k3, ['offX','offY','scale','fxSize','fxGlow','aInt','aLen'].includes(k3)?(+t.value||0):t.value); if(['aIn','aOut','aEase','aDir'].includes(k3)) replay(); if(k3==='aspect') K.prevAspect(); if(k3==='font') ensureFont([t.value]);
@@ -138,11 +146,11 @@ function makeKit(o){
       rows[i][t.dataset.c]=cl.t==='check'?t.checked:cl.t==='number'?(+t.value||0):t.value; setC(k2,rows); return; }
     if(t.dataset.vol){ setC('v_'+t.dataset.vol,+t.value); return; }
     if(t.dataset.x){ const x=t.dataset.x; st.exp[x]=t.type==='checkbox'?t.checked:(['obsEvery','obsFirst','cw','ch'].includes(x)?+t.value:t.value); save(); if(['bg','fmt','res','cw','ch','crop'].includes(x)) K.render(); } });
-  root.addEventListener('change',e=>{ const t=e.target;
+  for(const target of [root,audio]) target.addEventListener('change',e=>{ const t=e.target;
     if(t.dataset.snd){ const ev=t.dataset.snd; if(t.value==='file'){ K.sndFor=ev; $(id('sfile')).click(); t.value=K.cfg()['s_'+ev]||'auto'; return; } setC('s_'+ev,t.value); K.render(); }
     if(t.type==='checkbox'&&(t.dataset.f||t.dataset.x||t.dataset.rows)) t.dispatchEvent(new Event('input',{bubbles:true}));
     if(t.type==='color'&&t.dataset.f&&(fOf(t.dataset.f)||{}).t==='tcol') K.render(); });
-  root.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return;
+  for(const target of [root,audio]) target.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return;
     if(b.dataset.kind){ st.kind=b.dataset.kind; save(); K.render(); await K.loadAssets(); if(curTab===o.tab) replay(); return; }
     if(b.dataset.t){ setC('tema',b.dataset.t); const T=THEMES[b.dataset.t]; if(T&&T.font&&KIT_FONTS.includes(T.font)) setC('font',T.font); K.render(); replay(); return; }
     const rk=b.dataset.rowadd||b.dataset.rowdel||b.dataset.rowup||b.dataset.rowdown;
@@ -157,7 +165,7 @@ function makeKit(o){
     if(b.dataset.extra!==undefined){ const x=o.extra[+b.dataset.extra]; await K.loadAssets(); x.run(K, kitResolve(Object.assign(K.cfg(),{_photo:photo}))); return; }
     if(b.dataset.img){ K.imgFor=b.dataset.img; K.pickImage(); return; }
     if(b.dataset.noimg){ setC(b.dataset.noimg,''); assetGC(); K.render(); return; }
-    if(b.dataset.ptest){ const j=K.job(), x=events(j).find(v=>v.e===b.dataset.ptest); unlockTabAudio().then(()=>{ if(x&&curTab===o.tab) playNow(x.buf,x.vol); }); return; } });
+    if(b.dataset.ptest){ const j=K.job(), channel=b.dataset.ptest; unlockTabAudio().then(()=>{ if(curTab!==o.tab) return; const buf=bufFor(j.cfg,j.ub,channel); if(buf) playNow(buf,+j.cfg['v_'+channel],1,previewSoundKey(channel)); }); return; } });
   const ifile=document.createElement('input'); ifile.type='file'; ifile.accept='image/*'; ifile.hidden=true; root.appendChild(ifile);
   K.pickImage=()=>ifile.click();
   const afile=document.createElement('input'); afile.type='file'; afile.accept='audio/*'; afile.hidden=true; root.appendChild(afile);

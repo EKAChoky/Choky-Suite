@@ -51,7 +51,6 @@
     {k:'rgbOn',t:'check',label:'Glitch RGB',rerender:true},rng('rgbA','Separación',1,30),{k:'rgbJump',t:'check',label:'Salto al cambiar',show:c=>c.rgbOn},
     {k:'boxOn',t:'check',label:'Caja detrás',rerender:true},{k:'boxColor',t:'color',label:'Color de la caja',show:c=>c.boxOn},rng('boxA','Opacidad de la caja',0,100,1,' %'),rng('boxR','Esquinas',0,50,1,' %'),
     {k:'progT',t:'select',label:'Progreso',opts:[['none','Ninguno'],['bar','Barra'],['ring','Anillo']]},
-    {k:'_s',t:'h',label:'Sonido'},
     {k:'tick',t:'select',label:'Tic',opts:CNT_TICKS,rerender:true},{k:'f_tick',t:'audio',label:'Archivo tic',sets:'tick',show:c=>c.tick==='custom'},
     {k:'tickW',t:'select',label:'Tic en aviso',opts:[['same','(igual que el tic)'],...CNT_TICKS]},
     {k:'tickEvery',t:'number',label:'Sonar cada (0 = automático)',min:0,step:'any'},

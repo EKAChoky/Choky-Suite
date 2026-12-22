@@ -34,22 +34,18 @@ function alxForm(){ const cx=alxGet(alxKind), ty=alertType(alCfg,alxKind), E=s=>
     <div class="row"><label>Dónde va el texto<select data-x="textPos">${opt([['below','Debajo de la imagen'],['above','Encima de la imagen'],['none','Sin texto']],cx.textPos)}</select></label>
       <div class="checks"><label><input type="checkbox" data-x="plate" ${cx.plate!==false?'checked':''}>Placa oscura detrás del texto</label><label><input type="checkbox" data-x="particles" ${cx.particles!==false?'checked':''}>Partículas del tema</label></div></div>
     <h3>Sonido</h3>
-    <div class="row"><label>Sonido de este evento<select id="alxSnd">${alSndOpts}</select></label><label>Volumen: <span>${E(ty.vol)}</span><input type="range" id="alxVol" min="0" max="1.5" step="0.05" value="${E(ty.vol)}"></label></div>
-    ${ty.snd==='file'?`<p class="hint">Sonido propio: ${E(ty.fileName||'archivo')}</p>`:''}
    </div>
   </div>
   <div class="btnrow"><button class="go" id="alxTest">▶ Probar esta alerta</button><button id="alxCopy">Copiar este diseño a todos los eventos</button><button id="alxImp">Importar mis alertas (imágenes, videos, sonidos)…</button></div>
   <input type="file" id="alxFile" accept="image/png,image/webp,image/gif,image/jpeg,video/webm,video/mp4" hidden><input type="file" id="alxFiles" multiple accept="image/*,video/webm,video/mp4,audio/*" hidden>
   <p class="status" id="alxSt" role="status"></p>`;
-  $('alxSnd').value=ty.snd; }
+}
 function alxTest(){ if(curTab==='alertas'){ unlockTabAudio(); alPlay(alxKind); } }
 $('alx').addEventListener('input',e=>{ const el=e.target, k=el.dataset.x; if(!k||el.tagName==='SELECT'||el.type==='checkbox') return;
   const v=el.type==='range'||el.type==='number'?+el.value:el.value; alxPut(alxKind,{[k]:v}); const sp=el.parentElement.querySelector('span'); if(sp&&el.type==='range') sp.textContent=el.value+' %';
   if(curTab==='alertas'&&alPv.kind===alxKind&&el.type!=='text') replay(); });
 $('alx').addEventListener('change',async e=>{ const el=e.target, k=el.dataset.x;
   if(el.id==='alxKind'){ alxKind=el.value; alxForm(); alxTest(); return; }
-  if(el.id==='alxSnd'){ if(el.value==='file'){ alFileFor=alxKind; $('alSndFile').click(); el.value=alertType(alCfg,alxKind).snd; return; } alSet(alxKind,'snd',el.value); await alLoadFile(alxKind); renderAlRows(); alxForm(); alxTest(); return; }
-  if(el.id==='alxVol'){ alSet(alxKind,'vol',+el.value); renderAlRows(); return; }
   if(el.id==='alxFile'){ const f=el.files[0]; el.value=''; if(f) await alxSetFile(alxKind,f,true); return; }
   if(el.id==='alxFiles'){ const fs=[...el.files]; el.value=''; if(fs.length) await alxImport(fs); return; }
   if(!k) return;

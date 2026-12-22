@@ -37,6 +37,7 @@ function showTab(id){
   say('tabTitle', TAB_INFO[id][0]); say('tabSub', TAB_INFO[id][1]); document.body.dataset.tab=id;
   try{ localStorage.setItem('chokyTab', id); }catch(e){}
   if (TAB_HOOKS[id]) TAB_HOOKS[id]();
+  syncPreviewAudio();
   if (changed) {
     if (TAB_PREVIEW.has(id)) showPreview(id);
     if (tabUsesAudio(id)) resumeTabAudio();

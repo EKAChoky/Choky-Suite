@@ -32,7 +32,54 @@ function synthBuf(name){ if(!synthCache[name]){ const d=synth(name), b=getAC().c
 function bufFor(c,ub,e){ const name=c['s_'+e]; if(!name||name==='none') return null; if(name==='file') return ub[e]||null; return synthBuf(name); }
 const curJob = ()=> curTab==='alertas' ? alertJob() : (typeof KIT!=='undefined'&&KIT[curTab]) ? KIT[curTab].job() : ({cfg:Object.assign({},cfg,{_photoShape:photoShapeNow()}), ub:userBuf});
 function events(job){ const c=job.cfg, ev=elCues(c).map(([e,t,rate])=>({e,t,rate:rate||1})); return ev.map(o=>({...o,buf:bufFor(c,job.ub,o.e),vol:+c['v_'+o.e]})).filter(o=>o.buf&&o.vol>0); }
-function playNow(buf,vol,rate){
+// Conserva el volumen persistido como única fuente de verdad. Solo se recuerda el valor para reactivar el canal.
+const previewUnmute = new Map();
+function previewSoundKey(channel){
+  const kind=curTab==='alertas'?alPv.kind:KIT[curTab]?.cfg().kind||curTab;
+  return JSON.stringify([curTab,kind,curTab==='contador'?'main':channel]);
+}
+function updatePreviewVolume(input,remember){
+  const value=+input.value/(input.max==='100'?100:1), key=previewSoundKey(input.dataset.audioVolume);
+  if(remember&&value>0) previewUnmute.set(key,+input.value);
+  const row=input.parentElement;
+  row.querySelector('output').value=Math.round(value*100)+' %';
+  row.querySelector('button').setAttribute('aria-pressed',String(value===0));
+  if(remember) for(const stop of tabSounds) if(stop.key===key) stop.gain.value=value;
+}
+function syncPreviewAudio(){
+  const editors=$('pvAudioEditors');
+  let visible=null;
+  for(const editor of editors.children){
+    editor.hidden=editor.dataset.audioTab!==curTab||!editor.querySelector('[data-audio-volume]');
+    if(!editor.hidden) visible=editor;
+  }
+  const panel=$('pvAudio'), hidden=!visible;
+  if(visible) for(const input of visible.querySelectorAll('[data-audio-volume]')){
+    if(!input.parentElement.classList.contains('pv-volume')){
+      const row=document.createElement('div');
+      row.className='pv-volume';
+      input.before(row);
+      row.append(input);
+      row.insertAdjacentHTML('beforeend','<output></output><button type="button" data-audio-mute>Silenciar</button>');
+      row.querySelector('button').setAttribute('aria-label',(input.getAttribute('aria-label')||'Volumen')+': silenciar');
+    }
+    updatePreviewVolume(input,false);
+  }
+  if(panel.hidden!==hidden){ panel.hidden=hidden; if(typeof layFit==='function') layFit(); }
+}
+$('pvAudio').addEventListener('input',e=>{
+  if(e.target.matches('[data-audio-volume]')) updatePreviewVolume(e.target,true);
+});
+$('pvAudio').addEventListener('click',e=>{
+  const button=e.target.closest('[data-audio-mute]');
+  if(!button) return;
+  const input=button.parentElement.querySelector('input');
+  const key=previewSoundKey(input.dataset.audioVolume);
+  if(+input.value>0){ previewUnmute.set(key,+input.value); input.value='0'; }
+  else input.value=previewUnmute.get(key)??(input.max==='100'?80:0.8);
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+});
+function playNow(buf,vol,rate,key){
   if (!tabUsesAudio(curTab) || ac?.state !== 'running') return;
   const s=ac.createBufferSource(), g=ac.createGain();
   s.buffer=buf; if(rate&&rate!==1) s.playbackRate.value=rate;
@@ -41,6 +88,7 @@ function playNow(buf,vol,rate){
   function stop(){ try{ s.stop(); }finally{ finish(); } }
   s.onended=finish;
   s.start();
+  stop.key=key; stop.gain=g.gain;
   tabSounds.add(stop);
 }
 async function mixAudio(segs,total,extra){ // segs = [{job, t0}] → AudioBuffer estéreo 48 kHz (o null si no hay sonidos); extra = un audio entero desde 0 s (v4.8: «Exportar con mi audio»)
@@ -62,7 +110,7 @@ EVS.forEach(([e])=>{
   try{ const sv=JSON.parse(localStorage.getItem('subBtnSnd_'+e)||'null'); if(sv) loadUser(e,sv.u,sv.n); }catch(err){}
 });
 $('snds').addEventListener('click',ev=>{ const b=ev.target.closest('[data-test]'); if(!b) return; const e=b.dataset.test, tab=curTab;
-  unlockTabAudio().then(()=>{ if(curTab!==tab) return; const buf=bufFor(cfg,userBuf,e); if(buf) playNow(buf,+cfg['v_'+e]); else if(cfg['s_'+e]==='file') $('f_'+e).click(); }); });
+  unlockTabAudio().then(()=>{ if(curTab!==tab) return; const buf=bufFor(cfg,userBuf,e); if(buf) playNow(buf,+cfg['v_'+e],1,previewSoundKey(e)); else if(cfg['s_'+e]==='file') $('f_'+e).click(); }); });
 $('wav').addEventListener('click',()=>{ if(!events(curJob()).length){ status('No hay sonidos activados.'); return; }
   run(`${slug()}_audio.wav`, async n=>{ const D=elDur(cfg); await deliver(n, toWav(await mixAudio([{job:curJob(),t0:0}],D))); }); });
 
