@@ -4,7 +4,7 @@ try {
     $dir = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\Choky Studio BETA'
     $exe = Join-Path $dir 'ChokyStudioBeta.exe'
     $link = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Choky Studio BETA.lnk'
-    $icon = Join-Path $dir 'icon.ico'
+    $icon = Join-Path $dir 'iconBeta.ico'
     $shell = New-Object -ComObject WScript.Shell
     $shortcut = $shell.CreateShortcut($link)
     if ((Test-Path -LiteralPath $link) -and $shortcut.TargetPath -ne $exe) { throw "Unrelated shortcut at $link" }
@@ -21,7 +21,7 @@ try {
 
     # Replace only the executable and icon. Keep the WebView profile and storage.
     [void][IO.Directory]::CreateDirectory($dir)
-    Copy-Item -LiteralPath app/icon.ico -Destination $icon -Force
+    Copy-Item -LiteralPath app/iconBeta.ico -Destination $icon -Force
     Copy-Item -LiteralPath dist/ChokyStudioBeta.exe -Destination "$exe.new" -Force
     Move-Item -LiteralPath "$exe.new" -Destination $exe -Force
     $shortcut.TargetPath = $exe

@@ -1,5 +1,6 @@
 // Builds the single-file app (fonts + mp4-muxer inlined, works offline),
 // writes Neutralino resources per target and keeps the existing web releases.
+import { generateIcons } from './tools/icons.mjs';
 import fs from 'fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
@@ -101,7 +102,8 @@ function writeNative(directory, html, version, { target, share = false, beta } =
   for (const resource of ['icons/appIcon.png', 'js/neutralino.js']) {
     const dest = join(directory, 'resources', resource);
     fs.mkdirSync(dirname(dest), { recursive: true });
-    fs.copyFileSync(join('app/resources', resource), dest);
+    const source = beta && resource === 'icons/appIcon.png' ? 'icons/appIconBeta.png' : resource;
+    fs.copyFileSync(join('app/resources', source), dest);
   }
   const native = html.replace('<script id="native-startup">', '<script src="/js/neutralino.js"></script>\n<script id="native-startup">');
   fs.writeFileSync(join(directory, 'resources/index.html'), native);
@@ -110,6 +112,7 @@ function writeNative(directory, html, version, { target, share = false, beta } =
 }
 
 export function buildNative(directory, { target, share = false, beta } = {}) {
+  generateIcons();
   const version = appVersion();
   const html = compile(version, Boolean(target) || share);
   const config = writeNative(directory, html, version, { target, share, beta });
@@ -129,6 +132,7 @@ function buildWeb() {
   const out = compile(VER, share);
   // v4.4: «node build.mjs --solo RUTA» escribe solo ese .html (para probar mientras otras pruebas usan dist/)
   const soloI = process.argv.indexOf('--solo'); if (soloI > 0) { fs.writeFileSync(process.argv[soloI + 1], out); console.log('OK (solo) ' + process.argv[soloI + 1]); return; }
+  generateIcons();
   if (share) {
     writeShareHtml(out, VER);
     writeNative(join('dist', 'compartir'), out, VER, { share });

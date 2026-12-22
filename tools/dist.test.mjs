@@ -1,3 +1,4 @@
+import { NtExecutable, NtExecutableResource } from 'pe-library';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
@@ -201,7 +202,7 @@ test('build y dist eliminan los restos de un destino anterior', async t => {
 test('dist arma un ZIP de Windows con el binario indicado y los recursos', async t => {
   const cwd = packagingWorkspace(t);
   const binary = join(cwd, "binario local de prueba.exe");
-  writeFileSync(binary, 'binario de prueba');
+  writeFileSync(binary, Buffer.from(NtExecutable.createEmpty(false, false).generate()));
   await run('tools/dist.mjs', ['windows'], { cwd, env: { ...env, NEUTRALINO_BIN: binary } });
 
   const { appVersion } = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'));
@@ -223,7 +224,10 @@ test('dist arma un ZIP de Windows con el binario indicado y los recursos', async
   }
   assert.deepEqual(entries.sort(), ['ChokyStudio.exe', 'icon.ico', 'neutralino.config.json', 'resources/icons/appIcon.png', 'resources/index.html', 'resources/js/neutralino.js']);
   assert.equal(zip.readUInt32LE(offset), 0x02014b50);
-  assert.equal(readFileSync(join(dist, 'windows/ChokyStudio.exe'), 'utf8'), 'binario de prueba');
+  const exe = NtExecutable.from(readFileSync(join(dist, 'windows/ChokyStudio.exe')));
+  assert.equal(exe.newHeader.optionalHeader.subsystem, 2);
+  const icons = NtExecutableResource.from(exe).entries.filter(e => e.type === 3);
+  assert.deepEqual(icons.map(e => Buffer.from(e.bin).readUInt32BE(16)), [16, 24, 32, 48, 64, 128, 256]);
 });
 
 test('el ZIP conserva sus bytes aunque cambie el orden del directorio', t => {

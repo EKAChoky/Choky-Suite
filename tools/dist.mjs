@@ -1,6 +1,7 @@
 import { chmodSync, copyFileSync, cpSync, lstatSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildNative, TARGETS } from '../build.mjs';
+import { setIcon } from './set-icon.mjs';
 import { writeZip } from './zip.mjs';
 
 function packageTarget(target) {
@@ -20,7 +21,8 @@ function packageTarget(target) {
     const { version } = buildNative(bundle, { target });
     const executable = join(bundle, windows ? 'ChokyStudio.exe' : 'chokystudio');
     copyFileSync(source, executable);
-    if (!windows) chmodSync(executable, 0o755);
+    if (windows) setIcon(executable);
+    else chmodSync(executable, 0o755);
     copyFileSync('app/icon.ico', join(bundle, 'icon.ico'));
 
     const zip = windows ? `ChokyStudio-${version}-win-x64.zip` : undefined;

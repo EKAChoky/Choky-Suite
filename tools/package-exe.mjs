@@ -49,7 +49,7 @@ export async function withNativeExe({ share = false, update = false, beta }, use
       fs.copyFileSync(source, binPath);
     }
     try {
-      await runNode(fileURLToPath(new URL('set-icon.mjs', import.meta.url)), [binPath, resolve('app/icon.ico')], dir);
+      await runNode(fileURLToPath(new URL('set-icon.mjs', import.meta.url)), [binPath, resolve(beta ? 'app/iconBeta.ico' : 'app/icon.ico')], dir);
     } catch (error) {
       throw new Error(`no se pudo aplicar el icono al ejecutable de Neutralino: ${error.message}`, { cause: error });
     }
