@@ -1,0 +1,14 @@
+# Registro de hallazgos
+Complejidad baja implica un cambio localizado, media requiere varios flujos y alta exige validar varios formatos o plataformas. No se confirmó ningún problema crítico ni se reprodujo un bloqueo de escritorio.
+
+|ID y prioridad|Evidencia y alcance|Verificación o corrección propuesta|Complejidad|
+|---|---|---|---|
+|01 Media, confirmado por código|src/app/state.js:6,10 descarta excepciones al leer y guardar subBtnCfg. En caso de cuota agotada el usuario puede creer que guardó. tabkit.js:34 sí informa errores.|Simular QuotaExceededError y JSON dañado, verificar aviso y conservación de valores en memoria.|Baja|
+|02 Media, confirmado por código|src/app/encode.js:112–126 cierra VideoFrame después de encode y VideoEncoder al terminar o cancelar. Si encode lanza o before rechaza, se omite el cierre explícito. AudioEncoder tiene un patrón similar.|Inyectar fallos y comprobar cierre en finally y segundo intento. No se demostró fuga permanente.|Media|
+|03 Alta, riesgo de latencia|src/app/encode.js:61–92 dibuja, lee y comprime MOV en el mismo flujo JS, cede cada tres cuadros. El sobremuestreo 2× cuadruplica píxeles de dibujo y el desenfoque puede pedir hasta 16 muestras. quality.js:112 añade escritura y conversión.|Medir tareas largas y tiempo hasta cancelar por fase antes de evaluar un worker. No hay causa de congelamiento confirmada.|Alta|
+|04 Alta, riesgo de memoria|src/engine/layout.js:5–8 no limita el máximo personalizado en esa función. tab-stingers.js:10–12 duplica ancho. encode.js:75–92 retiene partes MOV en blobs de unos 48 MB y la secuencia PNG hasta cerrar el archivo.|Validar límites efectivos desde UI y presets. Medir memoria y espacio temporal, probar errores recuperables sin reducir resolución.|Media|
+|05 Media, riesgo de acumulación|src/engine/elements/stingers.js:37–54 conserva geometría por identificador de imagen sin desalojo visible en ese módulo.|Rotar 100 PNG, comparar claves y heap retenido tras volver a la primera imagen.|Baja|
+|06 Media, inconsistencia de metadatos|src/app/tabkit.js:193–202 usa W y H del lienzo para el nombre antes de calcular el recorte. encode.js:75 usa CW y CH reales. No demuestra escalado incorrecto.|Comparar cabeceras y nombre con y sin recorte. Acordar si se documenta el lienzo o se añaden dimensiones reales sin romper automatizaciones.|Media|
+|07 Media, por verificar|src/app/quality.js:75–76 y src/engine/elements/stingers.js usan rutas distintas de color y máscara. No se confirmó halo, pérdida de alfa ni degradación visual.|Componer sobre blanco, negro y color saturado en OBS y Premiere. Revisar bordes finos, pelo, texto y gradientes frente al PNG.|Media|
+
+No se identificó evidencia suficiente para eliminar dependencias, plantillas o componentes. Revisar por separado herramientas de release y rutas opcionales antes de declarar código muerto.

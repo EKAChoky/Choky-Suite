@@ -1,0 +1,14 @@
+# Choky Studio 4.10
+Auditoría del árbol local de origin/master 0247349 (EKAChoky/Choky-Suite). El checkout 1f250c6 estaba 31 commits atrás, con cambios en app/neutralino.config.json y app/resources/index.html. No se actualizó ni se mezcló. No se comprobó el HEAD remoto en vivo.
+
+## Recorrido del producto
+- package.json y build.mjs usan Node y tools/assemble.mjs para ensamblar HTML, CSS y JavaScript con fuentes y multiplexor locales de vendor y recursos de assets. El HTML autónomo es dist/BotonesSuscripcion.html. Neutralino aporta archivos y procesos nativos, con WebView2 en Windows. También hay destinos Arch y Fedora. No se requiere servidor para editar. Puppeteer prueba el HTML, neu empaqueta y pe-library y resedit sirven al empaquetado de Windows.
+- src/app/main.js carga controles, presets, fotos y recursos y recupera la pestaña. tabs.js gestiona navegación. state.js guarda la suscripción, tabkit.js construye controles, trabajos y exportaciones sobre ELEMENTS y conserva configuraciones y presets por pestaña en localStorage. El ensamblado comparte nombres globales, por lo que importa el orden de carga.
+- src/engine/elements define campos, duración, sonidos y dibujo. La vista previa usa Canvas y tiempo de reproducción. src/app/life.js ofrece activación y cancelación de requestAnimationFrame. obs.js genera reproducción independiente. El video muestrea tiempos i/fps y redondea duración por fps. La cadencia del monitor no determina los fotogramas exportados.
+- src/engine/layout.js:5–8 convierte 1920/2560/3840 a horizontal, vertical o cuadrado del lado corto. v1080 y v1440 fuerzan vertical. Personalizado redondea a pares con mínimo 64. El recorte puede cambiar el archivo final. Track Matte duplica el ancho.
+- src/app/encode.js coordina exclusión, progreso, cancelación y errores en modal. OffscreenCanvas se usa desde el flujo de la interfaz. MOV usa QTRLE con alfa y audio PCM, ZIP guarda PNG y audio opcional. MP4 usa WebCodecs H.264 con fondo y AAC si está disponible. quality.js:75–76,112–126 escribe MOV temporal y ejecuta FFmpeg vía Neutralino para ProRes 4444 yuva444p10le o VP9 yuva420p. El proceso externo no libera al hilo de interfaz del dibujo inicial.
+
+## Inventario
+La prueba de apertura recorrió Suscripción, QR, Redes, Alertas, Stream, Rótulos, Carteles, Comentarios, Intros y escenas, Stingers, Efectos, Escenas, Finales, Contador, Temas, Packs y Ajustes. Hay plantillas personalizables, mensajes, promoción de canales, comentarios simulados de YouTube, TikTok, Instagram y X, gráficos para OBS, efectos y transiciones. Ver src/app/tabs.js:7–9, tab-comentarios.js, tab-carteles.js y tab-redes.js. Abrir cada pestaña no valida cada variante ni la integración en vivo.
+
+Consultar CONTEXT.md, PENDIENTES.md, RESUMEN_PARA_CLAUDE.md, GUIA_STINGERS.md y GUIA_EFECTOS.md para contexto y uso. Ver [auditoría](TECHNICAL_AUDIT.md), [riesgos](KNOWN_ISSUES.md) y [plan](DEVELOPMENT_ROADMAP.md).
