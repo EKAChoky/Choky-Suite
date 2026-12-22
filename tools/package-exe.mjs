@@ -32,14 +32,14 @@ function runNode(file, args, cwd) {
   });
 }
 
-export async function withNativeExe({ share = false, update = false }, useExe) {
+export async function withNativeExe({ share = false, update = false, beta }, useExe) {
   const source = join('app/bin', binary);
   if (!update && !fs.lstatSync(source, { throwIfNoEntry: false })?.isFile()) {
     throw new Error(`falta ${source}; prepara el binario Neutralino antes de empaquetar`);
   }
   const dir = fs.mkdtempSync(join(tmpdir(), 'choky-exe-'));
   try {
-    const { config } = buildNative(dir, { share });
+    const { config } = buildNative(dir, { share, beta });
     const neu = require.resolve('@neutralinojs/neu');
     const binPath = join(dir, 'bin', binary);
     if (update) {

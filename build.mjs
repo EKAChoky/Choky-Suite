@@ -78,7 +78,7 @@ function applyCsp(out) {
   return out.replace(cspSlot, () => `content="${csp}"`);
 }
 
-function writeNative(directory, html, version, { target, share = false } = {}) {
+function writeNative(directory, html, version, { target, share = false, beta } = {}) {
   const config = JSON.parse(fs.readFileSync('app/neutralino.config.json', 'utf8'));
   config.version = version.split('.').length === 2 ? version + '.0' : version;
   config.modes.window.title = share ? `Choky Studio v${version} (edición para compartir)` : `Choky Studio — Botones y plantillas v${version}`;
@@ -86,6 +86,14 @@ function writeNative(directory, html, version, { target, share = false } = {}) {
   if (target) {
     config.dataLocation = target === 'windows' ? 'app' : 'system';
     config.storageLocation = config.dataLocation;
+  }
+  if (beta) {
+    if (target || share) throw new Error('Beta requires a standalone build');
+    Object.assign(config, {
+      applicationId: 'com.chokystudio.beta', port: 52735,
+      dataLocation: 'app', storageLocation: 'app'
+    });
+    config.modes.window.title = 'Choky Studio BETA v' + version + ' - ' + beta;
   }
   const json = JSON.stringify(config, null, 2) + '\n';
   if ((target || share) && json.search(SHARE_FORBIDDEN) !== -1) throw new Error('build: quedan datos personales en la configuración de distribución');
@@ -101,10 +109,10 @@ function writeNative(directory, html, version, { target, share = false } = {}) {
   return config;
 }
 
-export function buildNative(directory, { target, share = false } = {}) {
+export function buildNative(directory, { target, share = false, beta } = {}) {
   const version = appVersion();
   const html = compile(version, Boolean(target) || share);
-  const config = writeNative(directory, html, version, { target, share });
+  const config = writeNative(directory, html, version, { target, share, beta });
   if (share) writeShareHtml(html, version);
   return { version, config };
 }

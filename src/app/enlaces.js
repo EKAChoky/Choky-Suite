@@ -562,7 +562,7 @@ async function lkStartupLinux(on){
     say('lkStatus','Se abrirá al iniciar sesión en Linux.');
   } catch(e){ say('lkStatus','No pude cambiar el inicio con Linux: '+errTxt(e)); }
 }
-async function lkStartup(on){ if(!NEU) return; if(window.NL_OS==='Linux') return lkStartupLinux(on); try{ const app=await Neutralino.os.getEnv('APPDATA'), f=join(app,'Microsoft\\Windows\\Start Menu\\Programs\\Startup\\ChokyStudio.vbs'), exe=(window.NL_ARGS&&NL_ARGS[0])||'';
+async function lkStartup(on){ if(!NEU) return; if(window.NL_OS==='Linux') return lkStartupLinux(on); try{ const app=await Neutralino.os.getEnv('APPDATA'), f=join(app,'Microsoft\\Windows\\Start Menu\\Programs\\Startup\\' + (window.NL_APPID==='com.chokystudio.beta' ? 'ChokyStudioBeta.vbs' : 'ChokyStudio.vbs')), exe=(window.NL_ARGS&&NL_ARGS[0])||'';
     if(on&&exe){ await Neutralino.filesystem.writeFile(f,`CreateObject("WScript.Shell").Run """${exe}""", 7, False\r\n`); say('lkStatus','Se abrirá con Windows, minimizado.'); }
     else { await Neutralino.filesystem.remove(f).catch(()=>{}); say('lkStatus','Ya no se abre con Windows.'); } }catch(e){ say('lkStatus','No pude cambiar el inicio con Windows: '+errTxt(e)); } }
 document.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return;

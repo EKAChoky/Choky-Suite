@@ -22,7 +22,7 @@ async function getDir(){
   try{ saveDir = localStorage.getItem('subBtnDir2')||''; }catch(e){}
   if (!saveDir){ let base=''; try{ base = await Neutralino.os.getPath('video'); }catch(e){}
     if(!base){ try{ base = await Neutralino.os.getPath('documents'); }catch(e){} }
-    saveDir = join(base||'.', 'Botones de suscripcion'); }
+    saveDir = join(base||'.', window.NL_APPID==='com.chokystudio.beta' ? 'Choky Studio BETA' : 'Botones de suscripcion'); }
   saveDir = fix(saveDir); $('dirShow').textContent = saveDir; return saveDir;
 }
 async function exists(p){ try{ await Neutralino.filesystem.getStats(p); return true; }catch(e){ return false; } }
