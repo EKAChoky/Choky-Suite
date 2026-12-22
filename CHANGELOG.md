@@ -1,6 +1,9 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
 ## Sin publicar
+- **Vista previa (#58, #59).** Caché limitada de texto y logos 3D y controles compartidos de volumen, silencio, selección y escucha. Pendiente de aprobación en beta.
+- **Windows (#60–62).** Beta aislada con revisión visible, acceso directo, iconos SVG e ICO diferenciados y arranque gráfico. Pendiente de validación manual.
+- **Desarrollo (#56).** Se incorporan instrucciones de continuidad, tablero de incidencias y relevo de sesión.
 - **Presets de Premiere.** Se retiran los dos destellos que usaban Núcleo de convolución y dependían de datos binarios de Adobe. El golpe de escala de «Golpe + flash» se conserva como preset independiente. La prueba de exportación funciona sin los ajustes de fábrica.
 - **Compilación (#5).** El HTML nativo se genera en `dist/` y la edición para compartir usa su propia configuración de Neutralino.
 - **Seguridad (#6).** La edición para compartir filtra más alias y rutas personales y guarda el ZIP en una carpeta configurable. FFmpeg usa un directorio temporal privado por conversión.

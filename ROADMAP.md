@@ -1,0 +1,61 @@
+# Choky Studio Development
+
+El [tablero de GitHub Projects](https://github.com/users/EKAChoky/projects/1) contiene las incidencias y sus estados. Este documento conserva el orden y la evidencia. Orden de prioridad dentro de cada fase de arriba abajo, sujeto a aprobación. La tarea de continuidad [#56](https://github.com/EKAChoky/Choky-Suite/issues/56) está en **Ready** para revisión documental. No hay implementación en curso.
+
+## Estados y registro
+
+- **Backlog** propuesta sin iniciar. **Ready** preparada para selección o revisión documental.
+- **In Progress** única tarea activa. **Blocked** requiere resolver un impedimento indicado en la incidencia.
+- **Ready for Beta Testing** implementada y pendiente de validación del responsable. **Changes Requested** requiere corrección en la misma incidencia.
+- **Completed** pruebas superadas y aprobación del responsable registrada.
+
+Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperada, alcance, compatibilidad, criterios de aceptación, dependencias y pruebas. Actualizar el tablero de GitHub, esta tabla y la etiqueta de estado al cambiar de etapa. Conservar la evidencia y la aprobación en GitHub. Etiquetas temáticas Feature, bug, Performance, UI/UX, Export, Architecture, documentation, Security y Testing. Se reutilizan bug y documentation existentes.
+
+## Fase 1 · Fundamentos y rendimiento
+
+| Incidencia | Objetivo | Estado |
+|---|---|---|
+| [#57](https://github.com/EKAChoky/Choky-Suite/issues/57) | Verificar sincronización y conservación del trabajo | Ready |
+| [#58](https://github.com/EKAChoky/Choky-Suite/issues/58) | Validar en beta la caché 3D de texto y logotipos | Ready for Beta Testing |
+| [#59](https://github.com/EKAChoky/Choky-Suite/issues/59) | Validar controles de audio junto a la vista previa | Ready for Beta Testing |
+| [#60](https://github.com/EKAChoky/Choky-Suite/issues/60) | Validar instalación permanente de la beta de Windows | Ready for Beta Testing |
+| [#61](https://github.com/EKAChoky/Choky-Suite/issues/61) | Validar iconos oficiales de Windows y distintivo BETA | Ready for Beta Testing |
+| [#62](https://github.com/EKAChoky/Choky-Suite/issues/62) | Validar arranque gráfico directo de la beta | Ready for Beta Testing |
+| [#63](https://github.com/EKAChoky/Choky-Suite/issues/63) | Perfilar CPU, GPU, memoria y tiempos de cuadro nativos | Backlog |
+| [#64](https://github.com/EKAChoky/Choky-Suite/issues/64) | Optimizar exportación transparente según mediciones | Backlog |
+| [#65](https://github.com/EKAChoky/Choky-Suite/issues/65) | Reproducir y corregir riesgos de gestión de recursos | Backlog |
+| [#66](https://github.com/EKAChoky/Choky-Suite/issues/66) | Verificar fiabilidad y dimensiones reales de exportación | Backlog |
+
+## Fase 2 · Experiencia y funciones existentes
+
+| Incidencia | Objetivo | Estado |
+|---|---|---|
+| [#67](https://github.com/EKAChoky/Choky-Suite/issues/67) | Modernizar la interfaz por componentes | Backlog |
+| [#68](https://github.com/EKAChoky/Choky-Suite/issues/68) | Mejorar organización y localización de herramientas | Backlog |
+| [#69](https://github.com/EKAChoky/Choky-Suite/issues/69) | Evaluar y mejorar stingers verticales 9:16 | Backlog |
+| [#70](https://github.com/EKAChoky/Choky-Suite/issues/70) | Validar exportación horizontal y vertical de transiciones | Backlog |
+| [#71](https://github.com/EKAChoky/Choky-Suite/issues/71) | Consolidar flujos en Transition Studio | Backlog |
+| [#72](https://github.com/EKAChoky/Choky-Suite/issues/72) | Mejorar presets y plantillas reutilizables | Backlog |
+| [#73](https://github.com/EKAChoky/Choky-Suite/issues/73) | Mejorar exportación por lotes | Backlog |
+| [#74](https://github.com/EKAChoky/Choky-Suite/issues/74) | Mejorar controles y respuesta visual de edición | Backlog |
+
+## Fase 3 · Expansión creativa propuesta
+
+| Incidencia | Objetivo | Estado |
+|---|---|---|
+| [#75](https://github.com/EKAChoky/Choky-Suite/issues/75) | Travel Graphics Studio · gráficos de viaje | Backlog |
+| [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) | Travel Route Generator · rutas animadas | Backlog |
+| [#77](https://github.com/EKAChoky/Choky-Suite/issues/77) | Gaming Studio · marcadores y estadísticas | Backlog |
+| [#78](https://github.com/EKAChoky/Choky-Suite/issues/78) | Cinematic Titles Studio · títulos y créditos | Backlog |
+| [#79](https://github.com/EKAChoky/Choky-Suite/issues/79) | Social Media Studio · consolidación de gráficos sociales | Backlog |
+| [#80](https://github.com/EKAChoky/Choky-Suite/issues/80) | Comparison Studio · comparativas visuales | Backlog |
+| [#81](https://github.com/EKAChoky/Choky-Suite/issues/81) | Infographics Studio · visualización animada de datos | Backlog |
+| [#82](https://github.com/EKAChoky/Choky-Suite/issues/82) | Documentary Studio · recursos documentales | Backlog |
+
+## Evidencia y límites
+
+- #57 compara development con origin. El checkout original conserva cambios locales. Esta revisión no autoriza modificarlos.
+- #58 y #59 cuentan con pruebas automatizadas previas. #60–62 tienen evidencia de despliegue, recursos y arranque. Falta aprobación manual. No repetir estas implementaciones.
+- #63 precede a #64. Los [hallazgos técnicos](https://github.com/EKAChoky/Choky-Suite/tree/docs/technical-audit/docs) orientan #65–66. Reproducir antes de corregir.
+- #69–71 parten de [GUIA_STINGERS.md](GUIA_STINGERS.md). #75–82 requieren inventario y aprobación de un piloto. Ninguna propuesta presupone ausencia de funciones.
+- Conservar el seguimiento previo de #9, #11, #12, #14, #17 y #55 en [Issues](https://github.com/EKAChoky/Choky-Suite/issues). La medición cerrada #16 y el caso #53 son antecedentes, no regresiones confirmadas.

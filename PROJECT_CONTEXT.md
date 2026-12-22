@@ -1,0 +1,10 @@
+# Choky Studio · contexto operativo
+
+Editor audiovisual de escritorio en español latinoamericano para creadores, streaming y edición. Neutralino en Windows 10/11 (WebView2), Arch Linux y Fedora. [CONTEXT.md](CONTEXT.md) conserva convenciones de idioma y detalles técnicos. Consulta [PENDIENTES.md](PENDIENTES.md) y [QA_v4.10.md](QA_v4.10.md) para verificaciones históricas, sin dar por cerradas pruebas de OBS o Premiere.
+
+- Checkout de desarrollo en `%USERPROFILE%\Documents\Codex\ChokyStudio-dev`. Base de producto `development`. El árbol hermano ChokyStudio-docs conserva la [auditoría](https://github.com/EKAChoky/Choky-Suite/blob/1c267f2a06f6c25b7e89357798529a3c4589eb79/docs/KNOWN_ISSUES.md). Mantener separado el checkout original.
+- Node según package.json, dependencias bloqueadas con npm ci. `node build.mjs` ensambla HTML autónomo y recursos nativos. Fuentes en src/index.html, src/styles.css, src/app y src/engine. No desarrollar sobre dist ni releases.
+- tabkit.js comparte controles y exportación. preview.js gestiona la caché 3D de 192 MiB con renderizado en vivo al superar el presupuesto. sound-ui.js comparte audio. encode.js, quality.js y save.js intervienen en codificación y entrega. Stingers ya incluye salidas clásicas, Track Matte y Premiere.
+- `node tools/run.mjs tools/<nombre>.test.mjs` para pruebas de navegador, por ejemplo preview3d o preview-audio. tools/dist.test.mjs cubre empaquetado. tools/icons.mjs genera PNG e ICO a partir de los SVG de app/resources/icons.
+- [Despliegue](tools/deploy-beta.ps1) mediante tools/build-beta.mjs y tools/package-exe.mjs. Beta en `%LOCALAPPDATA%\Programs\Choky Studio BETA\ChokyStudioBeta.exe`, ID com.chokystudio.beta, puerto 52735. Acceso directo en el escritorio del usuario. El título identifica la compilación. No confundir el HEAD documental con la revisión instalada.
+- [AGENTS.md](AGENTS.md) rige el flujo. [ROADMAP.md](ROADMAP.md) ordena las incidencias y [HANDOFF.md](HANDOFF.md) indica dónde continuar.
