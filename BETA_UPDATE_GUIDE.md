@@ -2,10 +2,10 @@
 
 ## Descargar e instalar en Windows
 
-1. Abre [Publicaciones de Choky Studio](https://github.com/EKAChoky/Choky-Suite/releases). También puedes usar el enlace directo del último informe de desarrollo.
+1. Abre [Publicaciones de Choky Studio](https://github.com/EKAChoky/Choky-Suite/releases). Puedes descargar directamente la [primera beta publicada](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-2823d8468175/Instalar-Choky-Studio-BETA.exe). Para futuras actualizaciones, usa la publicación preliminar más reciente.
 2. Busca la publicación más reciente cuyo título empiece por **Choky Studio BETA** y tenga el distintivo **Pre-release**. La etiqueta **Latest** de GitHub identifica la versión estable.
 3. Abre **Assets** y elige **Instalar-Choky-Studio-BETA.exe**. Los enlaces **Source code** contienen archivos de desarrollo. Puedes usar esta descarga sin instalar Git ni tener una cuenta de GitHub.
-4. Si tienes la beta abierta, guarda tu trabajo y ciérrala. Abre el archivo descargado y confirma la revisión que muestra. Si Windows bloquea un archivo, verifica que proviene de la publicación oficial antes de ejecutarlo. El instalador no tiene firma de editor.
+4. Si tienes la beta abierta, guarda tu trabajo y ciérrala. Abre el archivo descargado y confirma la revisión que muestra. Si Windows bloquea un archivo, verifica que proviene de la publicación oficial antes de ejecutarlo. El instalador no tiene firma de editor. Surfshark puso en cuarentena un archivo durante esta prueba. Si vuelve a ocurrir, revisa el aviso y confirma el origen antes de decidir qué hacer.
 5. Cuando se confirme la instalación, abre **Choky Studio BETA** desde el escritorio. Este acceso funciona tanto en instalaciones nuevas como en actualizaciones. La beta usa Windows x64 y WebView2.
 
 ## Confirmar que tienes la última beta
