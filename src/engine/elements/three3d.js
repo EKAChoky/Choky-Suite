@@ -4,7 +4,7 @@
 // Materiales: metal, plástico, neón, cromo y vidrio; luces con sombras; reflejos (entorno «RoomEnvironment»); cámara que gira,
 // se acerca u orbita. Se dibuja al tamaño exacto del video (4K incluido) con antialias (MSAA) y fondo transparente.
 // Sin three.js (no debería pasar) se dibuja el texto plano con un aviso, nunca falla.
-const T3 = {r:null, cv:null, env:null, geo:new Map(), err:''};
+const T3 = {r:null, cv:null, env:null, key:null, floor:null, geo:new Map(), err:''};
 // contornos (con agujeros) de lo que pinta paint(x,w,h) en un lienzo w×h: [{outer:[[x,y]…], holes:[[…]]}] en píxeles
 function t3Contours(paint,w,h){ const cv=new OffscreenCanvas(w+2,h+2), x=cv.getContext('2d',{willReadFrequently:true}); x.translate(1,1); paint(x,w,h);
   const W=w+2, H=h+2, A=x.getImageData(0,0,W,H).data, a=(i,j)=>A[(j*W+i)*4+3]/255, T=0.5, pts=new Map(), adj=new Map();
@@ -48,19 +48,48 @@ function t3Mats(c,P,T){ const base=new THREE.Color(c.col3d||(T&&T.flash)||P.acc)
 function t3Renderer(W,H){ if(typeof THREE==='undefined'){ T3.err='three.js no está cargado'; return null; }
   if(!T3.r){ try{ T3.cv=new OffscreenCanvas(W,H); T3.r=new THREE.WebGLRenderer({canvas:T3.cv,antialias:true,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
       T3.r.setClearColor(0x000000,0); T3.r.shadowMap.enabled=true; T3.r.shadowMap.type=THREE.PCFSoftShadowMap; T3.r.toneMapping=THREE.ACESFilmicToneMapping; T3.r.outputColorSpace=THREE.SRGBColorSpace;
-      const pm=new THREE.PMREMGenerator(T3.r); T3.env=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture; }
+      const pm=new THREE.PMREMGenerator(T3.r), room=new THREE.RoomEnvironment();
+      try{ T3.env=pm.fromScene(room,0.04).texture; }
+      finally{ pm.dispose(); room.dispose(); } }
     catch(e){ T3.err=String(e.message||e); T3.r=null; return null; } }
-  T3.r.setPixelRatio(1); T3.r.setSize(W,H,false); return T3.r; }
+  if(T3.cv.width!==W||T3.cv.height!==H) T3.r.setSize(W,H,false);
+  return T3.r;
+}
+function t3KeyLight(){
+  if(T3.key) return T3.key;
+  const key=T3.key=new THREE.DirectionalLight(0xffffff,2.2);
+  key.position.set(2.5,3.5,4);
+  key.shadow.mapSize.set(2048,2048);
+  Object.assign(key.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:0.5,far:20});
+  key.shadow.bias=-0.0004;
+  key.shadow.radius=4;
+  return key;
+}
+function t3ReleasePreview(){
+  for(const geometry of T3.geo.values()) geometry.dispose();
+  T3.geo.clear();
+  if(T3.key){
+    T3.key.shadow.dispose();
+    T3.key.shadow.map=T3.key.shadow.mapPass=null;
+  }
+  if(T3.floor){
+    T3.floor.geometry.dispose();
+    T3.floor.material.dispose();
+    T3.floor=null;
+  }
+  T3.r?.renderLists.dispose();
+  T3.r?.setSize(1,1,false);
+}
 // fotograma del 3D: escena nueva cada vez (barata) con la geometría en caché
 function t3Draw(ctx,W,H,t,c,alpha,kind){ kitClear(ctx,W,H,c,alpha); const D=elDur(c); if(t<0||t>D+1e-6) return;
   const T=themeFor(c,alpha), P=palOf(c), R=t3Renderer(W,H), g=R&&t3Geometry(c,kind);
   if(!R||!g){ ctx.save(); ctx.fillStyle=P.ink||'#FFFFFF'; ctx.font=`900 ${Math.min(W,H)*0.12}px "${c.font||'Rajdhani'}", sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillText(kind==='logo3d'&&!c.img_logo3d?'Sube tu logo (PNG)':String(c.texto||'CHOKY'),W/2,H/2); if(!R){ ctx.font=`600 ${Math.min(W,H)*0.025}px Inter`; ctx.fillText('3D no disponible: '+T3.err,W/2,H*0.62); } ctx.restore(); return; }
   const scene=new THREE.Scene(); scene.environment=T3.env; const mats=t3Mats(c,P,T), mesh=new THREE.Mesh(g,mats); mesh.castShadow=true; scene.add(mesh);
-  const amb=new THREE.HemisphereLight(0xffffff,0x332244,0.5), key=new THREE.DirectionalLight(0xffffff,2.2), rim=new THREE.DirectionalLight(new THREE.Color((T&&T.outline&&T.outline[0])||P.acc),1.4);
-  key.position.set(2.5,3.5,4); key.castShadow=c.sombras!==false; key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:0.5,far:20}); key.shadow.bias=-0.0004; key.shadow.radius=4;
+  const amb=new THREE.HemisphereLight(0xffffff,0x332244,0.5), key=t3KeyLight(), rim=new THREE.DirectionalLight(new THREE.Color((T&&T.outline&&T.outline[0])||P.acc),1.4);
+  key.castShadow=c.sombras!==false;
   rim.position.set(-3,1,-2.5); scene.add(amb,key,rim);
-  if(c.sombras!==false){ const fl=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.ShadowMaterial({opacity:0.35})); fl.rotation.x=-Math.PI/2; g.computeBoundingBox(); fl.position.y=g.boundingBox.min.y*1.05-0.02; fl.receiveShadow=true; scene.add(fl); }
+  if(c.sombras!==false){ const fl=T3.floor??=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.ShadowMaterial({opacity:0.35})); fl.rotation.x=-Math.PI/2; g.computeBoundingBox(); fl.position.y=g.boundingBox.min.y*1.05-0.02; fl.receiveShadow=true; scene.add(fl); }
   const bs=g.boundingSphere.radius, fov=32, cam=new THREE.PerspectiveCamera(fov,W/H,0.05,100), fit=bs/Math.sin(THREE.MathUtils.degToRad(fov/2))*Math.max(1,(H/W)*1.6)*1.06/clamp(+c.escala3d||100,40,160)*100;
   const e=easeOutBack(clamp(t/0.7)), mv=c.mov3d||'giro', q=t/Math.max(0.1,D);
   mesh.scale.setScalar(Math.max(0.001,e)); let az=0, el=0.12, dist=fit;
@@ -69,7 +98,13 @@ function t3Draw(ctx,W,H,t,c,alpha,kind){ kitClear(ctx,W,H,c,alpha); const D=elDu
   else if(mv==='orbita'){ az=0.7*Math.sin(TAU*q); el=0.12+0.18*Math.sin(TAU*q*0.5); }
   else { mesh.rotation.y=0.18*Math.sin(t*0.9); mesh.rotation.x=0.05*Math.sin(t*0.7); mesh.position.y=0.04*Math.sin(t*1.3); }
   cam.position.set(Math.sin(az)*Math.cos(el)*dist,Math.sin(el)*dist,Math.cos(az)*Math.cos(el)*dist); cam.lookAt(0,0,0);
-  R.render(scene,cam); mats.forEach(m=>m.dispose());
+  try{ R.render(scene,cam); }
+  finally{
+    mats.forEach(m=>m.dispose());
+    // No retener la escena anterior mediante los objetos que se reutilizan.
+    scene.remove(key);
+    if(T3.floor) scene.remove(T3.floor);
+  }
   const out=clamp((t-(D-0.3))/0.3); ctx.save(); (ctx.__devSet||ctx.setTransform.bind(ctx))(1,0,0,1,0,0); ctx.globalAlpha=1-out;
   if(c.mat==='neon'){ ctx.filter=`blur(${Math.round(Math.min(W,H)*0.012)}px)`; ctx.globalCompositeOperation='lighter'; ctx.drawImage(T3.cv,0,0,ctx.canvas.width,ctx.canvas.height); ctx.filter='none'; ctx.globalCompositeOperation='source-over'; }
   ctx.drawImage(T3.cv,0,0,ctx.canvas.width,ctx.canvas.height); ctx.restore(); window.__t3ok=true; }

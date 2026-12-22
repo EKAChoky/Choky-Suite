@@ -20,9 +20,15 @@ function showPreviewCacheStatus(state,detail=''){
   if(previewCacheBadge.dataset.state!==state) previewCacheBadge.dataset.state=state;
   previewCacheBadge.hidden=false;
 }
-function clearPreview3d(){
+function releasePreview3dSurfaces(keepWork=false){
+  const cache=preview3d;
+  if(cache.crop){ cache.crop.width=1; cache.crop.height=1; cache.crop=null; }
+  if(cache.work&&!keepWork){ cache.work.width=1; cache.work.height=1; cache.work=null; }
+}
+function clearPreview3d(keepWork=false){
+  releasePreview3dSurfaces(keepWork);
   for(const frame of preview3d.frames.values()) frame?.bitmap.close();
-  Object.assign(preview3d,{key:null,bytes:0,next:0,overBudget:false,work:null,crop:null,background:null,image:null,reason:null});
+  Object.assign(preview3d,{key:null,bytes:0,next:0,overBudget:false,background:null,image:null,reason:null});
   preview3d.frames.clear();
 }
 function preview3dFrame(ctx,W,H,t,c,D,now,playing){
@@ -57,6 +63,12 @@ function preview3dFrame(ctx,W,H,t,c,D,now,playing){
   }
   if(cache.overBudget){ showPreviewCacheStatus('unavailable',cache.reason); return false; }
   if(now-cache.since<PREVIEW_3D_DEBOUNCE||!playing){ showPreviewCacheStatus('live'); return false; }
+  // Reserva RGBA para el lienzo, la lectura, el recorte y la copia en transferencia.
+  if(16*W*H>=PREVIEW_3D_LIMIT){
+    disablePreview3d('límite de memoria');
+    showPreviewCacheStatus('unavailable',cache.reason);
+    return false;
+  }
   const last=Math.ceil(D*PREVIEW_3D_FPS);
   const index=t>=D?last:Math.min(last-1,Math.floor(t*PREVIEW_3D_FPS+1e-7));
   const fromCache=cache.frames.has(index);
@@ -68,14 +80,17 @@ function preview3dFrame(ctx,W,H,t,c,D,now,playing){
     while(cache.next<=last&&cache.frames.has(cache.next)) cache.next++;
     if(cache.next<=last){
       renderPreview3dFrame(W,H,cache.next,c,D);
-    } else { cache.work=null; cache.crop=null; }
+    } else releasePreview3dSurfaces();
   } else {
     const canvas=renderPreview3dFrame(W,H,index,c,D);
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,W,H);
     ctx.drawImage(canvas,0,0);
   }
-  if(cache.overBudget) showPreviewCacheStatus('unavailable',cache.reason);
+  if(cache.overBudget){
+    releasePreview3dSurfaces();
+    showPreviewCacheStatus('unavailable',cache.reason);
+  }
   else if(!T3.r||T3.r.getContext().isContextLost()) showPreviewCacheStatus('unavailable','aceleración gráfica no disponible');
   else if(fromCache&&cache.frames.size===last+1) showPreviewCacheStatus('ready');
   else if(cache.frames.size<=last) showPreviewCacheStatus('warming',Math.floor(100*cache.frames.size/(last+1))+' %');
@@ -108,7 +123,7 @@ function savePreview3dFrame(ctx,W,H,index,c){
     }
     if(right<0){ cache.frames.set(index,null); return; }
     const w=right-left+1,h=bottom-top+1,bytes=w*h*4;
-    if(cache.bytes+bytes>PREVIEW_3D_LIMIT) { disablePreview3d('límite de memoria'); return; }
+    if(cache.bytes+bytes+16*W*H>PREVIEW_3D_LIMIT) { disablePreview3d('límite de memoria'); return; }
     cache.crop??=new OffscreenCanvas(w,h);
     cache.crop.width=w;
     cache.crop.height=h;
@@ -122,7 +137,7 @@ function savePreview3dFrame(ctx,W,H,index,c){
 }
 function disablePreview3d(reason){
   const {key,image}=preview3d;
-  clearPreview3d();
+  clearPreview3d(true);
   Object.assign(preview3d,{key,image,overBudget:true,reason});
 }
 function loop(now){
@@ -147,7 +162,7 @@ function loop(now){
 const previewFrames = lifeFrame(loop), previewStates = new Map();
 function hidePreview(id){
   previewFrames.onHide();
-  if(id==='efectos'){ clearPreview3d(); showPreviewCacheStatus(); }
+  if(id==='efectos'){ clearPreview3d(); t3ReleasePreview(); showPreviewCacheStatus(); }
   previewStates.set(id, { playing, tt, lastT, pv });
 }
 function showPreview(id){

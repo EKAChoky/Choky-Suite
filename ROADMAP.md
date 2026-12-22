@@ -11,6 +11,10 @@ El [tablero de GitHub Projects](https://github.com/users/EKAChoky/projects/1) co
 
 Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperada, alcance, compatibilidad, criterios de aceptación, dependencias y pruebas. Actualizar el tablero de GitHub, esta tabla y la etiqueta de estado al cambiar de etapa. Conservar la evidencia y la aprobación en GitHub. Etiquetas temáticas Feature, bug, Performance, UI/UX, Export, Architecture, documentation, Security y Testing. Se reutilizan bug y documentation existentes.
 
+## Incidencia prioritaria
+
+[#85 · Memoria nativa 3D](https://github.com/EKAChoky/Choky-Suite/issues/85) · **In Progress**. Roadmap en pausa hasta validar la corrección.
+
 ## Fase 1 · Fundamentos y rendimiento
 
 | Incidencia | Objetivo | Estado |
