@@ -7,4 +7,4 @@
 
 - #58 lista para pruebas en feature/preview-cache-status. Cambios en src/app/preview.js, src/index.html, src/styles.css y tools/preview3d.test.mjs. La prueba enfocada pasó con cero redibujos 3D al repetir. Beta a666208781d8 instalada, abierta desde el acceso directo y publicada. Sin bloqueos. Pendiente validación manual del indicador y la exportación. Esperar aprobación antes de #59.
 
-- #58: ajuste solicitado para mostrar el indicador bajo el volumen. Pendiente validación visual y nueva preliminar.
+- #58: ajuste solicitado para mostrar el indicador bajo el volumen. Comprobación visual aprobada en Texto 3D pausado. Beta 295fb0ad930c instalada y publicada. #58 sigue lista para pruebas. Esperar feedback.
