@@ -55,7 +55,7 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 ## Evidencia y límites
 
 - #57 compara development con origin. El checkout original conserva cambios locales. Esta revisión no autoriza modificarlos.
-- #58 y #59 cuentan con pruebas automatizadas previas. #60–62 tienen evidencia de despliegue, recursos y arranque. Falta aprobación manual. No repetir estas implementaciones.
+- #58 y #59 cuentan con pruebas automatizadas previas. #60–62 tienen evidencia de despliegue, recursos y arranque. Falta aprobación manual. La #58 incluye un indicador de estado para facilitar la validación manual. No repetir estas implementaciones.
 - #63 precede a #64. Los [hallazgos técnicos](https://github.com/EKAChoky/Choky-Suite/tree/docs/technical-audit/docs) orientan #65–66. Reproducir antes de corregir.
 - #69–71 parten de [GUIA_STINGERS.md](GUIA_STINGERS.md). #75–82 requieren inventario y aprobación de un piloto. Ninguna propuesta presupone ausencia de funciones.
 - Conservar el seguimiento previo de #9, #11, #12, #14, #17 y #55 en [Issues](https://github.com/EKAChoky/Choky-Suite/issues). La medición cerrada #16 y el caso #53 son antecedentes, no regresiones confirmadas.
