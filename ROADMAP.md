@@ -1,6 +1,6 @@
 # Choky Studio Development
 
-El [tablero de GitHub Projects](https://github.com/users/EKAChoky/projects/1) contiene las incidencias y sus estados. Este documento conserva el orden y la evidencia. Orden de prioridad dentro de cada fase de arriba abajo, sujeto a aprobación. La tarea de continuidad [#56](https://github.com/EKAChoky/Choky-Suite/issues/56) está en **Ready** para revisión documental. La prioridad 0 es la [#84](https://github.com/EKAChoky/Choky-Suite/issues/84), distribución beta, **Ready for Beta Testing**. Las demás tareas esperan su validación.
+El [tablero de GitHub Projects](https://github.com/users/EKAChoky/projects/1) contiene las incidencias y sus estados. Este documento conserva el orden y la evidencia. Orden de prioridad dentro de cada fase de arriba abajo, sujeto a aprobación. La tarea de continuidad [#56](https://github.com/EKAChoky/Choky-Suite/issues/56) está en **Ready** para revisión documental. La prioridad 0 es la [#84](https://github.com/EKAChoky/Choky-Suite/issues/84), distribución beta, **Completed** con aprobación del responsable. La #57 verifica la base acumulada.
 
 ## Estados y registro
 
@@ -15,7 +15,7 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 
 | Incidencia | Objetivo | Estado |
 |---|---|---|
-| [#57](https://github.com/EKAChoky/Choky-Suite/issues/57) | Verificar sincronización y conservación del trabajo | Ready |
+| [#57](https://github.com/EKAChoky/Choky-Suite/issues/57) | Verificar sincronización y conservación del trabajo | Ready for Beta Testing |
 | [#58](https://github.com/EKAChoky/Choky-Suite/issues/58) | Validar en beta la caché 3D de texto y logotipos | Ready for Beta Testing |
 | [#59](https://github.com/EKAChoky/Choky-Suite/issues/59) | Validar controles de audio junto a la vista previa | Ready for Beta Testing |
 | [#60](https://github.com/EKAChoky/Choky-Suite/issues/60) | Validar instalación permanente de la beta de Windows | Ready for Beta Testing |
