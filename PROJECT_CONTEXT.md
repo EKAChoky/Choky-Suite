@@ -8,3 +8,5 @@ Editor audiovisual de escritorio en español latinoamericano para creadores, str
 - `node tools/run.mjs tools/<nombre>.test.mjs` para pruebas de navegador, por ejemplo preview3d o preview-audio. tools/dist.test.mjs cubre empaquetado. tools/icons.mjs genera PNG e ICO a partir de los SVG de app/resources/icons.
 - [Despliegue](tools/deploy-beta.ps1) mediante tools/build-beta.mjs y tools/package-exe.mjs. Beta en `%LOCALAPPDATA%\Programs\Choky Studio BETA\ChokyStudioBeta.exe`, ID com.chokystudio.beta, puerto 52735. Acceso directo en el escritorio del usuario. El título identifica la compilación. No confundir el HEAD documental con la revisión instalada.
 - [AGENTS.md](AGENTS.md) rige el flujo. [ROADMAP.md](ROADMAP.md) ordena las incidencias y [HANDOFF.md](HANDOFF.md) indica dónde continuar.
+
+- Distribución Windows x64 en [publicaciones preliminares](BETA_UPDATE_GUIDE.md). El instalador gráfico incrusta el ejecutable y conserva el perfil. tools/publish-beta.ps1 comprueba que coincide con la beta instalada.

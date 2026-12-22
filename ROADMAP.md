@@ -1,6 +1,6 @@
 # Choky Studio Development
 
-El [tablero de GitHub Projects](https://github.com/users/EKAChoky/projects/1) contiene las incidencias y sus estados. Este documento conserva el orden y la evidencia. Orden de prioridad dentro de cada fase de arriba abajo, sujeto a aprobación. La tarea de continuidad [#56](https://github.com/EKAChoky/Choky-Suite/issues/56) está en **Ready** para revisión documental. No hay implementación en curso.
+El [tablero de GitHub Projects](https://github.com/users/EKAChoky/projects/1) contiene las incidencias y sus estados. Este documento conserva el orden y la evidencia. Orden de prioridad dentro de cada fase de arriba abajo, sujeto a aprobación. La tarea de continuidad [#56](https://github.com/EKAChoky/Choky-Suite/issues/56) está en **Ready** para revisión documental. La prioridad 0 es la [#84](https://github.com/EKAChoky/Choky-Suite/issues/84), distribución beta. Las demás tareas esperan su validación.
 
 ## Estados y registro
 

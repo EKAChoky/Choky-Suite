@@ -1,0 +1,24 @@
+# Cómo descargar, actualizar y recuperar Choky Studio BETA
+
+## Descargar e instalar en Windows
+
+1. Abre [Publicaciones de Choky Studio](https://github.com/EKAChoky/Choky-Suite/releases). También puedes usar el enlace directo del último informe de desarrollo.
+2. Busca la publicación más reciente cuyo título empiece por **Choky Studio BETA** y tenga el distintivo **Pre-release**. La etiqueta **Latest** de GitHub identifica la versión estable.
+3. Abre **Assets** y elige **Instalar-Choky-Studio-BETA.exe**. Los enlaces **Source code** contienen archivos de desarrollo. Puedes usar esta descarga sin instalar Git ni tener una cuenta de GitHub.
+4. Si tienes la beta abierta, guarda tu trabajo y ciérrala. Abre el archivo descargado y confirma la revisión que muestra. Si Windows bloquea un archivo, verifica que proviene de la publicación oficial antes de ejecutarlo. El instalador no tiene firma de editor.
+5. Cuando se confirme la instalación, abre **Choky Studio BETA** desde el escritorio. Este acceso funciona tanto en instalaciones nuevas como en actualizaciones. La beta usa Windows x64 y WebView2.
+
+## Confirmar que tienes la última beta
+
+Compara los 12 caracteres del final del título de la ventana con los de la publicación que acabas de descargar. Ambos deben coincidir. Para actualizar, repite los pasos con la publicación preliminar más reciente. El instalador muestra la revisión antes y después de instalar. El aviso de aplicación abierta indica que debes cerrarla y ejecutar nuevamente el instalador.
+
+## Volver a una beta que funcionaba
+
+1. Guarda tu trabajo y cierra la beta.
+2. En [Publicaciones](https://github.com/EKAChoky/Choky-Suite/releases), abre la publicación preliminar anterior que te funcionaba. Descarga su archivo **Instalar-Choky-Studio-BETA.exe** y aplícalo como cualquier actualización. Puedes guardar los instaladores anteriores en Descargas.
+3. Si era la primera publicación o no puedes descargar la anterior, abre el Explorador de archivos. Pega `%LOCALAPPDATA%\Programs\Choky Studio BETA` en su barra de direcciones y pulsa Enter. Si existe `ChokyStudioBeta.exe.previous`, renombra el ejecutable actual a `ChokyStudioBeta.exe.fallido` y el archivo `.previous` a **ChokyStudioBeta.exe**. Activa **Ver → Mostrar → Extensiones de nombre de archivo** para ver los nombres completos. Si falla el segundo cambio de nombre, devuelve al archivo `.fallido` su nombre original.
+4. Abre el mismo acceso directo y comprueba la revisión del título. Nunca borres la carpeta beta ni su perfil para corregir una actualización. La recuperación restaura el programa, y mantiene los ajustes y presets actuales. Si una beta cambia el formato de tus datos, usa la copia de seguridad de tus presets antes de volver a una versión anterior.
+
+## Para quienes publican
+
+Tras las pruebas, usa desde un checkout limpio `tools/deploy-beta.ps1`. Este comando compila la beta y el instalador e instala el mismo archivo que se distribuirá. Verifica título y arranque, publica el commit y ejecuta `tools/publish-beta.ps1` en Windows PowerShell con GitHub CLI autenticada. Comprueba la descarga y comparte su enlace directo. Cada revisión usa una etiqueta `beta-<revisión>` y una publicación preliminar independiente, sin sustituir la estable. Conserva las preliminares anteriores para recuperación.
