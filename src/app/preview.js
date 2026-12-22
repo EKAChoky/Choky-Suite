@@ -28,8 +28,16 @@ function releasePreview3dSurfaces(keepWork=false){
 function clearPreview3d(keepWork=false){
   releasePreview3dSurfaces(keepWork);
   for(const frame of preview3d.frames.values()) frame?.bitmap.close();
-  Object.assign(preview3d,{key:null,bytes:0,next:0,overBudget:false,background:null,image:null,reason:null});
+  Object.assign(preview3d,{key:null,bytes:0,next:0,overBudget:false,background:null,image:null,reason:null,size:null,resizePending:false});
   preview3d.frames.clear();
+}
+function logoPreviewSize(W,H,frames){
+  const portrait=H>W;
+  const cap=Math.min(1,(portrait?720:1280)/W,(portrait?1280:720)/H);
+  // En el segundo intento incluso los cuadros sin recorte caben, junto con las superficies temporales.
+  const bytesPerPixel=frames?4*(frames+4):0;
+  const scale=bytesPerPixel?Math.min(cap,Math.sqrt((PREVIEW_3D_LIMIT-1)/(bytesPerPixel*W*H))):cap;
+  return {width:Math.max(1,Math.floor(W*scale)),height:Math.max(1,Math.floor(H*scale)),bounded:!!frames};
 }
 function preview3dFrame(ctx,W,H,t,c,D,now,playing){
   const logo=c.kind==='logo3d', font=`${c.peso||900} 30px "${c.font||'Rajdhani'}"`;
@@ -59,12 +67,13 @@ function preview3dFrame(ctx,W,H,t,c,D,now,playing){
   const cache=preview3d;
   if(key!==cache.key||image!==cache.image){
     clearPreview3d();
-    Object.assign(cache,{key,image,since:now});
+    Object.assign(cache,{key,image,since:now,size:logo?logoPreviewSize(W,H):null});
   }
   if(cache.overBudget){ showPreviewCacheStatus('unavailable',cache.reason); return false; }
   if(now-cache.since<PREVIEW_3D_DEBOUNCE||!playing){ showPreviewCacheStatus('live'); return false; }
+  const rw=cache.size?.width??W, rh=cache.size?.height??H;
   // Reserva RGBA para el lienzo, la lectura, el recorte y la copia en transferencia.
-  if(16*W*H>=PREVIEW_3D_LIMIT){
+  if(16*rw*rh>=PREVIEW_3D_LIMIT){
     disablePreview3d('límite de memoria');
     showPreviewCacheStatus('unavailable',cache.reason);
     return false;
@@ -75,19 +84,28 @@ function preview3dFrame(ctx,W,H,t,c,D,now,playing){
   if(fromCache){
     kitClear(ctx,W,H,c,false);
     const frame=cache.frames.get(index);
-    if(frame) ctx.drawImage(frame.bitmap,frame.x,frame.y);
+    if(frame){
+      if(rw===W&&rh===H) ctx.drawImage(frame.bitmap,frame.x,frame.y);
+      else ctx.drawImage(frame.bitmap,frame.x*W/rw,frame.y*H/rh,frame.bitmap.width*W/rw,frame.bitmap.height*H/rh);
+    }
     // Completa los cuadros saltados sin cambiar el reloj ni dibujar más de un 3D por callback.
     while(cache.next<=last&&cache.frames.has(cache.next)) cache.next++;
     if(cache.next<=last){
-      renderPreview3dFrame(W,H,cache.next,c,D);
+      renderPreview3dFrame(rw,rh,cache.next,c,D);
     } else releasePreview3dSurfaces();
   } else {
-    const canvas=renderPreview3dFrame(W,H,index,c,D);
+    const canvas=renderPreview3dFrame(rw,rh,index,c,D);
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,W,H);
-    ctx.drawImage(canvas,0,0);
+    ctx.drawImage(canvas,0,0,W,H);
   }
-  if(cache.overBudget){
+  if(cache.resizePending){
+    const {key,image,since}=cache;
+    clearPreview3d();
+    Object.assign(cache,{key,image,since,size:logoPreviewSize(W,H,last+1)});
+    showPreviewCacheStatus('warming','0 %');
+  }
+  else if(cache.overBudget){
     releasePreview3dSurfaces();
     showPreviewCacheStatus('unavailable',cache.reason);
   }
@@ -123,7 +141,11 @@ function savePreview3dFrame(ctx,W,H,index,c){
     }
     if(right<0){ cache.frames.set(index,null); return; }
     const w=right-left+1,h=bottom-top+1,bytes=w*h*4;
-    if(cache.bytes+bytes+16*W*H>PREVIEW_3D_LIMIT) { disablePreview3d('límite de memoria'); return; }
+    if(cache.bytes+bytes+16*W*H>PREVIEW_3D_LIMIT){
+      if(c.kind==='logo3d'&&!cache.size?.bounded) cache.resizePending=true;
+      else disablePreview3d('límite de memoria');
+      return;
+    }
     cache.crop??=new OffscreenCanvas(w,h);
     cache.crop.width=w;
     cache.crop.height=h;
