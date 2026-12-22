@@ -1,6 +1,6 @@
 # Choky Studio Development
 
-Tablero versionado en lugar de GitHub Projects mientras falten permisos. Orden de prioridad dentro de cada fase de arriba abajo, sujeto a aprobación. La tarea de continuidad [#56](https://github.com/EKAChoky/Choky-Suite/issues/56) está en **Ready** para revisión documental. No hay implementación en curso.
+El [tablero de GitHub Projects](https://github.com/users/EKAChoky/projects/1) contiene las incidencias y sus estados. Este documento conserva el orden y la evidencia. Orden de prioridad dentro de cada fase de arriba abajo, sujeto a aprobación. La tarea de continuidad [#56](https://github.com/EKAChoky/Choky-Suite/issues/56) está en **Ready** para revisión documental. No hay implementación en curso.
 
 ## Estados y registro
 
@@ -9,7 +9,7 @@ Tablero versionado en lugar de GitHub Projects mientras falten permisos. Orden d
 - **Ready for Beta Testing** implementada y pendiente de validación del responsable. **Changes Requested** requiere corrección en la misma incidencia.
 - **Completed** pruebas superadas y aprobación del responsable registrada.
 
-Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperada, alcance, compatibilidad, criterios de aceptación, dependencias y pruebas. Actualizar esta tabla y la etiqueta de estado al cambiar de etapa. Conservar la evidencia y la aprobación en GitHub. Etiquetas temáticas Feature, bug, Performance, UI/UX, Export, Architecture, documentation, Security y Testing. Se reutilizan bug y documentation existentes.
+Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperada, alcance, compatibilidad, criterios de aceptación, dependencias y pruebas. Actualizar el tablero de GitHub, esta tabla y la etiqueta de estado al cambiar de etapa. Conservar la evidencia y la aprobación en GitHub. Etiquetas temáticas Feature, bug, Performance, UI/UX, Export, Architecture, documentation, Security y Testing. Se reutilizan bug y documentation existentes.
 
 ## Fase 1 · Fundamentos y rendimiento
 
