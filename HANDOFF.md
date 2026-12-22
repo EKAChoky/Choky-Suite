@@ -6,3 +6,5 @@
 - #57 lista para pruebas. Beta 94bd2d12f54d instalada y [publicada](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-94bd2d12f54d). Compilación nativa, arranque con título correcto y descarga SHA-256 verificados. Sin bloqueos. Cambios ROADMAP.md y HANDOFF.md, rama publicada en origin. Esperar validación de #57 y autorización para #58.
 
 - #58 lista para pruebas en feature/preview-cache-status. Cambios en src/app/preview.js, src/index.html, src/styles.css y tools/preview3d.test.mjs. La prueba enfocada pasó con cero redibujos 3D al repetir. Beta a666208781d8 instalada, abierta desde el acceso directo y publicada. Sin bloqueos. Pendiente validación manual del indicador y la exportación. Esperar aprobación antes de #59.
+
+- #58: ajuste solicitado para mostrar el indicador bajo el volumen. Pendiente validación visual y nueva preliminar.

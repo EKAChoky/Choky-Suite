@@ -204,8 +204,8 @@ main.wrap.fixedlay{max-width:none;height:100vh;display:flex;flex-direction:colum
   #pvAudio .snd+.snd{border-top:0}
 }
 
-/* Indicador en el margen del monitor, fuera del lienzo. */
-.pv-cache-status{margin:4px 8px;text-align:right;font-size:.75rem;color:#a8a8b3}
+/* Indicador bajo el volumen, fuera del lienzo. */
+.pv-cache-status{grid-column:1/-1;margin:4px 8px;text-align:right;font-size:.75rem;color:#a8a8b3}
 .pv-cache-status[data-state="warming"]{color:#eabf51}
 .pv-cache-status[data-state="ready"]{color:#75d59c}
 .pv-cache-status[data-state="live"]{color:#7bbcff}

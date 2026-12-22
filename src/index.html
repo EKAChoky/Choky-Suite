@@ -47,13 +47,13 @@
   <div class="stage" id="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
   <aside id="pvAudio" aria-label="Audio de la animación" hidden>
     <div class="pv-audio-head"><strong>Audio</strong><label><input type="checkbox" id="prevSnd"> Oír vista previa</label></div>
+    <div class="pv-cache-status" id="pvCacheStatus" hidden></div>
     <div id="pvAudioEditors">
       <div id="snds" data-audio-tab="sub"></div>
       <div id="alAudio" data-audio-tab="alertas" hidden></div>
     </div>
   </aside>
 </div>
-  <div class="pv-cache-status" id="pvCacheStatus" hidden></div>
 <div class="transport">
   <button class="play" id="play" aria-label="Pausar">❚❚</button>
   <input type="range" id="scrub" min="0" max="5" step="0.01" value="0" aria-label="Línea de tiempo">
