@@ -1,7 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
 ## Sin publicar
-- **Memoria 3D (#85).** Adapta la resolución del caché de logos PNG hasta 720p sin cambiar la exportación. Reutiliza el mapa de sombras y el plano, libera recursos al dejar Efectos y reserva memoria de trabajo dentro del límite de caché.
+- **Memoria 3D (#85).** Adapta la resolución del caché de logos PNG hasta 720p sin cambiar la exportación. Reutiliza el mapa de sombras y el plano, libera recursos al dejar Efectos y reserva memoria de trabajo dentro del límite de caché. El responsable aprobó el resultado con su logotipo PNG complejo y reportó unos 500 MB en Windows.
 - **Vista previa 3D (#58).** Indicador de caché con progreso real y motivo cuando no está disponible, fuera del lienzo exportado.
 - **Distribución beta (#84).** Instalador gráfico por usuario, publicaciones preliminares y recuperación del ejecutable anterior.
 - **Vista previa (#58, #59).** Caché limitada de texto y logos 3D y controles compartidos de volumen, silencio, selección y escucha. Pendiente de aprobación en beta.

@@ -13,7 +13,7 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 
 ## Incidencia prioritaria
 
-[#85 · Memoria nativa 3D](https://github.com/EKAChoky/Choky-Suite/issues/85) · **Ready for Beta Testing**. Roadmap en pausa hasta validar la corrección.
+[#85 · Memoria nativa 3D](https://github.com/EKAChoky/Choky-Suite/issues/85) · **Completed**. El responsable aprobó la corrección con su PNG complejo (~500 MB reportados). Próximo punto de control #57, seguida de #58 para validar el resto del flujo 3D.
 
 ## Fase 1 · Fundamentos y rendimiento
 
