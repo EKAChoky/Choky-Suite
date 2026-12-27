@@ -162,6 +162,7 @@ function disablePreview3d(reason){
   clearPreview3d(true);
   Object.assign(preview3d,{key,image,overBudget:true,reason});
 }
+let motionPreviewPaint=null;
 function loop(now){
   if(document.hidden) return;
   let job = pv ? pv.jobs[pv.i] : curJob(), D=elDur(job.cfg);
@@ -176,7 +177,13 @@ function loop(now){
   else if(pv) showPreviewCacheStatus('live');
   else if(busy&&(!previewCacheBadge.isConnected||previewCacheBadge.hidden))
     showPreviewCacheStatus('unavailable','vista previa ocupada');
-  if(!busy){ try{ if(pv||curTab!=='efectos'||!preview3dFrame(ctx,cv.width,cv.height,Math.min(tt,D),job.cfg,D,now,playing)) elDraw(ctx,cv.width,cv.height,Math.min(tt,D),job.cfg,false); if(QUAL.guides) drawSafeGuides(ctx,cv.width,cv.height); }
+  const staticMotion=curTab==='motion'&&!pv&&!motionIsAnimated(job.cfg);
+  const paintKey=motionPreviewPaint;
+  const paintMatches=staticMotion&&paintKey?.job===job&&paintKey.w===cv.width&&paintKey.h===cv.height&&paintKey.guides===QUAL.guides;
+  if(!staticMotion) motionPreviewPaint=null;
+  if(!busy&&!paintMatches){ try{ if(pv||curTab!=='efectos'||!preview3dFrame(ctx,cv.width,cv.height,Math.min(tt,D),job.cfg,D,now,playing)) elDraw(ctx,cv.width,cv.height,Math.min(tt,D),job.cfg,false); if(QUAL.guides) drawSafeGuides(ctx,cv.width,cv.height);
+      if(curTab==='motion') motionUpdateSelection();
+      if(staticMotion) motionPreviewPaint={job,w:cv.width,h:cv.height,guides:QUAL.guides}; }
     catch(e){ if(editing3d) showPreviewCacheStatus('unavailable','error en vista previa'); try{ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.fillStyle='rgba(20,16,30,.85)'; ctx.fillRect(0,cv.height-44,cv.width,44);
       ctx.fillStyle='#ffb4b4'; ctx.font='600 16px Inter, sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('No se pudo dibujar la vista previa: '+String(e&&e.message||e).slice(0,120),14,cv.height-22); }catch(_){}
       if(!loop._errLogged){ loop._errLogged=true; console.warn('Vista previa:',e); } } }
@@ -184,6 +191,7 @@ function loop(now){
 const previewFrames = lifeFrame(loop), previewStates = new Map();
 function hidePreview(id){
   previewFrames.onHide();
+  if(id==='motion') motionPreviewPaint=null;
   if(id==='efectos'){ clearPreview3d(); t3ReleasePreview(); showPreviewCacheStatus(); }
   previewStates.set(id, { playing, tt, lastT, pv });
 }

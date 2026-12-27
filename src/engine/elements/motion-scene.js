@@ -1,0 +1,201 @@
+// Formato editable independiente del reloj y del tamaño de salida.
+const MOTION_FONTS = ['Inter','Montserrat','Poppins','Rajdhani','Roboto','Orbitron'];
+const MOTION_TYPES = {text:'Texto', card:'Tarjeta de imagen', number:'Cifra', group:'Contenedor'};
+const MOTION_MAX = 48;
+const motionLayoutCache = new WeakMap();
+const motionTextCache = new WeakMap();
+const motionNumberFormats = Array.from({length:7},(_,digits)=>new Intl.NumberFormat('es',{
+  minimumFractionDigits:digits, maximumFractionDigits:digits
+}));
+
+function motionNode(id,type,parent=null){
+  const base={id,type,parent,x:10,y:12,w:36,h:22};
+  const typography={font:'Inter',size:42,weight:700,color:'',align:'left'};
+  if(type==='group') return {...base,w:58,h:48,axis:'column',gap:16,pad:20,align:'stretch',justify:'start',fill:''};
+  if(type==='card') return {...base,w:32,h:54,title:'Título de la imagen',subtitle:'Contexto breve',top:'#32264f',bottom:'#171326',border:'#a98ad6',stroke:1,radius:20,shade:85};
+  if(type==='number') return {...base,...typography,size:72,value:0,decimals:0,percent:false,prefix:'',suffix:''};
+  return {...base,...typography,text:'Escribe un título',wordColors:{}};
+}
+
+function motionDefault(){
+  return {version:1,nodes:[
+    {...motionNode('heading','text'),x:7,y:9,w:84,h:15,text:'Una historia en datos',size:58,wordColors:{3:'#d9ba89'}},
+    {...motionNode('details','group'),x:7,y:31,w:46,h:54,pad:0,gap:8},
+    {...motionNode('metric','number','details'),h:34,value:72.5,decimals:1,percent:true,color:'#d9ba89'},
+    {...motionNode('caption','text','details'),h:42,text:'Escribe aquí el contexto de tu cifra.',size:32,weight:500},
+    {...motionNode('cover','card'),x:58,y:29,w:35,h:57,title:'Imagen de portada',subtitle:'Añade una foto y su contexto'}
+  ]};
+}
+const MOTION_DEFAULT = motionDefault();
+
+function motionScene(c){
+  return c.motion?.version===1 && Array.isArray(c.motion.nodes) ? c.motion : MOTION_DEFAULT;
+}
+
+function motionLayout(scene,width){
+  const previous=motionLayoutCache.get(scene);
+  if(previous?.width===width) return previous;
+  const siblings=new Map(), byId=new Map(), boxes=[];
+  for(const node of scene.nodes.slice(0,MOTION_MAX)){
+    if(!siblings.has(node.parent)) siblings.set(node.parent,[]);
+    siblings.get(node.parent).push(node);
+  }
+  function place(node,x,y,w,h,depth){
+    if(depth>MOTION_MAX||w<=0||h<=0||byId.has(node.id)) return;
+    const box={node,x,y,w,h,depth};
+    boxes.push(box);
+    byId.set(node.id,box);
+    const children=siblings.get(node.id);
+    if(node.type!=='group'||!children?.length) return;
+    const pad=Math.min(Math.max(0,node.pad),Math.min(w,h)*.45);
+    const horizontal=node.axis==='row', innerW=w-2*pad, innerH=h-2*pad;
+    const main=horizontal?innerW:innerH, cross=horizontal?innerH:innerW;
+    let gap=Math.min(Math.max(0,node.gap),main/Math.max(2,children.length*2));
+    const sizes=children.map(child=>main*(horizontal?child.w:child.h)/100);
+    const sum=sizes.reduce((a,b)=>a+b,0);
+    const gaps=children.length-1;
+    const free=Math.max(0,main-gap*gaps);
+    const ratio=sum>0?Math.min(1,free/sum):1;
+    const remainder=Math.max(0,free-sum*ratio);
+    const spread=node.justify==='space'&&gaps>0;
+    if(spread) gap+=remainder/gaps;
+    let cursor=pad+(node.justify==='center'?remainder/2:node.justify==='end'?remainder:0);
+    for(let i=0;i<children.length;i++){
+      const child=children[i], size=sizes[i]*ratio;
+      const other=node.align==='stretch'?cross:cross*(horizontal?child.h:child.w)/100;
+      const offset=pad+(node.align==='center'?(cross-other)/2:node.align==='end'?cross-other:0);
+      place(child,x+(horizontal?cursor:offset),y+(horizontal?offset:cursor),
+        horizontal?size:other,horizontal?other:size,depth+1);
+      cursor+=size+gap;
+    }
+  }
+  for(const node of siblings.get(null)||[]) place(node,width*node.x/100,720*node.y/100,width*node.w/100,720*node.h/100,0);
+  const result={width,height:720,boxes,byId};
+  motionLayoutCache.set(scene,result);
+  return result;
+}
+
+function motionText(ctx,n,box,text,colors,baseColor){
+  const {x,y,w,h}=box, size=Math.max(8,n.size), lineHeight=size*1.2;
+  const font=MOTION_FONTS.includes(n.font)?n.font:'Inter';
+  ctx.font=`${n.weight} ${size}px "${font}", sans-serif`;
+  let plan=motionTextCache.get(n);
+  if(!plan||plan.w!==w||plan.text!==text||plan.font!==ctx.font||plan.fontStatus!==(typeof document==='undefined'?'':document.fonts?.status)){
+    const lines=[];
+    let line=[], lineWidth=0, word=0;
+    const push=()=>{ lines.push({items:line,width:lineWidth}); line=[]; lineWidth=0; };
+    for(const token of String(text||'').match(/\n|[^\S\n]+|\S+/g)||[]){
+      if(token==='\n'){ push(); continue; }
+      const space=/^\s/.test(token);
+      if(space&&!line.length) continue;
+      const width=ctx.measureText(token).width;
+      if(!space&&line.length&&lineWidth+width>w) push();
+      line.push({text:token,width,word:space?-1:word++});
+      lineWidth+=width;
+    }
+    push();
+    plan={w,text,font:ctx.font,fontStatus:typeof document==='undefined'?'':document.fonts?.status,lines};
+    motionTextCache.set(n,plan);
+  }
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
+  ctx.textAlign='left'; ctx.textBaseline='top';
+  for(let i=0;i<plan.lines.length&&i*lineHeight<h;i++){
+    const line=plan.lines[i];
+    let left=x+(n.align==='center'?(w-line.width)/2:n.align==='right'?w-line.width:0);
+    for(const item of line.items){
+      if(item.word>=0){ ctx.fillStyle=colors?.[item.word]||baseColor; ctx.fillText(item.text,left,y+i*lineHeight); }
+      left+=item.width;
+    }
+  }
+  ctx.restore();
+}
+
+function motionMetric(ctx,n,{x,y,w,h},text,color){
+  const family=MOTION_FONTS.includes(n.font)?n.font:'Inter';
+  const size=Math.min(n.size,h/1.12);
+  ctx.font=`${n.weight} ${size}px "${family}", sans-serif`;
+  const fitted=size*Math.min(1,w/Math.max(1,ctx.measureText(text).width));
+  ctx.font=`${n.weight} ${fitted}px "${family}", sans-serif`;
+  ctx.fillStyle=color; ctx.textBaseline='top'; ctx.textAlign=n.align;
+  ctx.fillText(text,x+(n.align==='center'?w/2:n.align==='right'?w:0),y);
+}
+
+function motionCard(ctx,n,{x,y,w,h},image,accent){
+  const radius=Math.min(n.radius,w/2,h/2);
+  ctx.save(); rr(ctx,x,y,w,h,radius); ctx.clip();
+  const gradient=ctx.createLinearGradient(x,y,x,y+h);
+  gradient.addColorStop(0,n.top);
+  gradient.addColorStop(1,n.bottom);
+  ctx.fillStyle=gradient; ctx.fillRect(x,y,w,h);
+  if(image){
+    const iw=image.naturalWidth||image.width, ih=image.naturalHeight||image.height;
+    if(iw&&ih){
+      const scale=Math.max(w/iw,h/ih);
+      ctx.drawImage(image,x+(w-iw*scale)/2,y+(h-ih*scale)/2,iw*scale,ih*scale);
+    }
+    const shade=ctx.createLinearGradient(x,y+h*.26,x,y+h);
+    shade.addColorStop(0,rgba(n.top,0));
+    shade.addColorStop(1,rgba(n.bottom,n.shade/100));
+    ctx.fillStyle=shade; ctx.fillRect(x,y,w,h);
+  } else {
+    ctx.fillStyle=rgba(accent,.6); ctx.fillRect(x+w*.08,y+h*.14,w*.18,2);
+  }
+  const copy=(text,color,size,weight,y0)=>{
+    ctx.fillStyle=color; ctx.textAlign='left'; ctx.textBaseline='bottom';
+    const f=fitText(ctx,text,w*.84,size,weight,'"Inter", sans-serif',8);
+    ctx.fillText(f.txt,x+w*.08,y0);
+  };
+  copy(n.title,'#ffffff',Math.min(h*.115,38),700,y+h*.83);
+  copy(n.subtitle,accent,Math.min(h*.078,22),600,y+h*.94);
+  ctx.restore();
+  if(n.stroke>0){
+    const inset=Math.min(n.stroke/2,w/4,h/4);
+    rr(ctx,x+inset,y+inset,w-2*inset,h-2*inset,Math.max(0,radius-inset));
+    ctx.lineWidth=n.stroke; ctx.strokeStyle=n.border; ctx.stroke();
+  }
+}
+
+function motionIsAnimated(c){ return ['theme','brand','tunnel'].includes(c.bgMode)||c.bg==='tunnel'; }
+function motionDraw(ctx,W,H,t,c,alpha){
+  const duration=motionDuration(c);
+  if(motionIsAnimated(c)) sceneBg(ctx,W,H,c,t,duration,alpha);
+  else {
+    kitClear(ctx,W,H,c,alpha);
+    if(c.bgMode==='custom'){
+      const g=ctx.createLinearGradient(0,0,W,H);
+      g.addColorStop(0,c.motionBg1); g.addColorStop(1,c.motionBg2);
+      ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    }
+  }
+  const scale=H/720, layout=motionLayout(motionScene(c),W/scale), palette=palOf(c);
+  ctx.save(); ctx.scale(scale,scale);
+  for(const box of layout.boxes){
+    const n=box.node;
+    if(n.type==='group'){
+      if(n.fill){ ctx.fillStyle=n.fill; rr(ctx,box.x,box.y,box.w,box.h,12); ctx.fill(); }
+    }else if(n.type==='card') motionCard(ctx,n,box,imgOf(c['img_motion_'+n.id]),palette.acc);
+    else if(n.type==='number'||n.type==='text'){
+      const text=n.type==='number'
+        ? n.prefix+motionNumberFormats[Math.max(0,Math.min(6,Math.trunc(n.decimals)||0))].format(n.value)+(n.percent?' %':'')+n.suffix
+        : n.text;
+      if(n.type==='number') motionMetric(ctx,n,box,text,n.color||palette.ink);
+      else motionText(ctx,n,box,text,n.wordColors,n.color||palette.ink);
+    }
+  }
+  ctx.restore();
+}
+
+const motionDuration=c=>Math.max(1,Math.min(30,+c.motionDuration||4));
+ELEMENTS.motionScene = {
+  label:'Composición',full:true,noSoundPanel:true,sounds:[],cues:()=>[],
+  defaults:{motionDuration:4,bgMode:'custom',motionBg1:'#20192f',motionBg2:'#101019',tema:'none',font:'Inter'},
+  fields:[
+    {k:'bgMode',t:'select',label:'Fondo',opts:[['custom','Degradado personalizado'],['theme','Animado del tema'],['brand','Animado de marca'],['tunnel','Túnel animado'],['none','Transparente']]},
+    {k:'motionBg1',t:'color',label:'Color inicial',show:c=>c.bgMode==='custom'},
+    {k:'motionBg2',t:'color',label:'Color final',show:c=>c.bgMode==='custom'}
+  ],
+  noLayout:['posV','posH','offX','offY','scale','fxSize','fxGlow','card','font','d3','d3Int','h_anim','aIn','aOut','aEase','aDir','aInt','aLen'],
+  opaque:c=>c.bgMode!=='none',dur:motionDuration,still:()=>0,name:()=> 'Motion_Scene',
+  draw:motionDraw
+};

@@ -39,6 +39,7 @@ function makeKit(o){
   K.cfg=(kind=st.kind)=>{ const c=Object.assign(defOf(kind), st.cfgs[kind]||{}), E=ELEMENTS[kind]; if(E&&E.upgrade) E.upgrade(c); return c; };   // v4.3.2: upgrade = convierte ajustes viejos
   K.setFields=o2=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},o2); save(); K.render(); };
   const setC=(k,v)=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},{[k]:v}); save(); };
+  K.previewFields=fields=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},fields); K.dirty=true; };
   K.state=()=>st; K.setState=s=>{ st=Object.assign({kind:o.kinds[0],cfgs:{},exp:Object.assign({},KIT_EXP)},s); save(); K.render(); };
   const el=()=>ELEMENTS[st.kind], id=s=>`${o.tab}_${s}`, P=s=>`#${o.tab}_${s}`;
   // ---------- HTML ----------
@@ -67,7 +68,7 @@ function makeKit(o){
     ${o.kinds.length>1?`<fieldset class="wide"><legend>Tipo</legend><div class="chips" id="${id('kinds')}">${o.kinds.map(k2=>`<button class="chip" data-kind="${k2}">${esc(ELEMENTS[k2].label)}</button>`).join('')}</div><p class="hint" id="${id('khint')}"></p></fieldset>`:''}
     <fieldset><legend>Contenido</legend>${(o.tools||[]).length?`<div class="btnrow">${o.tools.map((x,i)=>`<button data-tool="${i}">${esc(x.label)}</button>`).join('')}</div>`:''}<div class="kitform" id="${id('form')}"></div><p class="hint" id="${id('info')}"></p><p class="warn" id="${id('warn')}" role="status"></p></fieldset>
     <fieldset class="wide" id="${id('tnset')}" hidden><legend>Fondo túnel</legend><div class="kitform tnform" id="${id('tn')}"></div><p class="hint" id="${id('tninfo')}"></p></fieldset>
-    <fieldset><legend>Tema</legend><div id="${id('temas')}"></div>
+    <fieldset><legend>Tema</legend>${o.compactThemes?'<details><summary>Elegir tema</summary>':''}<div id="${id('temas')}"></div>${o.compactThemes?'</details>':''}
       <h3>Presets de ${esc(TAB_INFO[o.tab][0])}</h3><label>Mis presets<select id="${id('psel')}"></select></label>
       <div class="btnrow"><button id="${id('pload')}">Cargar</button><button id="${id('pdel')}">Borrar</button></div>
       <div class="row"><label>Nombre<input type="text" id="${id('pname')}" placeholder="Ej.: Directo Halloween"></label><button id="${id('psave')}" style="align-self:end">Guardar preset</button></div></fieldset>
@@ -125,7 +126,7 @@ function makeKit(o){
     qualPanel(root.querySelector('[data-qual]')); imgWarn(id('warn'),kitResolve(c),dimsK(c));
     say(id('xhint'),(E.obsHint?E.obsHint+' ':'')+'OBS: Fuente de navegador → Archivo local → ancho y alto de tu lienzo → "Controlar audio mediante OBS". Al final de la ruta, #test lo saca al instante.');
     K.listPresets(); K.dirty=true; if(curTab===o.tab){ K.prevAspect(); } };
-  K.prevAspect=()=>{ const c=K.cfg(); if(st.exp.res==='custom'||/^v/.test(st.exp.res)){ const [w,h]=canvasDims(st.exp.res,c.aspect,st.exp.cw,st.exp.ch); setPreviewAspect(c.aspect,w,h); } else setPreviewAspect(c.aspect); };
+  K.prevAspect=()=>{ const c=K.cfg(); if(st.exp.res==='custom'||/^v/.test(st.exp.res)){ const [w,h]=canvasDims(st.exp.res,c.aspect,st.exp.cw,st.exp.ch); setPreviewAspect(c.aspect,w,h,o.previewLimit); } else setPreviewAspect(c.aspect,0,0,o.previewLimit); };
   // ---------- trabajo para la vista previa y las exportaciones ----------
   K.job=(bg)=>{ if(!K.dirty && K._job && bg===undefined) return K._job; const c=kitResolve(K.cfg()); c.bg=bg!==undefined?bg:st.exp.bg; c.bgc=st.exp.bgc; c._photo=photo; if(bg===undefined) c._live=true;
     const ub={}; (el().sounds||[]).forEach(([e])=>{ if(c['s_'+e]==='file'&&c['f_'+e]&&audCache[c['f_'+e]]) ub[e]=audCache[c['f_'+e]]; });

@@ -15,6 +15,21 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 
 [#85 · Memoria nativa 3D](https://github.com/EKAChoky/Choky-Suite/issues/85) · **Completed**. El responsable aprobó la corrección con su PNG complejo (~500 MB reportados). Próximo punto de control #57, seguida de #58 para validar el resto del flujo 3D.
 
+## Motion Scene Studio
+
+| Incidencia | Alcance | Estado |
+|---|---|---|
+| [#86](https://github.com/EKAChoky/Choky-Suite/issues/86) | Composición editable y exportación compartida | Ready for Beta Testing |
+| [#87](https://github.com/EKAChoky/Choky-Suite/issues/87) | Animaciones por capa con efectos existentes | Backlog |
+| [#88](https://github.com/EKAChoky/Choky-Suite/issues/88) | Cifras animadas | Backlog |
+| [#89](https://github.com/EKAChoky/Choky-Suite/issues/89) | Línea de tiempo individual | Backlog |
+| [#90](https://github.com/EKAChoky/Choky-Suite/issues/90) | Duración automática, manual y pausa final | Backlog |
+| [#91](https://github.com/EKAChoky/Choky-Suite/issues/91) | Movimiento ambiental | Backlog |
+| [#92](https://github.com/EKAChoky/Choky-Suite/issues/92) | Biblioteca visual propia | Backlog |
+| [#93](https://github.com/EKAChoky/Choky-Suite/issues/93) | Barra de progreso exportable | Backlog |
+
+Las fases posteriores requieren validar primero #86.
+
 ## Fase 1 · Fundamentos y rendimiento
 
 | Incidencia | Objetivo | Estado |

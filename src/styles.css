@@ -209,3 +209,28 @@ main.wrap.fixedlay{max-width:none;height:100vh;display:flex;flex-direction:colum
 .pv-cache-status[data-state="warming"]{color:#eabf51}
 .pv-cache-status[data-state="ready"]{color:#75d59c}
 .pv-cache-status[data-state="live"]{color:#7bbcff}
+
+/* Motion Scene Studio shares the monitor and its export canvas. */
+[data-page="motion"] .motion-workspace{grid-column:1/-1;min-width:0;margin-bottom:.7rem}
+.motion-tools{display:flex;flex-wrap:wrap;gap:6px;margin:.25rem 0 .65rem}
+.motion-tools button{min-height:32px;padding:4px 10px}
+.motion-columns{display:grid;grid-template-columns:minmax(160px,1fr) minmax(220px,2.3fr);gap:12px}
+.motion-layers,.motion-inspector{min-width:0;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel)}
+.motion-columns h3{margin:0 0 8px;font-size:14px}
+.motion-layers ol{list-style:none;padding-left:12px;margin:3px 0}
+.motion-layers>ol{padding-left:0}
+.motion-layers li>button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 0;text-align:left;padding:4px 7px}
+.motion-layers li>button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.motion-layers li>button small{opacity:.8;flex:none}
+.motion-layers li>button[aria-pressed="true"]{border-color:var(--acc)}
+.motion-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));align-items:end;gap:8px}
+.motion-fields label{min-width:0}
+.motion-fields .motion-copy,.motion-fields .motion-image{grid-column:1/-1}
+.motion-fields .motion-check{display:flex;align-items:center;gap:5px}
+body[data-tab="motion"] #stage{touch-action:none;cursor:crosshair}
+.motion-selection{position:absolute;border:1px solid #bda3ff;pointer-events:none;box-shadow:0 0 0 1px #21152f}
+.motion-selection button{position:absolute;right:0;bottom:0;width:15px;height:15px;min-height:0;padding:0;border-radius:2px;border:1px solid #251640;background:#c3aaff;pointer-events:auto;cursor:nwse-resize}
+@media(max-width:700px){.motion-columns{grid-template-columns:1fr}}
+
+[data-page="motion"] fieldset:has(.motion-workspace){grid-column:1/-1}
+body[data-tab="motion"] #peakBtn,body[data-tab="motion"] #lTest{display:none}
