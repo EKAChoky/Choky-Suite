@@ -234,3 +234,9 @@ body[data-tab="motion"] #stage{touch-action:none;cursor:crosshair}
 
 [data-page="motion"] fieldset:has(.motion-workspace){grid-column:1/-1}
 body[data-tab="motion"] #peakBtn,body[data-tab="motion"] #lTest{display:none}
+
+.motion-drop{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:9px;border:1px dashed var(--line);border-radius:8px}
+.motion-drop img{width:68px;height:48px;object-fit:cover;border-radius:5px}
+.motion-drop .hint,.motion-image-message{margin:4px 0 0}
+.motion-file-over .motion-drop,#stage.motion-file-over{border-color:var(--acc)}
+.motion-animation-title{grid-column:1/-1;margin:6px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:13px}

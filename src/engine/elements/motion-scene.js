@@ -2,6 +2,9 @@
 const MOTION_FONTS = ['Inter','Montserrat','Poppins','Rajdhani','Roboto','Orbitron'];
 const MOTION_TYPES = {text:'Texto', card:'Tarjeta de imagen', number:'Cifra', group:'Contenedor'};
 const MOTION_MAX = 48;
+const MOTION_ENTRANCES = ['none','fade','glitch','wobble','slide','scale','pop','elastic','bounce','blur','wipe'];
+const MOTION_ENTRANCE_CONFIG = {aEase:'smooth',aDir:'u',aInt:100};
+const motionTimingCache = new WeakMap();
 const motionLayoutCache = new WeakMap();
 const motionTextCache = new WeakMap();
 const motionNumberFormats = Array.from({length:7},(_,digits)=>new Intl.NumberFormat('es',{
@@ -9,11 +12,11 @@ const motionNumberFormats = Array.from({length:7},(_,digits)=>new Intl.NumberFor
 }));
 
 function motionNode(id,type,parent=null){
-  const base={id,type,parent,x:10,y:12,w:36,h:22};
+  const base={id,type,parent,x:10,y:12,w:36,h:22,entrance:'none',delay:0,entryDuration:.6};
   const typography={font:'Inter',size:42,weight:700,color:'',align:'left'};
   if(type==='group') return {...base,w:58,h:48,axis:'column',gap:16,pad:20,align:'stretch',justify:'start',fill:''};
   if(type==='card') return {...base,w:32,h:54,title:'Título de la imagen',subtitle:'Contexto breve',top:'#32264f',bottom:'#171326',border:'#a98ad6',stroke:1,radius:20,shade:85};
-  if(type==='number') return {...base,...typography,size:72,value:0,decimals:0,percent:false,prefix:'',suffix:''};
+  if(type==='number') return {...base,...typography,size:72,value:0,countFrom:0,countDuration:1.2,countEnabled:false,decimals:0,percent:false,prefix:'',suffix:''};
   return {...base,...typography,text:'Escribe un título',wordColors:{}};
 }
 
@@ -70,7 +73,13 @@ function motionLayout(scene,width){
     }
   }
   for(const node of siblings.get(null)||[]) place(node,width*node.x/100,720*node.y/100,width*node.w/100,720*node.h/100,0);
-  const result={width,height:720,boxes,byId};
+  const roots=[];
+  for(const box of boxes){
+    const parent=byId.get(box.node.parent);
+    if(parent) (parent.children??=[]).push(box);
+    else roots.push(box);
+  }
+  const result={width,height:720,boxes,byId,roots};
   motionLayoutCache.set(scene,result);
   return result;
 }
@@ -156,10 +165,60 @@ function motionCard(ctx,n,{x,y,w,h},image,accent){
   }
 }
 
-function motionIsAnimated(c){ return ['theme','brand','tunnel'].includes(c.bgMode)||c.bg==='tunnel'; }
+function motionEntrance(n){ return MOTION_ENTRANCES.includes(n.entrance)?n.entrance:'none'; }
+function motionDelay(n){return clamp(+n.delay||0,0,20);}
+function motionEntryDuration(n){return clamp(+n.entryDuration||.6,.1,12);}
+function motionCountDuration(n){return clamp(+n.countDuration||1.2,.1,30);}
+function motionHasCount(n){return n.type==='number'&&!!n.countEnabled;}
+function motionTiming(scene){
+  let timing=motionTimingCache.get(scene);
+  if(timing) return timing;
+  let end=0;
+  for(const n of scene.nodes){
+    end=Math.max(end,motionDelay(n)+Math.max(motionEntrance(n)==='none'?0:motionEntryDuration(n),motionHasCount(n)?motionCountDuration(n):0));
+  }
+  timing={end};
+  motionTimingCache.set(scene,timing);
+  return timing;
+}
+function motionAnimatedBackground(c){ return ['theme','brand','tunnel'].includes(c.bgMode)||c.bg==='tunnel'; }
+function motionPreviewTime(c,t,playing){
+  if(!playing) return t;
+  if(motionAnimatedBackground(c)) return null;
+  const end=motionTiming(motionScene(c)).end;
+  return t>=end?-1:null;
+}
+function motionValue(n,t){
+  if(!motionHasCount(n)) return n.value;
+  const q=clamp((t-motionDelay(n))/motionCountDuration(n));
+  return lerp(Number(n.countFrom)||0,Number(n.value)||0,q);
+}
+
+function motionDrawBox(ctx,box,t,c,palette){
+  const n=box.node, local=t-motionDelay(n);
+  if(local<0) return;
+  const effect=motionEntrance(n), phase=effect==='none'?1:clamp(local/motionEntryDuration(n));
+  const paint=()=>{
+    if(n.type==='group'){
+      if(n.fill){ ctx.fillStyle=n.fill; rr(ctx,box.x,box.y,box.w,box.h,12); ctx.fill(); }
+      for(const child of box.children||[]) motionDrawBox(ctx,child,t,c,palette);
+    }else if(n.type==='card') motionCard(ctx,n,box,imgOf(c['img_motion_'+n.id]),palette.acc);
+    else if(n.type==='number'){
+      const format=motionNumberFormats[Math.max(0,Math.min(6,Math.trunc(n.decimals)||0))];
+      const text=n.prefix+format.format(motionValue(n,t))+(n.percent?' %':'')+n.suffix;
+      motionMetric(ctx,n,box,text,n.color||palette.ink);
+    }else if(n.type==='text') motionText(ctx,n,box,n.text,n.wordColors,n.color||palette.ink);
+  };
+  if(phase>=1){ paint(); return; }
+  if(phase<=0) return;
+  // Coordenadas lógicas compartidas por la vista previa y cualquier resolución de salida.
+  animComposite(ctx,null,1280,720,MOTION_ENTRANCE_CONFIG,effect,phase,
+    {x0:box.x,y0:box.y,x1:box.x+box.w,y1:box.y+box.h},local,paint,n.type==='group');
+}
+
 function motionDraw(ctx,W,H,t,c,alpha){
   const duration=motionDuration(c);
-  if(motionIsAnimated(c)) sceneBg(ctx,W,H,c,t,duration,alpha);
+  if(motionAnimatedBackground(c)) sceneBg(ctx,W,H,c,t,duration,alpha);
   else {
     kitClear(ctx,W,H,c,alpha);
     if(c.bgMode==='custom'){
@@ -170,23 +229,11 @@ function motionDraw(ctx,W,H,t,c,alpha){
   }
   const scale=H/720, layout=motionLayout(motionScene(c),W/scale), palette=palOf(c);
   ctx.save(); ctx.scale(scale,scale);
-  for(const box of layout.boxes){
-    const n=box.node;
-    if(n.type==='group'){
-      if(n.fill){ ctx.fillStyle=n.fill; rr(ctx,box.x,box.y,box.w,box.h,12); ctx.fill(); }
-    }else if(n.type==='card') motionCard(ctx,n,box,imgOf(c['img_motion_'+n.id]),palette.acc);
-    else if(n.type==='number'||n.type==='text'){
-      const text=n.type==='number'
-        ? n.prefix+motionNumberFormats[Math.max(0,Math.min(6,Math.trunc(n.decimals)||0))].format(n.value)+(n.percent?' %':'')+n.suffix
-        : n.text;
-      if(n.type==='number') motionMetric(ctx,n,box,text,n.color||palette.ink);
-      else motionText(ctx,n,box,text,n.wordColors,n.color||palette.ink);
-    }
-  }
+  for(const box of layout.roots) motionDrawBox(ctx,box,t,c,palette);
   ctx.restore();
 }
 
-const motionDuration=c=>Math.max(1,Math.min(30,+c.motionDuration||4));
+const motionDuration=c=>Math.max(4,Math.min(60,+c.motionDuration||4),motionTiming(motionScene(c)).end+.25);
 ELEMENTS.motionScene = {
   label:'Composición',full:true,noSoundPanel:true,sounds:[],cues:()=>[],
   defaults:{motionDuration:4,bgMode:'custom',motionBg1:'#20192f',motionBg2:'#101019',tema:'none',font:'Inter'},
@@ -196,6 +243,6 @@ ELEMENTS.motionScene = {
     {k:'motionBg2',t:'color',label:'Color final',show:c=>c.bgMode==='custom'}
   ],
   noLayout:['posV','posH','offX','offY','scale','fxSize','fxGlow','card','font','d3','d3Int','h_anim','aIn','aOut','aEase','aDir','aInt','aLen'],
-  opaque:c=>c.bgMode!=='none',dur:motionDuration,still:()=>0,name:()=> 'Motion_Scene',
+  opaque:c=>c.bgMode!=='none',dur:motionDuration,still:motionDuration,name:()=> 'Motion_Scene',
   draw:motionDraw
 };

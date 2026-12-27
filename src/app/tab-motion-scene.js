@@ -6,6 +6,7 @@ motionSelection.className='motion-selection';
 motionSelection.hidden=true;
 motionSelection.innerHTML='<button type="button" aria-label="Redimensionar capa" title="Redimensionar capa"></button>';
 motionStage.append(motionSelection);
+const MOTION_EFFECT_LABELS={none:'Ninguna',fade:'Fundido',wobble:'Bamboleo'};
 let motionSelected=null, motionDrag=null, motionWord=0;
 const motionKit=makeKit({
   tab:'motion',kinds:['motionScene'],previewLimit:true,compactThemes:true,exp:{res:'1920',fps:'30'},
@@ -29,7 +30,7 @@ function motionEditor(host,c){
       </section>
       <section class="motion-inspector" aria-label="Propiedades"><h3>${n?MOTION_TYPES[n.type]:'Propiedades'}</h3>
         ${n?`<div class="motion-fields">${motionSelect('parent','Contenedor',n.parent||'', [['','Lienzo'],...options.map(p=>[p.id,p.label||MOTION_TYPES.group])])}
-           ${motionInput(n,'label','Nombre de capa')}${motionProperties(n,c)}</div>`:'<p class="hint">Selecciona una capa en el lienzo o añade una nueva.</p>'}
+           ${motionInput(n,'label','Nombre de capa')}${motionProperties(n,c)}${motionAnimationProperties(n)}</div>`:'<p class="hint">Selecciona una capa en el lienzo o añade una nueva.</p>'}
       </section>
     </div>
   </div>`);
@@ -70,12 +71,10 @@ function motionProperties(n,c){
     input('gap','Separación','number',0,160)+input('pad','Relleno','number',0,160)+
     input('fill','Fondo del contenedor','color')+
     '<button type="button" data-ms-action="clear-fill">Quitar fondo</button>';
-  if(n.type==='card') return pos+size+input('title','Título')+input('subtitle','Subtítulo')+
+  if(n.type==='card') return motionImageControl(n,c)+pos+size+input('title','Título')+input('subtitle','Subtítulo')+
     input('top','Inicio del degradado','color')+input('bottom','Final del degradado','color')+
     input('shade','Intensidad del degradado (%)','number',0,100)+input('border','Color del borde','color')+
-    input('stroke','Grosor del borde','number',0,16)+input('radius','Redondeo','number',0,100)+
-    `<label class="motion-image">Imagen PNG o JPEG<input type="file" data-ms-image accept="image/png,image/jpeg"></label>
-    ${c['img_motion_'+n.id]?'<button type="button" data-ms-action="clear-image">Quitar imagen</button>':''}`;
+    input('stroke','Grosor del borde','number',0,16)+input('radius','Redondeo','number',0,100);
   const palette=palOf(c);
   const typography=motionSelect('font','Tipografía',n.font,MOTION_FONTS.map(f=>[f,f]))+
     motionSelect('weight','Peso',n.weight,[[500,'Medio'],[700,'Negrita'],[800,'Extra negrita']])+
@@ -83,14 +82,64 @@ function motionProperties(n,c){
     input('size','Tamaño','number',8,180)+motionInput({...n,color:n.color||palette.ink},'color','Color','color')+
     '<button type="button" data-ms-action="clear-color">Color del tema</button>';
   if(n.type==='number') return pos+size+typography+
-    input('value','Valor','number',-1e12,1e12,'any')+input('decimals','Decimales','number',0,6)+
-    input('prefix','Prefijo')+input('suffix','Sufijo')+input('percent','Porcentaje','checkbox');
+    input('value','Valor final','number',-1e12,1e12,'any')+input('decimals','Decimales','number',0,6)+
+    input('prefix','Prefijo')+input('suffix','Sufijo')+input('percent','Porcentaje','checkbox')+
+    input('countEnabled','Animar cifra','checkbox')+
+    motionInput({...n,countFrom:n.countFrom??0},'countFrom','Valor inicial','number',-1e12,1e12,'any')+
+    motionInput({...n,countDuration:n.countDuration??1.2},'countDuration','Duración del conteo (s)','number',.1,30,.1);
   const words=(n.text.match(/\S+/g)||[]).slice(0,140);
   motionWord=Math.min(motionWord,Math.max(0,words.length-1));
   return pos+size+typography+`<label class="motion-copy">Texto<textarea data-ms-prop="text" rows="3" maxlength="800">${esc(n.text)}</textarea></label>
     ${words.length?`<label>Palabra<select data-ms-word>${words.map((word,i)=>`<option value="${i}" ${i===motionWord?'selected':''}>${i+1} · ${esc(word)}</option>`).join('')}</select></label>
     <label>Color de la palabra<input type="color" data-ms-word-color value="${esc(n.wordColors?.[motionWord]||n.color||palette.ink)}"></label>
     <button type="button" data-ms-action="clear-word">Quitar color de palabra</button>`:''}`;
+}
+
+function motionAnimationProperties(n){
+  const effects=MOTION_ENTRANCES.map(id=>[id,MOTION_EFFECT_LABELS[id]||ANIM_IN.find(([key])=>key===id)?.[1]||id]);
+  return '<h4 class="motion-animation-title">Animación de entrada</h4>'+
+    motionSelect('entrance','Efecto',motionEntrance(n),effects)+
+    motionInput({...n,delay:motionDelay(n)},'delay','Retraso desde el inicio (s)','number',0,20,.1)+
+    motionInput({...n,entryDuration:motionEntryDuration(n)},'entryDuration','Duración de entrada (s)','number',.1,12,.1);
+}
+
+function motionImageControl(n,c){
+  const key=c['img_motion_'+n.id], url=key?assetGet(key):'';
+  return `<div class="motion-drop" data-ms-drop="${esc(n.id)}">
+    ${url?`<img src="${esc(url)}" alt="Imagen actual de la tarjeta">`:''}
+    <div>
+      <button class="go" type="button" data-ms-action="pick-image">${key?'Cambiar imagen…':'Cargar imagen…'}</button>
+      <input type="file" data-ms-image accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
+      ${key?'<button type="button" data-ms-action="clear-image">Quitar imagen</button>':''}
+      <p class="hint">También puedes arrastrar un PNG, JPG o WebP aquí o sobre la tarjeta.</p>
+      <p class="motion-image-message" role="status" hidden></p>
+    </div>
+  </div>`;
+}
+
+async function motionImportImage(file,id){
+  if(!file||!id) return;
+  const original=motionScene(motionKit.cfg());
+  try{
+    const types={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'};
+    const extension=file.name.split('.').at(-1).toLowerCase(), type=file.type||types[extension];
+    if(!Object.values(types).includes(type)||file.size>12e6) throw Error('Elige un PNG, JPG o WebP de hasta 12 MB.');
+    const image=await readImage(file.type?file:new File([file],file.name,{type}));
+    if(image.width*image.height>16e6) throw Error('La imagen supera 16 megapíxeles.');
+    if(motionScene(motionKit.cfg())!==original) throw Error('La composición cambió. Vuelve a elegir la imagen.');
+    if(!original.nodes.some(node=>node.id===id&&node.type==='card')) return;
+    const key=assetPut(image.src);
+    ASSET_IMGS[key]=image;
+    motionSelected=id;
+    motionChange((nodes,fields)=>{ fields['img_motion_'+id]=key; });
+    assetGC();
+    motionImageMessage('Imagen cargada.');
+  }catch(error){ motionImageMessage(error.message); }
+}
+function motionImageMessage(text){
+  const message=motionPage.querySelector('.motion-image-message');
+  if(message){ message.hidden=false; message.textContent=text; }
+  motionNotice(text);
 }
 
 function motionDescendants(nodes,id){
@@ -103,10 +152,10 @@ function motionDescendants(nodes,id){
   return found;
 }
 
-function motionChange(edit){
+function motionChange(edit,render=true){
   const c=motionKit.cfg(), scene=cloneJ(motionScene(c)), fields={motion:scene};
   if(edit(scene.nodes,fields,c)===false) return;
-  motionKit.setFields(fields);
+  motionKit.setFields(fields,render);
 }
 
 function motionNewId(){ return 'm'+crypto.randomUUID().replaceAll('-',''); }
@@ -136,6 +185,7 @@ motionPage.addEventListener('click',e=>{
   if(layer){ motionSelected=layer.dataset.msLayer; motionWord=0; motionKit.render(); return; }
   const action=e.target.closest('[data-ms-action]')?.dataset.msAction;
   if(!action) return;
+  if(action==='pick-image'){ e.target.closest('[data-ms-drop]').querySelector('[data-ms-image]').click(); return; }
   const updated=motionScene(motionKit.cfg()).nodes;
   if(action.startsWith('add-')&&updated.length>=MOTION_MAX){ motionNotice('Máximo de 48 capas por composición.'); return; }
   motionChange((nodes,fields,c)=>{
@@ -185,24 +235,13 @@ motionPage.addEventListener('change',async e=>{
   const field=e.target, prop=field.dataset.msProp;
   if(field.matches('[data-ms-word]')){ motionWord=+field.value; motionKit.render(); return; }
   if(field.matches('[data-ms-image]')){
-    const file=field.files?.[0], selected=motionSelected, original=motionScene(motionKit.cfg());
-    if(!file) return;
-    try{
-      if(!['image/png','image/jpeg'].includes(file.type)||file.size>12e6) throw Error('Usa un PNG o JPEG de hasta 12 MB.');
-      const image=await readImage(file);
-      if(image.width*image.height>16e6) throw Error('La imagen supera 16 megapíxeles.');
-      if(motionScene(motionKit.cfg())!==original) throw Error('La composición cambió. Vuelve a elegir la imagen.');
-      const key=assetPut(image.src);
-      ASSET_IMGS[key]=image;
-      motionChange((nodes,fields)=>{
-        if(!nodes.some(n=>n.id===selected&&n.type==='card')) return false;
-        fields['img_motion_'+selected]=key;
-      });
-      assetGC();
-    }catch(error){ motionNotice(error.message); }
+    const file=field.files?.[0];
+    field.value='';
+    await motionImportImage(file,field.closest('[data-ms-drop]').dataset.msDrop);
     return;
   }
   if(!prop&&!field.matches('[data-ms-word-color]')) return;
+  const redraw=prop==='parent'||prop==='text';
   motionChange(nodes=>{
     const node=nodes.find(n=>n.id===motionSelected);
     if(!node) return false;
@@ -227,7 +266,16 @@ motionPage.addEventListener('change',async e=>{
       node.x=clamp(node.x,0,100-node.w);
       node.y=clamp(node.y,0,100-node.h);
     }
-  });
+  },redraw);
+  if(!redraw){
+    const n=motionScene(motionKit.cfg()).nodes.find(node=>node.id===motionSelected);
+    if(n&&prop&&field.type==='number') field.value=n[prop];
+    if(n&&['label','title'].includes(prop)){
+      const label=motionPage.querySelector('[data-ms-layer][aria-pressed=true] span');
+      if(label) label.textContent=(n.label||(n.type==='text'?n.text:n.title)||MOTION_TYPES[n.type]).slice(0,60);
+    }
+  }
+  if(['entrance','delay','entryDuration','countEnabled','countFrom','countDuration','value'].includes(prop)) replay();
 });
 
 function motionPointer(e,layout){
@@ -240,6 +288,32 @@ function motionHit(layout,point,ignore=new Set()){
     if(!ignore.has(box.node.id)&&point.x>=box.x&&point.x<=box.x+box.w&&point.y>=box.y&&point.y<=box.y+box.h) return box;
   }
   return null;
+}
+function motionDropTarget(e){
+  const inputZone=e.target.closest('[data-ms-drop]');
+  if(inputZone) return inputZone.dataset.msDrop;
+  if(!motionStage.contains(e.target)) return null;
+  const layout=motionLayout(motionScene(motionKit.job().cfg),motionCanvas.width/motionCanvas.height*720);
+  const hit=motionHit(layout,motionPointer(e,layout));
+  return hit?.node.type==='card'?hit.node.id:null;
+}
+for(const surface of [motionPage,motionStage]){
+  surface.addEventListener('dragover',e=>{
+    if(curTab!=='motion'||!Array.from(e.dataTransfer.types).includes('Files')) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect=motionDropTarget(e)?'copy':'none';
+    surface.classList.toggle('motion-file-over',e.dataTransfer.dropEffect==='copy');
+  });
+  surface.addEventListener('dragleave',e=>{
+    if(!(e.relatedTarget instanceof Node)||!surface.contains(e.relatedTarget)) surface.classList.remove('motion-file-over');
+  });
+  surface.addEventListener('drop',e=>{
+    if(curTab!=='motion'||!e.dataTransfer.files.length) return;
+    e.preventDefault();
+    surface.classList.remove('motion-file-over');
+    const id=motionDropTarget(e);
+    if(id) motionImportImage(e.dataTransfer.files[0],id);
+  });
 }
 motionStage.addEventListener('pointerdown',e=>{
   if(curTab!=='motion'||e.button!==0) return;

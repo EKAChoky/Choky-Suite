@@ -177,13 +177,14 @@ function loop(now){
   else if(pv) showPreviewCacheStatus('live');
   else if(busy&&(!previewCacheBadge.isConnected||previewCacheBadge.hidden))
     showPreviewCacheStatus('unavailable','vista previa ocupada');
-  const staticMotion=curTab==='motion'&&!pv&&!motionIsAnimated(job.cfg);
+  const motionTime=curTab==='motion'&&!pv?motionPreviewTime(job.cfg,Math.min(tt,D),playing):null;
+  const staticMotion=motionTime!==null;
   const paintKey=motionPreviewPaint;
-  const paintMatches=staticMotion&&paintKey?.job===job&&paintKey.w===cv.width&&paintKey.h===cv.height&&paintKey.guides===QUAL.guides;
+  const paintMatches=staticMotion&&paintKey?.job===job&&paintKey.w===cv.width&&paintKey.h===cv.height&&paintKey.guides===QUAL.guides&&paintKey.motionTime===motionTime;
   if(!staticMotion) motionPreviewPaint=null;
   if(!busy&&!paintMatches){ try{ if(pv||curTab!=='efectos'||!preview3dFrame(ctx,cv.width,cv.height,Math.min(tt,D),job.cfg,D,now,playing)) elDraw(ctx,cv.width,cv.height,Math.min(tt,D),job.cfg,false); if(QUAL.guides) drawSafeGuides(ctx,cv.width,cv.height);
       if(curTab==='motion') motionUpdateSelection();
-      if(staticMotion) motionPreviewPaint={job,w:cv.width,h:cv.height,guides:QUAL.guides}; }
+      if(staticMotion) motionPreviewPaint={job,w:cv.width,h:cv.height,guides:QUAL.guides,motionTime}; }
     catch(e){ if(editing3d) showPreviewCacheStatus('unavailable','error en vista previa'); try{ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.fillStyle='rgba(20,16,30,.85)'; ctx.fillRect(0,cv.height-44,cv.width,44);
       ctx.fillStyle='#ffb4b4'; ctx.font='600 16px Inter, sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('No se pudo dibujar la vista previa: '+String(e&&e.message||e).slice(0,120),14,cv.height-22); }catch(_){}
       if(!loop._errLogged){ loop._errLogged=true; console.warn('Vista previa:',e); } } }
@@ -200,6 +201,7 @@ function showPreview(id){
   ({ playing, tt, lastT, pv } = state || { playing:true, tt:0, lastT:0, pv:null });
   t0 = performance.now() - tt * 1000;
   $('play').textContent = playing ? '❚❚' : '▶';
+  $('replay').textContent = id==='motion' ? 'Reiniciar' : 'Probar';
   $('play').setAttribute('aria-label', playing ? 'Pausar' : 'Reproducir');
   const duration = elDur((pv ? pv.jobs[pv.i] : curJob()).cfg);
   $('scrub').max = duration;

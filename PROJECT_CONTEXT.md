@@ -11,4 +11,6 @@ Editor audiovisual de escritorio en español latinoamericano para creadores, str
 
 - Distribución Windows x64 en [publicaciones preliminares](BETA_UPDATE_GUIDE.md). El instalador gráfico incrusta el ejecutable y conserva el perfil. tools/publish-beta.ps1 comprueba que coincide con la beta instalada.
 
-- Motion Scene Studio registra el elemento motionScene en src/engine/elements/motion-scene.js y monta su editor con makeKit en src/app/tab-motion-scene.js. El modelo versionado usa IDs, orden de capas y referencias de imagen img_motion_. El lienzo compartido se limita a 720p para esta pestaña, omite repintados estáticos y excluye el marco de selección de la exportación. Las imágenes PNG y JPEG conservan su fuente, con tope de 12 MB y 16 megapíxeles.
+- Motion Scene Studio registra el elemento motionScene en src/engine/elements/motion-scene.js y monta su editor con makeKit en src/app/tab-motion-scene.js. El modelo versionado usa IDs, orden de capas y referencias de imagen img_motion_. El lienzo compartido se limita a 720p para esta pestaña, omite repintados estáticos y excluye el marco de selección de la exportación. Las imágenes PNG, JPEG y WebP conservan su fuente, con tope de 12 MB y 16 megapíxeles.
+
+- La entrada y el contador usan tiempo absoluto de la escena. El compositor existente admite dibujo directo de capas para evitar un lienzo por elemento. Las capas estables se repintan solo si cambia el trabajo, el tamaño o el tiempo pausado.

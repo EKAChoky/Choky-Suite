@@ -37,7 +37,7 @@ function makeKit(o){
     if(o.tab!=='contador') d.pos='c';   // v4.1: todo empieza centrado (lo mueves/escalas tú en OBS)
     return d; };
   K.cfg=(kind=st.kind)=>{ const c=Object.assign(defOf(kind), st.cfgs[kind]||{}), E=ELEMENTS[kind]; if(E&&E.upgrade) E.upgrade(c); return c; };   // v4.3.2: upgrade = convierte ajustes viejos
-  K.setFields=o2=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},o2); save(); K.render(); };
+  K.setFields=(o2,render=true)=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},o2); save(); if(render) K.render(); };
   const setC=(k,v)=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},{[k]:v}); save(); };
   K.previewFields=fields=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},fields); K.dirty=true; };
   K.state=()=>st; K.setState=s=>{ st=Object.assign({kind:o.kinds[0],cfgs:{},exp:Object.assign({},KIT_EXP)},s); save(); K.render(); };
