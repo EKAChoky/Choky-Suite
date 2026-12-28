@@ -27,7 +27,7 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 | [#91](https://github.com/EKAChoky/Choky-Suite/issues/91) | Movimiento ambiental | Completed |
 | [#92](https://github.com/EKAChoky/Choky-Suite/issues/92) | Biblioteca visual propia | Backlog |
 | [#93](https://github.com/EKAChoky/Choky-Suite/issues/93) | Barra de progreso exportable | Backlog |
-| [#94](https://github.com/EKAChoky/Choky-Suite/issues/94) | Fase 4. Stingers, tarjetas, temas y editor | In Progress |
+| [#94](https://github.com/EKAChoky/Choky-Suite/issues/94) | Fase 4. Stingers, tarjetas, temas y editor | Ready for Beta Testing |
 
 [Siguiente propuesta #104](https://github.com/EKAChoky/Choky-Suite/issues/104): aplicar progresivamente la organización del editor a módulos compatibles tras validar esta beta. Coordinar con #96 y #67.
 

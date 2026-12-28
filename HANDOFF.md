@@ -1,8 +1,6 @@
 # Relevo · Choky Studio
 
-- #89, #90 y #91 en **Ready for Beta Testing**. Rama feature/motion-scene-timeline publicada desde la base acumulada con el flujo de VS Code (2fcdc3c). Motor #87 y #88 aprobado. #86 conserva su estado aparte.
-- [BETA Windows 55ca13f776c2](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-55ca13f776c2) instalada y publicada como preliminar. El commit de relevo posterior solo actualiza documentos. No se modificó master.
-- Pistas, tiempo y fondos en src/app/{tab-motion-scene,preview}.js, src/engine/elements/{motion-scene,stream2}.js y src/styles.css. Reutiliza los controles de tema y túnel. Vídeo de fondo externo del editor de Escenas fuera del kit.
-- tools/motion-timeline.test.mjs verificó arrastre y pausa, siete fondos tras 21 s y paridad a 720p con salida MOV alfa de 3 s a 24 fps. Acceso directo nativo comprobado. Muestra puntual del grupo en perfil de prueba: CPU 3,3 %, RAM privada residente 300 MiB, motor GPU más ocupado 1 %.
-
-- Fase 3 aprobada. En curso #94 desde 5aab91a en feature/motion-scene-stingers. Tres escenarios superados en Chromium. Pendiente validar instalación y publicar. Propuesta posterior #104.
+- Fase 3 (#89–91) aprobada. #94 **Ready for Beta Testing**. Rama feature/motion-scene-stingers publicada sobre 5aab91a. [BETA Windows cdb7d4cfa114](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-cdb7d4cfa114) instalada y publicada como preliminar. El commit de relevo posterior solo cambia documentación.
+- src/app/tab-motion-scene.js, tabkit.js, src/engine/elements/motion-scene.js y src/styles.css. Selector independiente, paneles, encuadre y stingers por extremo. Herramientas en tools/motion-*.test.mjs. Los dos accesos de escritorio permanecen separados.
+- Cuatro escenarios. Editor y temas con retorno a Stingers. Imagen 3:1, zoom y preset. Secuencia de 3 s con entrada de barras, pausa y salida invertida, MOV QTRLE ARGB a 30 fps con 90 fotogramas, extremos transparentes y centro opaco verificados por decodificación. Apertura nativa con 33 opciones, 1280×720 y una muestra de CPU 6,1 %, RAM 333 MiB y GPU 3 %.
+- Esperar comentarios sobre #94. Falta la prueba manual sobre metraje en Premiere Pro con y sin fondo. Corregir en esta rama si procede. Tras aprobación, proponer #104 (adopción por módulo con #96 y #67). Sin cambios en master.
