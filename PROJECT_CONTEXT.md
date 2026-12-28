@@ -14,3 +14,5 @@ Editor audiovisual de escritorio en español latinoamericano para creadores, str
 - Motion Scene Studio registra el elemento motionScene en src/engine/elements/motion-scene.js y monta su editor con makeKit en src/app/tab-motion-scene.js. El modelo versionado usa IDs, orden de capas y referencias de imagen img_motion_. El lienzo compartido se limita a 720p para esta pestaña, omite repintados estáticos y excluye el marco de selección de la exportación. Las imágenes PNG, JPEG y WebP conservan su fuente, con tope de 12 MB y 16 megapíxeles.
 
 - La entrada y el contador usan tiempo absoluto de la escena. El compositor existente admite dibujo directo de capas para evitar un lienzo por elemento. Las capas estables se repintan solo si cambia el trabajo, el tamaño o el tiempo pausado.
+
+- El acceso «Choky Studio - VS Code» abre la raíz del checkout aunque se cambie de rama. .vscode/settings.json configura la consulta periódica de Git y las diferencias. Revisión y sincronización manual según AGENTS.md.

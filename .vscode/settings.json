@@ -1,0 +1,17 @@
+{
+  "git.enabled": true,
+  "git.autoRepositoryDetection": true,
+  "git.openRepositoryInParentFolders": "never",
+  "git.autofetch": true,
+  "git.autofetchPeriod": 300,
+  "git.pruneOnFetch": false,
+  "git.confirmSync": true,
+  "git.enableSmartCommit": false,
+  "git.decorations.enabled": true,
+  "scm.diffDecorations": "all",
+  "scm.diffDecorationsGutterAction": "diff",
+  "scm.countBadge": "all",
+  "diffEditor.renderSideBySide": true,
+  "workbench.statusBar.visible": true,
+  "window.title": "Choky Studio · ${activeEditorShort} · ${appName}"
+}
