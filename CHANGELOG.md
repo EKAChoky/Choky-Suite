@@ -1,6 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
 ## Sin publicar
+- **Motion Scene Studio (#89–91).** Pistas arrastrables, cursor de reproducción, tiempo automático o manual y pausa final. Pulso por capa, fondos compartidos y medición manual de CPU, RAM y GPU en Windows.
 - **Motion Scene Studio (#86–#88).** Carga visible y arrastre de imágenes a tarjetas. Entradas por capa y cifras animadas con tiempos propios, visibles al reproducir y reiniciar la vista previa.
 - **Motion Scene Studio (#86).** Editor de composiciones con contenedores automáticos, texto por palabra, tarjetas con imagen y cifras. Guarda presets editables y reutiliza fondos, vista previa y exportación de Choky Studio.
 - **Memoria 3D (#85).** Adapta la resolución del caché de logos PNG hasta 720p sin cambiar la exportación. Reutiliza el mapa de sombras y el plano, libera recursos al dejar Efectos y reserva memoria de trabajo dentro del límite de caché. El responsable aprobó el resultado con su logotipo PNG complejo y reportó unos 500 MB en Windows.

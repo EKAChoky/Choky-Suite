@@ -20,15 +20,17 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 | Incidencia | Alcance | Estado |
 |---|---|---|
 | [#86](https://github.com/EKAChoky/Choky-Suite/issues/86) | Composición editable y exportación compartida | Ready for Beta Testing |
-| [#87](https://github.com/EKAChoky/Choky-Suite/issues/87) | Animaciones por capa con efectos existentes | Ready for Beta Testing |
-| [#88](https://github.com/EKAChoky/Choky-Suite/issues/88) | Cifras animadas, primera versión incluida en #87 | Ready for Beta Testing |
-| [#89](https://github.com/EKAChoky/Choky-Suite/issues/89) | Línea de tiempo individual | Backlog |
-| [#90](https://github.com/EKAChoky/Choky-Suite/issues/90) | Duración automática, manual y pausa final | Backlog |
-| [#91](https://github.com/EKAChoky/Choky-Suite/issues/91) | Movimiento ambiental | Backlog |
+| [#87](https://github.com/EKAChoky/Choky-Suite/issues/87) | Animaciones por capa con efectos existentes | Completed |
+| [#88](https://github.com/EKAChoky/Choky-Suite/issues/88) | Cifras animadas, primera versión incluida en #87 | Completed |
+| [#89](https://github.com/EKAChoky/Choky-Suite/issues/89) | Línea de tiempo individual y fondos compartidos | In Progress |
+| [#90](https://github.com/EKAChoky/Choky-Suite/issues/90) | Duración automática, manual y pausa final | In Progress |
+| [#91](https://github.com/EKAChoky/Choky-Suite/issues/91) | Movimiento ambiental | In Progress |
 | [#92](https://github.com/EKAChoky/Choky-Suite/issues/92) | Biblioteca visual propia | Backlog |
 | [#93](https://github.com/EKAChoky/Choky-Suite/issues/93) | Barra de progreso exportable | Backlog |
 
-Las fases posteriores requieren validar primero #86.
+**Siguiente tras aprobar #89–91:** [#94](https://github.com/EKAChoky/Choky-Suite/issues/94), fase 4. Stingers independientes de entrada y salida en una secuencia con alfa. No iniciar sin aprobación.
+
+Pendientes en [GitHub](https://github.com/EKAChoky/Choky-Suite/issues): #95 biblioteca común, #96 inventario visual, #97 stingers Legacy, #98 bucles y OBS, #99 biseles de texto 3D, #100 imágenes en pósteres, #101 guía de Streamer.bot, #102 historial, guías y autoguardado, #103 búsqueda. #92 conserva la biblioteca de estilos originales.
 
 ## Fase 1 · Fundamentos y rendimiento
 

@@ -160,13 +160,16 @@ function crPrims(ctx,out,C,u,mode,t,c,budget){ ctx.textBaseline='middle'; let le
     if(o.olw){ ctx.save(); ctx.lineJoin='round'; ctx.lineWidth=(o.big?0.6:0.44)*u; ctx.strokeStyle='#07040f'; ctx.shadowColor='rgba(0,0,0,.85)'; ctx.shadowBlur=1.2*u; ctx.shadowOffsetY=0.5*u; ctx.strokeText(s,x,o.y); ctx.restore(); }
     if(o.glow){ ctx.save(); ctx.shadowColor=rgba(o.glow,o.strong?0.95:0.7); ctx.shadowBlur=(o.strong?3.2:o.big?3:2)*u; ctx.fillStyle=o.col; ctx.fillText(s,x,o.y); if(o.strong){ ctx.shadowBlur=1*u; ctx.fillText(s,x,o.y); } ctx.restore(); } else { ctx.fillStyle=o.col; ctx.fillText(s,x,o.y); }
     if('letterSpacing' in ctx) ctx.letterSpacing='0px'; }); }
+function drawCreditBackground(ctx,W,H,t,c,C,u,mode='dark'){
+  if(mode==='dark'){ ctx.fillStyle=C.bg; ctx.fillRect(0,0,W,H); [[0.15,0.10,0.6,0.5,rgba(C.gl[0],0.45)],[0.9,0.95,0.5,0.45,rgba(C.gl[1],0.35)]].forEach(([px,py,rx,ry,col])=>{ const R=Math.max(W*rx,H*ry), g=ctx.createRadialGradient(W*px,H*py,0,W*px,H*py,R); g.addColorStop(0,col); g.addColorStop(0.7,rgba(C.gl[1],0)); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }); }
+  else if(mode==='theme'&&typeof sceneBg==='function'){ sceneBg(ctx,W,H,Object.assign({},c,{bgMode:'theme'}),(t%12+12)%12,12,true); }
+  if(C.T&&(c.parts===undefined?1:+c.parts/100)>0) crParts(ctx,W,H,t,C.T,u,c.parts===undefined?1:+c.parts/100,`"${C.fT}", sans-serif`);
+}
 function drawCreditos(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha);
   const L=crPlan(c,W,H), C=L.C, u=L.u, fl=Math.max(0.3,+c.fadeLen||1.6), fade=c.reveal?1-clamp((t-L.end-5)/fl):1; if(fade<=0) return;
   const mode=c.bgMode||'dark';
   ctx.save(); ctx.globalAlpha=fade;
-  if(mode==='dark'){ ctx.fillStyle=C.bg; ctx.fillRect(0,0,W,H); [[0.15,0.10,0.6,0.5,rgba(C.gl[0],0.45)],[0.9,0.95,0.5,0.45,rgba(C.gl[1],0.35)]].forEach(([px,py,rx,ry,col])=>{ const R=Math.max(W*rx,H*ry), g=ctx.createRadialGradient(W*px,H*py,0,W*px,H*py,R); g.addColorStop(0,col); g.addColorStop(0.7,rgba(C.gl[1],0)); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }); }
-  else if(mode==='theme'&&typeof sceneBg==='function'){ sceneBg(ctx,W,H,Object.assign({},c,{bgMode:'theme'}),(t%12+12)%12,12,true); }
-  if(C.T&&(c.parts===undefined?1:+c.parts/100)>0) crParts(ctx,W,H,t,C.T,u,c.parts===undefined?1:+c.parts/100,`"${C.fT}", sans-serif`);
+  drawCreditBackground(ctx,W,H,t,c,C,u,mode);
   ctx.restore();
   L.segs.forEach(s=>{ const p=t-s.t0; if(p<0) return;
     if(s.type==='roll'){ if(!s.final&&p>=s.dur) return; const y0=H-crOffAt(s,p), out=[]; s.ops.forEach(op=>{ const yy=y0+op.y; if(yy>H+20||yy+op.h<-20) return; op.fn(out,yy); });

@@ -16,3 +16,5 @@ Editor audiovisual de escritorio en español latinoamericano para creadores, str
 - La entrada y el contador usan tiempo absoluto de la escena. El compositor existente admite dibujo directo de capas para evitar un lienzo por elemento. Las capas estables se repintan solo si cambia el trabajo, el tamaño o el tiempo pausado.
 
 - El acceso «Choky Studio - VS Code» abre la raíz del checkout aunque se cambie de rama. .vscode/settings.json configura la consulta periódica de Git y las diferencias. Revisión y sincronización manual según AGENTS.md.
+
+- Fase 3. motionPlan calcula el reloj común de pistas, vista previa y exportación. Duración automática = última entrada o conteo + pausa. El total manual respeta ese mínimo. Los fondos usan sceneBg, scBackdrop, tnDraw y drawCreditBackground con su reloj propio. Los vídeos externos de Escenas dependen de SC_VIDEOS y no son fuentes del kit. Windows mide bajo demanda el grupo nativo y WebView2.

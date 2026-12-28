@@ -8,6 +8,8 @@ motionSelection.innerHTML='<button type="button" aria-label="Redimensionar capa"
 motionStage.append(motionSelection);
 const MOTION_EFFECT_LABELS={none:'Ninguna',fade:'Fundido',wobble:'Bamboleo'};
 let motionSelected=null, motionDrag=null, motionWord=0;
+let motionTrackDrag=null, motionRuler=null;
+let motionStats='CPU · RAM · GPU ↻', motionMeasuring=false;
 const motionKit=makeKit({
   tab:'motion',kinds:['motionScene'],previewLimit:true,compactThemes:true,exp:{res:'1920',fps:'30'},
   renderContent:motionEditor,info:()=> 'Arrastra en la vista previa para mover o reordenar capas. Usa el tirador para redimensionar.'
@@ -19,6 +21,7 @@ function motionEditor(host,c){
   const scene=motionScene(c), nodes=scene.nodes;
   if(!nodes.some(n=>n.id===motionSelected)) motionSelected=nodes.find(n=>n.type!=='group')?.id||null;
   const n=nodes.find(n=>n.id===motionSelected);
+  motionRenderTracks(c);
   const desc=id=>motionDescendants(nodes,id);
   const options=n?nodes.filter(p=>p.type==='group'&&p.id!==n.id&&!desc(n.id).has(p.id)):[];
   const tool=(id,label)=>`<button type="button" data-ms-action="${id}">${label}</button>`;
@@ -99,8 +102,9 @@ function motionAnimationProperties(n){
   const effects=MOTION_ENTRANCES.map(id=>[id,MOTION_EFFECT_LABELS[id]||ANIM_IN.find(([key])=>key===id)?.[1]||id]);
   return '<h4 class="motion-animation-title">Animación de entrada</h4>'+
     motionSelect('entrance','Efecto',motionEntrance(n),effects)+
-    motionInput({...n,delay:motionDelay(n)},'delay','Retraso desde el inicio (s)','number',0,20,.1)+
-    motionInput({...n,entryDuration:motionEntryDuration(n)},'entryDuration','Duración de entrada (s)','number',.1,12,.1);
+    motionInput({...n,delay:motionDelay(n)},'delay','Retraso desde el inicio (s)','number',0,120,.1)+
+    motionInput({...n,entryDuration:motionEntryDuration(n)},'entryDuration','Duración de entrada (s)','number',.1,12,.1)+
+    motionInput(n,'pulse','Pulso de brillo continuo','checkbox');
 }
 
 function motionImageControl(n,c){
@@ -156,6 +160,7 @@ function motionChange(edit,render=true){
   const c=motionKit.cfg(), scene=cloneJ(motionScene(c)), fields={motion:scene};
   if(edit(scene.nodes,fields,c)===false) return;
   motionKit.setFields(fields,render);
+  if(!render) motionRenderTracks(motionKit.cfg());
 }
 
 function motionNewId(){ return 'm'+crypto.randomUUID().replaceAll('-',''); }
@@ -390,3 +395,155 @@ addTabLife('motion',{onShow:motionUpdateSelection,onHide(){
 document.fonts.addEventListener('loadingdone',()=>{
   motionPreviewPaint=null;
 });
+
+// Las pistas y el transporte comparten tt. Durante un arrastre solo cambia la vista previa.
+function motionRenderTracks(c){
+  const plan=motionPlan(c), nodes=motionScene(c).nodes;
+  let panel=motionPage.querySelector('.ms-time');
+  if(!panel){
+    panel=document.createElement('section');
+    panel.className='ms-time';
+    panel.setAttribute('aria-label','Tiempo por capa');
+    motionPage.prepend(panel);
+  }
+  const scroll=panel.querySelector('.ms-scroll')?.scrollTop||0;
+  const rows=motionLayout(motionScene(c),1280).boxes.map(({node:n,depth})=>{
+    const name=esc((n.label||n.text||n.title||MOTION_TYPES[n.type]).slice(0,50));
+    const id=esc(n.id), start=motionDelay(n), span=motionSpan(n);
+    const left=100*start/plan.duration, width=100*span/plan.duration;
+    return `<div class="ms-row">
+      <button type="button" data-ms-layer="${id}" aria-pressed="${n.id===motionSelected}" style="padding-left:${6+Math.min(depth,5)*9}px" title="${name}">${name}</button>
+      <div class="ms-lane"><button type="button" class="ms-clip" data-track="${id}" style="left:${left}%;width:${width}%" title="${name} · ${start.toFixed(2)} s · Arrastra para mover" aria-label="Inicio de ${name} en ${start.toFixed(2)} s">${span?'<i title="Arrastra para ajustar la duración"></i>':''}</button></div>
+    </div>`;
+  }).join('');
+  panel.innerHTML=`<div class="ms-options">
+    <strong>Tiempo</strong>
+    <select data-clock="motionMode" aria-label="Duración de escena"><option value="auto">Automática</option><option value="manual" ${plan.manual?'selected':''}>Manual</option></select>
+    ${plan.manual?`<label>Total (s) <input data-clock="motionDuration" type="number" min=".1" max="210" step=".1" value="${plan.requested}"></label>`:''}
+    <label>Pausa final (s) <input data-clock="motionHold" type="number" min="0" max="60" step=".1" value="${plan.hold}"></label>
+    ${window.NL_OS==="Windows"?'<button type="button" class="ms-stats" title="Medir ahora la aplicación y WebView2. GPU indica el motor más ocupado.">'+motionStats+'</button>':''}
+    <output>${plan.duration.toFixed(2)} s</output>
+    ${plan.manual&&plan.duration>plan.requested?'<small>Se amplió para completar las capas y la pausa.</small>':''}
+  </div><div class="ms-scroll"><div class="ms-row ms-axis"><small>Inicio · duración</small><div class="ms-lane"><span>0 s</span><span>${(plan.duration/2).toFixed(2)}</span><span>${plan.duration.toFixed(2)} s</span></div></div>${rows}</div>`;
+  motionRuler=panel.querySelector('.ms-scroll');
+  motionRuler.scrollTop=scroll;
+  motionRuler.style.setProperty('--hold',100*plan.hold/plan.duration+'%');
+}
+
+function motionSyncClock(D){
+  if(!motionRuler) return;
+  if(!playing){
+    tt=Math.min(tt,D);
+    if(+$('scrub').max!==D){ $('scrub').max=D; $('scrub').value=tt; }
+  }
+  const position=Math.round(10000*tt/(motionTrackDrag?.duration||D))/100;
+  if(position!==motionRuler.lastPosition){
+    motionRuler.style.setProperty('--head',Math.min(100,position)+'%');
+    motionRuler.lastPosition=position;
+  }
+}
+
+motionPage.addEventListener('change',e=>{
+  const field=e.target,key=field.dataset.clock;
+  if(!key) return;
+  const value=field.type==='number'?clamp(+field.value,+field.min,+field.max):field.value;
+  const plan=motionPlan(motionKit.cfg());
+  const changes={motionHold:plan.hold,[key]:value};
+  if(key==='motionMode'&&value==='manual') changes.motionDuration=plan.duration;
+  motionKit.setFields(changes);
+});
+
+function motionSeek(seconds){
+  const scrub=$('scrub');
+  scrub.max=motionDuration(motionKit.job().cfg);
+  scrub.value=seconds;
+  scrub.dispatchEvent(new Event('input'));
+}
+motionPage.addEventListener('pointerdown',e=>{
+  const lane=e.target.closest('.ms-lane');
+  if(!lane||e.button!==0||motionTrackDrag) return;
+  e.preventDefault();
+  const clip=e.target.closest('.ms-clip'), cfg=motionKit.cfg(), scene=motionScene(cfg);
+  const node=clip&&scene.nodes.find(n=>n.id===clip.dataset.track);
+  const rect=lane.getBoundingClientRect(), duration=motionDuration(cfg);
+  const resize=e.target.tagName==='I';
+  motionTrackDrag={pointer:e.pointerId,rect,duration,scene,node,clip,resize,x:e.clientX};
+  motionPage.setPointerCapture(e.pointerId);
+  motionSeek(node?motionDelay(node)+(resize?motionSpan(node):0):duration*(e.clientX-rect.left)/rect.width);
+});
+motionPage.addEventListener('pointermove',e=>{
+  const d=motionTrackDrag;
+  if(!d||d.pointer!==e.pointerId) return;
+  const {node,rect,duration,clip}=d;
+  if(!node){ motionSeek(duration*(e.clientX-rect.left)/rect.width); return; }
+  const delta=(e.clientX-d.x)*duration/rect.width;
+  const round=v=>Math.round(v*100)/100;
+  const changed={...node};
+  if(d.resize){
+    const length=round(motionSpan(node)+delta);
+    if(motionHasCount(node)&&motionCountDuration(node)>=motionSpan(node)){
+      changed.countDuration=clamp(length,.1,30);
+      if(motionEntrance(node)!=='none') changed.entryDuration=Math.min(motionEntryDuration(node),changed.countDuration);
+    }else{
+      changed.entryDuration=clamp(length,.1,12);
+      if(motionHasCount(node)) changed.countDuration=Math.min(motionCountDuration(node),changed.entryDuration);
+    }
+  }else changed.delay=clamp(round(motionDelay(node)+delta),0,120);
+  d.next={...d.scene,nodes:d.scene.nodes.map(n=>n===node?changed:n)};
+  motionKit.previewFields({motion:d.next});
+  clip.style.left=100*motionDelay(changed)/duration+'%';
+  clip.style.width=100*motionSpan(changed)/duration+'%';
+  motionSeek(motionDelay(changed)+motionSpan(changed)*(d.resize?1:.5));
+});
+function motionEndTrack(e){
+  const drag=motionTrackDrag;
+  if(!drag||drag.pointer!==e.pointerId) return;
+  motionTrackDrag=null;
+  if(!drag.node) return;
+  if(e.type!=='pointerup'){
+    motionKit.previewFields({motion:drag.scene});
+    motionRenderTracks(motionKit.cfg());
+    return;
+  }
+  motionSelected=drag.node.id;
+  if(drag.next) motionKit.setFields({motion:drag.next});
+  else motionKit.render();
+}
+for(const event of ['pointerup','pointercancel','lostpointercapture']) motionPage.addEventListener(event,motionEndTrack);
+motionPage.addEventListener('click',e=>{
+  const clip=e.target.closest('[data-track]');
+  if(e.target.closest('.ms-stats')) motionMeasure();
+  if(!clip||e.detail) return;
+  motionSelected=clip.dataset.track;
+  motionKit.render();
+  motionPage.querySelector('[data-ms-prop="delay"]')?.focus();
+});
+
+// Muestra bajo demanda. Sin procesos residentes ni sondeo mientras se edita o exporta.
+async function motionMeasure(){
+  const pid=Number(window.NL_PID);
+  if(motionMeasuring||!Number.isSafeInteger(pid)||pid<=0||!window.Neutralino) return;
+  motionMeasuring=true;
+  const show=text=>{
+    motionStats=text;
+    const button=motionPage.querySelector('.ms-stats');
+    if(button) button.textContent=text;
+  };
+  show('Midiendo CPU · RAM · GPU…');
+  try{
+    const query=`$ids=@(${pid});
+      $tree=Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId;
+      do{$new=@($tree | Where-Object {$ids -contains $_.ParentProcessId -and $ids -notcontains $_.ProcessId -and $_.ProcessId -ne $PID});
+      $ids+=@($new.ProcessId)}while($new.Count);
+      $cpu=Get-CimInstance Win32_PerfFormattedData_PerfProc_Process | Where-Object {$ids -contains $_.IDProcess};
+      $gpu=@(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -ErrorAction SilentlyContinue | Where-Object {
+        $_.Name -match '^pid_([0-9]+)_' -and $ids -contains [int]$Matches[1]});
+      if($cpu){@{ram=[math]::Round(($cpu|Measure-Object WorkingSetPrivate -Sum).Sum/1MB);
+      cpu=[math]::Round(($cpu|Measure-Object PercentProcessorTime -Sum).Sum/[Environment]::ProcessorCount,1);
+      gpu=($gpu|Measure-Object UtilizationPercentage -Maximum).Maximum}|ConvertTo-Json -Compress}`;
+    const result=await Neutralino.os.execCommand('powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command "'+query.replace(/\s+/g,' ')+'"');
+    const {cpu,ram,gpu}=JSON.parse(result.stdOut);
+    show('CPU '+Number(cpu)+' % · RAM '+Number(ram)+' MiB · GPU '+(gpu==null?'—':Number(gpu)+' %')+' ↻');
+  }catch{ show('CPU · RAM · GPU no disponibles ↻'); }
+  finally{ motionMeasuring=false; }
+}

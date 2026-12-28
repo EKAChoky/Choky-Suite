@@ -166,25 +166,47 @@ function motionCard(ctx,n,{x,y,w,h},image,accent){
 }
 
 function motionEntrance(n){ return MOTION_ENTRANCES.includes(n.entrance)?n.entrance:'none'; }
-function motionDelay(n){return clamp(+n.delay||0,0,20);}
+function motionDelay(n){return clamp(+n.delay||0,0,120);}
 function motionEntryDuration(n){return clamp(+n.entryDuration||.6,.1,12);}
 function motionCountDuration(n){return clamp(+n.countDuration||1.2,.1,30);}
 function motionHasCount(n){return n.type==='number'&&!!n.countEnabled;}
+function motionSpan(n){
+  return Math.max(motionEntrance(n)==='none'?0:motionEntryDuration(n),motionHasCount(n)?motionCountDuration(n):0);
+}
 function motionTiming(scene){
   let timing=motionTimingCache.get(scene);
   if(timing) return timing;
-  let end=0;
+  let end=0, ambient=false;
   for(const n of scene.nodes){
-    end=Math.max(end,motionDelay(n)+Math.max(motionEntrance(n)==='none'?0:motionEntryDuration(n),motionHasCount(n)?motionCountDuration(n):0));
+    end=Math.max(end,motionDelay(n)+motionSpan(n));
+    ambient ||= !!n.pulse;
   }
-  timing={end};
+  timing={end,ambient};
   motionTimingCache.set(scene,timing);
   return timing;
 }
-function motionAnimatedBackground(c){ return ['theme','brand','tunnel'].includes(c.bgMode)||c.bg==='tunnel'; }
+// El reloj de contenido es independiente de los extremos de la secuencia.
+const motionPlans=new WeakMap();
+function motionPlan(c){
+  const cached=motionPlans.get(c);
+  if(cached) return cached;
+  const {end,ambient}=motionTiming(motionScene(c));
+  const manual=c.motionMode==='manual'||(!c.motionMode&&c.motionDuration!=null);
+  const hold=clamp(Number(c.motionHold??(manual ? .25 : 2))||0,0,60);
+  const requested=clamp(+c.motionDuration||5,.1,210);
+  const duration=Math.max(.1,manual?requested:0,Math.round((end+hold)*1000)/1000);
+  const plan={manual,requested,hold,end,ambient,start:0,holdStart:duration-hold,duration};
+  motionPlans.set(c,plan);
+  return plan;
+}
+function motionAnimatedBackground(c){
+  return c.bg==='tunnel'||['theme','brand','tunnel','scene','credits'].includes(c.bgMode)
+    ||(c.bgMode==='image'&&(c.motionMove||ASSET_ANIM[c.img_motionBg]))
+    ||(c.bgMode==='gradient'&&c.motionMove);
+}
 function motionPreviewTime(c,t,playing){
   if(!playing) return t;
-  if(motionAnimatedBackground(c)) return null;
+  if(motionAnimatedBackground(c)||motionPlan(c).ambient) return null;
   const end=motionTiming(motionScene(c)).end;
   return t>=end?-1:null;
 }
@@ -209,7 +231,14 @@ function motionDrawBox(ctx,box,t,c,palette){
       motionMetric(ctx,n,box,text,n.color||palette.ink);
     }else if(n.type==='text') motionText(ctx,n,box,n.text,n.wordColors,n.color||palette.ink);
   };
-  if(phase>=1){ paint(); return; }
+  if(phase>=1){
+    if(!n.pulse){ paint(); return; }
+    ctx.save();
+    const wave=.5-.5*Math.cos(TAU*local/3);
+    ctx.shadowColor=rgba(palette.acc,.15+.35*wave);
+    ctx.shadowBlur=(4+10*wave)*ctx.getTransform().a;
+    paint(); ctx.restore(); return;
+  }
   if(phase<=0) return;
   // Coordenadas lógicas compartidas por la vista previa y cualquier resolución de salida.
   animComposite(ctx,null,1280,720,MOTION_ENTRANCE_CONFIG,effect,phase,
@@ -217,11 +246,19 @@ function motionDrawBox(ctx,box,t,c,palette){
 }
 
 function motionDraw(ctx,W,H,t,c,alpha){
-  const duration=motionDuration(c);
-  if(motionAnimatedBackground(c)) sceneBg(ctx,W,H,c,t,duration,alpha);
-  else {
+  const plan=motionPlan(c);
+  t=clamp(t-plan.start,0,plan.duration);
+  const mode=c.bgMode;
+  if(['theme','brand','tunnel'].includes(mode)){
+    const loop=clamp(+c.motionLoop||12,2,60);
+    sceneBg(ctx,W,H,c,mode==='tunnel'?t:t%loop,loop,alpha);
+  }else{
     kitClear(ctx,W,H,c,alpha);
-    if(c.bgMode==='custom'){
+    if(mode==='credits'){
+      drawCreditBackground(ctx,W,H,t,c,crCols(c.tema==='none'?{...c,tema:'manada'}:c),Math.min(W,H)/100);
+    }else if(['scene','gradient','image','solid'].includes(mode)){
+      scBackdrop(ctx,W,H,motionBackdrop(c),t);
+    }else if(mode==='custom'){
       const g=ctx.createLinearGradient(0,0,W,H);
       g.addColorStop(0,c.motionBg1); g.addColorStop(1,c.motionBg2);
       ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
@@ -233,14 +270,36 @@ function motionDraw(ctx,W,H,t,c,alpha){
   ctx.restore();
 }
 
-const motionDuration=c=>Math.max(4,Math.min(60,+c.motionDuration||4),motionTiming(motionScene(c)).end+.25);
+const motionBackdrops=new WeakMap();
+function motionBackdrop(c){
+  let scene=motionBackdrops.get(c);
+  if(!scene){
+    const type={scene:'theme',gradient:'grad',image:'image',solid:'color'}[c.bgMode];
+    scene={tema:c.tema==='none'?'manada':c.tema,bg:{type,color:c.motionBg1,c1:c.motionBg1,c2:c.motionBg2,
+      img:c.img_motionBg,fit:c.motionFit,gtype:c.motionGradient,angle:c.motionAngle,anim:c.motionMove,
+      speed:c.motionSpeed,intensity:c.motionIntensity,capsula:c.motionCapsule,dark:c.motionDark}};
+    motionBackdrops.set(c,scene);
+  }
+  return scene;
+}
+const motionDuration=c=>motionPlan(c).duration;
 ELEMENTS.motionScene = {
   label:'Composición',full:true,noSoundPanel:true,sounds:[],cues:()=>[],
-  defaults:{motionDuration:4,bgMode:'custom',motionBg1:'#20192f',motionBg2:'#101019',tema:'none',font:'Inter'},
+  defaults:{motionLoop:12,motionGradient:'linear',motionMove:true,motionSpeed:1,motionIntensity:1,motionAngle:135,motionFit:'cover',motionDark:0,bgMode:'custom',motionBg1:'#20192f',motionBg2:'#101019',tema:'none',font:'Inter'},
   fields:[
-    {k:'bgMode',t:'select',label:'Fondo',opts:[['custom','Degradado personalizado'],['theme','Animado del tema'],['brand','Animado de marca'],['tunnel','Túnel animado'],['none','Transparente']]},
-    {k:'motionBg1',t:'color',label:'Color inicial',show:c=>c.bgMode==='custom'},
-    {k:'motionBg2',t:'color',label:'Color final',show:c=>c.bgMode==='custom'}
+    {k:'bgMode',t:'select',label:'Fondo',opts:[['custom','Degradado personalizado'],['gradient','Degradado en movimiento'],['solid','Color sólido'],['image','Mi imagen'],['scene','Escenas · efectos del tema'],['credits','Créditos · luces'],['theme','Intros y finales · tema'],['brand','Intros y finales · marca'],['tunnel','Túnel animado'],['none','Transparente']]},
+    {k:'motionBg1',t:'color',label:'Color inicial',show:c=>['custom','gradient','solid'].includes(c.bgMode)},
+    {k:'motionBg2',t:'color',label:'Color final',show:c=>['custom','gradient'].includes(c.bgMode)},
+    {k:'motionGradient',t:'select',label:'Degradado',opts:[['linear','Lineal'],['radial','Radial']],show:c=>c.bgMode==='gradient'},
+    {k:'motionAngle',t:'range',label:'Ángulo',min:1,max:360,unit:'°',show:c=>c.bgMode==='gradient'&&c.motionGradient==='linear'},
+    {k:'img_motionBg',t:'image',label:'Imagen de fondo',maxPx:4096,show:c=>c.bgMode==='image'},
+    {k:'motionFit',t:'select',label:'Encaje',opts:[['cover','Llenar'],['contain','Imagen completa']],show:c=>c.bgMode==='image'},
+    {k:'motionMove',t:'check',label:'Movimiento suave',show:c=>['image','gradient'].includes(c.bgMode)},
+    {k:'motionSpeed',t:'range',label:'Velocidad',min:.2,max:3,step:.1,unit:'×',show:c=>c.bgMode==='scene'||(c.motionMove&&['image','gradient'].includes(c.bgMode))},
+    {k:'motionIntensity',t:'range',label:'Intensidad',min:.2,max:2,step:.1,unit:'×',show:c=>c.bgMode==='scene'},
+    {k:'motionCapsule',t:'check',label:'Efecto central del tema',show:c=>c.bgMode==='scene'},
+    {k:'motionDark',t:'range',label:'Oscurecer',min:0,max:.9,step:.05,show:c=>['image','gradient','scene'].includes(c.bgMode)},
+    {k:'motionLoop',t:'range',label:'Ciclo del fondo',min:2,max:60,unit:' s',show:c=>['theme','brand'].includes(c.bgMode)}
   ],
   noLayout:['posV','posH','offX','offY','scale','fxSize','fxGlow','card','font','d3','d3Int','h_anim','aIn','aOut','aEase','aDir','aInt','aLen'],
   opaque:c=>c.bgMode!=='none',dur:motionDuration,still:motionDuration,name:()=> 'Motion_Scene',
