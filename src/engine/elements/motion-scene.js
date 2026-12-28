@@ -45,6 +45,12 @@ function motionLayout(scene,width){
   }
   function place(node,x,y,w,h,depth){
     if(depth>MOTION_MAX||w<=0||h<=0||byId.has(node.id)) return;
+    // El marco vinculado cabe también en la celda asignada por un contenedor.
+    if(node.type==='card'&&node.frameRatio>0&&(node.lockRatio||node.imageFit==='native')){
+      const fw=Math.min(w,h*node.frameRatio), fh=fw/node.frameRatio;
+      if(depth){ x+=(w-fw)/2; y+=(h-fh)/2; }
+      w=fw; h=fh;
+    }
     const box={node,x,y,w,h,depth};
     boxes.push(box);
     byId.set(node.id,box);
@@ -136,17 +142,20 @@ function motionCard(ctx,n,{x,y,w,h},image,accent){
   const gradient=ctx.createLinearGradient(x,y,x,y+h);
   gradient.addColorStop(0,n.top);
   gradient.addColorStop(1,n.bottom);
-  ctx.fillStyle=gradient; ctx.fillRect(x,y,w,h);
+  if(!n.clearImage){ ctx.fillStyle=gradient; ctx.fillRect(x,y,w,h); }
   if(image){
     const iw=image.naturalWidth||image.width, ih=image.naturalHeight||image.height;
     if(iw&&ih){
-      const scale=Math.max(w/iw,h/ih);
-      ctx.drawImage(image,x+(w-iw*scale)/2,y+(h-ih*scale)/2,iw*scale,ih*scale);
+      const contain=n.imageFit==='contain'||n.imageFit==='native';
+      const scale=(contain?Math.min:Math.max)(w/iw,h/ih)*clamp(+n.zoom||1,.1,8);
+      const dx=(w-iw*scale)/2+(+n.panX||0)*w/100;
+      const dy=(h-ih*scale)/2+(+n.panY||0)*h/100;
+      ctx.drawImage(image,x+dx,y+dy,iw*scale,ih*scale);
     }
     const shade=ctx.createLinearGradient(x,y+h*.26,x,y+h);
     shade.addColorStop(0,rgba(n.top,0));
     shade.addColorStop(1,rgba(n.bottom,n.shade/100));
-    ctx.fillStyle=shade; ctx.fillRect(x,y,w,h);
+    if(!n.clearImage){ ctx.fillStyle=shade; ctx.fillRect(x,y,w,h); }
   } else {
     ctx.fillStyle=rgba(accent,.6); ctx.fillRect(x+w*.08,y+h*.14,w*.18,2);
   }
@@ -186,6 +195,28 @@ function motionTiming(scene){
   return timing;
 }
 // El reloj de contenido es independiente de los extremos de la secuencia.
+function motionStinger(c,side){
+  const raw=c[side]||{};
+  const cfg={...TN_DEF,...ELEMENTS.stg.defaults,...raw,kind:'stg',_prof:c._prof,brand:c.brand,brand2:c.brand2};
+  for(const key of ['forma','logo','tn']) cfg['img_'+key]=c['img_'+side+'_'+key]||'';
+  return cfg;
+}
+function motionTransition(c,side){
+  if(!c[side]?.enabled) return null;
+  const cfg=motionStinger(c,side), length=elDur(cfg);
+  return {cfg,length,cut:cfg.reverse?length-stgCut(cfg):stgCut(cfg)};
+}
+function motionCues(c){
+  const p=motionPlan(c), cues=[];
+  if(!p.intro&&!p.outro) return cues;
+  for(const [side,part,offset] of [['msIn',p.intro,0],['msOut',p.outro,p.finish]]){
+    if(!part) continue;
+    const cut=part.cut;
+    for(const [name,time] of [['in',0],['hit',cut-.05],['out',cut+.04]])
+      cues.push([side+'_'+name,offset+time]);
+  }
+  return cues;
+}
 const motionPlans=new WeakMap();
 function motionPlan(c){
   const cached=motionPlans.get(c);
@@ -194,8 +225,11 @@ function motionPlan(c){
   const manual=c.motionMode==='manual'||(!c.motionMode&&c.motionDuration!=null);
   const hold=clamp(Number(c.motionHold??(manual ? .25 : 2))||0,0,60);
   const requested=clamp(+c.motionDuration||5,.1,210);
-  const duration=Math.max(.1,manual?requested:0,Math.round((end+hold)*1000)/1000);
-  const plan={manual,requested,hold,end,ambient,start:0,holdStart:duration-hold,duration};
+  const sceneDuration=Math.max(.1,manual?requested:0,Math.round((end+hold)*1000)/1000);
+  const intro=motionTransition(c,'msIn'), outro=motionTransition(c,'msOut');
+  const start=intro?.length||0, finish=start+sceneDuration;
+  const duration=Math.round((finish+(outro?.length||0))*1000)/1000;
+  const plan={manual,requested,hold,end,ambient,start,finish,sceneDuration,holdStart:finish-hold,duration,intro,outro};
   motionPlans.set(c,plan);
   return plan;
 }
@@ -206,9 +240,9 @@ function motionAnimatedBackground(c){
 }
 function motionPreviewTime(c,t,playing){
   if(!playing) return t;
-  if(motionAnimatedBackground(c)||motionPlan(c).ambient) return null;
-  const end=motionTiming(motionScene(c)).end;
-  return t>=end?-1:null;
+  const p=motionPlan(c);
+  if(t<p.start||t>=p.finish||motionAnimatedBackground(c)||p.ambient) return null;
+  return t>=p.start+p.end?-1:null;
 }
 function motionValue(n,t){
   if(!motionHasCount(n)) return n.value;
@@ -247,7 +281,24 @@ function motionDrawBox(ctx,box,t,c,palette){
 
 function motionDraw(ctx,W,H,t,c,alpha){
   const plan=motionPlan(c);
-  t=clamp(t-plan.start,0,plan.duration);
+  const entry=t<plan.start;
+  const part=entry?plan.intro:t>=plan.finish?plan.outro:null;
+  const local=entry?t:t-plan.finish;
+  const visible=!part||(entry?local>=part.cut:local<part.cut);
+  if(visible) motionContent(ctx,W,H,t,c,alpha,plan);
+  else kitClear(ctx,W,H,c,alpha);
+  if(part&&local>=0&&local<=part.length){
+    // Las estelas anticipan la máscara. Reserva un borde limpio en ambos extremos
+    // sin desplazar el corte, incluso al invertir un stinger asimétrico.
+    const edge=Math.min(local,part.length-local);
+    if(edge<=1/24+1e-6) return;
+    ctx.save();
+    ctx.globalAlpha=clamp((edge-1/24)*18);
+    stgFrame(ctx,W,H,part.cfg.reverse?part.length-local:local,part.cfg,true,'classic');
+    ctx.restore();
+  }
+}
+function motionContent(ctx,W,H,t,c,alpha,plan){
   const mode=c.bgMode;
   if(['theme','brand','tunnel'].includes(mode)){
     const loop=clamp(+c.motionLoop||12,2,60);
@@ -266,7 +317,8 @@ function motionDraw(ctx,W,H,t,c,alpha){
   }
   const scale=H/720, layout=motionLayout(motionScene(c),W/scale), palette=palOf(c);
   ctx.save(); ctx.scale(scale,scale);
-  for(const box of layout.roots) motionDrawBox(ctx,box,t,c,palette);
+  const sceneTime=Math.max(0,t-plan.start);
+  for(const box of layout.roots) motionDrawBox(ctx,box,sceneTime,c,palette);
   ctx.restore();
 }
 
@@ -284,7 +336,7 @@ function motionBackdrop(c){
 }
 const motionDuration=c=>motionPlan(c).duration;
 ELEMENTS.motionScene = {
-  label:'Composición',full:true,noSoundPanel:true,sounds:[],cues:()=>[],
+  label:'Composición',full:true,noSoundPanel:true,sounds:[],cues:motionCues,
   defaults:{motionLoop:12,motionGradient:'linear',motionMove:true,motionSpeed:1,motionIntensity:1,motionAngle:135,motionFit:'cover',motionDark:0,bgMode:'custom',motionBg1:'#20192f',motionBg2:'#101019',tema:'none',font:'Inter'},
   fields:[
     {k:'bgMode',t:'select',label:'Fondo',opts:[['custom','Degradado personalizado'],['gradient','Degradado en movimiento'],['solid','Color sólido'],['image','Mi imagen'],['scene','Escenas · efectos del tema'],['credits','Créditos · luces'],['theme','Intros y finales · tema'],['brand','Intros y finales · marca'],['tunnel','Túnel animado'],['none','Transparente']]},
@@ -302,6 +354,6 @@ ELEMENTS.motionScene = {
     {k:'motionLoop',t:'range',label:'Ciclo del fondo',min:2,max:60,unit:' s',show:c=>['theme','brand'].includes(c.bgMode)}
   ],
   noLayout:['posV','posH','offX','offY','scale','fxSize','fxGlow','card','font','d3','d3Int','h_anim','aIn','aOut','aEase','aDir','aInt','aLen'],
-  opaque:c=>c.bgMode!=='none',dur:motionDuration,still:motionDuration,name:()=> 'Motion_Scene',
+  opaque:c=>c.bgMode!=='none'&&!c.msIn?.enabled&&!c.msOut?.enabled,dur:motionDuration,still:c=>motionPlan(c).finish,name:()=> 'Motion_Scene',
   draw:motionDraw
 };

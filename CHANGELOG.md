@@ -1,6 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
 ## Sin publicar
+- **Motion Scene Studio (#94).** Editor por paneles, selector independiente de temas, tres encuadres de imagen, zoom y bloqueo de proporción. Stingers opcionales por extremo con presets y sonido. El botón MOV con alfa reúne las transiciones y la escena en un archivo.
 - **[BETA 55ca13f776c2](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-55ca13f776c2) · Motion Scene Studio (#89–91).** Pistas arrastrables, cursor de reproducción, tiempo automático o manual y pausa final. Pulso por capa, fondos compartidos y medición manual de CPU, RAM y GPU en Windows.
 - **Motion Scene Studio (#86–#88).** Carga visible y arrastre de imágenes a tarjetas. Entradas por capa y cifras animadas con tiempos propios, visibles al reproducir y reiniciar la vista previa.
 - **Motion Scene Studio (#86).** Editor de composiciones con contenedores automáticos, texto por palabra, tarjetas con imagen y cifras. Guarda presets editables y reutiliza fondos, vista previa y exportación de Choky Studio.

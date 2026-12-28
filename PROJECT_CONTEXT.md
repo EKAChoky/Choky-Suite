@@ -18,3 +18,5 @@ Editor audiovisual de escritorio en español latinoamericano para creadores, str
 - El acceso «Choky Studio - VS Code» abre la raíz del checkout aunque se cambie de rama. .vscode/settings.json configura la consulta periódica de Git y las diferencias. Revisión y sincronización manual según AGENTS.md.
 
 - Fase 3. motionPlan calcula el reloj común de pistas, vista previa y exportación. Duración automática = última entrada o conteo + pausa. El total manual respeta ese mínimo. Los fondos usan sceneBg, scBackdrop, tnDraw y drawCreditBackground con su reloj propio. Los vídeos externos de Escenas dependen de SC_VIDEOS y no son fuentes del kit. Windows mide bajo demanda el grupo nativo y WebView2.
+
+- Fase 4 (#94). Motion Scene aloja temporalmente #pvTop y lo devuelve al salir. motionPlan suma msIn, escena con pausa y msOut. El corte de stgFrame decide cuándo componer el contenido, también al invertir el reloj. Ajustes por extremo y referencias img_ y f_ en la raíz para presets y limpieza. El MOV con alfa usa el exportador del kit. Telemetría de Windows al abrir, cada 30 s con la pestaña visible y a petición.

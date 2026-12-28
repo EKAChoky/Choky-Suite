@@ -20,7 +20,7 @@ try{
   const prop=(key,value)=>set(`[data-ms-prop="${key}"]`,value);
   const action=name=>click(`[data-ms-action="${name}"]`);
   await click('[data-tab="motion"]');
-  await page.waitForSelector('#motion_form .motion-workspace');
+  await page.waitForSelector('.ms-left .motion-layers');
   await select('heading');
   const start=await page.$eval('.motion-selection',node=>{
     const r=node.getBoundingClientRect();
@@ -157,6 +157,7 @@ try{
 
   await set('[data-page="motion"] [data-x="res"]','3840');
   const c=checker();
+  await click('.ms-menu:has(#motion_exp) summary');
   const [still]=await exportBtn(page,DL,'#motion_png',c,'Motion PNG 4K');
   assert(still&&!c.fails.length);
   const header=fs.readFileSync(still);

@@ -13,7 +13,7 @@ const profSnap = ()=>({name:profile.name||'Choky', colors:(profile.colors||[]).s
 function kitResolve(c0){ const c=Object.assign({},c0), el=elOf(c), T=THEMES[c.tema]||{}, ts=T.sounds||{};
   (el.sounds||[]).forEach(([e,,role,def])=>{ if(c['s_'+e]===undefined||c['s_'+e]==='auto') c['s_'+e]=ts[role||e]||def||'pop'; if(c['v_'+e]===undefined) c['v_'+e]=0.8; });
   if(!c.brand) c.brand=(profile.colors&&profile.colors[1])||'#7B5EF8'; if(!c.brand2) c.brand2=(profile.colors&&profile.colors[0])||'#6B3FA0';
-  if(!c._prof) c._prof=profSnap(); if(!c._photoShape&&typeof photoShapeNow==='function') c._photoShape=photoShapeNow(); if(el.resolve) el.resolve(c); return c; }
+  if(!c._prof) c._prof=profSnap(); if(!c._photoShape&&typeof photoShapeNow==='function') c._photoShape=photoShapeNow(); if(el.resolve) el.resolve(c,c0); return c; }
 // claves de archivos usadas por una cfg (imágenes img_*, sonidos propios f_*, iconos de redes del perfil)
 function cfgRefs(c,set){ Object.entries(c||{}).forEach(([k,v])=>{ if((/^img_/.test(k)||/^f_/.test(k)||k==='fontFile')&&v&&typeof v==='string') set.add(v); }); }
 const fontsDone={};
@@ -61,7 +61,7 @@ function makeKit(o){
         :`<input type="${cl.t==='number'?'number':'text'}" ${cl.t==='number'?'step="any"':''} data-rows="${f.k}" data-c="${cl.k}" value="${esc(r[cl.k]??'')}"${cl.maxLength?` maxlength="${cl.maxLength}"`:''}>`}</td>`).join('')}<td class="acts"><button data-rowup="${f.k}" aria-label="Subir">↑</button><button data-rowdown="${f.k}" aria-label="Bajar">↓</button><button data-rowdel="${f.k}" aria-label="Quitar">✕</button></td></tr>`).join('')}</tbody></table></div>
         ${rows.length<(f.max||6)?`<button data-rowadd="${f.k}">Añadir fila</button>`:''}</div>`; }
     return `<label>${lab}<input type="${f.t==='number'?'number':f.t==='color'?'color':'text'}" ${da} value="${esc(v)}" ${f.list?`list="${f.list}"`:''} ${f.min!==undefined?`min="${f.min}"`:''} ${f.max!==undefined?`max="${f.max}"`:''} ${f.step?`step="${f.step}"`:''}${f.maxLength?` maxlength="${f.maxLength}"`:''}></label>`; };
-  const sndHTML=c=>(el().sounds||[]).map(([e,lab])=>`<div class="snd"><label>${esc(lab)}<select data-snd="${e}"><option value="auto">Del tema</option>${sndOpts}</select></label>
+  const sndHTML=(c,channels=el().sounds||[])=>channels.map(([e,lab])=>`<div class="snd"><label>${esc(lab)}<select data-snd="${e}"><option value="auto">Del tema</option>${sndOpts}</select></label>
       <input type="range" data-vol="${e}" data-audio-volume="${e}" aria-label="Volumen de ${esc(lab)}" min="0" max="1.5" step="0.05" value="${+c['v_'+e]}"><button class="mini" data-ptest="${e}" aria-label="Probar ${esc(lab)}">▶</button>
       <p class="fn">${c['s_'+e]==='file'?'Archivo: '+esc(c['n_'+e]||'propio'):''}</p></div>`).join('');
   root.innerHTML=`<div class="grid">
@@ -105,7 +105,7 @@ function makeKit(o){
     if(o.kinds.length>1){ document.querySelectorAll(P('kinds')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===st.kind)); say(id('khint'),E.hint||''); }
     say(id('warn'), o.warn?o.warn(kitResolve(c)):''); say(id('info'), o.info?o.info(kitResolve(c)):'');
     $(id('form')).innerHTML=(E.fields||[]).filter(f=>!counterAudio.has(f.k)&&(!f.show||f.show(c))).map(f=>fieldHTML(f,c)+(f.hint?`<p class="hint">${esc(f.hint)}</p>`:'')).join('');
-    o.renderContent?.($(id('form')),c,K.cfg);
+    o.renderContent?.($(id('form')),c,K.cfg,fieldHTML,sndHTML);
     const lc=Object.assign({},c,{posV:posV(c.pos),posH:posH(c.pos)}), lay=LAY.filter(f=>!(E.noLayout||[]).includes(f.k)&&!(o.tab==='contador'&&/^fx/.test(f.k)));
     $(id('lay')).innerHTML=lay.map(f=>fieldHTML(Object.assign({},f,{k:'L_'+f.k}),Object.fromEntries(Object.entries(lc).map(([a,b])=>['L_'+a,b])))).join('')+'<p class="hint">X/Y en píxeles de 1080p (se escalan solos a 1440p y 4K). Tamaño 100 % = el normal.</p>';
     const tnc=Object.assign({},c,{bg:st.exp.bg}), tnOn=tnActive(tnc); $(id('tnset')).hidden=!tnOn;   // v4.6: panel del túnel solo cuando se usa
@@ -198,14 +198,15 @@ function makeKit(o){
   const dimsK=c=>canvasDims(st.exp.res,c.aspect,st.exp.cw,st.exp.ch); K.dims=dimsK;
   K.fname=c=>`${elOf(c).name(c).split('_').map(s=>plain(s)).filter(Boolean).join('_')||o.tab}`;
   // las escenas con fondo propio no necesitan transparencia: van en MP4 (un MOV a pantalla completa ocuparía cientos de MB)
-  $(id('exp')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0), fps=+st.exp.fps, opq=!!(elOf(c0).opaque&&elOf(c0).opaque(kitResolve(c0))), fmt=(opq||st.exp.bg!=='alpha')?'mp4':st.exp.fmt;
+  $(id('exp')).addEventListener('click',()=>K.exportVideo());
+  K.exportVideo=(alphaMov=false)=>{ const c0=K.cfg(), [W,H]=dimsK(c0), fps=+st.exp.fps, opq=!alphaMov&&!!(elOf(c0).opaque&&elOf(c0).opaque(kitResolve(c0))), fmt=alphaMov?'mov':(opq||st.exp.bg!=='alpha')?'mp4':st.exp.fmt;
     const cutTag=elOf(c0).cutName?elOf(c0).cutName(kitResolve(c0),fps):elOf(c0).cut?`_cut${Math.round(elOf(c0).cut(kitResolve(c0))*fps)}`:'';   // fotograma de corte del stinger (OBS / Premiere)
     const cropTag=(st.exp.crop&&!opq&&st.exp.bg==='alpha'&&o.tab!=='contador')?'_recorte':'';
     run(`${K.fname(c0)}${cutTag}${cropTag}_${W}x${H}_${fps}fps_${opq?'fondo.mp4':fmt==='mp4'?(st.exp.bg==='tunnel'?'tunel.mp4':'croma.mp4'):fmtTail(fmt)}`, async name=>{
       await K.loadAssets(); const j=K.job(fmt==='mp4'&&!opq?st.exp.bg:'alpha'); await ensureFont([j.cfg.font]); const D=elDur(j.cfg);
       const crop=(st.exp.crop&&fmt!=='mp4'&&o.tab!=='contador')?cropRect(j.cfg,W,H):null;
       const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps,crop});
-      if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliver(name,blob); }); });
+      if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliver(name,blob); }); };
   $(id('png')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0);
     run(`${K.fname(c0)}${(st.exp.crop&&st.exp.bg==='alpha'&&o.tab!=='contador'&&!elOf(c0).full)?'_recorte':''}_${W}x${H}.png`, async name=>{ await K.loadAssets(); const j=K.job(); await ensureFont([j.cfg.font]); const oc=new OffscreenCanvas(W,H);
       elDraw(oc.getContext('2d'),W,H,elOf(j.cfg).still(j.cfg),j.cfg,j.cfg.bg==='alpha'); const cr=(st.exp.crop&&j.cfg.bg==='alpha'&&o.tab!=='contador')?cropRect(j.cfg,W,H):null;

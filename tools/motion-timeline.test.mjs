@@ -84,6 +84,7 @@ try{
   assert(parity.results[0][2]<parity.results[1][2]&&parity.results[2][2]===parity.results[3][2]);
   for(const [k,v] of Object.entries({res:'custom',cw:320,ch:180,fps:24,fmt:'mov'}))
     await change('[data-page="motion"] [data-x="'+k+'"]',v);
+  await page.$eval('.ms-menu:has(#motion_exp) summary',s=>s.click());
   const [file]=await exportBtn(page,DL,'#motion_exp',checker(),'MOV alfa');
   const mov=fs.readFileSync(file), header=mov.indexOf('mvhd');
   assert(header>0&&mov.includes(Buffer.from('rle ')));
