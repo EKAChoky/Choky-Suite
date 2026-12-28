@@ -22,9 +22,9 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 | [#86](https://github.com/EKAChoky/Choky-Suite/issues/86) | Composición editable y exportación compartida | Ready for Beta Testing |
 | [#87](https://github.com/EKAChoky/Choky-Suite/issues/87) | Animaciones por capa con efectos existentes | Completed |
 | [#88](https://github.com/EKAChoky/Choky-Suite/issues/88) | Cifras animadas, primera versión incluida en #87 | Completed |
-| [#89](https://github.com/EKAChoky/Choky-Suite/issues/89) | Línea de tiempo individual y fondos compartidos | In Progress |
-| [#90](https://github.com/EKAChoky/Choky-Suite/issues/90) | Duración automática, manual y pausa final | In Progress |
-| [#91](https://github.com/EKAChoky/Choky-Suite/issues/91) | Movimiento ambiental | In Progress |
+| [#89](https://github.com/EKAChoky/Choky-Suite/issues/89) | Línea de tiempo individual y fondos compartidos | Ready for Beta Testing |
+| [#90](https://github.com/EKAChoky/Choky-Suite/issues/90) | Duración automática, manual y pausa final | Ready for Beta Testing |
+| [#91](https://github.com/EKAChoky/Choky-Suite/issues/91) | Movimiento ambiental | Ready for Beta Testing |
 | [#92](https://github.com/EKAChoky/Choky-Suite/issues/92) | Biblioteca visual propia | Backlog |
 | [#93](https://github.com/EKAChoky/Choky-Suite/issues/93) | Barra de progreso exportable | Backlog |
 
