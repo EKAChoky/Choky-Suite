@@ -46,7 +46,13 @@ export async function openApp(OUT, ls = {}, { bypassCSP = false, protocolTimeout
 // pulsa un botón que exporta y espera el modal; devuelve las rutas nuevas
 export async function exportBtn(page, DL, sel, C, label, multi = 1) {
   const mt = n => fs.statSync(path.join(DL, n)).mtimeMs, before = new Map(fs.readdirSync(DL).map(n => [n, mt(n)])), t0 = Date.now();
-  await page.bringToFront(); await page.click(sel);
+  await page.bringToFront();
+  const panel = await page.$eval(sel, button => {
+    const details = button.closest('.editor-export');
+    return details && !details.open ? details.closest('[data-page]').dataset.page : null;
+  });
+  if (panel) await page.click(`[data-page="${panel}"] .editor-export > summary`);
+  await page.click(sel);
   await page.waitForFunction(() => !document.getElementById('modal').hidden && document.getElementById('mTitle').textContent !== 'Exportando…', { timeout: 540000, polling: 250 });
   const title = await page.$eval('#mTitle', e => e.textContent), msg = await page.$eval('#mMsg', e => e.textContent); await page.click('#mClose');
   const fresh = () => fs.readdirSync(DL).filter(n => !n.endsWith('.crdownload') && (!before.has(n) || mt(n) !== before.get(n)));
@@ -58,7 +64,12 @@ export async function exportBtn(page, DL, sel, C, label, multi = 1) {
 // valores de un formulario del kit
 export const kitSet = (page, tab, attr, key, v) => page.evaluate((tab, attr, key, v) => { const el = document.querySelector(`[data-page="${tab}"] [${attr}="${key}"]`); if (!el) throw new Error('no existe ' + attr + '=' + key);
   if (el.type === 'checkbox') el.checked = !!v; else el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, tab, attr, key, v);
-export const kitKind = async (page, tab, kind) => { await page.click(`[data-page="${tab}"] [data-kind="${kind}"]`); await sleep(250); };
+export const kitKind = async (page, tab, kind) => { const selector = `[data-page="${tab}"] [data-kind="${kind}"]`;
+  if (tab === 'stream') {
+    const index = await page.evaluate(kind => window.__kit.KIT.stream.o.groups.findIndex(([, kinds]) => kinds.includes(kind)), kind);
+    await page.select('#stream_category', String(index));
+  }
+  await page.click(selector); await sleep(250); };
 
 // v4.6: programa de PC simulado (Neutralino falso con disco y ffmpeg reales), copiado de v45.test.mjs para otras pruebas
 export async function openPC(dir, label, C, env = {}) { const VIDEO = path.join(dir, 'Videos'), TMP = path.join(dir, 'tmp'); fs.rmSync(dir, { recursive: true, force: true }); [VIDEO, TMP].forEach(d => fs.mkdirSync(d, { recursive: true }));

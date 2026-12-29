@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
   "applicationId": "com.choky.botones",
-  "version": "4.10.0",
+  "version": "4.10.1",
   "defaultMode": "window",
   "port": 52733,
   "documentRoot": "/resources/",
@@ -27,6 +27,8 @@
     "filesystem.writeBinaryFile",
     "filesystem.writeFile",
     "os.execCommand",
+    "os.spawnProcess",
+    "os.updateSpawnedProcess",
     "os.getEnv",
     "os.getPath",
     "os.open",

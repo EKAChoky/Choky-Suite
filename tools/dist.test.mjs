@@ -113,7 +113,9 @@ test('build genera configuraciones y HTML nativos para los tres destinos', async
   const configPath = join(cwd, 'app/neutralino.config.json');
   const sourceConfig = readFileSync(configPath, 'utf8');
   const original = JSON.parse(sourceConfig);
-  assert.equal(original.nativeAllowList.length, 22);
+  assert.equal(original.nativeAllowList.length, 24);
+  assert.ok(original.nativeAllowList.includes('os.spawnProcess'));
+  assert.ok(original.nativeAllowList.includes('os.updateSpawnedProcess'));
   await run('build.mjs', [], { cwd });
 
   for (const target of ['arch', 'fedora', 'windows']) {

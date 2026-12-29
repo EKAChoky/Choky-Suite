@@ -22,6 +22,7 @@
   <button class="tab" data-tab="redes"><span class="ti" aria-hidden="true">◎</span>Redes</button>
   <button class="tab" data-tab="alertas"><span class="ti" aria-hidden="true">✦</span>Alertas</button>
   <button class="tab" data-tab="stream"><span class="ti" aria-hidden="true">◉</span>Stream</button>
+  <button class="tab" data-tab="ssn"><span class="ti" aria-hidden="true">❝</span>Social Stream Ninja</button>
   <button class="tab" data-tab="rotulos"><span class="ti" aria-hidden="true">▭</span>Rótulos</button>
   <button class="tab" data-tab="carteles"><span class="ti" aria-hidden="true">✎</span>Carteles</button>
   <button class="tab" data-tab="comentarios"><span class="ti" aria-hidden="true">❝</span>Comentarios</button>
@@ -34,12 +35,14 @@
   <button class="tab" data-tab="contador"><span class="ti" aria-hidden="true">⏱</span>Contador</button>
   <button class="tab" data-tab="temas"><span class="ti" aria-hidden="true">◐</span>Temas</button>
   <button class="tab" data-tab="packs"><span class="ti" aria-hidden="true">▤</span>Packs</button>
+  <button class="tab" data-tab="calendario"><span class="ti" aria-hidden="true">▦</span>Calendario de festividades</button>
   <button class="tab" data-tab="ajustes"><span class="ti" aria-hidden="true">⚙</span>Ajustes</button>
   <p class="sidever">v__VERSION__</p>
 </nav>
 <main class="wrap">
 <header>
   <h1><span id="tabTitle">Suscripción</span> <span class="ver" id="ver">v__VERSION__</span><small id="tabSub">Animación de suscribirse / seguir con tu foto y nombre, lista para Premiere y OBS</small></h1>
+  <button type="button" id="resourceStats" class="mini" title="CPU y memoria privada de Choky Studio y sus procesos hijos. GPU muestra el motor más ocupado. Pulsa para actualizar.">CPU — · RAM — · GPU —</button>
   <button id="install">Instalar como app</button>
 </header>
 
@@ -81,24 +84,7 @@
   </fieldset>
 
   <fieldset>
-    <legend>Tema</legend>
-    <div id="temas" role="group" aria-label="Tema"></div>
-    <label id="hitoWrap" hidden>Número del hito<input type="text" id="hito" maxlength="12" placeholder="1K"></label>
-    <div class="checks" id="cdWrap" hidden><label><input type="checkbox" id="countdown">Cuenta atrás 3-2-1 antes del clic</label></div>
-    <p class="hint" id="temaHint"></p>
-    <div class="row"><label>Tamaño de los efectos: <span id="fxSizeV"></span><input type="range" id="fxSize" min="0" max="100" step="5"></label><label>Intensidad del brillo/aura: <span id="fxGlowV"></span><input type="range" id="fxGlow" min="0" max="150" step="5"></label></div>
-    <h3>Presets</h3>
-    <label>Mis presets<select id="presetSel"></select></label>
-    <div class="btnrow"><button id="presetLoad">Cargar preset</button><button id="presetDel">Borrar preset</button></div>
-    <label>Nombre del preset<input type="text" id="presetName" placeholder="Ej.: Directo Vice City"></label>
-    <button id="presetSave">Guardar ajustes como preset</button>
-    <div class="btnrow"><button id="bkExport">Exportar presets y listas (.json)</button><button id="bkImport">Importar .json…</button></div>
-    <input type="file" id="bkFile" accept=".json,application/json" hidden>
-    <p class="status" id="pStatus" role="status"></p>
-  </fieldset>
-
-  <fieldset>
-    <legend>Botón</legend>
+    <legend>Contenido del botón</legend>
     <div class="row">
       <label>Texto antes<input type="text" id="btn1"></label>
       <label>Texto después<input type="text" id="btn2"></label>
@@ -118,27 +104,33 @@
   </fieldset>
 
   <fieldset>
+    <legend>Tema</legend>
+    <div id="temas" role="group" aria-label="Tema"></div>
+    <label id="hitoWrap" hidden>Número del hito<input type="text" id="hito" maxlength="12" placeholder="1K"></label>
+    <div class="checks" id="cdWrap" hidden><label><input type="checkbox" id="countdown">Cuenta atrás 3-2-1 antes del clic</label></div>
+    <p class="hint" id="temaHint"></p>
+    <div class="row"><label>Tamaño de los efectos: <span id="fxSizeV"></span><input type="range" id="fxSize" min="0" max="100" step="5"></label><label>Intensidad del brillo/aura: <span id="fxGlowV"></span><input type="range" id="fxGlow" min="0" max="150" step="5"></label></div>
+    <details class="editor-section"><summary>Presets</summary>
+    <label>Mis presets<select id="presetSel"></select></label>
+    <div class="btnrow"><button id="presetLoad">Cargar preset</button><button id="presetDel">Borrar preset</button></div>
+    <label>Nombre del preset<input type="text" id="presetName" placeholder="Ej.: Directo Vice City"></label>
+    <button id="presetSave">Guardar ajustes como preset</button>
+    <div class="btnrow"><button id="bkExport">Exportar presets y listas (.json)</button><button id="bkImport">Importar .json…</button></div>
+    <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    </details>
+    <p class="status" id="pStatus" role="status"></p>
+  </fieldset>
+
+  <fieldset>
     <legend>Sonidos</legend>
     <button id="wav">Exportar solo el audio (.wav)</button>
     <p class="hint">Los sonidos van dentro del MP4. En el .zip transparente se incluye un .wav ya sincronizado: ponlo en la línea de tiempo justo donde empieza la secuencia. Puedes subir tus propios efectos (por ejemplo, los que sacas de Voicemod).</p>
   </fieldset>
 
-  <fieldset>
-    <legend>Modo OBS</legend>
-    <p class="hint">Descarga una página que pones como fuente de navegador en tu escena de alertas. Sale sola cada cierto tiempo, con fondo transparente y sonido.</p>
-    <div class="row">
-      <label>Repetir cada (min)<input type="number" id="obsEvery" min="0" max="180" step="1"></label>
-      <label>Primera vez a los (min)<input type="number" id="obsFirst" min="0" max="180" step="0.5"></label>
-    </div>
-    <div class="checks"><label><input type="checkbox" id="obsShow">Salir también cuando la fuente se hace visible (Streamer.bot, Stream Deck)</label></div>
-    <div class="checks"><label><input type="checkbox" id="obsDyn">Temas dinámicos (festividades)</label></div>
-    <p class="hint">Con "Temas dinámicos", en las fechas del calendario de festividades el botón de OBS usa el tema de esa fiesta (Navidad, Halloween…) y fuera de ellas tu tema. Solo afecta a OBS, no a Premiere.</p>
-    <button class="go" id="obsBtn">Descargar fuente para OBS (.html)</button>
-    <p class="hint">En OBS: Fuente de navegador → marca "Archivo local" y elige el .html → ancho y alto igual a tu lienzo (2560 × 1440) → marca "Controlar audio mediante OBS". Deja sin marcar "Apagar la fuente cuando no sea visible". Pon 0 en "Repetir" si solo quieres que salga cuando la muestres. Abre el .html con #test al final de la ruta para verlo salir al instante (y #date-2026-12-25&amp;test para simular una fecha).</p>
-  </fieldset>
+
 
   <fieldset>
-    <legend>Animación y exportar</legend>
+    <legend>Diseño y posición</legend>
     <div class="row">
       <label>Duración: <span id="durV"></span><input type="range" id="dur" min="3" max="10" step="0.5"></label>
       <label>Tamaño: <span id="scaleV"></span><input type="range" id="scale" min="0.5" max="2.2" step="0.05"></label>
@@ -154,6 +146,10 @@
       <label>Mover en Y (px)<input type="number" id="offY" step="1" min="-3840" max="3840"></label>
     </div>
     <p class="hint">X/Y en píxeles de un lienzo 1080p; en 1440p y 4K se escalan solos, así que el botón queda en el mismo sitio (por ejemplo, dentro del marco de tu cámara). Positivo = derecha / abajo.</p>
+  </fieldset>
+  <details class="editor-section editor-export wide" data-sub-export>
+    <summary>Exportar</summary>
+    <div class="grid"><fieldset><legend>Video e imagen</legend>
     <label>Fondo<select id="bg">
       <option value="alpha">Transparente</option><option value="#00FF00">Pantalla verde</option><option value="#FF00FF">Pantalla morada (magenta)</option><option value="#0000FF">Pantalla azul</option><option value="custom">Otro color</option></select></label>
     <label id="bgcWrap" hidden>Color de fondo<input type="color" id="bgc" value="#00FF00"></label>
@@ -176,6 +172,21 @@
     <p class="status" id="status" role="status"></p>
     <p class="hint" id="hint"></p>
   </fieldset>
+  <fieldset>
+    <legend>Modo OBS</legend>
+    <p class="hint">Descarga una página que pones como fuente de navegador en tu escena de alertas. Sale sola cada cierto tiempo, con fondo transparente y sonido.</p>
+    <div class="row">
+      <label>Repetir cada (min)<input type="number" id="obsEvery" min="0" max="180" step="1"></label>
+      <label>Primera vez a los (min)<input type="number" id="obsFirst" min="0" max="180" step="0.5"></label>
+    </div>
+    <div class="checks"><label><input type="checkbox" id="obsShow">Salir también cuando la fuente se hace visible (Streamer.bot, Stream Deck)</label></div>
+    <div class="checks"><label><input type="checkbox" id="obsDyn">Activar calendario de festividades</label><button type="button" class="mini calendar-help" aria-label="Abrir el calendario de festividades" title="Administra las festividades activas en el calendario">?</button></div>
+    <p class="hint">El archivo HTML guarda una copia del calendario. Vuelve a exportarlo cuando cambien tus festividades.</p>
+    <button class="go" id="obsBtn">Descargar fuente para OBS (.html)</button>
+    <p class="hint">En OBS: Fuente de navegador → marca "Archivo local" y elige el .html → ancho y alto igual a tu lienzo (2560 × 1440) → marca "Controlar audio mediante OBS". Deja sin marcar "Apagar la fuente cuando no sea visible". Pon 0 en "Repetir" si solo quieres que salga cuando la muestres. Abre el .html con #test al final de la ruta para verlo salir al instante (y #date-2026-12-25&amp;test para simular una fecha).</p>
+  </fieldset>
+    </div>
+  </details>
 </div>
 </section>
 <section class="page" data-page="qr" hidden><div class="soon"><h2>QR</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
@@ -211,12 +222,14 @@
     <div class="chips" id="alTests"></div>
     <p class="hint">Cada botón saca esa alerta en la vista previa con su sonido. En OBS, añade al final de la ruta del .html: #test-follow, #test-sub, #test-raid… (varias con &amp;), #left o #right para la esquina y #debug para ver la conexión y los eventos que llegan.</p>
     <h3>OBS</h3>
-    <div class="checks"><label><input type="checkbox" id="alDyn">Temas dinámicos (festividades)</label></div>
+    <div class="checks"><label><input type="checkbox" id="alDyn">Activar calendario de festividades</label><button type="button" class="mini calendar-help" aria-label="Abrir el calendario de festividades" title="Administra las festividades activas en el calendario">?</button></div>
     <button class="go" id="alObs">Descargar alertas para OBS (.html)</button>
     <div class="row3"><label>Lienzo vertical<select id="alVres"><option value="1080x1920">1080 × 1920</option><option value="1440x2560">1440 × 2560</option><option value="custom">Personalizado</option></select></label>
       <label id="alVwWrap">Ancho (px)<input type="number" id="alVw" min="64" max="7680" step="2"></label><label id="alVhWrap">Alto (px)<input type="number" id="alVh" min="64" max="7680" step="2"></label></div>
     <button class="go" id="alObsV">Descargar alertas verticales (.html)</button>
-    <p class="hint">Fuente de navegador en tu escena de alertas → "Archivo local" → este .html → ancho y alto de tu lienzo (2560 × 1440, o 1080 × 1920 en vertical) → marca "Controlar audio mediante OBS". Se conecta solo a Streamer.bot (Ajustes → Streamer.bot) y se reconecta si lo cierras y lo vuelves a abrir. Las alertas salen de una en una, nunca encima de otra.</p>
+    <details class="editor-section"><summary>Configurar Streamer.bot y OBS</summary>
+      <ol><li>Activa el servidor WebSocket de Streamer.bot. En Ajustes → Streamer.bot, comprueba el host, puerto y contraseña.</li><li>Descarga el HTML. En OBS, crea una fuente de navegador, marca «Archivo local» y selecciona el archivo.</li><li>Ajusta las dimensiones al lienzo y marca «Controlar audio mediante OBS».</li><li>Prueba un evento desde Streamer.bot. Si se interrumpe la conexión, la fuente vuelve a intentar conectarse.</li></ol>
+    </details>
     <p class="status" id="alStatus" role="status"></p>
   </fieldset>
   <fieldset class="wide">
@@ -234,8 +247,9 @@
 </div>
 </section>
 <section class="page" data-page="stream" hidden><div class="soon"><h2>Stream</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
+<section class="page" data-page="ssn" hidden></section>
 <template id="ssnEditorTemplate">
-  <details id="ssnEditor">
+  <details id="ssnEditor" open>
     <summary>Estilos para Social Stream Ninja</summary>
     <div class="grid">
       <fieldset>
@@ -254,16 +268,24 @@
           <label>Fondo de burbuja<input type="color" data-ssn="bubbleColor"></label>
           <label>Borde<input type="color" data-ssn="borderColor"></label>
         </div>
+        <label>Tema para la paleta<select id="ssnTheme"></select></label>
+        <button type="button" id="ssnApplyTheme">Aplicar colores del tema</button>
         <button type="button" id="ssnPalette">Usar colores del tema de Stream</button>
         <label><span>Radio de burbuja <output data-ssn-value="radius"></output></span><input type="range" data-ssn="radius"></label>
         <label><span>Ancho máximo <output data-ssn-value="maxWidth"></output></span><input type="range" data-ssn="maxWidth"></label>
         <div class="checks"><label><input type="checkbox" data-ssn="shadow">Sombra de burbuja</label></div>
+      </fieldset>
+      <fieldset>
+        <legend>Conexión y exportación para OBS</legend>
         <label>URL base de SSN<input id="ssnBase" type="password" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="ssnHint"></label>
-        <p class="hint" id="ssnHint">Pega el enlace de tu overlay. La app no guarda esta URL. Usa el enlace copiado como fuente de navegador o pega el CSS en «CSS personalizado» de OBS.</p>
+        <p class="hint" id="ssnHint">Pega la URL del overlay de tu sesión de Social Stream Ninja. La URL queda en este campo mientras la app está abierta.</p>
         <div class="btnrow">
           <button type="button" id="ssnCopyCss">Copiar CSS</button>
           <button type="button" class="go" id="ssnCopyLink">Copiar enlace</button>
         </div>
+        <details class="editor-section"><summary>Cómo configurar OBS</summary>
+          <ol><li>Copia el enlace de tu overlay en Social Stream Ninja.</li><li>Pégalo arriba y pulsa «Copiar enlace».</li><li>En OBS, crea una fuente de navegador y pega el enlace. Si ya tienes la fuente, también puedes pegar el CSS en «CSS personalizado».</li></ol>
+        </details>
         <p class="status" id="ssnStatus" role="status"></p>
       </fieldset>
       <fieldset>
@@ -352,7 +374,7 @@
     </div>
     <div class="sub">
       <h3>OBS</h3>
-      <div class="checks"><label><input type="checkbox" id="lDyn">Temas dinámicos (festividades)</label></div>
+      <div class="checks"><label><input type="checkbox" id="lDyn">Activar calendario de festividades</label><button type="button" class="mini calendar-help" aria-label="Abrir el calendario de festividades" title="Administra las festividades activas en el calendario">?</button></div>
       <button class="go" id="lObs">Descargar lista para OBS (.html)</button>
       <p class="hint">Un solo .html con todas las filas (fotos, sonidos y temas dentro, funciona sin internet). Sale cada "Repetir cada" minutos en el orden elegido y recuerda por dónde iba aunque recargues la fuente. Al final de la ruta: #test lo saca ya, #next saca el siguiente y reinicia el temporizador (Streamer.bot / Stream Deck), #date-2026-12-25&amp;test simula una fecha. También sale al hacer visible la fuente si está marcado en "Modo OBS".</p>
     </div>
@@ -368,9 +390,11 @@
     <p class="status" id="lStatus" role="status"></p>
   </fieldset>
 
-  <fieldset class="wide" id="fsCal">
+</div>
+<section class="page" data-page="calendario" hidden>
+  <fieldset id="fsCal">
     <legend>Calendario de festividades</legend>
-    <p class="hint">Solo para OBS con "Temas dinámicos": en estas fechas el botón usa el tema de la fiesta (y sus sonidos, salvo tus archivos propios); el resto del año usa tu tema. Si coinciden varias, gana la de mayor prioridad y, si empatan, la de ventana más corta. Las fechas que se mueven (Pascua, Carnaval, Día del Padre…) se calculan solas cada año.</p>
+    <p class="hint">En OBS, activa el calendario en los ajustes de exportación de cada herramienta compatible. Durante la festividad se aplican su tema y sus sonidos, conservando tus archivos propios. Fuera de esas fechas se recupera el tema base. Los archivos HTML incluyen una copia del calendario. Vuelve a exportarlos tras editarlo. Si coinciden varias, gana la de mayor prioridad y, si empatan, la de ventana más corta. Las fechas que se mueven (Pascua, Carnaval, Día del Padre…) se calculan solas cada año.</p>
     <div class="scroll"><table class="tbl"><thead><tr><th>Activa</th><th>Prioridad</th><th>Festividad</th><th>Tema</th><th>Fecha</th><th>Días antes / después</th><th>Este año</th><th></th></tr></thead><tbody id="crows"></tbody></table></div>
     <div class="btnrow"><button id="cAdd">Añadir fecha propia</button><button id="cReset">Restaurar calendario por defecto</button></div>
     <div class="sub" id="cForm" hidden>
@@ -407,7 +431,7 @@
       <p class="status" id="cStatus" role="status"></p>
     </div>
   </fieldset>
-</div>
+</section>
 <section class="page" data-page="carteles" hidden></section>
 <section class="page" data-page="efectos" hidden></section>
 <section class="page" data-page="stingers" hidden></section>
@@ -657,6 +681,7 @@ if(NEU){
 //@include app/tab-temas.js
 //@include app/setup-backup.js
 //@include app/layout-ui.js
+//@include app/resource-monitor.js
 //@include app/main.js
 }
 </script>

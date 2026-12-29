@@ -29,7 +29,7 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 | [#93](https://github.com/EKAChoky/Choky-Suite/issues/93) | Barra de progreso exportable | Backlog |
 | [#94](https://github.com/EKAChoky/Choky-Suite/issues/94) | Fase 4. Stingers, tarjetas, temas y editor | Ready for Beta Testing |
 
-[Siguiente propuesta #104](https://github.com/EKAChoky/Choky-Suite/issues/104): aplicar progresivamente la organización del editor a módulos compatibles tras validar esta beta. Coordinar con #96 y #67.
+[#104 · Reorganización de la interfaz](https://github.com/EKAChoky/Choky-Suite/issues/104): **In Progress**. Reorganización autorizada en un solo ciclo de BETA con #96 y #67 como referencias. La verificación de #94 en Premiere sigue pendiente.
 
 Pendientes en [GitHub](https://github.com/EKAChoky/Choky-Suite/issues): #95 biblioteca común, #96 inventario visual, #97 stingers Legacy, #98 bucles y OBS, #99 biseles de texto 3D, #100 imágenes en pósteres, #101 guía de Streamer.bot, #102 historial, guías y autoguardado, #103 búsqueda. #92 conserva la biblioteca de estilos originales.
 

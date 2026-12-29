@@ -9,7 +9,6 @@ motionStage.append(motionSelection);
 const MOTION_EFFECT_LABELS={none:'Ninguna',fade:'Fundido',wobble:'Bamboleo'};
 let motionSelected=null, motionDrag=null, motionWord=0;
 let motionTrackDrag=null, motionRuler=null;
-let motionStats='CPU · RAM · GPU ↻', motionMeasuring=false;
 const motionSides=[['msIn','Entrada'],['msOut','Salida']];
 const motionElement=ELEMENTS.motionScene;
 motionElement.sounds=motionSides.flatMap(([side])=>ELEMENTS.stg.sounds.map(([key,...rest])=>[side+'_'+key,...rest]));
@@ -29,7 +28,6 @@ const motionKit=makeKit({
   renderContent:motionEditor,info:()=> 'Arrastra en la vista previa para mover o reordenar capas. Usa el tirador para redimensionar.'
 });
 TAB_LISTA.delete('motion');
-TAB_CAL.delete('motion');
 
 function motionEditor(host,c,getCfg,fieldHTML,sndHTML){
   const scene=motionScene(c), nodes=scene.nodes;
@@ -575,41 +573,11 @@ function motionEndTrack(e){
 for(const event of ['pointerup','pointercancel','lostpointercapture']) motionPage.addEventListener(event,motionEndTrack);
 motionPage.addEventListener('click',e=>{
   const clip=e.target.closest('[data-track]');
-  if(e.target.closest('.ms-stats')) motionMeasure();
   if(!clip||e.detail) return;
   motionSelected=clip.dataset.track;
   motionKit.render();
   motionPage.querySelector('[data-ms-prop="delay"]')?.focus();
 });
-
-// Muestreo espaciado en la pestaña visible, también disponible a petición.
-async function motionMeasure(){
-  const pid=Number(window.NL_PID);
-  if(motionMeasuring||!Number.isSafeInteger(pid)||pid<=0||!window.Neutralino) return;
-  motionMeasuring=true;
-  const show=text=>{
-    motionStats=text;
-    const button=motionPage.querySelector('.ms-stats');
-    if(button) button.textContent=text;
-  };
-  if(!motionStats.includes('MiB')) show('Midiendo CPU · RAM · GPU…');
-  try{
-    const query=`$ids=@(${pid});
-      $tree=Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId;
-      do{$new=@($tree | Where-Object {$ids -contains $_.ParentProcessId -and $ids -notcontains $_.ProcessId -and $_.ProcessId -ne $PID});
-      $ids+=@($new.ProcessId)}while($new.Count);
-      $cpu=Get-CimInstance Win32_PerfFormattedData_PerfProc_Process | Where-Object {$ids -contains $_.IDProcess};
-      $gpu=@(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -ErrorAction SilentlyContinue | Where-Object {
-        $_.Name -match '^pid_([0-9]+)_' -and $ids -contains [int]$Matches[1]});
-      if($cpu){@{ram=[math]::Round(($cpu|Measure-Object WorkingSetPrivate -Sum).Sum/1MB);
-      cpu=[math]::Round(($cpu|Measure-Object PercentProcessorTime -Sum).Sum/[Environment]::ProcessorCount,1);
-      gpu=($gpu|Measure-Object UtilizationPercentage -Maximum).Maximum}|ConvertTo-Json -Compress}`;
-    const result=await Neutralino.os.execCommand('powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command "'+query.replace(/\s+/g,' ')+'"');
-    const {cpu,ram,gpu}=JSON.parse(result.stdOut);
-    show('CPU '+Number(cpu)+' % · RAM '+Number(ram)+' MiB · GPU '+(gpu==null?'—':Number(gpu)+' %')+' ↻');
-  }catch{ show('CPU · RAM · GPU no disponibles ↻'); }
-  finally{ motionMeasuring=false; }
-}
 
 function motionThemeOptions(value){
   return Object.entries(THEMES).map(([id,t])=>
@@ -699,7 +667,6 @@ function motionMountEditor(){
       <details class="ms-menu"><summary>Exportación</summary></details>
       <button type="button" class="go" id="motion_sequence">MOV con alfa</button>
       <span class="ms-status"></span>
-      ${window.NL_OS==='Windows'?'<button type="button" class="ms-stats" title="Última muestra de la aplicación y WebView2. Pulsa para actualizar. GPU indica el motor más ocupado.">CPU · RAM · GPU ↻</button>':''}
     </div>
     <aside class="ms-left" aria-label="Crear y organizar capas"></aside>
     <div class="ms-center"></div>
@@ -793,19 +760,12 @@ function motionArrange(host,c,fieldHTML,sndHTML){
   });
   for(const s of transitions.querySelectorAll('[data-snd]')) s.value=c['s_'+s.dataset.snd]||'auto';
 }
-let motionSampleTimer;
 addTabLife('motion',{
   onShow(){
     motionPage.querySelector('.ms-center').append($('pvTop'));
     motionKit.render();
-    if(window.NL_OS==='Windows'){
-      const sample=()=>{if(!busy&&!document.hidden&&curTab==='motion') motionMeasure();};
-      sample();
-      motionSampleTimer=setInterval(sample,30000);
-    }
   },
   onHide(){
-    clearInterval(motionSampleTimer);
     $('pvSplit').before($('pvTop'));
     for(const menu of motionPage.querySelectorAll('.ms-menu')) menu.open=false;
   }

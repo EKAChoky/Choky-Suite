@@ -7,3 +7,13 @@
 - Esperar comentarios sobre #94. Falta la prueba manual sobre metraje en Premiere Pro con y sin fondo. Corregir en Choky si procede. Tras aprobación, proponer #104 (adopción por módulo con #96 y #67). Sin cambios en master.
 
 - Auditoría documental de unificación (#104) en [docs/UNIFICATION_AUDIT.md](docs/UNIFICATION_AUDIT.md), sobre Choky d7fe214 sincronizada con origin/Choky. Inventario de 18 pestañas, matrices, diseños adaptativos y lotes. Revisión estática de fuentes y documentación. No se ejecutaron pruebas ni se publicó otra beta. #104 sigue en Backlog. Próximo paso: aprobar la auditoría y registrar la validación de #94 antes de autorizar el piloto de Suscripción.
+
+## Reorganización de la interfaz (#104)
+
+- Choky 4.10.1. Recuperación anterior en [ui-pre-v4.10-d7fe214](https://github.com/EKAChoky/Choky-Suite/tree/ui-pre-v4.10-d7fe214), `35648a69c4e23b4440466d650e0296fc771f8574`. BETA previa 4.10 en `cdb7d4cfa114`.
+- [x] A. Punto de recuperación remoto e inventario [#96](docs/UNIFICATION_AUDIT.md).
+- [x] B–C. [Estándar compartido](UI_GUIDELINES.md), Suscripción, QR y Redes.
+- [x] D–E. Temas compactos, ajustes de exportación, calendario central, Stream por categorías y Social Stream Ninja independiente.
+- [x] F–G. Los editores de kit comparten la organización. Stingers conserva acceso al motor clásico y al profesional. Monitor común de Windows y ayuda de OBS.
+- [ ] H–I. Cerrar pruebas, instalar la compilación limpia, comprobar arranque y telemetría y publicar con `tools/publish-beta.ps1`.
+- [Lista de validación manual](QA_UI_REORGANIZACION.md). Integraciones reales con OBS, Streamer.bot, Social Stream Ninja y Premiere quedan pendientes de validación del responsable. Escenas, Temas, Packs, Ajustes y Motion conservan su organización especializada.

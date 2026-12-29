@@ -15,7 +15,9 @@ for (const t of tabs) {
   if (!r0) { const full = await page.$eval('#setArea', e => e.classList.contains('full')); C.check(full, `${t}: sin vista previa, los ajustes usan toda la altura`); continue; }
   const sc = await page.evaluate(() => { const a = document.getElementById('setArea'); const can = a.scrollHeight - a.clientHeight; a.scrollTop = a.scrollHeight; return { can, top: a.scrollTop, win: scrollY }; });
   await sleep(250); const r1 = await rect(sel);
-  C.check(sc.can > 0 && sc.top > 0 && sc.win === 0 && r1 && Math.abs(r1.y - r0.y) < 1 && r1.y >= 0 && r1.y + r1.h <= 1000,
+  const motionWorkspace = t === 'motion' && await page.$eval('#stage', stage => !!stage.closest('.ms-center'));
+  const validScroll = motionWorkspace ? sc.win === 0 : sc.can > 0 && sc.top > 0 && sc.win === 0;
+  C.check(validScroll && r1 && Math.abs(r1.y - r0.y) < 1 && r1.y >= 0 && r1.y + r1.h <= 1000,
     `${t}: al bajar ${Math.round(sc.top)} px en los ajustes la vista previa sigue fija (y=${Math.round(r0.y)}→${Math.round(r1 && r1.y)}, ${Math.round(r0.w)}×${Math.round(r0.h)})`);
   if (t === 'escenas') {
     // El lienzo comparte el panel con las herramientas y la ayuda, que pueden ocupar varias líneas.

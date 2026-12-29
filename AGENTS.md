@@ -21,6 +21,10 @@ Al completar cada lote de desarrollo probado, publica una BETA descargable de Wi
 - Comprueba el seguimiento de origin/<misma-rama> con `git branch -vv` y `git rev-list --left-right --count HEAD...@{u}`. Fetch solo actualiza referencias. Si hay divergencia, detente e informa. Configuración local recomendada: pull.ff=only, push.default=simple y push.autoSetupRemote=true.
 - Por defecto deja los cambios sin preparar para revisión y commit, push o pull manual desde GitHub Desktop o VS Code. Respeta las solicitudes de revisión previa. Al publicar la BETA del lote, incluye en el commit solo los cambios propios del lote, establece upstream con `git push -u origin HEAD` y verifica ambos extremos. Publica desde una revisión limpia. Si el responsable reserva el commit o la sincronización para hacerlos manualmente, espera ese paso antes de publicar.
 
+## Estándar de interfaz
+
+Aplica [UI_GUIDELINES.md](UI_GUIDELINES.md) a cada nuevo módulo, herramienta o función. Reutiliza los componentes existentes y documenta cualquier excepción necesaria para un editor especializado.
+
 ## Cambios y seguridad
 - Inspecciona y reutiliza componentes, motores de renderizado, animaciones, recursos, plantillas y controles existentes. Haz cambios pequeños y reversibles. Evita refactorizaciones innecesarias. Conserva toda la funcionalidad, presets, formatos, calidad, plataformas e integraciones. Mide antes de optimizar. No reescribas la aplicación ni edites salidas generadas como fuente.
 - No uses el checkout estable. No descartes, restablezcas ni sobrescribas trabajo ajeno. No publiques datos personales, secretos ni configuración privada. `master` es estable. Nunca trabajes directamente en ella. Ningún cambio ni fusión a `master` sin aprobación explícita del responsable.

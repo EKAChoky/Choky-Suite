@@ -334,3 +334,41 @@ body[data-tab="motion"] #setArea{padding:0 0 8px;scrollbar-gutter:auto;overflow:
 .ms-right .ms-transition-fields .tcol{display:flex;gap:6px;align-items:end}
 .ms-right .ms-transition-fields .tcol label{flex:1}
 .ms-right .ms-transition-fields .tcol button{flex:none}
+
+/* Controles compartidos de edición */
+.editor-grid fieldset,
+[data-page="sub"] fieldset,
+[data-page="alertas"] fieldset,
+[data-page="ssn"] fieldset { min-inline-size: 0; }
+.editor-grid,
+[data-page="sub"] > .grid,
+[data-page="alertas"] > .grid { gap: 12px; }
+.editor-grid fieldset,
+[data-page="sub"] > .grid > fieldset,
+[data-page="alertas"] > .grid > fieldset { gap: 9px; padding: 10px 12px 12px; }
+.editor-section > summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 700;
+  padding: 8px 0;
+}
+.editor-section[open] > summary { margin-bottom: 6px; }
+.editor-section > :is(label,.btnrow,.row) { margin-bottom: 6px; }
+.editor-export > summary {
+  display: list-item;
+  width: fit-content;
+  border: 1px solid var(--acc);
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+:is(#temas,#alTemas,[id$="_temas"]):has(.tchip) {
+  max-height: 12rem;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  padding: 4px;
+}
+:is(#temas,#alTemas,[id$="_temas"]) .tchip { min-height: 28px; padding: 3px 8px; gap: 5px; }
+:is(#temas,#alTemas,[id$="_temas"]) .tchip .sw { width: 19px; height: 12px; }
+:is(#temas,#alTemas,[id$="_temas"]) .tchip[aria-pressed="true"] { border-color: var(--acc); }
+#resourceStats { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.calendar-help { align-self: center; }

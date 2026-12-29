@@ -1,5 +1,12 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.10.1 · Organización de la interfaz
+
+- Calendario de festividades y Social Stream Ninja tienen entradas propias.
+- Stream agrupa sus herramientas por categoría y Stingers enlaza con la transición clásica.
+- Los editores del kit comparten selectores de tema compactos y paneles plegables de presets, animaciones y exportación. Suscripción lleva el contenido del botón al inicio y agrupa las entregas de video, imagen y OBS.
+- CPU, RAM y GPU se consultan desde el encabezado compartido en Windows.
+
 ## Sin publicar
 - **[BETA cdb7d4cfa114](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-cdb7d4cfa114) · Motion Scene Studio (#94).** Editor por paneles, selector independiente de temas, tres encuadres de imagen, zoom y bloqueo de proporción. Stingers opcionales por extremo con presets y sonido. El botón MOV con alfa reúne las transiciones y la escena en un archivo.
 - **[BETA 55ca13f776c2](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-55ca13f776c2) · Motion Scene Studio (#89–91).** Pistas arrastrables, cursor de reproducción, tiempo automático o manual y pausa final. Pulso por capa, fondos compartidos y medición manual de CPU, RAM y GPU en Windows.

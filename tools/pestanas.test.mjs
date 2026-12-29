@@ -47,8 +47,8 @@ try {
   });
   await page.goto(fileUrl('dist/BotonesSuscripcion.html'));
   const tabs = await page.$$eval('#side .tab', buttons => buttons.map(b => b.dataset.tab));
-  assert.equal(tabs.length, 18);
-  assert.equal(new Set(tabs).size, 18);
+  assert.equal(tabs.length, 20);
+  assert.equal(new Set(tabs).size, 20);
 
   const readLife = () => page.evaluate(() => ({
     tab: document.body.dataset.tab, ...window.__life, native: window.__nativeLife(),
@@ -96,6 +96,7 @@ try {
   await page.waitForFunction(previous => document.getElementById('time').textContent !== previous, { polling: 50 }, time);
 
   await select('stream');
+  await page.select('#stream_category','2');
   await page.click('[data-page=stream] [data-kind=jarra]');
   const playJar = () => page.evaluate(() => {
     // Activa la ruta de sonido en vivo para un tintineo, sin depender de OBS.
@@ -116,6 +117,7 @@ try {
   await check('packs', 0, 0);
 
   await select('stream');
+  await page.select('#stream_category','3');
   await page.click('[data-page=stream] [data-kind=mascota_rx]');
   const mic = await page.waitForFunction(() => [...document.querySelectorAll('[data-page=stream] button')]
     .find(button => button.textContent.includes('Probar con mi micrófono')), { polling: 50 });
@@ -131,7 +133,7 @@ try {
   await check('stream', 1, 1, 1);
 
   assert.deepEqual(errors, []);
-  console.log('Las 18 pestañas paran y reanudan su trabajo al cambiar de sección');
+  console.log('Las 20 pestañas paran y reanudan su trabajo al cambiar de sección');
 } finally {
   await browser.close();
 }

@@ -5,6 +5,8 @@ const TAB_INFO = {
   qr:['QR','Código QR animado para tus enlaces'], redes:['Redes','Tus redes sociales animadas'],
   alertas:['Alertas','Alertas en directo con Streamer.bot'], stream:['Stream','Elementos automáticos para el directo'],
   rotulos:['Rótulos','Rótulos e información para tus videos'], carteles:['Carteles','Llamadas de texto animadas para tus videos (consejo, capítulo, dato, noticia…), listas para Premiere'], comentarios:['Comentarios','Comentarios de YouTube, TikTok, Instagram y X para tus videos: PNG transparente, animados (MOV) y OBS'], intros:['Intros y escenas','Intros, transiciones y escenas del directo'], escenas:['Escenas','Creador de escenas: coloca lo que quieras donde quieras (OBS, MOV, PNG)'],
+  ssn:['Social Stream Ninja','Personaliza el chat destacado y prepara su fuente de navegador para OBS'],
+  calendario:['Calendario de festividades','Administra las fechas y temas de tus exportaciones para OBS'],
   motion:['Motion Scene Studio','Compón escenas informativas con texto, imágenes y cifras'],
   stingers:['Stingers','Transiciones a medida con formas (también tu PNG): stinger de OBS, Track Matte y clip para Premiere'],
   efectos:['Efectos','Efectos en un clic para Premiere: presets (.prfpset), efectos con transparencia, pack de transiciones y 3D de verdad'],
@@ -12,8 +14,8 @@ const TAB_INFO = {
   temas:['Temas','Tus propios temas: colores, borde, fuente, partículas (también tus PNG), brillo, fondo animado, sonidos y entrada'], packs:['Packs','Kits listos de un clic'], ajustes:['Ajustes','Tu perfil, carpeta de guardado, Streamer.bot y copia de seguridad']
 };
 const TAB_READY = new Set(['sub','alertas','ajustes']);      // pestañas con contenido (las demás llegan por etapas)
-const TAB_PREVIEW = new Set(['sub','alertas']);    // pestañas que usan la vista previa
-const TAB_LISTA = new Set(['sub']), TAB_CAL = new Set(['sub','alertas']); // paneles compartidos visibles en cada pestaña
+const TAB_PREVIEW = new Set(['sub','alertas','calendario']);    // pestañas que usan la vista previa
+const TAB_LISTA = new Set(['sub']);
 const TAB_HOOKS = {}, TAB_LIFE = Object.create(null);
 let curTab = 'sub', shownTab = null;
 function addTabLife(id, life){ (TAB_LIFE[id] ||= []).push(life); }
@@ -34,7 +36,7 @@ function showTab(id){
   curTab=id; shownTab=id;
   document.querySelectorAll('#side .tab').forEach(b=>{ if(b.dataset.tab===id) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('.page').forEach(p=>{ p.hidden = p.dataset.page!==id; });
-  $('monitor').hidden = !TAB_PREVIEW.has(id); $('fsLista').hidden = !TAB_LISTA.has(id); $('fsCal').hidden = !TAB_CAL.has(id); $('shared').hidden = !TAB_LISTA.has(id)&&!TAB_CAL.has(id);
+  $('monitor').hidden = !TAB_PREVIEW.has(id); $('fsLista').hidden = !TAB_LISTA.has(id); $('shared').hidden = !TAB_LISTA.has(id);
   say('tabTitle', TAB_INFO[id][0]); say('tabSub', TAB_INFO[id][1]); document.body.dataset.tab=id;
   try{ localStorage.setItem('chokyTab', id); }catch(e){}
   if (TAB_HOOKS[id]) TAB_HOOKS[id]();
@@ -45,6 +47,7 @@ function showTab(id){
     runTabLife(id, 'onShow');
   }
 }
+document.addEventListener('click',e=>{ if(e.target.closest('.calendar-help')) $('side').querySelector('[data-tab=calendario]').click(); });
 TAB_HOOKS.sub = ()=>refresh();
 $('side').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b){ showTab(b.dataset.tab); unlockTabAudio(); scrollTo({top:0}); const sa=document.getElementById('setArea'); if(sa) sa.scrollTop=0; } });
 

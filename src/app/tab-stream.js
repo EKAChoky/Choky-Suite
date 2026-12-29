@@ -2,7 +2,13 @@
 // ---------- PESTAÑA STREAM ----------
 const streamTimers=lifeTimers('stream');
 const renderDestacado = destacadoPanel(), renderPrediccion = prediccionPanel();
-const streamKit = makeKit({tab:'stream', kinds:['comandos','pausa','meta','ultimo','capsula','shoutout','pregunta','prediccion','creditos','saludo','retos','top','hype','mascota_rx','emotes','eventos','jarra','subathon','chatbox','pared','musica','destacado'],
+const streamKit = makeKit({tab:'stream', groups:[
+    ['Interacción',['comandos','shoutout','pregunta','prediccion','emotes','chatbox','pared','destacado']],
+    ['Metas y progreso',['meta','retos','hype','subathon']],
+    ['Eventos y apoyo',['ultimo','creditos','eventos','jarra','top']],
+    ['Entretenimiento',['saludo','mascota_rx','musica']],
+    ['Información en pantalla',['pausa','capsula']]
+  ], kinds:['comandos','pausa','meta','ultimo','capsula','shoutout','pregunta','prediccion','creditos','saludo','retos','top','hype','mascota_rx','emotes','eventos','jarra','subathon','chatbox','pared','musica','destacado'],
   renderContent(form,c,cfg) { renderDestacado(form,c); renderPrediccion(form,c,cfg); },
   extra:[{label:'Créditos: ver mis datos reales en la vista previa', run:(K,c)=>crLoadReal(K,c)},
     {label:'🎤 Probar con mi micrófono (encender / apagar)', run:()=>rxMicToggle(), show:c=>c.kind==='mascota_rx'},
@@ -18,16 +24,25 @@ async function crLoadReal(K,c){ if(c.kind!=='creditos'){ say('stream_st','Elige 
 // Editor de CSS para SSN. Solo el estilo sigue el almacenamiento de los kits.
 function initSsnEditor() {
   const key = 'chokyTab_ssn';
-  const themePalette = () => {
-    const id = streamKit.cfg().tema;
+  const themePalette = (id=streamKit.cfg().tema) => {
     const theme = (id !== 'none' && THEMES[id]) || THEMES.vice;
     return { textColor: theme.ink, nameColor: theme.flash, bubbleColor: theme.card0, borderColor: theme.outline?.[0] || theme.flash };
   };
   let saved;
   try { saved = JSON.parse(localStorage.getItem(key)); } catch {}
   let style = ssnStyle(saved, themePalette());
-  document.querySelector('[data-page="stream"]').prepend($('ssnEditorTemplate').content.cloneNode(true));
+  document.querySelector('[data-page="ssn"]').prepend($('ssnEditorTemplate').content.cloneNode(true));
   const editor = $('ssnEditor');
+  const themeSelect = $('ssnTheme');
+  const refreshThemes = () => {
+    const value = themeSelect.value;
+    themeSelect.innerHTML = THEME_GROUPS.map(([group,label])=>
+      `<optgroup label="${esc(label)}">${Object.entries(THEMES).filter(([,theme])=>theme.group===group)
+        .map(([id,theme])=>`<option value="${esc(id)}">${esc(theme.label)}</option>`).join('')}</optgroup>`).join('');
+    themeSelect.value = THEMES[value] && value!=='none' ? value : 'vice';
+    preview();
+  };
+  TAB_HOOKS.ssn = refreshThemes;
   const fields = [...editor.querySelectorAll('[data-ssn]')];
   const fonts = editor.querySelector('[data-ssn="font"]');
   for (const font of Object.keys(SSN_FONTS)) fonts.add(new Option(font, font));
@@ -82,6 +97,7 @@ function initSsnEditor() {
   });
   editor.addEventListener('toggle', preview);
   $('ssnReplay').addEventListener('click', preview);
+  $('ssnApplyTheme').addEventListener('click', () => apply({ ...style, ...themePalette(themeSelect.value) }));
   $('ssnPalette').addEventListener('click', () => apply({ ...style, ...themePalette() }));
 
   async function copy(text, label) {

@@ -64,17 +64,17 @@ function makeKit(o){
   const sndHTML=(c,channels=el().sounds||[])=>channels.map(([e,lab])=>`<div class="snd"><label>${esc(lab)}<select data-snd="${e}"><option value="auto">Del tema</option>${sndOpts}</select></label>
       <input type="range" data-vol="${e}" data-audio-volume="${e}" aria-label="Volumen de ${esc(lab)}" min="0" max="1.5" step="0.05" value="${+c['v_'+e]}"><button class="mini" data-ptest="${e}" aria-label="Probar ${esc(lab)}">▶</button>
       <p class="fn">${c['s_'+e]==='file'?'Archivo: '+esc(c['n_'+e]||'propio'):''}</p></div>`).join('');
-  root.innerHTML=`<div class="grid">
-    ${o.kinds.length>1?`<fieldset class="wide"><legend>Tipo</legend><div class="chips" id="${id('kinds')}">${o.kinds.map(k2=>`<button class="chip" data-kind="${k2}">${esc(ELEMENTS[k2].label)}</button>`).join('')}</div><p class="hint" id="${id('khint')}"></p></fieldset>`:''}
+  root.innerHTML=`<div class="grid${o.tab==='motion'?'':' editor-grid'}">
+    ${o.kinds.length>1?`<fieldset class="wide"><legend>Tipo</legend>${o.groups?`<label>Categoría<select id="${id('category')}">${o.groups.map(([label],i)=>`<option value="${i}">${esc(label)}</option>`).join('')}</select></label>`:''}<div class="chips" id="${id('kinds')}">${o.kinds.map(k2=>`<button class="chip" data-kind="${k2}">${esc(ELEMENTS[k2].label)}</button>`).join('')}</div><p class="hint" id="${id('khint')}"></p></fieldset>`:''}
     <fieldset><legend>Contenido</legend>${(o.tools||[]).length?`<div class="btnrow">${o.tools.map((x,i)=>`<button data-tool="${i}">${esc(x.label)}</button>`).join('')}</div>`:''}<div class="kitform" id="${id('form')}"></div><p class="hint" id="${id('info')}"></p><p class="warn" id="${id('warn')}" role="status"></p></fieldset>
     <fieldset class="wide" id="${id('tnset')}" hidden><legend>Fondo túnel</legend><div class="kitform tnform" id="${id('tn')}"></div><p class="hint" id="${id('tninfo')}"></p></fieldset>
     <fieldset><legend>Tema</legend>${o.compactThemes?'<details><summary>Elegir tema</summary>':''}<div id="${id('temas')}"></div>${o.compactThemes?'</details>':''}
-      <h3>Presets de ${esc(TAB_INFO[o.tab][0])}</h3><label>Mis presets<select id="${id('psel')}"></select></label>
+      ${o.tab==='motion'?`<h3>Presets de ${esc(TAB_INFO[o.tab][0])}</h3>`:'<details class="editor-section"><summary>Presets</summary>'}<label>Mis presets<select id="${id('psel')}"></select></label>
       <div class="btnrow"><button id="${id('pload')}">Cargar</button><button id="${id('pdel')}">Borrar</button></div>
-      <div class="row"><label>Nombre<input type="text" id="${id('pname')}" placeholder="Ej.: Directo Halloween"></label><button id="${id('psave')}" style="align-self:end">Guardar preset</button></div></fieldset>
-    <fieldset><legend>Diseño y posición</legend><div id="${id('lay')}"></div></fieldset>
+      <div class="row"><label>Nombre<input type="text" id="${id('pname')}" placeholder="Ej.: Directo Halloween"></label><button id="${id('psave')}" style="align-self:end">Guardar preset</button></div>${o.tab==='motion'?'':'</details>'}</fieldset>
+    <fieldset><legend>Diseño y posición</legend><div id="${id('lay')}"></div>${o.tab==='motion'?'':`<details class="editor-section"><summary>Animaciones</summary><div id="${id('anim')}"></div></details>`}</fieldset>
     <input type="file" id="${id('sfile')}" accept="audio/*" hidden>
-    <fieldset class="wide"><legend>Exportar</legend>
+    ${o.tab==='motion'?'<fieldset class="wide"><legend>Exportar</legend>':'<details class="editor-section editor-export wide"><summary>Exportar</summary><fieldset>'}
       <div class="row3"><label>Resolución<select data-x="res"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option>${o.tab!=='contador'?'<option value="v1080">Vertical 1080 × 1920</option><option value="v1440">Vertical 1440 × 2560</option>':''}<option value="custom">Personalizado</option></select></label>
         <label>FPS<select data-x="fps">${FPS_OPTS}</select></label>
         <label>Fondo<select data-x="bg"><option value="alpha">Transparente</option><option value="#00FF00">Pantalla verde</option><option value="#FF00FF">Pantalla morada (magenta)</option><option value="#0000FF">Pantalla azul</option><option value="custom">Otro color</option>${o.tab!=='stingers'?'<option value="tunnel">Túnel animado (ajustes en «Fondo túnel»)</option>':''}</select></label></div>
@@ -85,10 +85,24 @@ function makeKit(o){
       <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button><button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${(o.extra||[]).map((x,i)=>`<button data-extra="${i}">${esc(x.label)}</button>`).join('')}</div>
       <h3>OBS</h3>
       <div class="row3"><label>Repetir cada (min)<input type="number" data-x="obsEvery" min="0" max="180"></label><label>Primera vez a los (min)<input type="number" data-x="obsFirst" min="0" max="180" step="0.5"></label>
-        <div class="checks"><label data-xs="crop"><input type="checkbox" data-x="crop">Recortar al contenido (MOV / PNG): solo la caja del elemento, sin lienzo vacío</label><label><input type="checkbox" data-x="obsShow">Salir al hacer visible la fuente</label><label><input type="checkbox" data-x="obsDyn">Temas dinámicos</label><label data-xs="persist"><input type="checkbox" data-x="persist">Siempre visible</label></div></div>
+        <div class="checks"><label data-xs="crop"><input type="checkbox" data-x="crop">Recortar al contenido (MOV / PNG): solo la caja del elemento, sin lienzo vacío</label><label><input type="checkbox" data-x="obsShow">Salir al hacer visible la fuente</label><label><input type="checkbox" data-x="obsDyn">Activar calendario de festividades</label><button type="button" class="mini calendar-help" aria-label="Abrir el calendario de festividades" title="Administra las festividades activas en el calendario">?</button><label data-xs="persist"><input type="checkbox" data-x="persist">Siempre visible</label></div></div>
       <button class="go" id="${id('obs')}">Descargar para OBS (.html)</button><button data-kitlink="${o.tab}" title="Programa de PC: un enlace fijo para OBS que se actualiza solo al cambiar los ajustes">🔗 Enlace en vivo para OBS</button>
-      <p class="hint" id="${id('xhint')}"></p><p class="status" id="${id('st')}" role="status"></p></fieldset></div>`;
-  $(id('temas')).innerHTML=`<div class="chips">${tChip('none')}</div>`+THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(t2=>THEMES[t2].group===g); return ts.length?`<p class="tgl">${l}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join('');
+      <p class="hint" id="${id('xhint')}"></p><p class="status" id="${id('st')}" role="status"></p></fieldset>${o.tab==='motion'?'':'</details>'}</div>`;
+  $(id('temas')).innerHTML=themeChipsHTML();
+  if(o.groups){
+    const category=$(id('category')), kinds=$(id('kinds'));
+    const showGroup=()=>kinds.querySelectorAll('[data-kind]').forEach(button=>{
+      button.hidden=!o.groups[category.selectedIndex][1].includes(button.dataset.kind);
+    });
+    category.addEventListener('change',()=>{
+      showGroup();
+      kinds.querySelector('button:not([hidden])')?.click();
+    });
+    K.syncCategory=()=>{
+      category.selectedIndex=Math.max(0,o.groups.findIndex(([,kinds])=>kinds.includes(st.kind)));
+      showGroup();
+    };
+  }
   const LAY=[{k:'aspect',t:'select',label:'Formato del lienzo',opts:Object.entries(ASPECTS)},{k:'posV',t:'select',label:'Posición vertical',opts:Object.entries(POS_V)},{k:'posH',t:'select',label:'Posición horizontal',opts:Object.entries(POS_H)},
     {k:'offX',t:'number',label:'Mover en X (px)',step:1},{k:'offY',t:'number',label:'Mover en Y (px)',step:1},{k:'scale',t:'range',label:'Tamaño',min:0.4,max:2.5,step:0.05},
     {k:'fxSize',t:'range',label:'Tamaño de los efectos',min:0,max:100,step:5,unit:' %'},{k:'fxGlow',t:'range',label:'Intensidad del brillo/aura',min:0,max:150,step:5,unit:' %'},
@@ -104,10 +118,16 @@ function makeKit(o){
   K.render=()=>{ const c=K.cfg(), E=el();
     if(o.kinds.length>1){ document.querySelectorAll(P('kinds')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===st.kind)); say(id('khint'),E.hint||''); }
     say(id('warn'), o.warn?o.warn(kitResolve(c)):''); say(id('info'), o.info?o.info(kitResolve(c)):'');
+    K.syncCategory?.();
     $(id('form')).innerHTML=(E.fields||[]).filter(f=>!counterAudio.has(f.k)&&(!f.show||f.show(c))).map(f=>fieldHTML(f,c)+(f.hint?`<p class="hint">${esc(f.hint)}</p>`:'')).join('');
     o.renderContent?.($(id('form')),c,K.cfg,fieldHTML,sndHTML);
     const lc=Object.assign({},c,{posV:posV(c.pos),posH:posH(c.pos)}), lay=LAY.filter(f=>!(E.noLayout||[]).includes(f.k)&&!(o.tab==='contador'&&/^fx/.test(f.k)));
-    $(id('lay')).innerHTML=lay.map(f=>fieldHTML(Object.assign({},f,{k:'L_'+f.k}),Object.fromEntries(Object.entries(lc).map(([a,b])=>['L_'+a,b])))).join('')+'<p class="hint">X/Y en píxeles de 1080p (se escalan solos a 1440p y 4K). Tamaño 100 % = el normal.</p>';
+    const animHas=f=>f.k==='h_anim'||/^a(In|Out|Ease|Dir|Int|Len)$/.test(f.k);
+    const layValues=Object.fromEntries(Object.entries(lc).map(([key,value])=>['L_'+key,value]));
+    const layoutHTML=fields=>fields.map(f=>fieldHTML({...f,k:'L_'+f.k},layValues)).join('');
+    const anim=$(id('anim'));
+    if(anim) anim.innerHTML=layoutHTML(lay.filter(f=>f.k!=='h_anim'&&animHas(f)));
+    $(id('lay')).innerHTML=layoutHTML(anim?lay.filter(f=>!animHas(f)):lay)+'<p class="hint">X/Y en píxeles de 1080p (se escalan solos a 1440p y 4K). Tamaño 100 % = el normal.</p>';
     const tnc=Object.assign({},c,{bg:st.exp.bg}), tnOn=tnActive(tnc); $(id('tnset')).hidden=!tnOn;   // v4.6: panel del túnel solo cuando se usa
     if(tnOn){ $(id('tn')).innerHTML=TN_FIELDS.filter(f=>!(f.k==='tn_loop'&&(c.loopLen&&c.bgMode==='tunnel'))&&(!f.show||f.show(c))).map(f=>fieldHTML(f,c)).join(''); say(id('tninfo'),tnInfo(c,c.bgMode==='tunnel'&&c.loopLen?c.loopLen:tnLoopOf(c))); }
     root.querySelectorAll('[data-extra]').forEach(b=>{ const x=o.extra[+b.dataset.extra]; b.hidden=!!(x.show&&!x.show(c)); });
@@ -189,6 +209,12 @@ function makeKit(o){
   K.listPresets=()=>{ const p=presetsK(), names=Object.keys(p).sort((a,b)=>a.localeCompare(b));
     $(id('psel')).innerHTML=names.length?names.map(n=>`<option value="${esc(n)}">${esc(n)} · ${esc((ELEMENTS[p[n].kind]||{label:'?'}).label)}</option>`).join(''):'<option value="">(todavía no hay presets)</option>';
     $(id('pload')).disabled=$(id('pdel')).disabled=!names.length; };
+  const exportPanel=root.querySelector('.editor-export');
+  if(exportPanel){
+    const status=$(id('st'));
+    status.classList.add('wide');
+    exportPanel.after(status);
+  }
   $(id('psave')).addEventListener('click',()=>{ const n=$(id('pname')).value.trim(); if(!n){ say(id('st'),'Escribe un nombre para el preset.'); return; }
     const p=presetsK(); p[n]={kind:st.kind,cfg:cloneJ(st.cfgs[st.kind]||{})}; try{ localStorage.setItem(PKEY,JSON.stringify(p)); say(id('st'),`Preset "${n}" guardado.`); }catch(e){ say(id('st'),'No se pudo guardar: '+e.message); } K.listPresets(); });
   $(id('pload')).addEventListener('click',async()=>{ const n=$(id('psel')).value, p=presetsK()[n]; if(!p) return; st.kind=p.kind; st.cfgs[p.kind]=cloneJ(p.cfg); save(); K.render(); await K.loadAssets(); if(curTab===o.tab) replay(); say(id('st'),`Preset "${n}" cargado.`); });
@@ -224,7 +250,7 @@ function makeKit(o){
       await deliver(n, obsHTML(rows,{id:'kit_'+o.tab+'_'+st.kind,mode:'order',every:+st.exp.obsEvery||0,first:+st.exp.obsFirst||0,once:false,onShow:!!st.exp.obsShow,dyn:!!st.exp.obsDyn,
         persist:!!(E.persistable&&(st.exp.persist||E.alwaysOn)), live:!!E.live})); }); });
   K.hook=async()=>{ K.prevAspect(); await K.loadAssets(); ensureFont([K.cfg().font]); };
-  K.o=o; KIT[o.tab]=K; window.__kit=Object.assign(Object.create(KIT),{KIT,kitResolve}); TAB_HOOKS[o.tab]=K.hook; TAB_READY.add(o.tab); TAB_PREVIEW.add(o.tab); TAB_LISTA.add(o.tab); TAB_CAL.add(o.tab);
+  K.o=o; KIT[o.tab]=K; window.__kit=Object.assign(Object.create(KIT),{KIT,kitResolve}); TAB_HOOKS[o.tab]=K.hook; TAB_READY.add(o.tab); TAB_PREVIEW.add(o.tab); TAB_LISTA.add(o.tab);
   K.render(); return K;
 }
 // filas (snapshots) → datos para el .html de OBS: cfg resuelta + sonidos propios como data URL

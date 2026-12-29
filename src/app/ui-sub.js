@@ -13,8 +13,13 @@ const keyOf = {btn1:'b1',btn2:'b2'};
 const checks = ['crop','verified','bell','cursor','confetti','shadow','prevSnd','obsShow','obsDyn','countdown'];
 $('plats').innerHTML = Object.entries(PLAT).map(([k2,v])=>`<button class="chip" data-p="${k2}" aria-pressed="false">${v.label}</button>`).join('');
 const tChip = id=>`<button class="chip tchip" data-t="${esc(id)}" aria-pressed="false"><span class="sw" style="background:${esc(swatchCss(THEMES[id]))}"></span>${esc(THEMES[id].label)}</button>`;
-$('temas').innerHTML = `<div class="chips">${tChip('none')}</div>` + THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(id=>THEMES[id].group===g);
-  return ts.length?`<p class="tgl">${l}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join('');
+function themeChipsHTML(){
+  return `<div class="chips">${tChip('none')}</div>` + THEME_GROUPS.map(([group,label])=>{
+    const themes=Object.keys(THEMES).filter(id=>THEMES[id].group===group);
+    return themes.length?`<p class="tgl">${esc(label)}</p><div class="chips">${themes.map(tChip).join('')}</div>`:'';
+  }).join('');
+}
+$('temas').innerHTML = themeChipsHTML();
 function fill(){
   ids.forEach(i=>{ $(i).value = cfg[keyOf[i]||i]; });
   $('posV').value = posV(cfg.pos); $('posH').value = posH(cfg.pos);

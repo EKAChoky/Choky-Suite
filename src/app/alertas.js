@@ -15,8 +15,7 @@ function alertJob(){ const ev=Object.assign({kind:alPv.kind, platform:alPv.platf
   return {cfg:Object.assign(alertFlat(alA(),ev),{_alert:true}), ub:{hit:alUB[ev.kind]||null}}; }
 
 // aspecto
-$('alTemas').innerHTML = `<div class="chips">${tChip('none')}</div>` + THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(id=>THEMES[id].group===g);
-  return ts.length?`<p class="tgl">${l}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join('');
+$('alTemas').innerHTML=themeChipsHTML();
 const AL_IDS=[['alCorner','corner'],['alD3','d3'],['alCard','card'],['alSizeH','sizeH',1],['alSizeV','sizeV',1],['alOffX','offX',1],['alOffY','offY',1],['alAccent','accent'],['alFont','font'],['alPv','preview'],['alFxSize','fxSize',1],['alFxGlow','fxGlow',1],['alVres','vres'],['alVw','vw',1],['alVh','vh',1]];
 function alFill(){ AL_IDS.forEach(([id,k2])=>{ $(id).value=alCfg[k2]; }); $('alMsg').checked=alCfg.showMsg!==false; $('alDyn').checked=!!alCfg.dyn;
   document.querySelectorAll('#alTemas .chip').forEach(b=>b.setAttribute('aria-pressed', b.dataset.t===alCfg.tema));

@@ -353,7 +353,7 @@ function seScenePanel(){ const S=SC.S, res=SC_RES[S.res]?S.res:'custom';
     ${S.v?`<label>Lienzo vertical<select id="scVres"><option value="v1080" ${S.v.W===1080?'selected':''}>1080 × 1920</option><option value="v1440" ${S.v.W===1440?'selected':''}>1440 × 2560</option></select></label><p class="hint">Cambia entre «Horizontal» y «Vertical» arriba del lienzo para colocar cada versión.</p>`:''}
     <label>Tema de la escena<select data-sc="S" data-k="tema">${seThemeSel(S.tema||'none')}</select></label>
     <button id="scApplyT">Aplicar tema a toda la escena</button>
-    <div class="checks"><label><input type="checkbox" data-sc="S" data-k="dyn" ${S.dyn?'checked':''}>Temas dinámicos (en las fiestas del calendario se pone su tema)</label></div>
+    <div class="checks"><label><input type="checkbox" data-sc="S" data-k="dyn" ${S.dyn?'checked':''}>Activar calendario de festividades</label><button type="button" class="mini calendar-help" aria-label="Abrir el calendario de festividades" title="Administra las festividades activas en el calendario">?</button></div>
     <div class="two"><label>Línea de tiempo (s)<input type="number" data-sc="S" data-k="dur" value="${+S.dur||15}" min="1" max="3600" step="0.5"></label>
     <label>Duración del loop (s)<input type="number" data-sc="S" data-k="loopL" value="${+S.loopL||12}" min="2" max="120" step="0.5"></label></div>
     <p class="hint">La línea de tiempo es para videos de intro (capas «En línea de tiempo»). El loop es para videos que se repiten sin cortes en OBS o Premiere.</p>`; }

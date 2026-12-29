@@ -2,7 +2,6 @@
 // Vista previa en directo en 5 elementos (botón, QR, Saludo, Cartel y Alerta). Tus temas salen en todos los selectores de tema,
 // en el calendario (Temas dinámicos), Packs y Escenas, y viajan dentro de los .html de OBS con sus imágenes.
 const TM = {id:null, dirty:0};
-function themeChipsHTML(){ return `<div class="chips">${tChip('none')}</div>`+THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(t2=>THEMES[t2].group===g); return ts.length?`<p class="tgl">${esc(l)}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join(''); }
 // vuelve a pintar todos los selectores de tema (al crear, renombrar, borrar o importar)
 function refreshThemeUIs(){ const html=themeChipsHTML();
   ['temas','alTemas','pkTemas'].forEach(id=>{ const e=$(id); if(e) e.innerHTML=html; });

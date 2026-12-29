@@ -44,7 +44,7 @@ document.querySelector('[data-page="packs"]').innerHTML=`<div class="grid">
     <button class="go" id="pkExport">Exportar pack</button>
     <p class="hint">Las escenas con fondo propio (intro, pantalla final, gracias…) salen en MP4: no necesitan transparencia y así ocupan mucho menos. El stinger lleva en el nombre su fotograma de corte.</p>
     <p class="status" id="pkStatus" role="status"></p></fieldset></div>`;
-$('pkTemas').innerHTML=`<div class="chips">${tChip('none')}</div>`+THEME_GROUPS.map(([g,l])=>{ const ts=Object.keys(THEMES).filter(t2=>THEMES[t2].group===g); return ts.length?`<p class="tgl">${l}</p><div class="chips">${ts.map(tChip).join('')}</div>`:''; }).join('');
+$('pkTemas').innerHTML=themeChipsHTML();
 const itemTexts = it=>(PACK_TEXTS[it.kind]||[]).map(k2=>{ const v=it.cfg[k2]??(it.kind==='sub'?(k2==='plat'?'yt':''):((ELEMENTS[it.kind]||{}).defaults||{})[k2]); return v===undefined?'':String(v); }).join(' | ');
 function renderPack(){
   const all=Object.assign({},PACK_EXAMPLES,packs), names=Object.keys(all);
