@@ -14,8 +14,28 @@ const coreSrc = ()=>document.getElementById('core').textContent + `\n;FIT_MARGIN
 
 // ---------- v4.4 M1: fotogramas por segundo, formatos y calidad de los videos ----------
 const FPS_OPTS = ['24','30','60','120'].map(f=>`<option value="${f}">${f}${f==='120'?' (cámara lenta)':''}</option>`).join('');
-const FMT_OPTS = '<option value="mov">MOV con transparencia (QuickTime Animation)</option><option value="prores">ProRes 4444 con alfa (.mov, más ligero en Premiere)</option><option value="webm">WebM VP9 con alfa (para OBS)</option><option value="zip">Secuencia PNG (.zip)</option>';
+const FMT_OPTS = '<option value="mov">MOV con transparencia (QuickTime Animation)</option><option value="prores">ProRes 4444 con alfa (.mov)</option><option value="webm">WebM VP9 con alfa (para OBS)</option><option value="zip">Secuencia PNG (.zip)</option>';
 const FMT_BTN = {mov:'Exportar MOV transparente', prores:'Exportar ProRes 4444 con alfa', webm:'Exportar WebM con alfa', zip:'Exportar secuencia PNG (.zip)'};
+const EXPORT_PROFILES = {
+  premiere: {label:'Edición profesional — Premiere',fmt:'prores',hint:'ProRes 4444 MOV con alfa y color 4:4:4 para edición. Requiere FFmpeg.'},
+  fidelity: {label:'Máxima fidelidad',fmt:'mov',hint:'QuickTime Animation MOV. Conserva los píxeles visibles y el alfa sin pérdida. Puede ocupar mucho espacio.'},
+  lightweight: {label:'Video transparente ligero',fmt:'webm',hint:'WebM VP9 con alfa para OBS y distribución. El color 4:2:0 puede suavizar bordes saturados. Requiere FFmpeg.'},
+  standard: {label:'MP4 estándar',fmt:'mp4',hint:'H.264 para compartir y reproducir. Usa el fondo seleccionado.'},
+  custom: {label:'Personalizado',hint:'Elige el fondo y el formato. La resolución y los FPS se aplican solo a la exportación.'}
+};
+const EXPORT_PROFILE_OPTIONS=Object.entries(EXPORT_PROFILES).map(([key,p])=>`<option value="${key}">${p.label}</option>`).join('');
+function videoProfileKey(settings){
+  const key=settings.profile;
+  if(key==='standard') return settings.bg==='alpha'?'custom':key;
+  if(settings.bg==='alpha'&&Object.hasOwn(EXPORT_PROFILES,key)&&EXPORT_PROFILES[key].fmt===settings.fmt) return key;
+  return 'custom';
+}
+function setVideoProfile(settings,key){
+  settings.profile=key;
+  const fmt=EXPORT_PROFILES[key].fmt;
+  if(fmt==='mp4'&&settings.bg==='alpha') settings.bg='#000000';
+  if(fmt&&fmt!=='mp4'){ settings.fmt=fmt; settings.bg='alpha'; }
+}
 const fmtTail = f=>f==='prores'?'prores4444.mov':f==='webm'?'alfa.webm':f==='zip'?'transparente.zip':'transparente.mov';
 const fmtExt = f=>f==='webm'?'webm':f==='zip'?'zip':f==='mp4'?'mp4':'mov';
 // controles de calidad (los mismos en Ajustes y en cada panel Exportar; todos guardan en QUAL)
@@ -45,9 +65,8 @@ function imgSmall(c,W,H){ const need=Math.round(Math.min(W,H)*0.4), out=[];
   return out.length?`Ojo: ${out.join(', ')} es pequeña para ${W} × ${H}: se verá borrosa. Usa una de al menos ${need} px de lado.`:''; }
 function imgWarn(elId,c,[W,H]){ const m=imgSmall(c,W,H); if(!m) return; const el=$(elId); if(el) el.textContent=(el.textContent?el.textContent+' ':'')+m; }
 // dibujo de un fotograma con sobremuestreo (2× y reducido con buena calidad)
-const SS_CV={};
-function ssDraw(x,W,H,t,c,alpha,ss){ if(!(ss>1)) return elDraw(x,W,H,t,c,alpha);
-  const k=W+'x'+H, B=SS_CV[k]||(SS_CV[k]=new OffscreenCanvas(W*ss,H*ss)), bx=B.getContext('2d'); elDraw(bx,W*ss,H*ss,t,c,alpha);
+function ssDraw(x,W,H,t,c,alpha,ss,buffer){ if(!(ss>1)) return elDraw(x,W,H,t,c,alpha);
+  const B=buffer||new OffscreenCanvas(W*ss,H*ss), bx=B.getContext('2d'); elDraw(bx,W*ss,H*ss,t,c,alpha);
   x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='copy'; x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high'; x.drawImage(B,0,0,W,H); x.globalCompositeOperation='source-over'; }
 // desenfoque de movimiento: media de varias muestras dentro del obturador (WebGL2 en coma flotante; si no hay, suma con 'lighter')
 function mbMaker(W,H){ const cv=new OffscreenCanvas(W,H); let gl=null; try{ gl=cv.getContext('webgl2',{premultipliedAlpha:true,alpha:true,preserveDrawingBuffer:true,antialias:false}); }catch(e){}
@@ -73,8 +92,8 @@ function mbTimes(t,fps,n,shutter){ const span=shutter/360/fps, o=[]; for(let k=0
 
 // ---------- ffmpeg (ProRes 4444 y WebM VP9 con alfa; solo en el programa de PC) ----------
 const FF_ARGS = { prores:['-c:v','prores_ks','-profile:v','4','-pix_fmt','yuva444p10le','-alpha_bits','16','-vendor','apl0','-c:a','pcm_s16le'],
-  webm:['-c:v','libvpx-vp9','-pix_fmt','yuva420p','-b:v','0','-crf','26','-row-mt','1','-deadline','good','-cpu-used','4','-auto-alt-ref','0','-c:a','libopus','-b:a','160k'] };
-const ffArgs = (fmt,src,out)=>['-y','-nostdin','-hide_banner','-loglevel','error','-i',src,...FF_ARGS[fmt],out];
+  webm:['-c:v','libvpx-vp9','-pix_fmt','yuva420p','-b:v','0','-crf','22','-row-mt','1','-deadline','good','-cpu-used','4','-auto-alt-ref','0','-c:a','libopus','-b:a','160k'] };
+const ffArgs = (fmt,src,out)=>['-y','-nostdin','-hide_banner','-loglevel','error','-threads','4','-i',src,...FF_ARGS[fmt],'-threads','4',out];
 const ffCmd = (exe,args)=>[shq(exe), ...args.map(a=>WIN&&/^[-\w.:]+$/.test(a)?a:shq(a))].join(' ');
 let FF = null;
 async function ffFind(force){ if(FF!==null&&!force) return FF; FF=false; if(!NEU) return FF;
@@ -109,13 +128,21 @@ async function ffRemoveTemp(dir){
   }
   try{ await Neutralino.filesystem.remove(dir); }catch(e){}
 }
-async function ffConvert(blob,fmt){ const F=await ffFind();
+async function ffConvert(input,fmt){ const F=await ffFind();
   if(!F) throw new Error(NEU?`no encuentro ffmpeg (ni en la carpeta «ffmpeg» junto al programa ni instalado en ${LINUX?'Linux':'Windows'}). Usa «MOV con transparencia» o instala ffmpeg.`:'ProRes y WebM solo se crean en el programa de PC (necesita ffmpeg). Aquí usa «MOV con transparencia».');
   if(fmt==='prores'&&!F.prores) throw new Error('tu ffmpeg no tiene el codificador ProRes (prores_ks).'); if(fmt==='webm'&&!F.vp9) throw new Error('tu ffmpeg no tiene el codificador VP9 (libvpx-vp9).');
   const dir=await ffTempDir(), src=join(dir,'input.mov'), out=join(dir,`output.${fmtExt(fmt)}`);
   let result;
   try{
-    status('Preparando la conversión…'); await writeTo(src,blob,false); status(fmt==='prores'?'Convirtiendo a ProRes 4444 con ffmpeg…':'Convirtiendo a WebM VP9 con ffmpeg…');
+    if(typeof input==='function'){
+      let append=false;
+      const done=await input(async blob=>{ await writeTo(src,blob,false,append); append=true; });
+      if(!done||cancel) return null;
+    }else{
+      status('Preparando la conversión…'); await writeTo(src,input,false);
+    }
+    if(cancel) return null;
+    status(fmt==='prores'?'Convirtiendo a ProRes 4444 con ffmpeg…':'Convirtiendo a WebM VP9 con ffmpeg…');
     const r=await Neutralino.os.execCommand(ffCmd(F.path,ffArgs(fmt,src,out)));
     if(!r||r.exitCode!==0) throw new Error('ffmpeg no pudo convertir el video: '+String((r&&(r.stdErr||r.stdOut))||'sin respuesta').trim().slice(-300));
     const st=await Neutralino.filesystem.getStats(out);

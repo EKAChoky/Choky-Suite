@@ -13,6 +13,8 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 
 ## Incidencia prioritaria
 
+[#64 · Calidad y rendimiento de exportación](https://github.com/EKAChoky/Choky-Suite/issues/64) · **In Progress**. Incluye la medición de exportación de #63 y la comprobación de resolución y recorte de #66. La referencia práctica es UHD a 30 FPS, con 60 FPS para gráficos que lo necesiten. El flujo de un video de viajes en Premiere confirmó el uso de gráficos con alfa y reportó archivos de hasta unos 600 MB.
+
 [#85 · Memoria nativa 3D](https://github.com/EKAChoky/Choky-Suite/issues/85) · **Completed**. El responsable aprobó la corrección con su PNG complejo (~500 MB reportados). Próximo punto de control #57, seguida de #58 para validar el resto del flujo 3D.
 
 ## Motion Scene Studio
@@ -43,10 +45,10 @@ Pendientes en [GitHub](https://github.com/EKAChoky/Choky-Suite/issues): #95 bibl
 | [#60](https://github.com/EKAChoky/Choky-Suite/issues/60) | Validar instalación permanente de la beta de Windows | Ready for Beta Testing |
 | [#61](https://github.com/EKAChoky/Choky-Suite/issues/61) | Validar iconos oficiales de Windows y distintivo BETA | Ready for Beta Testing |
 | [#62](https://github.com/EKAChoky/Choky-Suite/issues/62) | Validar arranque gráfico directo de la beta | Ready for Beta Testing |
-| [#63](https://github.com/EKAChoky/Choky-Suite/issues/63) | Perfilar CPU, GPU, memoria y tiempos de cuadro nativos | Backlog |
-| [#64](https://github.com/EKAChoky/Choky-Suite/issues/64) | Optimizar exportación transparente según mediciones | Backlog |
+| [#63](https://github.com/EKAChoky/Choky-Suite/issues/63) | Perfilar CPU, GPU, memoria y tiempos de cuadro nativos | In Progress (exportación) |
+| [#64](https://github.com/EKAChoky/Choky-Suite/issues/64) | Optimizar exportación transparente según mediciones | In Progress |
 | [#65](https://github.com/EKAChoky/Choky-Suite/issues/65) | Reproducir y corregir riesgos de gestión de recursos | Backlog |
-| [#66](https://github.com/EKAChoky/Choky-Suite/issues/66) | Verificar fiabilidad y dimensiones reales de exportación | Backlog |
+| [#66](https://github.com/EKAChoky/Choky-Suite/issues/66) | Verificar fiabilidad y dimensiones reales de exportación | In Progress |
 
 ## Fase 2 · Experiencia y funciones existentes
 
@@ -73,6 +75,20 @@ Pendientes en [GitHub](https://github.com/EKAChoky/Choky-Suite/issues): #95 bibl
 | [#80](https://github.com/EKAChoky/Choky-Suite/issues/80) | Comparison Studio · comparativas visuales | Backlog |
 | [#81](https://github.com/EKAChoky/Choky-Suite/issues/81) | Infographics Studio · visualización animada de datos | Backlog |
 | [#82](https://github.com/EKAChoky/Choky-Suite/issues/82) | Documentary Studio · recursos documentales | Backlog |
+
+## Publicación pública futura · Backlog
+
+Choky Studio se prepara como herramienta creativa independiente para editores de video, streamers y creadores. El orden de estos trabajos queda sujeto a aprobación.
+
+| Área | Trabajo futuro |
+|---|---|
+| Edición | Arrastrar archivos de exportación desde la aplicación hasta Premiere. |
+| Organización | Gestión de proyectos y perfiles por canal con sus preferencias y recursos. |
+| Interfaz | Diseño para monitores en vertical y mejoras de uso de Motion Scene Studio. |
+| Creación | Nuevos diseños de Carteles. |
+| Directos | Mejoras de streaming y sus integraciones existentes. |
+| Preparación de publicación | Auditorías de seguridad y de licencias. |
+| Apoyo | Donaciones opcionales mediante [Buy Me a Coffee](https://buymeacoffee.com/ichokytv). |
 
 ## Evidencia y límites
 

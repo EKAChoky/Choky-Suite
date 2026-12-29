@@ -53,3 +53,9 @@
 - Se conservan los cinco estilos, la clave chokyTab_ssn, el radio y el borde de cada familia para perfiles anteriores, y el enlace de sesión. «Solo texto» mantiene la familia seleccionada. El damero solo se muestra en la aplicación.
 - Se verificaron cuatro combinaciones en Chromium, independencia de ambas capas, perfiles anteriores, persistencia, CSS y decodificación del enlace. Capturas en test-out/ssn-transparencia. Se inspeccionaron las estructuras públicas de Dock, destacados y chat de ejemplo. Sin prueba con una sesión real en OBS.
 - #12 **Ready for Beta Testing**. BETA 4.10.4 instalada y publicada desde 7c8820e66de95a1e3359f7df22adbfcb1988d9e9. Etiqueta ssn-transparency-v4.10.4-7c8820e66de9. [Instalador](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-7c8820e66de9/Instalar-Choky-Studio-BETA.exe). Huella remota verificada. En Windows, el editor muestra los controles nuevos y mantiene Rótulo de transmisión. Siguiente paso: probar Solo texto superpuesto a un juego en la fuente real de OBS.
+
+## Exportación de video (#63, #64, #66)
+
+- **In Progress** en `Choky`. Recuperación en [export-base-v4.10.4-4c65c32](https://github.com/EKAChoky/Choky-Suite/tree/export-base-v4.10.4-4c65c32). La base incluye la BETA 4.10.4 publicada.
+- Cambios en codificación, guardado, controles de exportación y carga de imágenes de Carteles. [Banco de pruebas UHD](docs/EXPORT_BENCHMARK.md). El banco usa Chromium y FFmpeg. La validación de importación y reproducción en Premiere sigue pendiente.
+- Siguiente acción. Terminar las pruebas, confirmar y sincronizar la revisión limpia, desplegarla desde la raíz y abrir el acceso directo. Publicar la preliminar después de verificar el título y los controles de exportación.

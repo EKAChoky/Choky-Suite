@@ -19,8 +19,17 @@ function cfgRefs(c,set){ Object.entries(c||{}).forEach(([k,v])=>{ if((/^img_/.te
 const fontsDone={};
 async function registerFont(name,url){ if(!name||!url||fontsDone[name]) return; const ff=new FontFace(name,`url(${url})`); await ff.load(); document.fonts.add(ff); fontsDone[name]=1; }
 // v4.9.1: imagen subida → asset. Si es un GIF / APNG / WebP ANIMADO se guarda el original (todos sus fotogramas); si no, PNG reducido
-async function imgFileAsset(f,maxPx){ if(/^image\/(gif|webp|png|apng)$/.test(f.type)&&f.size<12e6){ const url=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(new Error('no se pudo leer el archivo')); r.readAsDataURL(f); });
-    const a=await animDecode(url,maxPx||1600); if(a){ const k=assetPut(url); ASSET_ANIM[k]=a; ASSET_IMGS[k]=await loadImg(url); return {k,url,anim:a}; } }
+async function imgFileAsset(f,maxPx,keepOriginal=false){ if((/^image\/(gif|webp|png|apng)$/.test(f.type)||(keepOriginal&&f.type==='image/jpeg'))&&f.size<=12e6){ const url=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(new Error('no se pudo leer el archivo')); r.readAsDataURL(f); });
+    const a=await animDecode(url,maxPx||1600);
+    if(a){ const k=assetPut(url); ASSET_ANIM[k]=a; ASSET_IMGS[k]=await loadImg(url); return {k,url,anim:a}; }
+    if(keepOriginal&&/^image\/(jpeg|webp|png)$/.test(f.type)){
+      const im=await loadImg(url);
+      if(im&&im.naturalWidth*im.naturalHeight<=16e6){
+        const k=assetPut(url); ASSET_IMGS[k]=im; ASSET_ANIM[k]=null;
+        return {k,url};
+      }
+    }
+  }
   const im=await readImage(f), url=shrinkPNG(im,maxPx||1024), k=assetPut(url); ASSET_IMGS[k]=await loadImg(url); return {k,url}; }
 window.__imgFileAsset=imgFileAsset;   /* para las pruebas */
 async function kitLoadImgs(c){ if(c.fontFile&&c.fontName){ try{ await registerFont(c.fontName,assetGet(c.fontFile)); }catch(e){} } for(const [k,v] of Object.entries(c)) if(/^img_/.test(k)&&v){ if(!ASSET_IMGS[v]){ const im=await loadImg(assetGet(v)); if(im) ASSET_IMGS[v]=im; } await animLoad(v,assetGet(v),1600); }
@@ -78,14 +87,16 @@ function makeKit(o){
     <fieldset><legend>Diseño y posición</legend><div id="${id('lay')}"></div>${o.tab==='motion'?'':`<details class="editor-section"><summary>Animaciones</summary><div id="${id('anim')}"></div></details>`}</fieldset>
     <input type="file" id="${id('sfile')}" accept="audio/*" hidden>
     ${o.tab==='motion'?'<fieldset class="wide"><legend>Exportar</legend>':`<details class="editor-section editor-export wide" id="${id('exportPanel')}"><summary>Exportar</summary><fieldset>`}
+      <label>Perfil de video<select data-x="profile" aria-describedby="${id('profileHint')}">${EXPORT_PROFILE_OPTIONS}</select></label>
+      <p class="hint" id="${id('profileHint')}"></p>
       <div class="row3"><label>Resolución<select data-x="res"><option value="1280">720p</option><option value="1920">1080p</option><option value="2560">1440p (2560 × 1440)</option><option value="3840">4K</option>${o.tab!=='contador'?'<option value="v1080">Vertical 1080 × 1920</option><option value="v1440">Vertical 1440 × 2560</option>':''}<option value="custom">Personalizado</option></select></label>
         <label>FPS<select data-x="fps">${FPS_OPTS}</select></label>
-        <label>Fondo<select data-x="bg"><option value="alpha">Transparente</option><option value="#00FF00">Pantalla verde</option><option value="#FF00FF">Pantalla morada (magenta)</option><option value="#0000FF">Pantalla azul</option><option value="custom">Otro color</option>${o.tab!=='stingers'?'<option value="tunnel">Túnel animado (ajustes en «Fondo túnel»)</option>':''}</select></label></div>
+        <label>Fondo<select data-x="bg"><option value="alpha">Transparente</option><option value="#000000">Negro</option><option value="#00FF00">Pantalla verde</option><option value="#FF00FF">Pantalla morada (magenta)</option><option value="#0000FF">Pantalla azul</option><option value="custom">Otro color</option>${o.tab!=='stingers'?'<option value="tunnel">Túnel animado (ajustes en «Fondo túnel»)</option>':''}</select></label></div>
       <div class="row3" data-xs="custom"><label>Ancho (px)<input type="number" data-x="cw" min="64" max="7680" step="2"></label><label>Alto (px)<input type="number" data-x="ch" min="64" max="7680" step="2"></label><p class="hint">Personalizado: este tamaño manda sobre el formato 16:9 / 9:16 / 1:1.</p></div>
       <div class="row3"><label data-xs="bgc">Color de fondo<input type="color" data-x="bgc"></label>
         <label data-xs="fmt">Formato transparente<select data-x="fmt">${FMT_OPTS}</select></label></div>
       <details class="context-help"><summary aria-label="Ayuda sobre formatos de salida" title="Qué formato elegir">?</summary><p>MOV o ProRes con alfa conservan la transparencia. MP4 usa el fondo seleccionado. El HTML de OBS se abre como fuente de navegador y, si activas el calendario, incluye una copia de las fechas.</p></details>
-      <div class="qrow" data-qual="1"></div>
+      <details class="editor-section"><summary>Ajustes avanzados de video</summary><div class="qrow" data-qual="1"></div></details>
       <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button><button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${extraButtons(false)}</div>
       <h3>OBS</h3>
       <div class="row3"><label>Repetir cada (min)<input type="number" data-x="obsEvery" min="0" max="180"></label><label>Primera vez a los (min)<input type="number" data-x="obsFirst" min="0" max="180" step="0.5"></label>
@@ -145,7 +156,12 @@ function makeKit(o){
     audio.querySelectorAll('select[data-snd]').forEach(s=>{ s.value=c['s_'+s.dataset.snd]||'auto'; });
     if(curTab===o.tab) syncPreviewAudio();
     document.querySelectorAll(P('temas')+' .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===(c.tema||'none')));
-    root.querySelectorAll('[data-x]').forEach(x=>{ const v=st.exp[x.dataset.x]; if(x.type==='checkbox') x.checked=!!v; else x.value=v; });
+    const opaque=E.opaque&&E.opaque(kitResolve(c));
+    const selectedProfile=videoProfileKey(st.exp);
+    const profile=opaque?'standard':selectedProfile;
+    root.querySelectorAll('[data-x]').forEach(x=>{ const v=st.exp[x.dataset.x]; if(x.type==='checkbox') x.checked=!!v; else x.value=x.dataset.x==='profile'?profile:v; });
+    root.querySelector('[data-x=profile]').disabled=!!opaque;
+    say(id('profileHint'),EXPORT_PROFILES[profile].hint);
     root.querySelector('[data-xs=bgc]').hidden=st.exp.bg!=='custom'; root.querySelector('[data-xs=custom]').hidden=st.exp.res!=='custom'; root.querySelector('[data-xs=fmt]').hidden=st.exp.bg!=='alpha';
     root.querySelector('[data-xs=persist]').hidden=!E.persistable; root.querySelector('[data-xs=crop]').hidden=!!(E.full||o.tab==='contador'||st.exp.bg!=='alpha');
     $(id('exp')).textContent=(E.opaque&&E.opaque(kitResolve(c)))?'Exportar video MP4 (con su fondo)':st.exp.bg==='tunnel'?'Exportar MP4 con fondo túnel':st.exp.bg!=='alpha'?'Exportar MP4 con fondo de color':FMT_BTN[st.exp.fmt]||'Exportar MOV transparente';
@@ -172,7 +188,14 @@ function makeKit(o){
     if(t.dataset.rows){ const k2=t.dataset.rows, i=+t.closest('tr').dataset.ri, rows=cloneJ(K.cfg()[k2]||[]); const cl=fOf(k2).cols.find(x=>x.k===t.dataset.c);
       rows[i][t.dataset.c]=cl.t==='check'?t.checked:cl.t==='number'?(+t.value||0):t.value; setC(k2,rows); return; }
     if(t.dataset.vol){ setC('v_'+t.dataset.vol,+t.value); return; }
-    if(t.dataset.x){ const x=t.dataset.x; st.exp[x]=t.type==='checkbox'?t.checked:(['obsEvery','obsFirst','cw','ch'].includes(x)?+t.value:t.value); save(); if(['bg','fmt','res','cw','ch','crop'].includes(x)) K.render(); } });
+    if(t.dataset.x){
+      const x=t.dataset.x;
+      st.exp[x]=t.type==='checkbox'?t.checked:(['obsEvery','obsFirst','cw','ch'].includes(x)?+t.value:t.value);
+      if(x==='profile') setVideoProfile(st.exp,t.value);
+      if(x==='fmt'||x==='bg') st.exp.profile=videoProfileKey(st.exp);
+      save();
+      if(['profile','bg','fmt','res','cw','ch','crop'].includes(x)) K.render();
+    } });
   for(const target of [root,audio]) target.addEventListener('change',e=>{ const t=e.target;
     if(t.dataset.snd){ const ev=t.dataset.snd; if(t.value==='file'){ K.sndFor=ev; $(id('sfile')).click(); t.value=K.cfg()['s_'+ev]||'auto'; return; } setC('s_'+ev,t.value); K.render(); }
     if(t.type==='checkbox'&&(t.dataset.f||t.dataset.x||t.dataset.rows)) t.dispatchEvent(new Event('input',{bubbles:true}));
@@ -204,7 +227,7 @@ function makeKit(o){
     r.onload=async()=>{ try{ const name=f.name.replace(/\.[^.]+$/,'').replace(/["\\]/g,''), k2=assetPut(r.result); await registerFont(name,r.result); setC('fontFile',k2); setC('fontName',name); setC('fuente',name); assetGC(); K.render(); }
       catch(err){ say(id('st'),'No se pudo usar esa fuente: '+err.message); } }; r.readAsDataURL(f); });
   ifile.addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!K.imgFor) return;
-    try{ const r=await imgFileAsset(f,(fOf(K.imgFor)||{}).maxPx||1024); setC(K.imgFor,r.k); assetGC(); K.render(); if(r.anim) say(id('st'),`Imagen animada: ${r.anim.frames.length} fotogramas (${(r.anim.total/1000).toFixed(1)} s en bucle).`); }
+    try{ const r=await imgFileAsset(f,(fOf(K.imgFor)||{}).maxPx||1024,o.tab==='carteles'); setC(K.imgFor,r.k); assetGC(); K.render(); if(r.anim) say(id('st'),`Imagen animada: ${r.anim.frames.length} fotogramas (${(r.anim.total/1000).toFixed(1)} s en bucle).`); }
     catch(err){ say(id('st'),'No se pudo usar esa imagen: '+err.message); } });
   $(id('sfile')).addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!K.sndFor) return; const r=new FileReader();
     r.onload=async()=>{ try{ const k2=assetPut(r.result); setC('f_'+K.sndFor,k2); setC('n_'+K.sndFor,f.name); setC('s_'+K.sndFor,'file'); assetGC(); await K.loadAssets(); K.render(); }

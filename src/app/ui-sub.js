@@ -11,6 +11,8 @@ $('snds').innerHTML = EVS.map(([e,l])=>`<div class="snd"><label>${l}<select id="
 const ids = ['d3','name','sub','btn1','btn2','theme','font','accent','dur','scale','pos','bg','bgc','res','fps','s_in','s_click','s_bell','v_in','v_click','v_bell','fmt','obsEvery','obsFirst','hito','aspect','offX','offY','fxSize','fxGlow','cw','ch'];
 const keyOf = {btn1:'b1',btn2:'b2'};
 const checks = ['crop','verified','bell','cursor','confetti','shadow','prevSnd','obsShow','obsDyn','countdown'];
+$('subVideoProfile').innerHTML=EXPORT_PROFILE_OPTIONS;
+$('subVideoProfile').addEventListener('input',event=>{ setVideoProfile(cfg,event.target.value); fill(); });
 $('plats').innerHTML = Object.entries(PLAT).map(([k2,v])=>`<button class="chip" data-p="${k2}" aria-pressed="false">${v.label}</button>`).join('');
 const tChip = id=>`<button class="chip tchip" data-t="${esc(id)}" aria-pressed="false"><span class="sw" style="background:${esc(swatchCss(THEMES[id]))}"></span>${esc(THEMES[id].label)}</button>`;
 function themeChipsHTML(){
@@ -43,9 +45,12 @@ function refresh(){
   const stage = $('stage'); stage.style.backgroundImage = cfg.bg==='alpha'?'':'none';
   const tl = timeline(+cfg.dur, cfg.bell); $('scrub').max = tl.D;
   $('fmtWrap').hidden = cfg.bg!=='alpha'; $('cropWrap').hidden = cfg.bg!=='alpha';
+  const videoProfile=videoProfileKey(cfg);
+  $('subVideoProfile').value=videoProfile;
+  say('subProfileHint',EXPORT_PROFILES[videoProfile].hint);
   $('export').textContent = cfg.bg!=='alpha' ? 'Exportar video MP4 con fondo de color' : (FMT_BTN[cfg.fmt]||'Exportar MOV transparente');
   $('hint').textContent = cfg.bg==='alpha'
-    ? (cfg.fmt==='prores' ? 'ProRes 4444 con alfa (necesita el programa de PC y ffmpeg): más ligero y fluido en Premiere que QuickTime Animation, mismo canal alfa.' : cfg.fmt==='webm' ? 'WebM VP9 con alfa (programa de PC + ffmpeg): ideal como fuente multimedia en OBS (marca «Repetir»).' : cfg.fmt==='mov' ? 'MOV QuickTime Animation con canal alfa y sonido: arrástralo a Premiere y ya sale transparente. Si alguna vez saliera con fondo negro: clic derecho → Modificar → Interpretar material → Canal alfa.'
+    ? (cfg.fmt==='prores' ? EXPORT_PROFILES.premiere.hint : cfg.fmt==='webm' ? EXPORT_PROFILES.lightweight.hint : cfg.fmt==='mov' ? EXPORT_PROFILES.fidelity.hint
        : 'En Premiere: descomprime el .zip, Importar → elige el primer PNG → marca "Secuencia de imágenes". El .wav del sonido va incluido.')
     : (cfg.bg==='#FF00FF' && (cfg.plat==='tw'||cfg.plat==='custom') ? 'Ojo: tu botón es morado y el croma magenta puede comerse colores parecidos; usa pantalla verde. ' : '')
       + (chromaClash() ? 'Ojo: la tarjeta de este tema tiene colores parecidos al croma (las partículas ya se ajustan solas); mejor usa otro color de fondo. ' : '') + 'En Premiere: efecto Ultra Key y elige el color del fondo con el gotero. Para croma conviene quitar la sombra.';
@@ -53,7 +58,7 @@ function refresh(){
   save();
   if(curTab==='sub') syncPreviewAudio();
 }
-ids.forEach(i=>$(i).addEventListener('input',()=>{ const v=$(i).value; cfg[keyOf[i]||i] = (i==='dur'||i==='scale'||i.startsWith('v_')||i.startsWith('obs')||i==='offX'||i==='offY'||i==='fxSize'||i==='fxGlow'||i==='cw'||i==='ch')?+v:v; if(i.startsWith('v_')) save(); else refresh(); }));
+ids.forEach(i=>$(i).addEventListener('input',()=>{ const v=$(i).value; cfg[keyOf[i]||i] = (i==='dur'||i==='scale'||i.startsWith('v_')||i.startsWith('obs')||i==='offX'||i==='offY'||i==='fxSize'||i==='fxGlow'||i==='cw'||i==='ch')?+v:v; if(i==='bg'||i==='fmt') cfg.profile=videoProfileKey(cfg); if(i.startsWith('v_')) save(); else refresh(); }));
 checks.forEach(i=>$(i).addEventListener('change',()=>{ cfg[i]=$(i).checked; if(i==='obsDyn') $('lDyn').checked=cfg.obsDyn; if(i==='prevSnd') save(); else refresh(); }));
 $('lDyn').addEventListener('change',()=>{ cfg.obsDyn=$('lDyn').checked; $('obsDyn').checked=cfg.obsDyn; refresh(); });
 $('plats').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; cfg.plat=b.dataset.p; Object.assign(cfg, platDefaults(cfg.plat)); if(THEMES[cfg.tema].font) cfg.font=THEMES[cfg.tema].font; fill(); ensureFont(); });

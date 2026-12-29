@@ -75,9 +75,9 @@ async function pickFolder(base){
   return autoPickFolder(base);
 }
 const errTxt = e => (e && (e.message || e.code)) ? [e.code,e.message].filter(Boolean).join(': ') : String(e);
-async function writeTo(path, blob, showProg){ const CH=8*1024*1024;
+async function writeTo(path, blob, showProg, append=false){ const CH=8*1024*1024;
   for(let o=0;o<Math.max(blob.size,1);o+=CH){ const buf=await blob.slice(o,o+CH).arrayBuffer();
-    if(o===0) await Neutralino.filesystem.writeBinaryFile(path,buf); else await Neutralino.filesystem.appendBinaryFile(path,buf);
+    if(o===0&&!append) await Neutralino.filesystem.writeBinaryFile(path,buf); else await Neutralino.filesystem.appendBinaryFile(path,buf);
     if(showProg){ prog(Math.min(1,(o+CH)/blob.size)); status('Guardando en el disco…'); } } }
 async function download(name, blob){
   if (dl){ try{ await dl.save({filename:name,data:blob}); return {name,size:blob.size}; }

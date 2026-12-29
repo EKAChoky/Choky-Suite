@@ -1,5 +1,11 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.10.5 · Calidad y rendimiento de exportación
+
+- Suscripción y los editores compartidos ofrecen cinco perfiles de video. Fondo, resolución, FPS y ajustes avanzados siguen editables.
+- QuickTime Animation codifica cambios entre fotogramas sin pérdida. ProRes y WebM escriben el intermedio por bloques y limitan los hilos de FFmpeg. WebM usa CRF 22 para conservar mejor los bordes.
+- Noticia / Foco conserva nuevas imágenes estáticas JPEG, PNG y WebP de hasta 12 MB y 16 megapíxeles para exportar. La vista previa usa una copia reducida cuando hace falta.
+
 ## 4.10.4 · Transparencia de Social Stream Ninja
 
 - El contenedor del chat y sus mensajes tienen fondos y bordes independientes. Añade sombra y contorno de texto, el ajuste rápido Solo texto y un damero exclusivo de la vista previa.

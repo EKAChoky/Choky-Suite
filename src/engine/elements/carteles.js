@@ -85,6 +85,21 @@ function crtNewsFrame(x,W,H,c,u){
   const LC=crtLayout(x,c.fuenteTxt,size*0.8,fw,c,{upper:true,weight:800,ls:6}), hasC=!!crtPlain(c.fuenteTxt).trim(), ch=hasC?LC.h+pad*1.2:0, gh=fh+(hasC?ch+bw*1.5:0), {x:X,y:Y}=place(W,H,c,fw,gh,60);
   return {fw,fh,bw,size,pad,LC,hasC,ch,gh,X,Y};
 }
+let crtPreviewSource=null, crtPreviewImage=null;
+function crtNewsImage(c){
+  const image=imgOf(c.img_foto);
+  const side=Math.max(image?.width||0,image?.height||0);
+  if(!c._live||side<=1024||ASSET_ANIM[c.img_foto]) return image;
+  if(image!==crtPreviewSource){
+    const ratio=1024/side;
+    const preview=new OffscreenCanvas(Math.max(1,Math.round(image.width*ratio)),Math.max(1,Math.round(image.height*ratio)));
+    const ctx=preview.getContext('2d');
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(image,0,0,preview.width,preview.height);
+    crtPreviewSource=image; crtPreviewImage=preview;
+  }
+  return crtPreviewImage;
+}
 const CRT_KINDS = {
   cartel_consejo(x,W,H,t,c,P,R,u){ const size=(+c.tam||64)*u, pad=(+c.pad||30)*u, maxW=W*(+c.maxW||55)/100, barW=size*0.17, gap=pad*0.75;
     const L=crtLayout(x,c.texto,size,maxW,c), LB=crtLayout(x,c.etiqueta,size*0.42,maxW,c,{upper:true,weight:800,ls:12});
@@ -118,7 +133,7 @@ const CRT_KINDS = {
     if(c.oscurecer){ x.save(); x.fillStyle=`rgba(0,0,0,${clamp((+c.dim||55)/100)*ce})`; x.beginPath(); x.rect(0,0,W,H); x.rect(X+fw,Y,-fw,fh); x.fill('evenodd'); x.restore(); }
     x.save(); if(ce<1){ const s=lerp(0.9,1,ce); x.globalAlpha*=clamp(ce*2); x.translate(X+fw/2,Y+fh/2); x.scale(s,s); x.translate(-X-fw/2,-Y-fh/2); }
     // imagen: en la vista previa (y en el video solo si lo marcas); si no, el hueco queda transparente para tu clip en Premiere
-    const im=c.img_foto?imgOf(c.img_foto):null, inPrev=!!c._live;
+    const im=crtNewsImage(c), inPrev=!!c._live;
     if(im&&(inPrev||c.imgVideo)){ x.save(); x.beginPath(); x.rect(X,Y,fw,fh); x.clip(); const r=Math.max(fw/im.width,fh/im.height); x.drawImage(im,X+fw/2-im.width*r/2,Y+fh/2-im.height*r/2,im.width*r,im.height*r); x.restore(); }
     else if(inPrev){ x.save(); x.beginPath(); x.rect(X,Y,fw,fh); x.clip(); x.strokeStyle='rgba(255,255,255,.08)'; x.lineWidth=u*14; for(let k=-fh;k<fw;k+=u*48){ x.beginPath(); x.moveTo(X+k,Y+fh); x.lineTo(X+k+fh,Y); x.stroke(); }
       x.fillStyle='rgba(255,255,255,.35)'; x.font=`800 ${size*0.7}px ${crtF(c)}`; x.textAlign='center'; x.textBaseline='middle'; x.fillText('TU IMAGEN / CLIP AQUÍ (hueco transparente)',X+fw/2,Y+fh/2); x.restore(); }
