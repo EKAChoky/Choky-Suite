@@ -38,7 +38,8 @@
           if ($prev.ContainsKey($p.Id)) { $delta+=[math]::Max(0,$p.CPU-$prev[$p.Id]) }
           $ram+=$p.PrivateMemorySize64
         }
-        $cpu=if ($last -gt 0 -and $time -gt $last) { [math]::Round(100*$delta/($time-$last)/[Environment]::ProcessorCount,1) }
+        $cpu=$null
+        if ($last -gt 0 -and $time -gt $last) { $cpu=[math]::Round(100*$delta/($time-$last)/[Environment]::ProcessorCount,1) }
         $prev=$current
         $last=$time
         $step++
