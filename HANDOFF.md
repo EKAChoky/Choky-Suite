@@ -29,3 +29,8 @@
 - #104 **Ready for Beta Testing**. BETA 4.10.2, revisión d017d0077e6026120fca4d9c2c6709eaa0dada26, publicada e instalada. Etiqueta ui-refinement-v4.10.2-d017d0077e60. [Descargar instalador](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-d017d0077e60/Instalar-Choky-Studio-BETA.exe).
 
 - 170 visitas por compilación en Chromium (20 módulos y variantes de tipo, 1280 y 1920 px). Pruebas de diseño y flujo QR/listas/SSN aprobadas. Carteles y su exportación se comprobaron en la ventana nativa. Capturas locales en test-out/auditoria-antes y test-out/auditoria-final. Pendiente: preferencias de distribución e integraciones externas. GitHub Issues actualizado.
+
+## Pulido de uso y calidad (#104)
+
+- Base remota ui-polish-base-v4.10.2-8814afb. Redes reproducido con Halloween y Día de Muertos en fotogramas de 2 y 5 s de permanencia. Una red, Secuencia y el rótulo que comparte el renderizador cortaban los adornos a 1,95 s. El decorado sigue ahora la duración de cada elemento y se desvanece al salir. Barra y Rotador conservan sus fotogramas.
+- Comparativa local: test-out/redes-fiesta-antes y test-out/redes-fiesta-despues. Siguiente lote: ayuda, Alertas, estilos de Social Stream Ninja y edición de Noticia / Foco.

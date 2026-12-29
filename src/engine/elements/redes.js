@@ -17,7 +17,11 @@ function drawPill(ctx,c,net,tl,tm,k,geo,alpha,T,ev){ const S=netStyle(net), R=ge
   const {x0,y,W,anchor}=geo, start=anchor==='l'?x0+R:anchor==='r'?x0+W-R:x0+W/2, L=lerp(start-R,x0,p), Rr=lerp(start+R,x0+W,p), cy=y+R;
   const icx=dirL?L+R:Rr-R, isc=pop*(1-easeIO(gone)); if(isc<=0.01) return;
   ctx.save();
-  if(T&&ev!==false&&tl<tm.pop+1.6){ const G=kitG(L,y,Rr-L,H,k,tl,[tm.pop*0.6,null],c,1); themeBack(ctx,T,G); }
+  if(T&&ev!==false){
+    const exitStart=tm.pop+tm.open+tm.hold;
+    const opacity=1-easeIO(clamp((tl-exitStart)/(tm.close+tm.out)));
+    themeBack(ctx,T,kitG(L,y,Rr-L,H,k,tl,[tm.pop*0.6,null],c,opacity));
+  }
   if(p>0.001){ ctx.save(); if(c.shadow!==false){ ctx.shadowColor='rgba(0,0,0,.4)'; ctx.shadowBlur=16*k; ctx.shadowOffsetY=5*k; }
     const rad=Math.min(R,(+c.radius>=0?+c.radius:100)/100*R); rr(ctx,L,y+H*0.1,Rr-L,H*0.8,rad*0.8); ctx.fillStyle=S.bar; ctx.fill(); ctx.restore();
     if(lum(S.bar)>0.85){ rr(ctx,L,y+H*0.1,Rr-L,H*0.8,Math.min(R,(+c.radius>=0?+c.radius:100)/100*R)*0.8); ctx.lineWidth=1.5*k; ctx.strokeStyle='rgba(0,0,0,.18)'; ctx.stroke(); }

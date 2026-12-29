@@ -1,5 +1,9 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.10.3 · Pulido de uso y calidad
+
+- Halloween, Día de Muertos y otros temas mantienen sus adornos asociados durante la permanencia de Una red y Secuencia. Sus adornos se desvanecen con la salida.
+
 ## 4.10.2 · Refinamiento visual
 
 - Exportar y Listas están disponibles desde el encabezado. Carteles muestra primero tipo y contenido. Añadir los ajustes actuales conserva la variante que se está editando.
