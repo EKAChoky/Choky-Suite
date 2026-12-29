@@ -26,4 +26,6 @@
 
 - Base GitHub `ui-audit-base-v4.10.1-0905e0c`. Referencia instalada 4.10.1 (`72465553c397`).
 - [Auditoría](docs/UI_VISUAL_AUDIT.md). Carteles: la lista precedía al editor. Listas se pliega al final y se abre desde el encabezado. Exportar enfoca el panel del editor. Alertas separa prueba y OBS. Los controles del túnel aprovechan el ancho.
-- Siguiente hito: verificar la compilación 4.10.2 con el acceso directo y publicar la BETA.
+- #104 **Ready for Beta Testing**. BETA 4.10.2, revisión d017d0077e6026120fca4d9c2c6709eaa0dada26, publicada e instalada. Etiqueta ui-refinement-v4.10.2-d017d0077e60. [Descargar instalador](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-d017d0077e60/Instalar-Choky-Studio-BETA.exe).
+
+- 170 visitas por compilación en Chromium (20 módulos y variantes de tipo, 1280 y 1920 px). Pruebas de diseño y flujo QR/listas/SSN aprobadas. Carteles y su exportación se comprobaron en la ventana nativa. Capturas locales en test-out/auditoria-antes y test-out/auditoria-final. Pendiente: preferencias de distribución e integraciones externas. GitHub Issues actualizado.
