@@ -76,7 +76,7 @@ Pendientes en [GitHub](https://github.com/EKAChoky/Choky-Suite/issues): #95 bibl
 
 ## Evidencia y límites
 
-- #57 compara development con origin. El checkout original conserva cambios locales. Esta revisión no autoriza modificarlos.
+- #57 verificó la base histórica. El desarrollo continúa directamente en [Choky](https://github.com/EKAChoky/Choky-Suite/tree/Choky), con seguimiento de origin/Choky. El checkout original conserva cambios locales. Esta revisión no autoriza modificarlos.
 - #58 y #59 cuentan con pruebas automatizadas previas. #60–62 tienen evidencia de despliegue, recursos y arranque. Falta aprobación manual. La #58 incluye un indicador de estado para facilitar la validación manual. No repetir estas implementaciones.
 - #63 precede a #64. Los [hallazgos técnicos](https://github.com/EKAChoky/Choky-Suite/tree/docs/technical-audit/docs) orientan #65–66. Reproducir antes de corregir.
 - #69–71 parten de [GUIA_STINGERS.md](GUIA_STINGERS.md). #75–82 requieren inventario y aprobación de un piloto. Ninguna propuesta presupone ausencia de funciones.
