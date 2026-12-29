@@ -84,6 +84,7 @@ function makeKit(o){
       <div class="row3" data-xs="custom"><label>Ancho (px)<input type="number" data-x="cw" min="64" max="7680" step="2"></label><label>Alto (px)<input type="number" data-x="ch" min="64" max="7680" step="2"></label><p class="hint">Personalizado: este tamaño manda sobre el formato 16:9 / 9:16 / 1:1.</p></div>
       <div class="row3"><label data-xs="bgc">Color de fondo<input type="color" data-x="bgc"></label>
         <label data-xs="fmt">Formato transparente<select data-x="fmt">${FMT_OPTS}</select></label></div>
+      <details class="context-help"><summary aria-label="Ayuda sobre formatos de salida" title="Qué formato elegir">?</summary><p>MOV o ProRes con alfa conservan la transparencia. MP4 usa el fondo seleccionado. El HTML de OBS se abre como fuente de navegador y, si activas el calendario, incluye una copia de las fechas.</p></details>
       <div class="qrow" data-qual="1"></div>
       <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button><button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${extraButtons(false)}</div>
       <h3>OBS</h3>

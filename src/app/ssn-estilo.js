@@ -11,7 +11,14 @@ const SSN_ANIMATIONS = Object.freeze({
 const SSN_COLORS = Object.freeze({
   textColor: '#ffffff', nameColor: '#ffd23f', bubbleColor: '#0b0812', borderColor: '#ff2e88'
 });
-const SSN_NUMBERS = Object.freeze({ size: [12, 72, 20], radius: [0, 48, 14], maxWidth: [120, 1920, 560] });
+const SSN_LAYOUTS = Object.freeze({
+  classic: ['Burbujas clásicas', '', {}],
+  minimal: ['Chat transparente', 'padding:.12em .4em; margin-block:.12em', {opacity:0,radius:0,shadow:false}],
+  cards: ['Tarjetas apiladas', 'padding:.7em .9em; margin-block:.55em; border-inline-start-width:5px !important', {radius:8,opacity:92,shadow:true}],
+  arcade: ['Arcade compacto', 'padding:.22em .45em; margin-block:.16em; border-width:2px !important', {font:'Courier New',radius:2,opacity:94,shadow:false}],
+  broadcast: ['Rótulo de transmisión', 'padding:.46em .72em; margin-block:.25em; border-block-end-width:4px !important', {font:'system-ui',radius:3,opacity:88,shadow:false}]
+});
+const SSN_NUMBERS = Object.freeze({ size: [12, 72, 20], radius: [0, 48, 14], maxWidth: [120, 1920, 560], opacity: [0, 100, 100] });
 const SSN_PLATFORMS = Object.freeze({
   twitch: ['Twitch', '#a970ff', 'Luna', '¡Ya empezó el directo!'],
   kick: ['Kick', '#53fc18', 'Nico', 'Me quedo para la siguiente partida.'],
@@ -40,6 +47,7 @@ function ssnStyle(cfg = {}, palette = SSN_COLORS) {
     const n = typeof value === 'string' && /^\d{1,4}$/.test(value) ? Number(value) : value;
     style[key] = Number.isInteger(n) && n >= min && n <= max ? n : fallback;
   }
+  style.layout = typeof cfg?.layout === 'string' && Object.hasOwn(SSN_LAYOUTS, cfg.layout) ? cfg.layout : 'classic';
   style.font = typeof cfg?.font === 'string' && Object.hasOwn(SSN_FONTS, cfg.font) ? cfg.font : 'Arial';
   style.animation = typeof cfg?.animation === 'string' && Object.hasOwn(SSN_ANIMATIONS, cfg.animation) ? cfg.animation : 'none';
   style.shadow = typeof cfg?.shadow === 'boolean' ? cfg.shadow : true;
@@ -65,11 +73,14 @@ function ssnCss(cfg) {
   // data-icon-name distingue Twitch, Kick, YouTube y TikTok sin cargar imágenes ni URL desde el CSS.
   const markers = Object.entries(SSN_PLATFORMS).map(([id, [, color]]) =>
     `.icon:is(.hl-source-type, .sourcetype)[data-icon-name="${id}"] { border-inline-start: 3px solid ${color} !important; }`);
+  const layout = SSN_LAYOUTS[s.layout][1];
+  const background = s.opacity===100?s.bubbleColor:s.bubbleColor+Math.round(s.opacity*255/100).toString(16).padStart(2,'0');
   const rules = [
     `#chatcontainer { max-width: ${width} !important; }`,
-    `${bubbles} {\n  box-sizing: border-box;\n  max-width: ${width} !important;\n  padding: .4em .65em;\n  margin-block: .3em;\n  overflow-wrap: anywhere;\n  background: ${s.bubbleColor} !important;\n  border: 1px solid ${s.borderColor} !important;\n  border-radius: ${s.radius}px !important;\n  box-shadow: ${s.shadow ? '0 3px 10px #0006' : 'none'} !important;\n  animation: ${animation} !important;\n}`,
+    `${bubbles} {\n  box-sizing: border-box;\n  max-width: ${width} !important;\n  padding: .4em .65em;\n  margin-block: .3em;\n  overflow-wrap: anywhere;\n  background: ${background} !important;\n  border: 1px solid ${s.borderColor} !important;\n  border-radius: ${s.radius}px !important;\n  box-shadow: ${s.shadow ? '0 3px 10px #0006' : 'none'} !important;\n  animation: ${animation} !important;\n}`,
     `${bubbles}, ${messages} { ${type} color: ${s.textColor} !important; }`,
     `${names} { ${type} color: ${s.nameColor} !important; }`,
+    ...(layout ? [`${bubbles} { ${layout}; }`] : []),
     ...markers
   ];
   if (s.animation !== 'none') {

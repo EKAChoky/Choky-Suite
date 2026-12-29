@@ -34,3 +34,9 @@
 
 - Base remota ui-polish-base-v4.10.2-8814afb. Redes reproducido con Halloween y Día de Muertos en fotogramas de 2 y 5 s de permanencia. Una red, Secuencia y el rótulo que comparte el renderizador cortaban los adornos a 1,95 s. El decorado sigue ahora la duración de cada elemento y se desvanece al salir. Barra y Rotador conservan sus fotogramas.
 - Comparativa local: test-out/redes-fiesta-antes y test-out/redes-fiesta-despues. Siguiente lote: ayuda, Alertas, estilos de Social Stream Ninja y edición de Noticia / Foco.
+
+- Alertas: eventos de prueba más compactos y ayuda contextual. Exportar explica alfa, MP4 y el calendario de los HTML para OBS.
+- Social Stream Ninja: cinco estilos, opacidad editable y guía junto a la URL. Se conservaron la conexión, el formato de enlace y la personalización. Se probaron CSS y enlace con datos ficticios.
+- Carteles: «Editar marco» en Noticia / Foco pausa la vista previa. Arrastre y esquina actualizan posición y tamaño, con proporción conservada al redondear a los pasos del editor. El contorno es DOM, fuera de la exportación.
+- Carteles aumenta la resolución real hasta 1600×900 cuando el espacio lo permite y vuelve a 1280×720 al reducir la vista horizontal. Espera 160 ms tras redimensionar. Prueba local de 60 fotogramas de Noticia / Foco, sin imagen: 2,1 ms medianos a 720p y 1,7 ms a 900p (variación de la prueba, sin concluir mejora de velocidad). Motion Scene Studio, Escenas y la caché 3D conservan sus rutas.
+- Próximo paso: desplegar la revisión limpia, comprobar el título y el monitor de Windows, publicar y verificar el instalador. Queda pendiente evaluar el ajuste directo en variantes adicionales y verificar las conexiones de chat y OBS en vivo.

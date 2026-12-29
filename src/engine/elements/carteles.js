@@ -80,6 +80,11 @@ const crtTilt = (x,cx,cy,deg)=>{ if(deg){ x.translate(cx,cy); x.rotate(deg*Math.
 // texto con sombra de lectura (cuando no hay caja detrás o hay poco contraste)
 function crtTextSh(x,c,u,on){ if(on&&c.legible!==false){ x.shadowColor='rgba(0,0,0,.75)'; x.shadowBlur=u*14; x.shadowOffsetY=u*4; } }
 // ---------- cada tipo: dibuja el cartel en reposo con el texto revelado según R; devuelve su caja en el lienzo ----------
+function crtNewsFrame(x,W,H,c,u){
+  const fw=W*(+c.marcoW||62)/100, fh=H*(+c.marcoH||58)/100, bw=(+c.bw||8)*u, size=(+c.tam||40)*u, pad=(+c.pad||16)*u;
+  const LC=crtLayout(x,c.fuenteTxt,size*0.8,fw,c,{upper:true,weight:800,ls:6}), hasC=!!crtPlain(c.fuenteTxt).trim(), ch=hasC?LC.h+pad*1.2:0, gh=fh+(hasC?ch+bw*1.5:0), {x:X,y:Y}=place(W,H,c,fw,gh,60);
+  return {fw,fh,bw,size,pad,LC,hasC,ch,gh,X,Y};
+}
 const CRT_KINDS = {
   cartel_consejo(x,W,H,t,c,P,R,u){ const size=(+c.tam||64)*u, pad=(+c.pad||30)*u, maxW=W*(+c.maxW||55)/100, barW=size*0.17, gap=pad*0.75;
     const L=crtLayout(x,c.texto,size,maxW,c), LB=crtLayout(x,c.etiqueta,size*0.42,maxW,c,{upper:true,weight:800,ls:12});
@@ -107,8 +112,8 @@ const CRT_KINDS = {
     const b1x=X+(gw-Math.max(w1,sx2+w2))/2, b1y=Y; x.save(); crtTilt(x,b1x+w1/2,b1y+h1/2,c.inclina??-4); pop(R.cont,b1x+w1/2,b1y+h1/2); crtFrame(x,b1x,b1y,w1,h1,o); crtText(x,L1,b1x+(w1-L1.w)/2,b1y+(h1-L1.h)/2,'c',{txt:P.acc,acc:P.txt},R,c); x.restore();
     if(has2){ const b2x=b1x+sx2, b2y=b1y+h1*0.9; x.save(); crtTilt(x,b2x+w2/2,b2y+h2/2,c.inclina2??2); pop(R.cont2,b2x+w2/2,b2y+h2/2); crtFrame(x,b2x,b2y,w2,h2,Object.assign({},o,{bw:o.bw*0.75})); crtText(x,L2,b2x+(w2-L2.w)/2,b2y+(h2-L2.h)/2,'c',{txt:P.txt,acc:P.acc},R.two,c); x.restore(); }
     return {x0:X,y0:Y,x1:X+gw,y1:Y+gh}; },
-  cartel_noticia(x,W,H,t,c,P,R,u){ const fw=W*(+c.marcoW||62)/100, fh=H*(+c.marcoH||58)/100, bw=(+c.bw||8)*u, size=(+c.tam||40)*u, pad=(+c.pad||16)*u;
-    const LC=crtLayout(x,c.fuenteTxt,size*0.8,fw,c,{upper:true,weight:800,ls:6}), hasC=!!crtPlain(c.fuenteTxt).trim(), ch=hasC?LC.h+pad*1.2:0, gh=fh+(hasC?ch+bw*1.5:0), {x:X,y:Y}=place(W,H,c,fw,gh,60), ce=R.cont;
+  cartel_noticia(x,W,H,t,c,P,R,u){
+    const {fw,fh,bw,size,pad,LC,hasC,ch,gh,X,Y}=crtNewsFrame(x,W,H,c,u), ce=R.cont;
     // oscurecer alrededor (deja el hueco)
     if(c.oscurecer){ x.save(); x.fillStyle=`rgba(0,0,0,${clamp((+c.dim||55)/100)*ce})`; x.beginPath(); x.rect(0,0,W,H); x.rect(X+fw,Y,-fw,fh); x.fill('evenodd'); x.restore(); }
     x.save(); if(ce<1){ const s=lerp(0.9,1,ce); x.globalAlpha*=clamp(ce*2); x.translate(X+fw/2,Y+fh/2); x.scale(s,s); x.translate(-X-fw/2,-Y-fh/2); }

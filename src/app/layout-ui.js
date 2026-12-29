@@ -20,6 +20,18 @@ function layFrac(){ let f=parseFloat(localStorage.getItem(LAY.key)); if(!(f>0.12
 function laySet(f,save){ f=Math.max(0.15,Math.min(0.8,f)); document.documentElement.style.setProperty('--pvH',(f*100).toFixed(2)+'vh'); if(save){ try{ localStorage.setItem(LAY.key,String(f)); }catch(e){} }
   const b=$('pvSize'); if(b) b.textContent = f>=0.45 ? '▾ Vista previa pequeña' : '▴ Vista previa grande'; layFit(); }
 // encaja el lienzo de la vista previa (16:9, 9:16, 1:1 o personalizado) lo más grande posible en el hueco de arriba
+let posterPreviewTimer;
+function fitPosterPreview(displayWidth){
+  clearTimeout(posterPreviewTimer);
+  if(curTab!=='carteles') return;
+  posterPreviewTimer=setTimeout(()=>{
+    if(curTab!=='carteles') return;
+    const cv=$('cv'), baseW=previewBaseWidth, baseH=previewBaseHeight;
+    const scale=Math.min(1.25,Math.max(1,displayWidth/baseW));
+    const width=Math.round(baseW*scale), height=Math.round(baseH*scale);
+    if(cv.width!==width||cv.height!==height){ cv.width=width; cv.height=height; }
+  },160);
+}
 function layFit(){ const top=$('pvTop'); if(!top||top.hidden) return;
   const mon=$('monitor'), st=$('stage');
   if(!mon.hidden){ const tr=mon.querySelector('.transport'), info=$('pvinfo');
@@ -29,7 +41,7 @@ function layFit(){ const top=$('pvTop'); if(!top||top.hidden) return;
     const availH=Math.max(48,height-(!audio.hidden&&stacked?audio.offsetHeight+8:0));
     const availW=Math.max(120,top.clientWidth-4-(!audio.hidden&&!stacked?audio.offsetWidth+8:0));
     const cv=$('cv'), ar=cv.width/cv.height; let w=availW, h=w/ar; if(h>availH){ h=availH; w=h*ar; }
-    st.style.width=Math.floor(w)+'px'; st.style.height=Math.floor(h)+'px'; }
+    st.style.width=Math.floor(w)+'px'; st.style.height=Math.floor(h)+'px'; fitPosterPreview(w); }
   if(curTab==='escenas'&&typeof seFitStage==='function'){ try{ seFitStage(); }catch(e){} } }
 // alto disponible para el lienzo de Escenas dentro de la zona de arriba
 function layScAvail(){ const top=$('pvTop'), sc=$('scTop'); if(!top||!sc||sc.hidden) return 0; let used=0; [...sc.children].forEach(el=>{ if(el.id!=='scStage'&&!el.hidden&&el.offsetHeight) used+=el.offsetHeight+6; }); return Math.max(120, top.clientHeight-used-12); }

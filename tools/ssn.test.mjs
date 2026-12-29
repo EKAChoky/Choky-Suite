@@ -4,8 +4,8 @@ import { runInNewContext } from 'node:vm';
 import { assemble } from './assemble.mjs';
 
 const source = assemble('app/ssn-estilo.js');
-const { ssnCss, ssnUrl, ssnPreviewHtml } = runInNewContext(
-  `${source}\n({ ssnCss, ssnUrl, ssnPreviewHtml })`, { URL, URLSearchParams, btoa });
+const { ssnCss, ssnUrl, ssnPreviewHtml, SSN_LAYOUTS } = runInNewContext(
+  `${source}\n({ ssnCss, ssnUrl, ssnPreviewHtml, SSN_LAYOUTS })`, { URL, URLSearchParams, btoa });
 
 const style = {
   font: 'Georgia', size: 26, textColor: 'rgb(16, 32, 48)', nameColor: '#CAFE01',
@@ -77,4 +77,15 @@ test('crea muestras de texto en un DOM nuevo con exactamente el CSS exportado', 
   assert.ok(elements.find(node => node.className === 'reaction').children[0].textContent);
   assert.ok(elements.find(node => node.id === 'newmessage').children.some(n => n.className === 'hl-message' && n.textContent));
   assert.ok(elements.every(node => node.tagName !== 'script'));
+});
+
+test('cada diseño de chat produce CSS distinto y conserva la URL de sesión', () => {
+  const outputs = Object.entries(SSN_LAYOUTS).map(([layout,[,,defaults]])=>ssnCss({layout,...defaults}));
+  assert.equal(new Set(outputs).size,5);
+  assert.match(outputs[1],/#0b081200/);
+  for (const css of outputs) {
+    const url=new URL(ssnUrl('https://example.invalid/featured.html?session=demo',css));
+    assert.equal(url.searchParams.get('session'),'demo');
+    assert.equal(decodeURIComponent(atob(url.searchParams.get('cssb64'))),css);
+  }
 });

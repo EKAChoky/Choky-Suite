@@ -43,6 +43,8 @@ function initSsnEditor() {
     preview();
   };
   TAB_HOOKS.ssn = refreshThemes;
+  const layoutSelect = $('ssnLayout');
+  for (const [id,[label]] of Object.entries(SSN_LAYOUTS)) layoutSelect.add(new Option(label,id));
   const fields = [...editor.querySelectorAll('[data-ssn]')];
   const fonts = editor.querySelector('[data-ssn="font"]');
   for (const font of Object.keys(SSN_FONTS)) fonts.add(new Option(font, font));
@@ -74,7 +76,7 @@ function initSsnEditor() {
       if (input.type === 'checkbox') input.checked = style[name];
       else input.value = style[name];
       const output = editor.querySelector(`[data-ssn-value="${name}"]`);
-      if (output) output.textContent = `${style[name]} px`;
+      if (output) output.textContent = `${style[name]}${name==='opacity'?' %':' px'}`;
     }
   };
   const preview = () => {
@@ -88,11 +90,16 @@ function initSsnEditor() {
     fill();
     if (editor.open) exportSheet?.replaceSync(ssnCss(style));
     try { localStorage.setItem(key, JSON.stringify(style)); }
-    catch { say('ssnStatus', 'No se pudo guardar el estilo de SSN.'); }
+    catch { say('ssnStatus', 'No se pudo guardar el estilo de Social Stream Ninja.'); }
   };
 
   editor.addEventListener('input', ({ target }) => {
     const name = target.dataset.ssn;
+    if (name==='layout' && Object.hasOwn(SSN_LAYOUTS,target.value)) {
+      apply({ ...style, ...SSN_LAYOUTS[target.value][2], layout:target.value });
+      preview();
+      return;
+    }
     if (Object.hasOwn(style, name)) apply({ ...style, [name]: target.type === 'checkbox' ? target.checked : target.value });
   });
   editor.addEventListener('toggle', preview);

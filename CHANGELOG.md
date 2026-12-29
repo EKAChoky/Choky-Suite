@@ -3,6 +3,9 @@
 ## 4.10.3 · Pulido de uso y calidad
 
 - Halloween, Día de Muertos y otros temas mantienen sus adornos asociados durante la permanencia de Una red y Secuencia. Sus adornos se desvanecen con la salida.
+- Alertas compacta las pruebas y añade ayuda junto a los tipos. Exportar explica transparencia, formatos y OBS.
+- Social Stream Ninja añade cinco diseños personalizables y una guía para configurar la fuente del chat.
+- Noticia / Foco permite arrastrar y redimensionar el marco en la vista previa. Carteles aumenta la resolución real en ventanas amplias, con un límite de 900p en horizontal 16:9.
 
 ## 4.10.2 · Refinamiento visual
 

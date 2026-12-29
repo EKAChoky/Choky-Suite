@@ -386,3 +386,11 @@ body[data-tab="motion"] #setArea{padding:0 0 8px;scrollbar-gutter:auto;overflow:
   #ssnEditor > .grid > fieldset:first-child{grid-row:span 2}
   #ssnEditor .ssn-preview-panel,#ssnEditor .ssn-delivery-panel{grid-column:2}
 }
+
+#alTests{max-height:8.5rem;overflow:auto;scrollbar-gutter:stable;padding:3px}
+#alTests .chip{min-height:30px;padding:4px 9px}
+.context-help>summary{display:inline-grid;place-items:center;width:26px;height:26px;border:1px solid var(--line);border-radius:50%;cursor:pointer}
+.context-help p{margin:6px 0;color:var(--mute);max-width:64ch}
+
+.poster-frame-edit{position:absolute;box-sizing:border-box;border:2px solid #ddc9ff;box-shadow:0 0 0 1px #2b1643;cursor:move;touch-action:none;z-index:2}
+.poster-frame-edit>span{position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;background:#ddc9ff;border:1px solid #2b1643;border-radius:3px;cursor:nwse-resize}

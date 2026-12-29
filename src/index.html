@@ -223,7 +223,7 @@
   <fieldset>
     <legend>Probar</legend>
     <label>Plataforma de la prueba<select id="alTestPlat"><option value="tw">Twitch</option><option value="yt">YouTube</option><option value="kick">Kick</option></select></label>
-    <div class="chips" id="alTests"></div>
+    <div class="chips" id="alTests" aria-label="Eventos de prueba"></div>
     <p class="hint">Cada botón saca esa alerta en la vista previa con su sonido. En OBS, añade al final de la ruta del .html: #test-follow, #test-sub, #test-raid… (varias con &amp;), #left o #right para la esquina y #debug para ver la conexión y los eventos que llegan.</p>
   </fieldset>
   <details class="editor-section editor-export wide" id="alertExportPanel"><summary>Exportar</summary>
@@ -241,6 +241,7 @@
   </details>
   <fieldset class="wide">
     <legend>Tipos de alerta</legend>
+    <details class="context-help"><summary aria-label="Ayuda sobre tipos de alerta" title="Ayuda sobre los tipos">?</summary><p>Activa los eventos que quieras mostrar y cambia su texto o duración. El panel Probar reproduce un ejemplo con estos ajustes.</p></details>
     <p class="hint">En el texto: {user} = nombre, {amount} = cantidad (bits, subs regaladas, personas del raid, importe), {months} = meses. Los nombres muy largos se acortan solos.</p>
     <div class="scroll"><table class="tbl"><thead><tr><th>Activa</th><th>Tipo</th><th>Título</th><th>Texto</th><th>Duración (s)</th><th></th></tr></thead><tbody id="alRows"></tbody></table></div>
     <input type="file" id="alSndFile" accept="audio/*" hidden>
@@ -261,6 +262,8 @@
     <div class="grid">
       <fieldset>
         <legend>Estilo</legend>
+        <label>Diseño del chat<select id="ssnLayout" data-ssn="layout"></select></label>
+        <label><span>Opacidad del fondo <output data-ssn-value="opacity"></output></span><input type="range" data-ssn="opacity"></label>
         <div class="row">
           <label>Fuente<select data-ssn="font"></select></label>
           <label>Animación de entrada<select data-ssn="animation">
@@ -291,14 +294,14 @@
       </fieldset>
       <fieldset class="ssn-delivery-panel">
         <legend>Conexión y exportación para OBS</legend>
-        <label>URL base de SSN<input id="ssnBase" type="password" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="ssnHint"></label>
-        <p class="hint" id="ssnHint">Pega la URL del overlay de tu sesión de Social Stream Ninja. La URL queda en este campo mientras la app está abierta.</p>
+        <label>URL base de Social Stream Ninja<input id="ssnBase" type="password" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="ssnHint"></label>
+        <details class="context-help" id="ssnHint"><summary aria-label="Qué URL de Social Stream Ninja usar" title="Qué URL usar">?</summary><p>Copia el enlace de la superposición que ya recibe tu chat o tus mensajes destacados. Usa el enlace de la fuente de navegador con el identificador de tu sesión. La URL se mantiene en este campo mientras Choky Studio esté abierto.</p></details>
         <div class="btnrow">
           <button type="button" id="ssnCopyCss">Copiar CSS</button>
           <button type="button" class="go" id="ssnCopyLink">Copiar enlace</button>
         </div>
         <details class="editor-section"><summary>Cómo configurar OBS</summary>
-          <ol><li>Copia el enlace de tu overlay en Social Stream Ninja.</li><li>Pégalo arriba y pulsa «Copiar enlace».</li><li>En OBS, crea una fuente de navegador y pega el enlace. Si ya tienes la fuente, también puedes pegar el CSS en «CSS personalizado».</li></ol>
+          <ol><li>En tu sesión de Social Stream Ninja, copia el enlace de la superposición de chat o de mensajes destacados que quieras usar.</li><li>Pégalo en «URL base de Social Stream Ninja», elige un estilo y ajústalo mirando la vista previa.</li><li>Usa «Copiar enlace» como URL de una fuente de navegador de OBS. Si ya tienes una fuente con el enlace original, usa «Copiar CSS» y pégalo en «CSS personalizado».</li><li>Envía un mensaje de prueba al chat. Para una fuente de destacados, selecciona ese mensaje en Social Stream Ninja.</li></ol>
         </details>
         <p class="status" id="ssnStatus" role="status"></p>
       </fieldset>

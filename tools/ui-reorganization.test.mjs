@@ -25,6 +25,10 @@ try {
   await visit('ssn');
   assert.equal(await current(), 'ssn');
   assert.equal(await page.$eval('#ssnEditor', element => element.closest('.page').dataset.page), 'ssn');
+  for (const layout of ['minimal','cards','arcade','broadcast','classic']) {
+    await page.select('#ssnLayout', layout);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('chokyTab_ssn')).layout), layout);
+  }
   await page.select('#ssnTheme', 'ocarina');
   await page.click('#ssnApplyTheme');
   assert.ok(await page.$eval('#ssnPreview', element => element.shadowRoot?.childElementCount > 0));
@@ -42,7 +46,33 @@ try {
   assert.equal(await page.$eval('#shared', node => node.open), true);
   await page.click('#lAddCur');
   assert.match(await page.$eval('#lrows input[data-a=name]', input => input.value), /Carteles/);
+  await kitKind(page,'carteles','cartel_noticia');
+  await page.evaluate(()=>document.getElementById('setArea').scrollTop=0);
+  await page.click('button[title^="Pausa la vista previa"]');
+  const box=await page.$('.poster-frame-edit');
+  const rect=await box.boundingBox();
+  assert.ok(rect?.width>0);
+  await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2);
+  await page.mouse.down();
+  await page.mouse.move(rect.x+rect.width/2+36,rect.y+rect.height/2+18,{steps:4});
+  await page.mouse.up();
+  assert.ok(await page.evaluate(()=>__kit.carteles.cfg().offX>0));
+  const handle=await page.$('.poster-frame-edit span');
+  const grip=await handle.boundingBox();
+  const previous=await page.evaluate(()=>__kit.carteles.cfg().marcoW);
+  await page.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2);
+  await page.mouse.down();
+  await page.mouse.move(grip.x+grip.width/2-32,grip.y+grip.height/2-22,{steps:4});
+  await page.mouse.up();
+  assert.ok(await page.evaluate(before=>__kit.carteles.cfg().marcoW<before,previous));
+  await page.screenshot({path:path.resolve('test-out/ui-reorganization/marco.png')});
+  await page.setViewport({width:2700,height:1900});
+  await page.waitForFunction(()=>document.getElementById('cv').width>1280,{timeout:5000});
+  assert.ok(await page.$eval('#cv',canvas=>canvas.width<=1600&&canvas.height<=900));
+  await page.setViewport({width:1300,height:1000});
+  await page.waitForFunction(()=>document.getElementById('cv').width===1280,{timeout:5000});
   await visit('qr');
+  assert.equal(await page.$eval('.poster-frame-edit', node => node.hidden), true);
   assert.equal(await page.$eval('#shared', node => node.open), false);
   await page.click('#editorExport');
   assert.equal(await page.$eval('#qr_exportPanel', panel => panel.open && panel.contains(document.activeElement)), true);

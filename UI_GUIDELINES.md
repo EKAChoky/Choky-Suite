@@ -16,3 +16,5 @@ Estas reglas se aplican a toda nueva herramienta, variante y función. Antes de 
 
 
 - En editores con panel de entrega largo, ofrece **Exportar** en el encabezado y enfoca el panel existente. Mantén **Listas** como acción secundaria y coloca su sección plegada después del editor.
+
+- Para edición visual, separa la selección y los controles del lienzo de render. Usa la geometría y los parámetros existentes y conserva los controles numéricos. Limita los ajustes de resolución de vista previa a los editores medidos y aplícalos después de redimensionar.
