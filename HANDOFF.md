@@ -46,3 +46,10 @@
 
 - **Ready for Beta Testing**. BETA 4.10.3 instalada y publicada desde 19bba567657255518b3c3cb71876bccbe70a921a, etiqueta ui-polish-v4.10.3-19bba5676572. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-19bba5676572/Instalar-Choky-Studio-BETA.exe). Huella remota verificada. En Windows, el título coincide y Editar marco pausó en 2,00 / 4,00 s. El monitor informó CPU, RAM y GPU.
 - Siguiente paso: el responsable comprueba la sensación de arrastre en su flujo con imágenes y prueba un estilo de Social Stream Ninja en su fuente real de OBS. Las variantes adicionales de edición visual quedan para otro lote.
+
+## Transparencia de Social Stream Ninja (#12)
+
+- Base remota ssn-base-v4.10.3-2572f3b. Solo cambia el editor de Social Stream Ninja, su CSS y la versión de distribución.
+- Se conservan los cinco estilos, la clave chokyTab_ssn, el radio y el borde de cada familia para perfiles anteriores, y el enlace de sesión. «Solo texto» mantiene la familia seleccionada. El damero solo se muestra en la aplicación.
+- Se verificaron cuatro combinaciones en Chromium, independencia de ambas capas, perfiles anteriores, persistencia, CSS y decodificación del enlace. Capturas en test-out/ssn-transparencia. Se inspeccionaron las estructuras públicas de Dock, destacados y chat de ejemplo. Sin prueba con una sesión real en OBS.
+- Siguiente paso: desplegar 4.10.4 desde el checkout limpio, comprobar el título y el editor en Windows, publicar y verificar el instalador.

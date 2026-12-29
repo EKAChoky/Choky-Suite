@@ -263,7 +263,28 @@
       <fieldset>
         <legend>Estilo</legend>
         <label>Diseño del chat<select id="ssnLayout" data-ssn="layout"></select></label>
-        <label><span>Opacidad del fondo <output data-ssn-value="opacity"></output></span><input type="range" data-ssn="opacity"></label>
+        <button type="button" id="ssnTextOnly">Solo texto</button>
+        <details class="editor-section ssn-layer"><summary>Contenedor del chat</summary>
+          <div class="row"><label>Color del fondo<input type="color" data-ssn="containerColor"></label><label>Color del borde<input type="color" data-ssn="containerBorderColor"></label></div>
+          <div class="row"><label><span>Opacidad del fondo <output data-ssn-value="containerOpacity"></output></span><input type="range" data-ssn="containerOpacity" data-ssn-unit="%"></label><label><span>Opacidad del borde <output data-ssn-value="containerBorderOpacity"></output></span><input type="range" data-ssn="containerBorderOpacity" data-ssn-unit="%"></label></div>
+          <label><span>Grosor del borde <output data-ssn-value="containerBorderWidth"></output></span><input type="range" data-ssn="containerBorderWidth" data-ssn-unit="px"></label>
+        </details>
+        <details class="editor-section ssn-layer"><summary>Mensajes individuales</summary>
+          <div class="row"><label>Color del fondo<input type="color" data-ssn="bubbleColor"></label><label>Color del borde<input type="color" data-ssn="borderColor"></label></div>
+          <div class="row"><label><span>Opacidad del fondo <output data-ssn-value="opacity"></output></span><input type="range" data-ssn="opacity" data-ssn-unit="%"></label><label><span>Opacidad del borde <output data-ssn-value="borderOpacity"></output></span><input type="range" data-ssn="borderOpacity" data-ssn-unit="%"></label></div>
+          <label><span>Grosor del borde <output data-ssn-value="borderWidth"></output></span><input type="range" data-ssn="borderWidth" data-ssn-unit="px"></label>
+          <label><span>Radio de burbuja <output data-ssn-value="radius"></output></span><input type="range" data-ssn="radius" data-ssn-unit="px"></label>
+          <div class="checks"><label><input type="checkbox" data-ssn="shadow">Sombra de burbuja</label></div>
+        </details>
+        <details class="editor-section ssn-layer"><summary>Legibilidad del texto</summary>
+          <div class="checks"><label><input type="checkbox" data-ssn="textShadow">Sombra de texto</label></div>
+          <div class="row"><label>Color de la sombra<input type="color" data-ssn="textShadowColor"></label><label><span>Intensidad de la sombra <output data-ssn-value="textShadowStrength"></output></span><input type="range" data-ssn="textShadowStrength" data-ssn-unit="%"></label></div>
+          <div class="checks"><label><input type="checkbox" data-ssn="textOutline">Contorno de texto</label></div>
+          <div class="row"><label>Color del contorno<input type="color" data-ssn="textOutlineColor"></label><label><span>Grosor del contorno <output data-ssn-value="textOutlineWidth"></output></span><input type="range" data-ssn="textOutlineWidth" data-ssn-unit="px"></label></div>
+        </details>
+        <details class="context-help"><summary aria-label="Ayuda sobre transparencia" title="Ayuda sobre transparencia">?</summary>
+          <p>Pon la opacidad de un fondo o borde al 0 % para ocultarlo. El texto, los avatares, los emotes y los distintivos conservan su opacidad. Usa «Solo texto» para quitar ambas capas y activa el damero para comprobar la transparencia.</p>
+        </details>
         <div class="row">
           <label>Fuente<select data-ssn="font"></select></label>
           <label>Animación de entrada<select data-ssn="animation">
@@ -275,18 +296,15 @@
         <div class="row">
           <label>Texto<input type="color" data-ssn="textColor"></label>
           <label>Nombre<input type="color" data-ssn="nameColor"></label>
-          <label>Fondo de burbuja<input type="color" data-ssn="bubbleColor"></label>
-          <label>Borde<input type="color" data-ssn="borderColor"></label>
         </div>
         <label>Tema para la paleta<select id="ssnTheme"></select></label>
         <button type="button" id="ssnApplyTheme">Aplicar colores del tema</button>
         <button type="button" id="ssnPalette">Usar colores del tema de Stream</button>
-        <label><span>Radio de burbuja <output data-ssn-value="radius"></output></span><input type="range" data-ssn="radius"></label>
         <label><span>Ancho máximo <output data-ssn-value="maxWidth"></output></span><input type="range" data-ssn="maxWidth"></label>
-        <div class="checks"><label><input type="checkbox" data-ssn="shadow">Sombra de burbuja</label></div>
       </fieldset>
       <fieldset class="ssn-preview-panel">
         <legend>Vista previa</legend>
+        <div class="checks"><label><input type="checkbox" data-ssn="checkerboard">Mostrar damero de transparencia</label></div>
         <div id="ssnPreview"></div>
         <p class="hint" id="ssnPreviewUnavailable" hidden>Este navegador no admite la vista previa.</p>
         <div class="btnrow"><button type="button" id="ssnReplay">Repetir entrada</button></div>

@@ -81,3 +81,5 @@ Pendientes en [GitHub](https://github.com/EKAChoky/Choky-Suite/issues): #95 bibl
 - #63 precede a #64. Los [hallazgos técnicos](https://github.com/EKAChoky/Choky-Suite/tree/docs/technical-audit/docs) orientan #65–66. Reproducir antes de corregir.
 - #69–71 parten de [GUIA_STINGERS.md](GUIA_STINGERS.md). #75–82 requieren inventario y aprobación de un piloto. Ninguna propuesta presupone ausencia de funciones.
 - Conservar el seguimiento previo de #9, #11, #12, #14, #17 y #55 en [Issues](https://github.com/EKAChoky/Choky-Suite/issues). La medición cerrada #16 y el caso #53 son antecedentes, no regresiones confirmadas.
+
+[#12 · Transparencia de Social Stream Ninja](https://github.com/EKAChoky/Choky-Suite/issues/12) · **In Progress**. Fondos, bordes y legibilidad controlados por separado.

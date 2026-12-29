@@ -1,5 +1,9 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.10.4 · Transparencia de Social Stream Ninja
+
+- El contenedor del chat y sus mensajes tienen fondos y bordes independientes. Añade sombra y contorno de texto, el ajuste rápido Solo texto y un damero exclusivo de la vista previa.
+
 ## 4.10.3 · Pulido de uso y calidad
 
 - Halloween, Día de Muertos y otros temas mantienen sus adornos asociados durante la permanencia de Una red y Secuencia. Sus adornos se desvanecen con la salida.

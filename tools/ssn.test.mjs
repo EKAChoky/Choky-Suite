@@ -82,7 +82,7 @@ test('crea muestras de texto en un DOM nuevo con exactamente el CSS exportado', 
 test('cada diseño de chat produce CSS distinto y conserva la URL de sesión', () => {
   const outputs = Object.entries(SSN_LAYOUTS).map(([layout,[,,defaults]])=>ssnCss({layout,...defaults}));
   assert.equal(new Set(outputs).size,5);
-  assert.match(outputs[1],/#0b081200/);
+  assert.match(outputs[1],/background: transparent !important/);
   for (const css of outputs) {
     const url=new URL(ssnUrl('https://example.invalid/featured.html?session=demo',css));
     assert.equal(url.searchParams.get('session'),'demo');

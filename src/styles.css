@@ -394,3 +394,8 @@ body[data-tab="motion"] #setArea{padding:0 0 8px;scrollbar-gutter:auto;overflow:
 
 .poster-frame-edit{position:absolute;box-sizing:border-box;border:2px solid #ddc9ff;box-shadow:0 0 0 1px #2b1643;cursor:move;touch-action:none;z-index:2}
 .poster-frame-edit>span{position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;background:#ddc9ff;border:1px solid #2b1643;border-radius:3px;cursor:nwse-resize}
+
+#ssnEditor .ssn-layer>summary{padding:5px 0;font:700 15px Inter,system-ui,sans-serif}
+#ssnEditor .ssn-layer>.row{margin-block:6px}
+#ssnPreview.ssn-checkerboard{background-color:#64636d;background-image:conic-gradient(#3f3e46 25%,transparent 0 50%,#3f3e46 0 75%,transparent 0);background-size:24px 24px}
+#ssnEditor .context-help>summary{padding:0;font:700 14px Inter,system-ui,sans-serif}

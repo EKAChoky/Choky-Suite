@@ -71,12 +71,13 @@ function initSsnEditor() {
   }
 
   const fill = () => {
+    host.classList.toggle('ssn-checkerboard',style.checkerboard);
     for (const input of fields) {
       const name = input.dataset.ssn;
       if (input.type === 'checkbox') input.checked = style[name];
       else input.value = style[name];
       const output = editor.querySelector(`[data-ssn-value="${name}"]`);
-      if (output) output.textContent = `${style[name]}${name==='opacity'?' %':' px'}`;
+      if (output) output.textContent = `${style[name]}${' '+(input.dataset.ssnUnit||'px')}`;
     }
   };
   const preview = () => {
@@ -96,7 +97,7 @@ function initSsnEditor() {
   editor.addEventListener('input', ({ target }) => {
     const name = target.dataset.ssn;
     if (name==='layout' && Object.hasOwn(SSN_LAYOUTS,target.value)) {
-      apply({ ...style, ...SSN_LAYOUTS[target.value][2], layout:target.value });
+      apply({ ...style, ...SSN_LAYOUTS[target.value][2], borderWidth:SSN_LAYOUTS[target.value][2].borderWidth??1, layout:target.value });
       preview();
       return;
     }
@@ -104,6 +105,7 @@ function initSsnEditor() {
   });
   editor.addEventListener('toggle', preview);
   $('ssnReplay').addEventListener('click', preview);
+  $('ssnTextOnly').addEventListener('click',()=>apply({...style,...SSN_TEXT_ONLY}));
   $('ssnApplyTheme').addEventListener('click', () => apply({ ...style, ...themePalette(themeSelect.value) }));
   $('ssnPalette').addEventListener('click', () => apply({ ...style, ...themePalette() }));
 
