@@ -42,6 +42,10 @@
 <main class="wrap">
 <header>
   <h1><span id="tabTitle">Suscripción</span> <span class="ver" id="ver">v__VERSION__</span><small id="tabSub">Animación de suscribirse / seguir con tu foto y nombre, lista para Premiere y OBS</small></h1>
+  <div class="editor-actions" id="editorActions" hidden>
+    <button type="button" id="editorLists" aria-controls="shared" hidden>Listas</button>
+    <button type="button" class="go" id="editorExport" hidden>Exportar</button>
+  </div>
   <button type="button" id="resourceStats" class="mini" title="CPU y memoria privada de Choky Studio y sus procesos hijos. GPU muestra el motor más ocupado. Pulsa para actualizar.">CPU — · RAM — · GPU —</button>
   <button id="install">Instalar como app</button>
 </header>
@@ -147,7 +151,7 @@
     </div>
     <p class="hint">X/Y en píxeles de un lienzo 1080p; en 1440p y 4K se escalan solos, así que el botón queda en el mismo sitio (por ejemplo, dentro del marco de tu cámara). Positivo = derecha / abajo.</p>
   </fieldset>
-  <details class="editor-section editor-export wide" data-sub-export>
+  <details class="editor-section editor-export wide" data-sub-export id="subExportPanel">
     <summary>Exportar</summary>
     <div class="grid"><fieldset><legend>Video e imagen</legend>
     <label>Fondo<select id="bg">
@@ -221,7 +225,9 @@
     <label>Plataforma de la prueba<select id="alTestPlat"><option value="tw">Twitch</option><option value="yt">YouTube</option><option value="kick">Kick</option></select></label>
     <div class="chips" id="alTests"></div>
     <p class="hint">Cada botón saca esa alerta en la vista previa con su sonido. En OBS, añade al final de la ruta del .html: #test-follow, #test-sub, #test-raid… (varias con &amp;), #left o #right para la esquina y #debug para ver la conexión y los eventos que llegan.</p>
-    <h3>OBS</h3>
+  </fieldset>
+  <details class="editor-section editor-export wide" id="alertExportPanel"><summary>Exportar</summary>
+  <fieldset><legend>OBS</legend>
     <div class="checks"><label><input type="checkbox" id="alDyn">Activar calendario de festividades</label><button type="button" class="mini calendar-help" aria-label="Abrir el calendario de festividades" title="Administra las festividades activas en el calendario">?</button></div>
     <button class="go" id="alObs">Descargar alertas para OBS (.html)</button>
     <div class="row3"><label>Lienzo vertical<select id="alVres"><option value="1080x1920">1080 × 1920</option><option value="1440x2560">1440 × 2560</option><option value="custom">Personalizado</option></select></label>
@@ -232,6 +238,7 @@
     </details>
     <p class="status" id="alStatus" role="status"></p>
   </fieldset>
+  </details>
   <fieldset class="wide">
     <legend>Tipos de alerta</legend>
     <p class="hint">En el texto: {user} = nombre, {amount} = cantidad (bits, subs regaladas, personas del raid, importe), {months} = meses. Los nombres muy largos se acortan solos.</p>
@@ -275,7 +282,14 @@
         <label><span>Ancho máximo <output data-ssn-value="maxWidth"></output></span><input type="range" data-ssn="maxWidth"></label>
         <div class="checks"><label><input type="checkbox" data-ssn="shadow">Sombra de burbuja</label></div>
       </fieldset>
-      <fieldset>
+      <fieldset class="ssn-preview-panel">
+        <legend>Vista previa</legend>
+        <div id="ssnPreview"></div>
+        <p class="hint" id="ssnPreviewUnavailable" hidden>Este navegador no admite la vista previa.</p>
+        <div class="btnrow"><button type="button" id="ssnReplay">Repetir entrada</button></div>
+        <p class="hint">Mensajes de ejemplo. La compatibilidad depende de la página y la versión de SSN que uses.</p>
+      </fieldset>
+      <fieldset class="ssn-delivery-panel">
         <legend>Conexión y exportación para OBS</legend>
         <label>URL base de SSN<input id="ssnBase" type="password" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="ssnHint"></label>
         <p class="hint" id="ssnHint">Pega la URL del overlay de tu sesión de Social Stream Ninja. La URL queda en este campo mientras la app está abierta.</p>
@@ -287,13 +301,6 @@
           <ol><li>Copia el enlace de tu overlay en Social Stream Ninja.</li><li>Pégalo arriba y pulsa «Copiar enlace».</li><li>En OBS, crea una fuente de navegador y pega el enlace. Si ya tienes la fuente, también puedes pegar el CSS en «CSS personalizado».</li></ol>
         </details>
         <p class="status" id="ssnStatus" role="status"></p>
-      </fieldset>
-      <fieldset>
-        <legend>Vista previa</legend>
-        <div id="ssnPreview"></div>
-        <p class="hint" id="ssnPreviewUnavailable" hidden>Este navegador no admite la vista previa.</p>
-        <div class="btnrow"><button type="button" id="ssnReplay">Repetir entrada</button></div>
-        <p class="hint">Mensajes de ejemplo. La compatibilidad depende de la página y la versión de SSN que uses.</p>
       </fieldset>
     </div>
   </details>
@@ -343,54 +350,13 @@
   <fieldset id="scPropFs"><legend id="scPropT">Capa</legend><div id="scProps"></div></fieldset>
   <fieldset><legend>Escena</legend><div id="scScene"></div></fieldset>
   <fieldset><legend>Fondo</legend><div id="scBg"></div></fieldset>
-  <fieldset class="wide"><legend>Exportar</legend><div id="scExp"></div><p class="status" id="scSt" role="status"></p></fieldset>
+  <fieldset class="wide" id="sceneExportPanel" tabindex="-1"><legend>Exportar</legend><div id="scExp"></div><p class="status" id="scSt" role="status"></p></fieldset>
 </div>
 <input type="file" id="scImgF" accept="image/*" hidden><input type="file" id="scVidF" accept="video/*" hidden>
 </section>
 <section class="page" data-page="finales" hidden><div class="soon"><h2>Pantallas finales</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="contador" hidden><div class="soon"><h2>Contador</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="packs" hidden><div class="soon"><h2>Packs</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
-<div class="grid shared" id="shared">
-  <fieldset class="wide" id="fsLista">
-    <legend>Lista</legend>
-    <p class="hint">Una lista es una secuencia de botones distintos: cada fila guarda todos los ajustes (plataforma, textos, foto, tema, sonidos, tamaño, posición, duración…). En OBS salen por turnos; para Premiere se exporta cada fila como su propio archivo o todo en un solo video. Arrastra las filas para cambiar el orden.</p>
-    <div class="row3">
-      <label>Listas guardadas<select id="lSel"></select></label>
-      <label>Nombre de la lista<input type="text" id="lName" placeholder="Ej.: Stream Kick-Twitch-YouTube"></label>
-      <button id="lSave">Guardar lista</button>
-    </div>
-    <div class="btnrow"><button id="lOpen">Abrir lista guardada</button><button id="lNew">Nueva lista vacía</button><button id="lDel">Borrar lista guardada</button></div>
-    <div class="scroll"><table class="tbl"><thead><tr><th></th><th>Activa</th><th>#</th><th>Nombre</th><th>Plataforma</th><th>Tema</th><th>Duración</th><th>Acciones</th></tr></thead><tbody id="lrows"></tbody></table></div>
-    <div class="flex"><button id="lAddCur">Añadir los ajustes actuales</button><label>Preset<select id="lPreset"></select></label><button id="lAddPreset">Añadir preset a la lista</button></div>
-    <div class="row3">
-      <label>Orden<select id="lMode"><option value="order">En orden</option><option value="shuffle">Aleatorio sin repetir</option><option value="random">Aleatorio</option></select></label>
-      <label>Repetir cada (min)<input type="number" id="lEvery" min="0" max="180" step="1"></label>
-      <label>Primera a los (min)<input type="number" id="lFirst" min="0" max="180" step="0.5"></label>
-    </div>
-    <div class="row3">
-      <label>Separación entre botones (s)<input type="number" id="lGap" min="0" max="30" step="0.5"></label>
-      <div class="checks"><label><input type="checkbox" id="lOnce">Solo una vez cada uno</label></div>
-      <button id="lTest">Probar lista</button>
-    </div>
-    <div class="sub">
-      <h3>OBS</h3>
-      <div class="checks"><label><input type="checkbox" id="lDyn">Activar calendario de festividades</label><button type="button" class="mini calendar-help" aria-label="Abrir el calendario de festividades" title="Administra las festividades activas en el calendario">?</button></div>
-      <button class="go" id="lObs">Descargar lista para OBS (.html)</button>
-      <p class="hint">Un solo .html con todas las filas (fotos, sonidos y temas dentro, funciona sin internet). Sale cada "Repetir cada" minutos en el orden elegido y recuerda por dónde iba aunque recargues la fuente. Al final de la ruta: #test lo saca ya, #next saca el siguiente y reinicia el temporizador (Streamer.bot / Stream Deck), #date-2026-12-25&amp;test simula una fecha. También sale al hacer visible la fuente si está marcado en "Modo OBS".</p>
-    </div>
-    <div class="sub">
-      <h3>Premiere</h3>
-      <div class="row3">
-        <label>Formato<select id="lFmt"><option value="mov">MOV con transparencia</option><option value="prores">ProRes 4444 con alfa</option><option value="webm">WebM VP9 con alfa</option><option value="mp4">MP4 con fondo de color (croma)</option><option value="zip">Secuencia PNG (.zip)</option></select></label>
-        <div class="checks"><label><input type="checkbox" id="lSingle">Un solo video con toda la lista</label></div>
-        <button class="go" id="lExport">Exportar lista para Premiere</button>
-      </div>
-      <p class="hint">Cada fila activa sale como archivo numerado (01_YouTube_Navidad.mov, 02_Twitch_Navidad.mov…) dentro de una carpeta con el nombre de la lista. Usa la resolución, los FPS y el color de croma de "Animación y exportar". En el video único, la separación entre botones queda transparente (o del color de croma).</p>
-    </div>
-    <p class="status" id="lStatus" role="status"></p>
-  </fieldset>
-
-</div>
 <section class="page" data-page="calendario" hidden>
   <fieldset id="fsCal">
     <legend>Calendario de festividades</legend>
@@ -546,6 +512,48 @@
   </fieldset>
 </div>
 </section>
+<details class="editor-section shared" id="shared">
+  <summary>Listas</summary>
+  <fieldset class="wide" id="fsLista">
+    <legend>Lista</legend>
+    <p class="hint">Cada fila guarda los ajustes de un elemento. Arrastra las filas para ordenar la secuencia y expórtala para OBS o Premiere.</p>
+    <div class="row3">
+      <label>Listas guardadas<select id="lSel"></select></label>
+      <label>Nombre de la lista<input type="text" id="lName" placeholder="Ej.: Stream Kick-Twitch-YouTube"></label>
+      <button id="lSave">Guardar lista</button>
+    </div>
+    <div class="btnrow"><button id="lOpen">Abrir lista guardada</button><button id="lNew">Nueva lista vacía</button><button id="lDel">Borrar lista guardada</button></div>
+    <div class="scroll"><table class="tbl"><thead><tr><th></th><th>Activa</th><th>#</th><th>Nombre</th><th>Plataforma</th><th>Tema</th><th>Duración</th><th>Acciones</th></tr></thead><tbody id="lrows"></tbody></table></div>
+    <div class="flex"><button id="lAddCur">Añadir los ajustes actuales</button><label>Preset de Suscripción<select id="lPreset"></select></label><button id="lAddPreset">Añadir preset a la lista</button></div>
+    <div class="row3">
+      <label>Orden<select id="lMode"><option value="order">En orden</option><option value="shuffle">Aleatorio sin repetir</option><option value="random">Aleatorio</option></select></label>
+      <label>Repetir cada (min)<input type="number" id="lEvery" min="0" max="180" step="1"></label>
+      <label>Primera a los (min)<input type="number" id="lFirst" min="0" max="180" step="0.5"></label>
+    </div>
+    <div class="row3">
+      <label>Separación entre botones (s)<input type="number" id="lGap" min="0" max="30" step="0.5"></label>
+      <div class="checks"><label><input type="checkbox" id="lOnce">Solo una vez cada uno</label></div>
+      <button id="lTest">Probar lista</button>
+    </div>
+    <div class="sub">
+      <h3>OBS</h3>
+      <div class="checks"><label><input type="checkbox" id="lDyn">Activar calendario de festividades</label><button type="button" class="mini calendar-help" aria-label="Abrir el calendario de festividades" title="Administra las festividades activas en el calendario">?</button></div>
+      <button class="go" id="lObs">Descargar lista para OBS (.html)</button>
+      <p class="hint">Un solo .html con todas las filas (fotos, sonidos y temas dentro, funciona sin internet). Sale cada "Repetir cada" minutos en el orden elegido y recuerda por dónde iba aunque recargues la fuente. Al final de la ruta: #test lo saca ya, #next saca el siguiente y reinicia el temporizador (Streamer.bot / Stream Deck), #date-2026-12-25&amp;test simula una fecha. También sale al hacer visible la fuente si está marcado en "Modo OBS".</p>
+    </div>
+    <div class="sub">
+      <h3>Premiere</h3>
+      <div class="row3">
+        <label>Formato<select id="lFmt"><option value="mov">MOV con transparencia</option><option value="prores">ProRes 4444 con alfa</option><option value="webm">WebM VP9 con alfa</option><option value="mp4">MP4 con fondo de color (croma)</option><option value="zip">Secuencia PNG (.zip)</option></select></label>
+        <div class="checks"><label><input type="checkbox" id="lSingle">Un solo video con toda la lista</label></div>
+        <button class="go" id="lExport">Exportar lista para Premiere</button>
+      </div>
+      <p class="hint">Cada fila activa sale como archivo numerado (01_YouTube_Navidad.mov, 02_Twitch_Navidad.mov…) dentro de una carpeta con el nombre de la lista. Usa la resolución, los FPS y el color de croma del panel «Exportar» de Suscripción. En el video único, la separación entre botones queda transparente (o del color de croma).</p>
+    </div>
+    <p class="status" id="lStatus" role="status"></p>
+  </fieldset>
+
+</details>
 </main>
 </div>
 

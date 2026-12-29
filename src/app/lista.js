@@ -24,7 +24,7 @@ function renderList(){
   if(list.name && ls[list.name]) $('lSel').value=list.name;
   $('lOpen').disabled=$('lDel').disabled=!names.length; saveCur(); }
 function addRow(sn,name){ list.rows.push({id:++rid,on:true,name:name||rowLabel({snap:sn}),snap:sn}); renderList(); }
-$('lAddCur').addEventListener('click',()=>{ try{ addRow(snapshot()); say('lStatus','Fila añadida con los ajustes actuales.'); }catch(e){ say('lStatus',e.message); } });
+$('lAddCur').addEventListener('click',()=>{ try{ const kit=KIT[curTab]; addRow(kit ? kit.snapshot() : snapshot(), kit ? TAB_INFO[curTab][0]+' · '+elOf(kit.cfg()).label : undefined); say('lStatus','Fila añadida con los ajustes actuales.'); }catch(e){ say('lStatus',e.message); } });
 $('lAddPreset').addEventListener('click',()=>{ const n=$('lPreset').value, p=presets()[n]; if(!p) return; addRow(JSON.parse(JSON.stringify(asSnap(p))),n); say('lStatus','Preset "'+n+'" añadido a la lista.'); });
 const tbody=$('lrows');
 tbody.addEventListener('click',async e=>{ const b=e.target.closest('button[data-a]'); if(!b) return; const i=+b.closest('tr').dataset.i, a=b.dataset.a, R=list.rows;

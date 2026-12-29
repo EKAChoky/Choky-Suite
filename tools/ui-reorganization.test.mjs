@@ -35,8 +35,17 @@ try {
   assert.equal(await current(), 'intros');
   assert.equal(await page.$eval('#intros_kinds [aria-pressed=true]', button => button.dataset.kind), 'stinger');
 
+  await visit('carteles');
+  assert.equal(await page.$eval('#shared', node => node.open), false);
+  assert.equal(await page.evaluate(() => Boolean(document.querySelector('[data-page=carteles]').compareDocumentPosition(document.querySelector('#shared')) & Node.DOCUMENT_POSITION_FOLLOWING)), true);
+  await page.click('#editorLists');
+  assert.equal(await page.$eval('#shared', node => node.open), true);
+  await page.click('#lAddCur');
+  assert.match(await page.$eval('#lrows input[data-a=name]', input => input.value), /Carteles/);
   await visit('qr');
-  await page.click('[data-page=qr] .editor-export > summary');
+  assert.equal(await page.$eval('#shared', node => node.open), false);
+  await page.click('#editorExport');
+  assert.equal(await page.$eval('#qr_exportPanel', panel => panel.open && panel.contains(document.activeElement)), true);
   await page.click('[data-page=qr] .calendar-help');
   assert.equal(await current(), 'calendario');
   assert.equal(await page.$eval('#fsCal', fieldset => fieldset.closest('.page').dataset.page), 'calendario');

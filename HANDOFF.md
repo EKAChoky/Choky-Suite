@@ -21,3 +21,9 @@
 - [x] I. BETA 4.10.1 publicada y verificada en Windows. Revisión 72465553c397ebc9cc5afa434b352c885e42f3b7 y etiqueta ui-post-v4.10.1-72465553c397. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-72465553c397/Instalar-Choky-Studio-BETA.exe). Título verificado desde el acceso directo. Dos lecturas del monitor: CPU 5 % y 4,2 %, RAM 547 y 548 MiB, GPU 16 %. El QR completo pasó 403 combinaciones, PNG, SVG y MOV.
 
 - #104 **Ready for Beta Testing** en GitHub Issues. GitHub Projects no pudo consultarse con la credencial disponible (unknown owner type). Próximo paso: el responsable ejecuta QA_UI_REORGANIZACION.md y registra los resultados en #104 y la prueba previa pendiente en #94. Los cambios posteriores a la revisión publicada son documentales.
+
+## Refinamiento visual (#104)
+
+- Base GitHub `ui-audit-base-v4.10.1-0905e0c`. Referencia instalada 4.10.1 (`72465553c397`).
+- [Auditoría](docs/UI_VISUAL_AUDIT.md). Carteles: la lista precedía al editor. Listas se pliega al final y se abre desde el encabezado. Exportar enfoca el panel del editor. Alertas separa prueba y OBS. Los controles del túnel aprovechan el ancho.
+- Siguiente hito: verificar la compilación 4.10.2 con el acceso directo y publicar la BETA.

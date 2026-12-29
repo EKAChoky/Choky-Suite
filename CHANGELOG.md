@@ -1,5 +1,10 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.10.2 · Refinamiento visual
+
+- Exportar y Listas están disponibles desde el encabezado. Carteles muestra primero tipo y contenido. Añadir los ajustes actuales conserva la variante que se está editando.
+- Alertas separa los controles de prueba de las salidas OBS. Los parámetros del túnel se distribuyen en columnas adaptables. Social Stream Ninja acerca la vista previa a los controles de estilo y Packs usa el selector compacto.
+
 ## 4.10.1 · Organización de la interfaz
 
 - Calendario de festividades y Social Stream Ninja tienen entradas propias.

@@ -25,6 +25,17 @@ function runTabLife(id, hook){
     catch(e){ console.warn(`Pestaña ${id} (${hook}):`, e); }
   }
 }
+const exportPanelIds={sub:'subExportPanel',alertas:'alertExportPanel',escenas:'sceneExportPanel'};
+const activeExportPanel=()=>$(exportPanelIds[curTab]||curTab+'_exportPanel');
+function revealEditorPanel(panel){
+  if(!panel) return;
+  if(panel.tagName==='DETAILS') panel.open=true;
+  (panel.querySelector(':scope > summary')||panel).focus({preventScroll:true});
+  panel.scrollIntoView({block:'start',inline:'nearest'});
+}
+$('editorExport').addEventListener('click',()=>revealEditorPanel(activeExportPanel()));
+$('editorLists').addEventListener('click',()=>revealEditorPanel($('shared')));
+
 function showTab(id){
   if (!Object.hasOwn(TAB_INFO,id)) id='sub';
   const changed = shownTab !== id;
@@ -36,7 +47,14 @@ function showTab(id){
   curTab=id; shownTab=id;
   document.querySelectorAll('#side .tab').forEach(b=>{ if(b.dataset.tab===id) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('.page').forEach(p=>{ p.hidden = p.dataset.page!==id; });
-  $('monitor').hidden = !TAB_PREVIEW.has(id); $('fsLista').hidden = !TAB_LISTA.has(id); $('shared').hidden = !TAB_LISTA.has(id);
+  $('monitor').hidden = !TAB_PREVIEW.has(id);
+  const hasLists=TAB_LISTA.has(id), panel=activeExportPanel();
+  $('shared').hidden=$('editorLists').hidden=!hasLists;
+  $('editorActions').hidden=!hasLists&&!panel;
+  $('editorExport').hidden=!panel;
+  if(panel) $('editorExport').setAttribute('aria-controls',panel.id);
+  else $('editorExport').removeAttribute('aria-controls');
+  if(changed) $('shared').open=false;
   say('tabTitle', TAB_INFO[id][0]); say('tabSub', TAB_INFO[id][1]); document.body.dataset.tab=id;
   try{ localStorage.setItem('chokyTab', id); }catch(e){}
   if (TAB_HOOKS[id]) TAB_HOOKS[id]();

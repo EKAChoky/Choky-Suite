@@ -14,3 +14,5 @@ Estas reglas se aplican a toda nueva herramienta, variante y función. Antes de 
 - Usa una sola lectura compartida de recursos. CPU representa la capacidad total de los procesadores lógicos, RAM representa memoria privada y GPU muestra el motor más ocupado cuando hay contadores disponibles.
 - Valida los controles con teclado, en ventana estrecha y ancha, con presets previos y con al menos una salida representativa. Para integraciones, distingue pruebas simuladas de pruebas con el software conectado.
 
+
+- En editores con panel de entrega largo, ofrece **Exportar** en el encabezado y enfoca el panel existente. Mantén **Listas** como acción secundaria y coloca su sección plegada después del editor.
