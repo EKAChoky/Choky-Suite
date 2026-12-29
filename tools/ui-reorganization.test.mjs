@@ -49,6 +49,7 @@ try {
   await kitKind(page,'carteles','cartel_noticia');
   await page.evaluate(()=>document.getElementById('setArea').scrollTop=0);
   await page.click('button[title^="Pausa la vista previa"]');
+  assert.ok(await page.$eval('#scrub',slider=>Math.abs(+slider.value-(+slider.max)/2)<0.02));
   const box=await page.$('.poster-frame-edit');
   const rect=await box.boundingBox();
   assert.ok(rect?.width>0);

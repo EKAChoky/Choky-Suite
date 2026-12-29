@@ -47,7 +47,11 @@ const posterKit=makeKit({tab:'carteles', kinds:CRT_KINDS_LIST, defaults:Object.f
   }
   toggle.addEventListener('click',()=>{
     const open=frame.hidden;
-    if(open) $('peakBtn').click();
+    if(open){
+      $('peakBtn').click();
+      tt=crtDur(posterKit.cfg())/2;
+      $('scrub').value=tt;
+    }
     enabled=open;
     updateFrame();
   });
