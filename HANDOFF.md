@@ -43,3 +43,6 @@
 
 - Pruebas superadas: cuatro modos y fotogramas de Redes, MOV individual y secuencia, lote de seis archivos, HTML OBS en bucle, seis pruebas de estilos/enlaces y arrastre/redimensionado con retorno a 720p. Recorrido Chromium de 170 visitas a los 20 módulos y variantes a 1280 y 1920 px. La revisión nativa d4b585f6155b mostró que el contorno podía activarse antes de terminar la entrada. El botón ahora pausa a mitad del cartel, con una prueba del tiempo y de ambos gestos.
 - Para terminar: tras cerrar la BETA anterior, ejecutar tools/deploy-beta.ps1, abrir el acceso directo y confirmar el título y el marco en reposo. Publicar desde la revisión limpia solo tras esa comprobación.
+
+- **Ready for Beta Testing**. BETA 4.10.3 instalada y publicada desde 19bba567657255518b3c3cb71876bccbe70a921a, etiqueta ui-polish-v4.10.3-19bba5676572. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-19bba5676572/Instalar-Choky-Studio-BETA.exe). Huella remota verificada. En Windows, el título coincide y Editar marco pausó en 2,00 / 4,00 s. El monitor informó CPU, RAM y GPU.
+- Siguiente paso: el responsable comprueba la sensación de arrastre en su flujo con imágenes y prueba un estilo de Social Stream Ninja en su fuente real de OBS. Las variantes adicionales de edición visual quedan para otro lote.
