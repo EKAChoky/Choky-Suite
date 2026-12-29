@@ -13,7 +13,7 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 
 ## Incidencia prioritaria
 
-[#64 · Calidad y rendimiento de exportación](https://github.com/EKAChoky/Choky-Suite/issues/64) · **In Progress**. Incluye la medición de exportación de #63 y la comprobación de resolución y recorte de #66. La referencia práctica es UHD a 30 FPS, con 60 FPS para gráficos que lo necesiten. El flujo de un video de viajes en Premiere confirmó el uso de gráficos con alfa y reportó archivos de hasta unos 600 MB.
+[#64 · Calidad y rendimiento de exportación](https://github.com/EKAChoky/Choky-Suite/issues/64) · **Ready for Beta Testing**. La referencia práctica es UHD a 30 FPS, con 60 FPS para gráficos que lo necesiten. El flujo de un video de viajes en Premiere confirmó el uso de gráficos con alfa y reportó archivos de hasta unos 600 MB. La [BETA 4.10.5](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-97096ecbeaa5) incorpora #66 y la medición de memoria de exportación de #63. [Resultados y validación](docs/EXPORT_BENCHMARK.md).
 
 [#85 · Memoria nativa 3D](https://github.com/EKAChoky/Choky-Suite/issues/85) · **Completed**. El responsable aprobó la corrección con su PNG complejo (~500 MB reportados). Próximo punto de control #57, seguida de #58 para validar el resto del flujo 3D.
 
@@ -45,10 +45,10 @@ Pendientes en [GitHub](https://github.com/EKAChoky/Choky-Suite/issues): #95 bibl
 | [#60](https://github.com/EKAChoky/Choky-Suite/issues/60) | Validar instalación permanente de la beta de Windows | Ready for Beta Testing |
 | [#61](https://github.com/EKAChoky/Choky-Suite/issues/61) | Validar iconos oficiales de Windows y distintivo BETA | Ready for Beta Testing |
 | [#62](https://github.com/EKAChoky/Choky-Suite/issues/62) | Validar arranque gráfico directo de la beta | Ready for Beta Testing |
-| [#63](https://github.com/EKAChoky/Choky-Suite/issues/63) | Perfilar CPU, GPU, memoria y tiempos de cuadro nativos | In Progress (exportación) |
-| [#64](https://github.com/EKAChoky/Choky-Suite/issues/64) | Optimizar exportación transparente según mediciones | In Progress |
+| [#63](https://github.com/EKAChoky/Choky-Suite/issues/63) | Completar el perfil nativo de CPU, GPU y previsualización 3D. Exportación UHD medida en #64 | Backlog |
+| [#64](https://github.com/EKAChoky/Choky-Suite/issues/64) | Optimizar exportación transparente según mediciones | Ready for Beta Testing |
 | [#65](https://github.com/EKAChoky/Choky-Suite/issues/65) | Reproducir y corregir riesgos de gestión de recursos | Backlog |
-| [#66](https://github.com/EKAChoky/Choky-Suite/issues/66) | Verificar fiabilidad y dimensiones reales de exportación | In Progress |
+| [#66](https://github.com/EKAChoky/Choky-Suite/issues/66) | Verificar fiabilidad y dimensiones reales de exportación | Ready for Beta Testing |
 
 ## Fase 2 · Experiencia y funciones existentes
 
@@ -94,7 +94,7 @@ Choky Studio se prepara como herramienta creativa independiente para editores de
 
 - #57 verificó la base histórica. El desarrollo continúa directamente en [Choky](https://github.com/EKAChoky/Choky-Suite/tree/Choky), con seguimiento de origin/Choky. El checkout original conserva cambios locales. Esta revisión no autoriza modificarlos.
 - #58 y #59 cuentan con pruebas automatizadas previas. #60–62 tienen evidencia de despliegue, recursos y arranque. Falta aprobación manual. La #58 incluye un indicador de estado para facilitar la validación manual. No repetir estas implementaciones.
-- #63 precede a #64. Los [hallazgos técnicos](https://github.com/EKAChoky/Choky-Suite/tree/docs/technical-audit/docs) orientan #65–66. Reproducir antes de corregir.
+- #63 aportó al lote #64 la medición de exportación. Su perfil nativo de CPU, GPU y 3D requiere un lote propio. Los [hallazgos técnicos](https://github.com/EKAChoky/Choky-Suite/tree/docs/technical-audit/docs) orientan #65–66. Reproducir antes de corregir.
 - #69–71 parten de [GUIA_STINGERS.md](GUIA_STINGERS.md). #75–82 requieren inventario y aprobación de un piloto. Ninguna propuesta presupone ausencia de funciones.
 - Conservar el seguimiento previo de #9, #11, #12, #14, #17 y #55 en [Issues](https://github.com/EKAChoky/Choky-Suite/issues). La medición cerrada #16 y el caso #53 son antecedentes, no regresiones confirmadas.
 

@@ -56,6 +56,7 @@
 
 ## Exportación de video (#63, #64, #66)
 
-- **In Progress** en `Choky`. Recuperación en [export-base-v4.10.4-4c65c32](https://github.com/EKAChoky/Choky-Suite/tree/export-base-v4.10.4-4c65c32). La base incluye la BETA 4.10.4 publicada.
-- Cambios en codificación, guardado, controles de exportación y carga de imágenes de Carteles. [Banco de pruebas UHD](docs/EXPORT_BENCHMARK.md). El banco usa Chromium y FFmpeg. La validación de importación y reproducción en Premiere sigue pendiente.
-- Siguiente acción. Terminar las pruebas, confirmar y sincronizar la revisión limpia, desplegarla desde la raíz y abrir el acceso directo. Publicar la preliminar después de verificar el título y los controles de exportación.
+- #64 y #66 **Ready for Beta Testing**. `Choky`, revisión de la BETA 4.10.5 `97096ecbeaa5`. Recuperación en [export-base-v4.10.4-4c65c32](https://github.com/EKAChoky/Choky-Suite/tree/export-base-v4.10.4-4c65c32). [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-97096ecbeaa5/Instalar-Choky-Studio-BETA.exe). Publicación preliminar y huella remota verificadas.
+- Codificación y guardado en `encode.js`, `quality.js` y `save.js`. Perfiles en Suscripción y el kit. Las nuevas imágenes de Noticia / Foco conservan detalle para la salida. [Banco de pruebas UHD](docs/EXPORT_BENCHMARK.md). Pruebas de perfiles, Stingers y empaquetado superadas. Premiere Pro 2026 importó y reprodujo ProRes y QTRLE con alfa en el cartel de prueba.
+- Título, acceso directo y panel de exportación comprobados en Windows. Una lectura del monitor en Carteles mostró CPU 10,1 %, RAM 643 MiB y GPU 1 %. La medición comparativa de CPU, GPU y 3D sigue pendiente en #63. GitHub Projects devolvió `unknown owner type`; el seguimiento está en Issues y ROADMAP.
+- Siguiente acción del responsable. Exportar un gráfico real a UHD 30 FPS y superponerlo en Premiere. Probar UHD 60 FPS si lo usa en edición. Registrar resultados en #64 y #66 antes de autorizar otro lote.

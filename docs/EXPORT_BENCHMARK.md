@@ -27,6 +27,7 @@ Cada celda muestra 4.10.4 → 4.10.5. MB decimales. Para MOV y MP4 se mide rende
 - FFmpeg decodificó los 180 fotogramas QTRLE de los dos conjuntos con hashes ARGB idénticos por fotograma. Se inspeccionaron a 1:1 recortes de glifos, bordes e imagen de los cuatro formatos a los 1,3 s. ProRes conservó el detalle cromático 4:4:4 y su error de alfa máximo fue 1 de 255 en los cuadros comparados.
 - Al componer sobre blanco y negro, el error absoluto medio de WebM frente al MOV a los 1,3 s bajó de 1,57 a 1,53 niveles RGB en Consejo, de 2,60 a 2,53 en Noticia / Foco y de 1,11 a 1,10 en Motion Scene. Las diferencias de alfa puntuales fueron de hasta 35 de 255 tras el cambio, frente a 50 antes. VP9 y H.264 pueden suavizar detalle de color fino por el muestreo 4:2:0. La muestra MP4 tiene fondo opaco.
 - Se comprobó duración de 2 s y reproducción por decodificación. La regresión del editor cubrió un MOV vertical de 360 × 640 a 60 FPS, cancelación seguida de reintento y alfa de ProRes. Motion Stingers verificó corte, 90 fotogramas QTRLE y PCM de 48 kHz en una salida de 3 s.
+- Premiere Pro 2026 importó los MOV UHD a 30 FPS de Consejo en ProRes 4444 y QuickTime Animation. Se reprodujeron ambos clips en una secuencia local y se comprobó el alfa con la cuadrícula de transparencia del monitor de programa. El proyecto de prueba está en `test-out`. Queda por probar la composición sobre metraje del responsable, especialmente a 60 FPS.
 
 ## Decisiones de codificación
 
