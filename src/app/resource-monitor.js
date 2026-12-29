@@ -83,7 +83,7 @@
       sample();
     } catch { reset(); }
   }
-  window.addEventListener('ready',start,{once:true});
+  start();
   window.addEventListener('pagehide',()=>{
     clearInterval(timer);
     if(processId!==undefined) Neutralino.os.updateSpawnedProcess(processId,'exit').catch(()=>{});

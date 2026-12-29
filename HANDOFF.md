@@ -15,5 +15,7 @@
 - [x] B–C. [Estándar compartido](UI_GUIDELINES.md), Suscripción, QR y Redes.
 - [x] D–E. Temas compactos, ajustes de exportación, calendario central, Stream por categorías y Social Stream Ninja independiente.
 - [x] F–G. Los editores de kit comparten la organización. Stingers conserva acceso al motor clásico y al profesional. Monitor común de Windows y ayuda de OBS.
-- [ ] H–I. Cerrar pruebas, instalar la compilación limpia, comprobar arranque y telemetría y publicar con `tools/publish-beta.ps1`.
+- [x] H. Diseño y ciclo de vida en 20 entradas, QR PNG y SVG, cuatro modos de Redes, simulación de calendario, HTML OBS sin red (Navidad y retorno a Ocarina), SSN simulado, Motion Scene con MOV alfa y empaquetado. Paquetes: 10 pruebas pasaron y 2 omitidas por plataforma.
 - [Lista de validación manual](QA_UI_REORGANIZACION.md). Integraciones reales con OBS, Streamer.bot, Social Stream Ninja y Premiere quedan pendientes de validación del responsable. Escenas, Temas, Packs, Ajustes y Motion conservan su organización especializada.
+
+- [ ] I. La revisión 3613da6059d9 arrancó desde el acceso directo. La captura mostró el monitor sin muestras por la suscripción tardía al evento de arranque. Se corrigió su inicialización y anchura. Cerrar la ventana 3613da6059d9 antes de instalar y verificar la corrección. Después publicar la revisión limpia con tools/publish-beta.ps1 y verificar el archivo remoto.

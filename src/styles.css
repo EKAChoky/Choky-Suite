@@ -370,5 +370,5 @@ body[data-tab="motion"] #setArea{padding:0 0 8px;scrollbar-gutter:auto;overflow:
 :is(#temas,#alTemas,[id$="_temas"]) .tchip { min-height: 28px; padding: 3px 8px; gap: 5px; }
 :is(#temas,#alTemas,[id$="_temas"]) .tchip .sw { width: 19px; height: 12px; }
 :is(#temas,#alTemas,[id$="_temas"]) .tchip[aria-pressed="true"] { border-color: var(--acc); }
-#resourceStats { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+#resourceStats { width: auto; padding: 4px 9px; min-height: 28px; margin-inline-start: auto; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .calendar-help { align-self: center; }
