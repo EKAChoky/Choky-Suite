@@ -64,9 +64,12 @@ function makeKit(o){
   const sndHTML=(c,channels=el().sounds||[])=>channels.map(([e,lab])=>`<div class="snd"><label>${esc(lab)}<select data-snd="${e}"><option value="auto">Del tema</option>${sndOpts}</select></label>
       <input type="range" data-vol="${e}" data-audio-volume="${e}" aria-label="Volumen de ${esc(lab)}" min="0" max="1.5" step="0.05" value="${+c['v_'+e]}"><button class="mini" data-ptest="${e}" aria-label="Probar ${esc(lab)}">▶</button>
       <p class="fn">${c['s_'+e]==='file'?'Archivo: '+esc(c['n_'+e]||'propio'):''}</p></div>`).join('');
+  const extraButtons=preview=>(o.extra||[]).map((action,i)=>!!action.preview===preview
+    ?`<button data-extra="${i}">${esc(action.label)}</button>`:'').join('');
+  const previewActions=extraButtons(true);
   root.innerHTML=`<div class="grid${o.tab==='motion'?'':' editor-grid'}">
     ${o.kinds.length>1?`<fieldset class="wide"><legend>Tipo</legend>${o.groups?`<label>Categoría<select id="${id('category')}">${o.groups.map(([label],i)=>`<option value="${i}">${esc(label)}</option>`).join('')}</select></label>`:''}<div class="chips" id="${id('kinds')}">${o.kinds.map(k2=>`<button class="chip" data-kind="${k2}">${esc(ELEMENTS[k2].label)}</button>`).join('')}</div><p class="hint" id="${id('khint')}"></p></fieldset>`:''}
-    <fieldset><legend>Contenido</legend>${(o.tools||[]).length?`<div class="btnrow">${o.tools.map((x,i)=>`<button data-tool="${i}">${esc(x.label)}</button>`).join('')}</div>`:''}<div class="kitform" id="${id('form')}"></div><p class="hint" id="${id('info')}"></p><p class="warn" id="${id('warn')}" role="status"></p></fieldset>
+    <fieldset><legend>Contenido</legend>${(o.tools||[]).length?`<div class="btnrow">${o.tools.map((x,i)=>`<button data-tool="${i}">${esc(x.label)}</button>`).join('')}</div>`:''}<div class="kitform" id="${id('form')}"></div>${previewActions?`<div class="btnrow">${previewActions}</div>`:''}<p class="hint" id="${id('info')}"></p><p class="warn" id="${id('warn')}" role="status"></p></fieldset>
     <fieldset class="wide" id="${id('tnset')}" hidden><legend>Fondo túnel</legend><div class="kitform tnform" id="${id('tn')}"></div><p class="hint" id="${id('tninfo')}"></p></fieldset>
     <fieldset><legend>Tema</legend>${o.compactThemes?'<details><summary>Elegir tema</summary>':''}<div id="${id('temas')}"></div>${o.compactThemes?'</details>':''}
       ${o.tab==='motion'?`<h3>Presets de ${esc(TAB_INFO[o.tab][0])}</h3>`:'<details class="editor-section"><summary>Presets</summary>'}<label>Mis presets<select id="${id('psel')}"></select></label>
@@ -82,7 +85,7 @@ function makeKit(o){
       <div class="row3"><label data-xs="bgc">Color de fondo<input type="color" data-x="bgc"></label>
         <label data-xs="fmt">Formato transparente<select data-x="fmt">${FMT_OPTS}</select></label></div>
       <div class="qrow" data-qual="1"></div>
-      <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button><button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${(o.extra||[]).map((x,i)=>`<button data-extra="${i}">${esc(x.label)}</button>`).join('')}</div>
+      <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button><button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${extraButtons(false)}</div>
       <h3>OBS</h3>
       <div class="row3"><label>Repetir cada (min)<input type="number" data-x="obsEvery" min="0" max="180"></label><label>Primera vez a los (min)<input type="number" data-x="obsFirst" min="0" max="180" step="0.5"></label>
         <div class="checks"><label data-xs="crop"><input type="checkbox" data-x="crop">Recortar al contenido (MOV / PNG): solo la caja del elemento, sin lienzo vacío</label><label><input type="checkbox" data-x="obsShow">Salir al hacer visible la fuente</label><label><input type="checkbox" data-x="obsDyn">Activar calendario de festividades</label><button type="button" class="mini calendar-help" aria-label="Abrir el calendario de festividades" title="Administra las festividades activas en el calendario">?</button><label data-xs="persist"><input type="checkbox" data-x="persist">Siempre visible</label></div></div>
@@ -131,6 +134,8 @@ function makeKit(o){
     const tnc=Object.assign({},c,{bg:st.exp.bg}), tnOn=tnActive(tnc); $(id('tnset')).hidden=!tnOn;   // v4.6: panel del túnel solo cuando se usa
     if(tnOn){ $(id('tn')).innerHTML=TN_FIELDS.filter(f=>!(f.k==='tn_loop'&&(c.loopLen&&c.bgMode==='tunnel'))&&(!f.show||f.show(c))).map(f=>fieldHTML(f,c)).join(''); say(id('tninfo'),tnInfo(c,c.bgMode==='tunnel'&&c.loopLen?c.loopLen:tnLoopOf(c))); }
     root.querySelectorAll('[data-extra]').forEach(b=>{ const x=o.extra[+b.dataset.extra]; b.hidden=!!(x.show&&!x.show(c)); });
+    const previewRow=root.querySelector('[data-extra]')?.parentElement;
+    if(previewActions&&previewRow) previewRow.hidden=!previewRow.querySelector('button:not([hidden])');
     if(counterAudio.size){
       audio.innerHTML='<input type="range" data-f="vol" data-audio-volume="main" aria-label="Volumen del contador" min="0" max="100" step="1" value="'+ (+c.vol) +'">'+
         (E.fields||[]).filter(f=>counterAudio.has(f.k)&&f.k!=='vol'&&(!f.show||f.show(c))).map(f=>fieldHTML(f,c)).join('')+
