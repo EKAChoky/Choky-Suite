@@ -1,5 +1,10 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.11.0 · Mis proyectos
+
+- Proyectos de video, streaming y creación con carpeta seleccionada, valores de exportación y perfiles de canal.
+- Catálogo local de recursos guardados con reapertura de Suscripción, editores compartidos y Escenas. Las nuevas salidas conservan los archivos de las versiones anteriores.
+
 ## 4.10.6 · Arrastre nativo de exportaciones
 
 - La BETA de Windows presenta las exportaciones individuales compatibles en el panel de Descargas de WebView2. Desde el botón Exportaciones se puede reabrir el panel con sus archivos recientes.

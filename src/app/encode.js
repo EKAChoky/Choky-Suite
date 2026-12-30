@@ -76,6 +76,7 @@ async function run(name,job,opt={}){
   $('export').disabled=$('exportQuick').disabled=$('still').disabled=$('lExport').disabled=true;
   modal('work',''); status('Preparando…'); prog(0);
   try{
+    projectExportStart(name,opt);
     let ok;
     try{
       const pr=opt.folder?pickFolder(name):pick(name,opt.quick);
@@ -83,6 +84,8 @@ async function run(name,job,opt={}){
     }catch(e){ throw new Error('No se pudo preparar la carpeta de guardado. '+errTxt(e)); }
     if(!ok){ modal('off'); return; }
     if(!cancel){ await ensureFont(); await job(name); }
+    const projectNotice=projectExportFinish();
+    if(projectNotice) fellBack=[fellBack,projectNotice].filter(Boolean).join(' ');
     if(cancel){ modal('cancel', saved&&saved.count?`Se paró. Ya se habían guardado ${saved.count} archivos.`:'No se guardó nada.'); }
     else if(saved){
       if(saved.download){
@@ -94,8 +97,8 @@ async function run(name,job,opt={}){
       }
     }
     else modal('off');
-  } catch(e){ modal('err', errTxt(e)); }
-  finally{ busy=false; $('export').disabled=$('exportQuick').disabled=$('still').disabled=$('lExport').disabled=false; prog(null); }
+  } catch(e){ const notice=projectExportFinish(); modal('err', [errTxt(e),notice].filter(Boolean).join(' ')); }
+  finally{ projectExport=null; busy=false; $('export').disabled=$('exportQuick').disabled=$('still').disabled=$('lExport').disabled=false; prog(null); }
 }
 
 // Renderiza uno o varios botones seguidos (segs) en MOV / ZIP / MP4.
@@ -119,6 +122,7 @@ async function renderVideo(name, segs, total, fmt, onProg, o){
     const s0=segAt(t), ts=mbTimes(t,fps,MBn,+QUAL.shutter).map(x=>Math.min(x,total-1e-6)).filter(x=>segAt(x)===s0);   // no mezcla dos elementos distintos
     if(ts.length<2) return drawT(c2,t,alpha); const mx=mbC.getContext('2d'); MB.begin(); for(const x of ts){ drawT(mx,x,alpha); MB.add(mbC,1/ts.length); } MB.end(c2); };
   const tick=()=>new Promise(r=>setTimeout(r,0)), CR=(o&&o.crop&&fmt!=='mp4')?o.crop:null, cx0=CR?CR.x:0, cy0=CR?CR.y:0, CW=CR?CR.w:W, CH=CR?CR.h:H;   // recortar al contenido
+  if(projectExport&&!projectExport.files.length) projectExport.dimensions={width:CW,height:CH,fps};
   if (fmt==='mov'){
     const c2=oc.getContext('2d',{willReadFrequently:true});
     const work=new Uint8Array(CW*CH*4+CH*(Math.ceil(CW/64)+4)+16);

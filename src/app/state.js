@@ -7,7 +7,7 @@ try { const s = JSON.parse(localStorage.getItem('subBtnCfg')||'null'); if (s) Ob
 if (!PLAT[cfg.plat]) cfg.plat='yt'; if (!THEMES[cfg.tema]) cfg.tema='none';
 
 function platDefaults(p){ const d = PLAT[p]; return {b1:d.b1,b2:d.b2,sub:d.sub,theme:d.theme,font:d.font,bell:d.bell}; }
-function save(){ try { localStorage.setItem('subBtnCfg', JSON.stringify(cfg)); } catch(e) {} }
+function save(){ try { localStorage.setItem(projectEditorKey('subBtnCfg'), JSON.stringify(cfg)); } catch(e) {} }
 const say = (id,m)=>{ const e=$(id); if(e) e.textContent=m; };
 const cssColor = value => CSS.supports('color', value) ? value : 'transparent';
 const swatchCss = T => `linear-gradient(135deg,${T.swatch.map(cssColor).join(',')})`;

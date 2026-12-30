@@ -40,16 +40,29 @@ function makeKit(o){
   let st={kind:o.kinds[0], cfgs:{}, exp:Object.assign({},KIT_EXP,o.tab==='contador'?{res:'1920'}:{},o.exp||{})};   // el Contador se queda como estaba
   try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.cfgs){ st.kind=s.kind; st.cfgs=s.cfgs; Object.assign(st.exp,s.exp||{}); } }catch(e){}
   if(!o.kinds.includes(st.kind)) st.kind=o.kinds[0];
-  const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){ say(o.tab+'_st','No se pudo guardar: '+e.message); } K.dirty=true; };
+  const baseState={kind:o.kinds[0],cfgs:{},exp:Object.assign({},KIT_EXP,o.tab==="contador"?{res:"1920"}:{},o.exp||{})};
+  let scope="";
+  const save=()=>{ try{ localStorage.setItem(projectEditorKey(KEY),JSON.stringify(st)); }catch(e){ say(o.tab+'_st','No se pudo guardar: '+e.message); } K.dirty=true; };
   const defOf=kind=>{ const el=ELEMENTS[kind], d=Object.assign({kind},KIT_COMMON,cloneJ(el.defaults||{}),cloneJ((o.defaults||{})[kind]||{}));
     (el.sounds||[]).forEach(([e])=>{ if(d['s_'+e]===undefined) d['s_'+e]='auto'; if(d['v_'+e]===undefined) d['v_'+e]=0.8; });
     if(o.tab!=='contador') d.pos='c';   // v4.1: todo empieza centrado (lo mueves/escalas tú en OBS)
     return d; };
-  K.cfg=(kind=st.kind)=>{ const c=Object.assign(defOf(kind), st.cfgs[kind]||{}), E=ELEMENTS[kind]; if(E&&E.upgrade) E.upgrade(c); return c; };   // v4.3.2: upgrade = convierte ajustes viejos
+  K.cfg=(kind=st.kind)=>{ const c=Object.assign(defOf(kind),st.defaults||{},st.cfgs[kind]||{}), E=ELEMENTS[kind]; if(E&&E.upgrade) E.upgrade(c); return c; };   // v4.3.2: upgrade = convierte ajustes viejos
   K.setFields=(o2,render=true)=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},o2); save(); if(render) K.render(); };
   const setC=(k,v)=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},{[k]:v}); save(); };
   K.previewFields=fields=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},fields); K.dirty=true; };
   K.state=()=>st; K.setState=s=>{ st=Object.assign({kind:o.kinds[0],cfgs:{},exp:Object.assign({},KIT_EXP)},s); save(); K.render(); };
+  K.useProject=(reset=false)=>{
+    const p=activeProject(), id=p?.id||"";
+    if(id===scope&&!reset) return;
+    scope=id;
+    const seed=p?projectSeedKit(K,o.tab,baseState,p):cloneJ(baseState);
+    const current=reset?seed:projectRead(projectEditorKey(KEY),seed);
+    st={...seed,...current,exp:{...seed.exp,...current.exp}};
+    if(!o.kinds.includes(st.kind)) st.kind=o.kinds[0];
+    if(p||reset) save();
+    K.dirty=true; K.render();
+  };
   const el=()=>ELEMENTS[st.kind], id=s=>`${o.tab}_${s}`, P=s=>`#${o.tab}_${s}`;
   // ---------- HTML ----------
   const fieldHTML=(f,c)=>{ const v=c[f.k], lab=esc(f.label||f.k), da=`data-f="${f.k}"`;
@@ -248,7 +261,7 @@ function makeKit(o){
     const p=presetsK(); p[n]={kind:st.kind,cfg:cloneJ(st.cfgs[st.kind]||{})}; try{ localStorage.setItem(PKEY,JSON.stringify(p)); say(id('st'),`Preset "${n}" guardado.`); }catch(e){ say(id('st'),'No se pudo guardar: '+e.message); } K.listPresets(); });
   $(id('pload')).addEventListener('click',async()=>{ const n=$(id('psel')).value, p=presetsK()[n]; if(!p) return; st.kind=p.kind; st.cfgs[p.kind]=cloneJ(p.cfg); save(); K.render(); await K.loadAssets(); if(curTab===o.tab) replay(); say(id('st'),`Preset "${n}" cargado.`); });
   $(id('pdel')).addEventListener('click',()=>{ const n=$(id('psel')).value; if(!n||!confirm(`¿Borrar el preset "${n}"?`)) return; const p=presetsK(); delete p[n]; try{ localStorage.setItem(PKEY,JSON.stringify(p)); }catch(e){} assetGC(); K.listPresets(); });
-  K.refs=set=>{ Object.values(st.cfgs).forEach(c=>cfgRefs(c,set)); Object.values(presetsK()).forEach(p=>cfgRefs(p.cfg,set)); };
+  K.refs=set=>{ Object.values(st.cfgs).forEach(c=>cfgRefs(c,set)); Object.values(projectRead(KEY,{}).cfgs||{}).forEach(c=>cfgRefs(c,set)); Object.values(presetsK()).forEach(p=>cfgRefs(p.cfg,set)); };
   // ---------- exportar ----------
   const dimsK=c=>canvasDims(st.exp.res,c.aspect,st.exp.cw,st.exp.ch); K.dims=dimsK;
   K.fname=c=>`${elOf(c).name(c).split('_').map(s=>plain(s)).filter(Boolean).join('_')||o.tab}`;
@@ -270,7 +283,7 @@ function makeKit(o){
       await deliver(name, await out.convertToBlob({type:'image/png'})); }); });
   $(id('wav')).addEventListener('click',()=>{ const j=K.job(); if(!events(j).length){ say(id('st'),'Este elemento no tiene sonidos activados.'); return; }
     run(`${K.fname(j.cfg)}_audio.wav`, async n=>{ await deliver(n, toWav(await mixAudio([{job:j,t0:0}],elDur(j.cfg)))); }); });
-  K.snapshot=(kind=st.kind)=>{ const c=cloneJ(st.cfgs[kind]||{}); c.kind=kind; const full=Object.assign(defOf(kind),c), E=ELEMENTS[kind], snd={};
+  K.snapshot=(kind=st.kind)=>{ const full=cloneJ(K.cfg(kind)), E=ELEMENTS[kind], snd={};
     const rs=kitResolve(Object.assign({},full)); (E.sounds||[]).forEach(([e])=>{ if(rs['s_'+e]==='file'&&rs['f_'+e]) snd[e]={k:rs['f_'+e],n:rs['n_'+e]||'propio'}; });
     return {cfg:full, photo:(E.usesPhoto&&E.usesPhoto(full)&&photoURL)?assetPut(photoURL):null, snd}; };
   $(id('list')).addEventListener('click',()=>{ try{ const sn=K.snapshot(); addRow(sn, `${TAB_INFO[o.tab][0]} · ${elOf(sn.cfg).label}`); say(id('st'),'Añadido a la Lista (pestaña Suscripción, panel Lista). Puedes mezclarlo con botones y otros elementos.'); }

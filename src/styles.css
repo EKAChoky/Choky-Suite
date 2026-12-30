@@ -380,6 +380,25 @@ body[data-tab="motion"] #setArea{padding:0 0 8px;scrollbar-gutter:auto;overflow:
 :is(#temas,#alTemas,#pkTemas,[id$="_temas"]) .tchip[aria-pressed="true"] { border-color: var(--acc); }
 #resourceStats { width: auto; padding: 4px 9px; min-height: 28px; margin-inline-start: auto; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #exportResultsOpen { flex:none; width:auto; min-height:32px; padding:4px 11px; white-space:nowrap; font-size:13px; }
+.project-switcher { flex:0 1 210px; font-size:12px; }
+.project-switcher select { min-height:32px; padding-block:3px; }
+.project-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); }
+.project-grid fieldset { align-self:start; }
+.project-grid form { margin-block-start:10px; }
+.project-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:4px 10px; }
+.project-list { display:grid; gap:5px; margin-block:8px; }
+.project-row,.project-path,.project-resource { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 10px; }
+.project-row>button:first-child { min-width:0; max-width:100%; overflow-wrap:anywhere; text-align:left; }
+.project-path>span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.project-resource { padding:8px 0; border-bottom:1px solid var(--line); }
+.project-resource>div:not(.btnrow) { flex:1 1 220px; }
+.project-resource strong { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.project-resource .hint { margin:0; }
+.project-resource .btnrow { display:flex; flex-wrap:wrap; gap:5px; }
+.project-resource .btnrow button { flex:none; min-height:30px; padding:4px 8px; font-size:12px; }
+#findResource { width:100%; min-height:36px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; }
+.project-brand { width:48px; height:48px; object-fit:contain; margin-inline-end:10px; border-radius:6px; }
+#projectsStatus:empty { display:none; }
 #exportDownloadsTip { flex-basis:100%; margin:0; font-size:12px; }
 .calendar-help { align-self: center; }
 

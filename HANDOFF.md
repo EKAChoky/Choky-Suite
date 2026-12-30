@@ -68,3 +68,9 @@
 - La revisión usa un único diálogo de WebView2, con el destino final seleccionado por el usuario y sin un segundo guardado. El botón del encabezado permite volver a los recientes. [Procedimiento](docs/NATIVE_EXPORT_DRAG.md).
 - Confirmación superada en Premiere Pro 2026. El responsable importó desde Descargas y aprobó el flujo. El autoguardado verificó que el MOV QTRLE referenciaba el original de la carpeta Vídeos. Se añadió la ayuda inicial y el texto contextual del botón.
 - El acceso directo abrió la revisión instalada y la ventana respondió. Próximo punto de control. Validar en el flujo habitual la beta publicada y registrar en #105 los destinos adicionales que se prueben. Esperar autorización antes de otro lote.
+
+## Mis proyectos (#106)
+
+- **In Progress** en `Choky` sobre BETA 4.10.6. [Punto de recuperación](https://github.com/EKAChoky/Choky-Suite/tree/projects-base-v4.10.6-aa0cad6). Catálogo y perfiles en `projects.js` y `projects-ui.js`. Integración en el guardado compartido. Versiones de salida con sufijo y WebView2 en la misma ruta definitiva.
+- La reapertura editable cubre Suscripción, el kit y Escenas. Los demás módulos pueden registrar la salida física. Las exportaciones de lote se agrupan. En navegador el sistema conserva la descarga habitual. El catálogo permanece local al perfil de la aplicación.
+- Siguiente acción. Completar las pruebas focalizadas y la inspección de ventana vertical y horizontal. Después sincronizar la revisión limpia, desplegar y publicar la BETA 4.11.0.

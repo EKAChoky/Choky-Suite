@@ -106,7 +106,7 @@ async function loadUser(e,url,name){ userURL[e]=url; userName[e]=name||'propio';
 EVS.forEach(([e])=>{
   $('s_'+e).addEventListener('change',()=>{ if($('s_'+e).value==='file' && !userBuf[e]) $('f_'+e).click(); });
   $('f_'+e).addEventListener('change',ev=>{ const f=ev.target.files[0]; if(!f) return; const r=new FileReader();
-    r.onload=()=>{ loadUser(e,r.result,f.name); try{ localStorage.setItem('subBtnSnd_'+e,JSON.stringify({n:f.name,u:r.result})); }catch(err){} }; r.readAsDataURL(f); });
+    r.onload=()=>{ loadUser(e,r.result,f.name); try{ localStorage.setItem(projectEditorKey('subBtnSnd_'+e),JSON.stringify({n:f.name,u:r.result})); }catch(err){} }; r.readAsDataURL(f); });
   try{ const sv=JSON.parse(localStorage.getItem('subBtnSnd_'+e)||'null'); if(sv) loadUser(e,sv.u,sv.n); }catch(err){}
 });
 $('snds').addEventListener('click',ev=>{ const b=ev.target.closest('[data-test]'); if(!b) return; const e=b.dataset.test, tab=curTab;

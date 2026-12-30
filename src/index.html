@@ -17,6 +17,7 @@
 <div class="app">
 <nav class="side" id="side" aria-label="Secciones">
   <p class="brand">Choky Studio<small>Botones y plantillas</small></p>
+  <button class="tab" data-tab="projects"><span class="ti" aria-hidden="true">▣</span>Mis proyectos</button>
   <button class="tab" data-tab="sub"><span class="ti" aria-hidden="true">▶</span>Suscripción</button>
   <button class="tab" data-tab="qr"><span class="ti" aria-hidden="true">▦</span>QR</button>
   <button class="tab" data-tab="redes"><span class="ti" aria-hidden="true">◎</span>Redes</button>
@@ -46,6 +47,7 @@
     <button type="button" id="editorLists" aria-controls="shared" hidden>Listas</button>
     <button type="button" class="go" id="editorExport" hidden>Exportar</button>
   </div>
+  <label id="projectSwitcher" class="project-switcher" hidden>Proyecto activo<select id="activeProject"></select></label>
   <button type="button" id="resourceStats" class="mini" title="CPU y memoria privada de Choky Studio y sus procesos hijos. GPU muestra el motor más ocupado. Pulsa para actualizar.">CPU — · RAM — · GPU —</button>
   <button type="button" id="exportResultsOpen" class="mini" title="Abre el panel de archivos exportados. Arrastra tus recursos directamente a Premiere, OBS u otras aplicaciones compatibles." hidden>Exportaciones</button>
   <p id="exportDownloadsTip" class="hint" hidden>Al terminar una exportación, arrastra el archivo desde Descargas a tu editor.</p>
@@ -75,6 +77,10 @@
 <p class="pvinfo" id="pvinfo" aria-live="polite"></p>
 </div>
 
+<section class="page" data-page="projects" hidden>
+  <p class="status" id="projectsStatus" role="status"></p>
+  <div id="projectsPage"></div>
+</section>
 <section class="page" data-page="sub">
 <div class="grid">
   <fieldset>
@@ -667,6 +673,7 @@ if(NEU){
 {
 //@include app/life.js
 //@include app/state.js
+//@include app/projects.js
 //@include app/user-themes.js
 //@include app/quality.js
 //@include app/ui-sub.js
@@ -717,6 +724,7 @@ if(NEU){
 //@include app/setup-backup.js
 //@include app/layout-ui.js
 //@include app/resource-monitor.js
+//@include app/projects-ui.js
 //@include app/main.js
 }
 </script>

@@ -1,6 +1,7 @@
 
 // ---------- pestañas (barra lateral) ----------
 const TAB_INFO = {
+  projects:["Mis proyectos","Organiza tus recursos, carpetas y perfiles de canal"],
   sub:['Suscripción','Animación de suscribirse / seguir con tu foto y nombre, lista para Premiere y OBS'],
   qr:['QR','Código QR animado para tus enlaces'], redes:['Redes','Tus redes sociales animadas'],
   alertas:['Alertas','Alertas en directo con Streamer.bot'], stream:['Stream','Elementos automáticos para el directo'],
@@ -45,6 +46,8 @@ function showTab(id){
     if (TAB_PREVIEW.has(shownTab)) hidePreview(shownTab);
   }
   curTab=id; shownTab=id;
+  if(id==="sub") projectLoadSub();
+  if(KIT[id]) KIT[id].useProject();
   document.querySelectorAll('#side .tab').forEach(b=>{ if(b.dataset.tab===id) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('.page').forEach(p=>{ p.hidden = p.dataset.page!==id; });
   $('monitor').hidden = !TAB_PREVIEW.has(id);

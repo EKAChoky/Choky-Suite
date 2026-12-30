@@ -1,4 +1,6 @@
-fill(); listPresets(); renderList(); renderCal(); setPhoto(photoURL); ensureFont();
+if(activeProject()) projectLoadSub();
+else { fill(); setPhoto(photoURL); ensureFont(); }
+listPresets(); renderList(); renderCal();
 assetLoadFiles().then(loadProfileImages);
 try{ showTab(localStorage.getItem('chokyTab')||'sub'); }catch(e){ showTab('sub'); }
 

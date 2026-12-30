@@ -78,7 +78,7 @@ function setPhoto(url){ photoURL=url||''; if(!url){ photo=null; $('thumb').hidde
 $('foto').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
   r.onload=()=>{ const im=new Image(); im.onload=()=>{ const S=512, cv2=document.createElement('canvas'); cv2.width=cv2.height=S; const s=Math.max(S/im.width,S/im.height);
     const c2=cv2.getContext('2d'); c2.fillStyle='#FFFFFF'; c2.fillRect(0,0,S,S); c2.drawImage(im,(S-im.width*s)/2,(S-im.height*s)/2,im.width*s,im.height*s); const url=cv2.toDataURL('image/jpeg',0.92);
-    try{ localStorage.setItem('subBtnPhoto',url); }catch(err){} setPhoto(url); }; im.src=r.result; }; r.readAsDataURL(f); });
+    try{ localStorage.setItem(projectEditorKey('subBtnPhoto'),url); }catch(err){} setPhoto(url); }; im.src=r.result; }; r.readAsDataURL(f); });
 
 async function ensureFont(fonts){ const fs=Array.isArray(fonts)?fonts:[cfg.font]; try{ await Promise.all([...new Set(fs)].flatMap(f=>[700,500,800].map(w=>document.fonts.load(`${w} 30px "${f}"`)))); }catch(e){} }
 
