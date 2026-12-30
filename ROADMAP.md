@@ -84,7 +84,7 @@ Choky Studio se prepara como herramienta creativa independiente para editores de
 
 | Área | Trabajo futuro |
 |---|---|
-| Organización | [#106 · Mis proyectos y perfiles de canal](https://github.com/EKAChoky/Choky-Suite/issues/106) · **In Progress**. Catálogo local, borradores, carpetas y recursos recuperables. |
+| Organización | [#106 · Mis proyectos y perfiles de canal](https://github.com/EKAChoky/Choky-Suite/issues/106) · **Ready for Beta Testing**. [BETA 4.11.0](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-17faf6dfd480). Catálogo local, borradores, carpetas y recursos recuperables. |
 | Interfaz | Diseño para monitores en vertical y mejoras de uso de Motion Scene Studio. |
 | Creación | Nuevos diseños de Carteles. |
 | Directos | Mejoras de streaming y sus integraciones existentes. |

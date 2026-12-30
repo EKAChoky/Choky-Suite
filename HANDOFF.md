@@ -71,6 +71,7 @@
 
 ## Mis proyectos (#106)
 
-- **In Progress** en `Choky` sobre BETA 4.10.6. [Punto de recuperación](https://github.com/EKAChoky/Choky-Suite/tree/projects-base-v4.10.6-aa0cad6). Catálogo y perfiles en `projects.js` y `projects-ui.js`. Integración en el guardado compartido. Versiones de salida con sufijo y WebView2 en la misma ruta definitiva.
+- **Ready for Beta Testing** en `Choky`. BETA 4.11.0 publicada e instalada desde `17faf6dfd480`. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-17faf6dfd480/Instalar-Choky-Studio-BETA.exe). Título y acceso directo verificados. [Punto de recuperación](https://github.com/EKAChoky/Choky-Suite/tree/projects-base-v4.10.6-aa0cad6). Catálogo y perfiles en `projects.js` y `projects-ui.js`.
 - La reapertura editable cubre Suscripción, el kit y Escenas. Los demás módulos pueden registrar la salida física. Las exportaciones de lote se agrupan. En navegador el sistema conserva la descarga habitual. El catálogo permanece local al perfil de la aplicación.
-- Siguiente acción. Completar las pruebas focalizadas y la inspección de ventana vertical y horizontal. Después sincronizar la revisión limpia, desplegar y publicar la BETA 4.11.0.
+- Pruebas superadas de persistencia, aislamiento de canal, sufijos y recuperación editable. Inspección de la interfaz a 860 × 1180 y 1440 × 900. WebView2 guardó y registró MOV QTRLE y ProRes en la carpeta del proyecto, sin duplicados en Descargas.
+- Siguiente acción del responsable. Cambiar entre dos proyectos, reabrir un recurso y arrastrar una versión nueva desde Descargas a Premiere. Registrar la validación en #106 antes de autorizar otro lote.
