@@ -13,7 +13,7 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 
 ## Incidencia prioritaria
 
-[#105 · Arrastre nativo de exportaciones](https://github.com/EKAChoky/Choky-Suite/issues/105) · **Changes Requested**. La prueba manual confirmó que Descargas de WebView2 entrega un MOV a Premiere. La copia local integra ese panel y queda pendiente de verificar que Premiere referencia la salida en su carpeta definitiva.
+[#105 · Arrastre nativo de exportaciones](https://github.com/EKAChoky/Choky-Suite/issues/105) · **Ready for Beta Testing**. Premiere importó el MOV desde Descargas de WebView2 y el proyecto confirmó la ruta original. [BETA 4.10.6](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-a35aea4c0af5).
 
 [#64 · Calidad y rendimiento de exportación](https://github.com/EKAChoky/Choky-Suite/issues/64) · **Ready for Beta Testing**. La referencia práctica es UHD a 30 FPS, con 60 FPS para gráficos que lo necesiten. El flujo de un video de viajes en Premiere confirmó el uso de gráficos con alfa y reportó archivos de hasta unos 600 MB. La [BETA 4.10.5](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-97096ecbeaa5) incorpora #66 y la medición de memoria de exportación de #63. [Resultados y validación](docs/EXPORT_BENCHMARK.md).
 

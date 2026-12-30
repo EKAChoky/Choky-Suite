@@ -63,8 +63,8 @@
 
 ## Arrastre de exportaciones (#105)
 
-- **Changes Requested** en `Choky` desde la BETA 4.10.5 y el relevo `8f6f7cc`. [Punto de recuperación](https://github.com/EKAChoky/Choky-Suite/tree/drag-export-base-v4.10.5-8f6f7cc).
+- **Ready for Beta Testing** en `Choky`. BETA 4.10.6 publicada e instalada desde `a35aea4c0af5`. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-a35aea4c0af5/Instalar-Choky-Studio-BETA.exe). Huella remota verificada. [Punto de recuperación](https://github.com/EKAChoky/Choky-Suite/tree/drag-export-base-v4.10.5-8f6f7cc).
 - El responsable confirmó que Descargas de WebView2 entregó un MOV a Premiere. El panel de arrastre OLE propio falló para ese destino y queda sustituido.
 - La revisión usa un único diálogo de WebView2, con el destino final seleccionado por el usuario y sin un segundo guardado. El botón del encabezado permite volver a los recientes. [Procedimiento](docs/NATIVE_EXPORT_DRAG.md).
 - Confirmación superada en Premiere Pro 2026. El responsable importó desde Descargas y aprobó el flujo. El autoguardado verificó que el MOV QTRLE referenciaba el original de la carpeta Vídeos. Se añadió la ayuda inicial y el texto contextual del botón.
-- Siguiente acción. Compilar el instalador, verificar el título y el acceso directo, y publicar la BETA 4.10.6 desde la revisión limpia.
+- El acceso directo abrió la revisión instalada y la ventana respondió. Próximo punto de control. Validar en el flujo habitual la beta publicada y registrar en #105 los destinos adicionales que se prueben. Esperar autorización antes de otro lote.
