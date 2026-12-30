@@ -21,8 +21,9 @@ const posterKit=makeKit({tab:'carteles', kinds:CRT_KINDS_LIST, defaults:Object.f
 
 // Capa DOM de edición. El lienzo de render y los datos del preset conservan su formato.
 (function mountPosterFrameEditor(){
-  const stage=$('stage'), canvas=$('cv');
+  const stage=$('stage'), canvas=$('cv'), page=document.querySelector('[data-page=carteles]');
   const toggle=document.createElement('button');
+  toggle.id='posterEditFrame';
   toggle.type='button';
   toggle.textContent='Editar marco';
   toggle.title='Pausa la vista previa. Arrastra el marco para moverlo o usa la esquina para cambiar su tamaño.';
@@ -30,66 +31,191 @@ const posterKit=makeKit({tab:'carteles', kinds:CRT_KINDS_LIST, defaults:Object.f
   const frame=document.createElement('div');
   frame.className='poster-frame-edit';
   frame.hidden=true;
+  frame.tabIndex=0;
+  frame.setAttribute('aria-label','Marco de Noticia / Foco. Muévelo con las flechas. Mayúsculas aumenta el paso.');
   frame.innerHTML='<span aria-hidden="true"></span>';
-  stage.append(frame);
-  let enabled=false, drag=null;
+  const guides=document.createElement('div');
+  guides.className='motion-snap-guides';
+  guides.hidden=true;
+  guides.setAttribute('aria-hidden','true');
+  guides.innerHTML='<span></span><span></span>';
+  stage.append(frame,guides);
+  const tools=document.createElement('div');
+  tools.className='poster-frame-tools';
+  tools.setAttribute('role','group');
+  tools.setAttribute('aria-label','Edición del marco');
+  tools.hidden=true;
+  tools.innerHTML=`<button type="button" data-frame="undo" title="Deshacer (Ctrl+Z)">Deshacer</button>
+    <button type="button" data-frame="redo" title="Rehacer (Ctrl+Mayús+Z)">Rehacer</button>
+    <button type="button" data-frame="center">Centrar</button>
+    <button type="button" data-frame="reset">Restablecer marco</button>
+    <label><input type="checkbox" data-frame-lock checked>Proporción fija</label>
+    <label><input type="checkbox" data-frame-snap title="Mantén Alt para mover libremente">Ajustar a guías</label>`;
+  toggle.after(tools);
+  const undo=[], redo=[], geometryKeys=['pos','offX','offY','marcoW','marcoH','fuenteTxt'];
+  let enabled=false, drag=null, scope='', baseline=null;
+  const geometry=c=>Object.fromEntries(geometryKeys.map(key=>[key,c[key]]));
+  const same=(a,b)=>Boolean(a&&b&&geometryKeys.every(key=>a[key]===b[key]));
+  const box=(W,H,c)=>crtNewsFrame(canvas.getContext('2d'),W,H,c,unitOf(W,H)*(+c.scale||1));
+
+  function updateButtons(){
+    tools.querySelector('[data-frame=undo]').disabled=!undo.length;
+    tools.querySelector('[data-frame=redo]').disabled=!redo.length;
+  }
+  function resetHistory(){
+    drag=null;
+    scope=projectEditorKey('chokyTab_carteles');
+    baseline=posterKit.state().kind==='cartel_noticia'?geometry(posterKit.cfg()):null;
+    undo.length=redo.length=0;
+    updateButtons();
+  }
+  function remember(before,next){
+    if(!before||same(before,next)) return;
+    undo.push(before);
+    if(undo.length>20) undo.shift();
+    redo.length=0;
+    baseline=next;
+    updateButtons();
+  }
+  function commit(fields,before=geometry(posterKit.cfg())){
+    const next={...before,...fields};
+    remember(before,next);
+    posterKit.setFields(next);
+    updateFrame();
+  }
+  function step(back){
+    const from=back?undo:redo, to=back?redo:undo;
+    const next=from.pop();
+    if(!next) return;
+    to.push(geometry(posterKit.cfg()));
+    baseline=next;
+    posterKit.setFields(next);
+    updateButtons();
+  }
+  function showGuides(x=null,y=null){
+    guides.hidden=x===null&&y===null;
+    const [vertical,horizontal]=guides.children;
+    vertical.hidden=x===null; horizontal.hidden=y===null;
+    vertical.style.left=x+'%'; horizontal.style.top=y+'%';
+  }
 
   function updateFrame(){
     const available=curTab==='carteles'&&posterKit.state().kind==='cartel_noticia';
     toggle.hidden=!available;
     if(!available) enabled=false;
     frame.hidden=!available||!enabled||playing||!!pv;
+    tools.hidden=frame.hidden;
     toggle.setAttribute('aria-pressed',String(!frame.hidden));
-    if(frame.hidden) return;
+    if(frame.hidden){ showGuides(); return; }
     const c=posterKit.cfg(), W=canvas.width, H=canvas.height;
-    const {X,Y,fw,fh}=crtNewsFrame(canvas.getContext('2d'),W,H,c,unitOf(W,H)*(+c.scale||1));
+    const {X,Y,fw,fh}=box(W,H,c);
     Object.assign(frame.style,{left:100*X/W+'%',top:100*Y/H+'%',width:100*fw/W+'%',height:100*fh/H+'%'});
   }
   toggle.addEventListener('click',()=>{
     const open=frame.hidden;
     if(open){
+      if(scope!==projectEditorKey('chokyTab_carteles')||!same(baseline,geometry(posterKit.cfg()))) resetHistory();
       $('peakBtn').click();
       tt=crtDur(posterKit.cfg())/2;
       $('scrub').value=tt;
     }
     enabled=open;
     updateFrame();
+    if(open) frame.focus({preventScroll:true});
   });
-  document.querySelector('[data-page=carteles]').addEventListener('input',updateFrame);
+  page.addEventListener('input',updateFrame);
+  page.addEventListener('change',event=>{
+    const field=event.target.dataset.f;
+    if(posterKit.state().kind==='cartel_noticia'&&baseline&&field&&
+      (geometryKeys.includes(field)||['L_offX','L_offY','L_posV','L_posH'].includes(field))){
+      const next=geometry(posterKit.cfg());
+      remember(baseline,next);
+    }
+  });
   for(const id of ['play','replay','peakBtn','scrub']) $(id).addEventListener('click',()=>{enabled=false;updateFrame();});
+  $('scrub').addEventListener('input',()=>{enabled=false;updateFrame();});
+  tools.addEventListener('click',e=>{
+    const action=e.target.dataset.frame;
+    if(busy||frame.hidden||drag||!action) return;
+    if(action==='undo'||action==='redo') step(action==='undo');
+    else{
+      const defaults=ELEMENTS.cartel_noticia.defaults;
+      commit(action==='center'?{pos:'c',offX:0,offY:0}:{pos:'c',offX:0,offY:0,marcoW:defaults.marcoW,marcoH:defaults.marcoH});
+    }
+  });
+  frame.addEventListener('dblclick',()=>{
+    if(busy) return;
+    const field=page.querySelector('[data-f=fuenteTxt]');
+    field?.focus(); field?.select();
+  });
+  document.addEventListener('keydown',e=>{
+    if(frame.hidden||busy||drag||e.target.closest('input,textarea,select,[contenteditable]')) return;
+    const key=e.key.toLowerCase();
+    if((e.ctrlKey||e.metaKey)&&['z','y'].includes(key)){
+      e.preventDefault(); step(key==='z'&&!e.shiftKey);
+    }else if(e.target===frame&&['arrowleft','arrowright','arrowup','arrowdown'].includes(key)){
+      e.preventDefault();
+      const c=posterKit.cfg(), jump=e.shiftKey?10:1;
+      commit({offX:c.offX+jump*(Number(key==='arrowright')-Number(key==='arrowleft')),
+        offY:c.offY+jump*(Number(key==='arrowdown')-Number(key==='arrowup'))});
+    }
+  });
   frame.addEventListener('pointerdown',event=>{
-    if(event.button!==0||drag) return;
-    const {width,height}=stage.getBoundingClientRect(), W=canvas.width,H=canvas.height,c=posterKit.cfg();
-    drag={pointer:event.pointerId, x:event.clientX,y:event.clientY,width,height,W,H,c,resize:event.target!==frame};
-    frame.setPointerCapture(event.pointerId);
+    if(event.button!==0||drag||busy) return;
+    const {width,height}=canvas.getBoundingClientRect(), W=canvas.width,H=canvas.height,c=posterKit.cfg();
+    drag={pointer:event.pointerId,x:event.clientX,y:event.clientY,width,height,W,H,c,
+      resize:event.target!==frame,lock:tools.querySelector('[data-frame-lock]').checked};
+    frame.focus({preventScroll:true});
     event.preventDefault();
   });
   frame.addEventListener('pointermove',event=>{
-    if(drag?.pointer!==event.pointerId||posterKit.state().kind!=='cartel_noticia') return;
+    if(drag?.pointer!==event.pointerId||frame.hidden) return;
     const {x,y,width,height,W,H,c,resize}=drag;
     const dx=(event.clientX-x)*W/width,dy=(event.clientY-y)*H/height;
+    if(!drag.moved&&Math.abs(event.clientX-x)+Math.abs(event.clientY-y)<2) return;
+    if(!drag.moved) frame.setPointerCapture(event.pointerId);
+    drag.moved=true;
     if(resize){
       const w=+c.marcoW||62,h=+c.marcoH||58;
-      const fw=w*W/100,fh=h*H/100;
-      const factor=clamp(1+(fw*dx+fh*dy)/(fw*fw+fh*fh),Math.max(20/w,20/h),Math.min(90/w,85/h));
-      posterKit.previewFields({marcoW:Math.round(w*factor),marcoH:Math.round(h*factor)});
+      if(drag.lock){
+        const fw=w*W/100,fh=h*H/100;
+        const factor=clamp(1+(fw*dx+fh*dy)/(fw*fw+fh*fh),Math.max(20/w,20/h),Math.min(90/w,85/h));
+        posterKit.previewFields({marcoW:Math.round(w*factor),marcoH:Math.round(h*factor)});
+      }else posterKit.previewFields({marcoW:Math.round(clamp(w+100*dx/W,20,90)),marcoH:Math.round(clamp(h+100*dy/H,20,85))});
     } else {
-      const u=unitOf(W,H);
-      posterKit.previewFields({offX:Math.round((+c.offX||0)+dx/u),offY:Math.round((+c.offY||0)+dy/u)});
+      const u=unitOf(W,H), next={offX:c.offX+dx/u,offY:c.offY+dy/u};
+      if(tools.querySelector('[data-frame-snap]').checked&&!event.altKey){
+        const {X,Y,fw,gh}=box(W,H,c);
+        const x=previewSnapAxis(100*(X+dx)/W,100*fw/W), y=previewSnapAxis(100*(Y+dy)/H,100*gh/H);
+        next.offX=c.offX+(x.position*W/100-X)/u;
+        next.offY=c.offY+(y.position*H/100-Y)/u;
+        showGuides(x.guide,y.guide);
+      }else showGuides();
+      posterKit.previewFields({offX:Math.round(next.offX),offY:Math.round(next.offY)});
     }
     updateFrame();
   });
   function finish(event){
     if(drag?.pointer!==event.pointerId) return;
-    const initial=drag.c;
+    const before=geometry(drag.c), moved=drag.moved;
     drag=null;
+    showGuides();
     if(posterKit.state().kind!=='cartel_noticia') return;
-    const c=event.type==='pointerup'?posterKit.cfg():initial;
-    posterKit.setFields({offX:c.offX,offY:c.offY,marcoW:c.marcoW,marcoH:c.marcoH});
+    if(event.type==='pointerup'&&moved) commit(geometry(posterKit.cfg()),before);
+    else if(moved){ posterKit.previewFields(before); updateFrame(); }
   }
   for(const event of ['pointerup','pointercancel','lostpointercapture']) frame.addEventListener(event,finish);
+  frame.addEventListener('pointerleave',e=>{ if(!drag?.moved) finish(e); });
   const render=posterKit.render;
-  posterKit.render=()=>{render();updateFrame();};
-  addTabLife('carteles',{onShow:updateFrame,onHide(){enabled=false;frame.hidden=toggle.hidden=true;}});
+  posterKit.render=()=>{ if(scope!==projectEditorKey('chokyTab_carteles')) resetHistory(); render();updateFrame(); };
+  const setState=posterKit.setState, loadPreset=posterKit.loadPreset;
+  posterKit.setState=state=>{ setState(state); resetHistory(); };
+  posterKit.loadPreset=async name=>{ await loadPreset(name); resetHistory(); };
+  addTabLife('carteles',{onShow:updateFrame,onHide(){
+    if(drag){ posterKit.previewFields(geometry(drag.c)); drag=null; }
+    enabled=false; frame.hidden=toggle.hidden=tools.hidden=guides.hidden=true;
+  }});
+  new ResizeObserver(()=>{ if(enabled) updateFrame(); }).observe(stage);
+  resetHistory();
   updateFrame();
 })();

@@ -412,16 +412,6 @@ function motionHit(layout,point,ignore=new Set()){
   }
   return null;
 }
-function motionSnapAxis(position,size){
-  const candidates=[[0,0],[5,0],[10,0],[50,size/2],[90,size],[95,size],[100,size]];
-  let nearest=null, distance=1.2;
-  for(const [guide,offset] of candidates){
-    const snapped=guide-offset, gap=Math.abs(position-snapped);
-    if(snapped<0||snapped+size>100||gap>=distance) continue;
-    distance=gap; nearest={position:snapped,guide};
-  }
-  return nearest||{position,guide:null};
-}
 function motionShowSnap(x=null,y=null){
   motionGuides.hidden=x===null&&y===null;
   const [vertical,horizontal]=motionGuides.children;
@@ -492,7 +482,7 @@ motionStage.addEventListener('pointermove',e=>{
       changed.x=clamp(n.x+100*dx/drag.layout.width,0,100-n.w);
       changed.y=clamp(n.y+100*dy/720,0,100-n.h);
       if(snap){
-        const x=motionSnapAxis(changed.x,n.w), y=motionSnapAxis(changed.y,n.h);
+        const x=previewSnapAxis(changed.x,n.w), y=previewSnapAxis(changed.y,n.h);
         changed.x=x.position; changed.y=y.position;
         motionShowSnap(x.guide,y.guide);
       }else motionShowSnap();

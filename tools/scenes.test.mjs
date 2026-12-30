@@ -25,6 +25,14 @@ const snap = (t, o = {}) => page.evaluate(async (t, o) => { await __sc.loadAll()
 try {
   await page.click('[data-tab=escenas]'); await sleep(700);
   C.check(await page.$eval('#scCv', e => e.width > 300), 'La pestaña Escenas abre con su lienzo');
+  const textPoint=await page.evaluate(()=>{
+    const layer=__sc.add('text'), {k,ox,oy}=__sc.view(), box=__sc.box(layer);
+    const cv=document.querySelector('#scCv'), rect=cv.getBoundingClientRect();
+    return [rect.left+(ox+(box.x+box.w/2)*k)*rect.width/cv.width,
+      rect.top+(oy+(box.y+box.h/2)*k)*rect.height/cv.height];
+  });
+  await page.mouse.click(...textPoint,{count:2});
+  C.check(await page.evaluate(()=>document.activeElement.dataset.k==='text'),'Doble clic en una capa de texto enfoca su contenido');
 
   console.log('\n1) Tres escenas: capturas en varios momentos');
   const A = await page.evaluate(() => __sc.fromTemplate('empezando', false)); await sleep(800);

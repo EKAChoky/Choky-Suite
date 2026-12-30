@@ -447,6 +447,10 @@ body[data-tab="motion"] #setArea{padding:0 0 8px;scrollbar-gutter:auto;overflow:
 
 .poster-frame-edit{position:absolute;box-sizing:border-box;border:2px solid #ddc9ff;box-shadow:0 0 0 1px #2b1643;cursor:move;touch-action:none;z-index:2}
 .poster-frame-edit>span{position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;background:#ddc9ff;border:1px solid #2b1643;border-radius:3px;cursor:nwse-resize}
+.poster-frame-edit:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.poster-frame-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.poster-frame-tools button{font-size:12px;min-height:30px;padding:4px 8px}
+.poster-frame-tools label{display:flex;align-items:center;gap:4px;margin:0;font-size:12px;white-space:nowrap}
 
 #ssnEditor .ssn-layer>summary{padding:5px 0;font:700 15px Inter,system-ui,sans-serif}
 #ssnEditor .ssn-layer>.row{margin-block:6px}

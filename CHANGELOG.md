@@ -54,6 +54,7 @@
 - CPU, RAM y GPU se consultan desde el encabezado compartido en Windows.
 
 ## Sin publicar
+- **Edición visual (#100, #102).** Noticia / Foco añade historial, ajuste a guías, tamaño libre o proporcional, flechas y edición del pie con doble clic. En Escenas, el doble clic abre el texto de la capa y el historial tiene un límite de memoria.
 - **[BETA cdb7d4cfa114](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-cdb7d4cfa114) · Motion Scene Studio (#94).** Editor por paneles, selector independiente de temas, tres encuadres de imagen, zoom y bloqueo de proporción. Stingers opcionales por extremo con presets y sonido. El botón MOV con alfa reúne las transiciones y la escena en un archivo.
 - **[BETA 55ca13f776c2](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-55ca13f776c2) · Motion Scene Studio (#89–91).** Pistas arrastrables, cursor de reproducción, tiempo automático o manual y pausa final. Pulso por capa, fondos compartidos y medición manual de CPU, RAM y GPU en Windows.
 - **Motion Scene Studio (#86–#88).** Carga visible y arrastre de imágenes a tarjetas. Entradas por capa y cifras animadas con tiempos propios, visibles al reproducir y reiniciar la vista previa.

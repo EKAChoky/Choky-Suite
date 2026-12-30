@@ -8,6 +8,16 @@ const KIT = {};
 const KIT_COMMON = Object.assign({fxSize:30, fxGlow:100, tema:'none', aspect:'16:9', pos:'c', offX:0, offY:0, scale:1, card:'dark', font:'Rajdhani', d3:'none', d3Int:100}, ANIM_DEF, TN_DEF);   // v4.6: + ajustes del túnel
 const KIT_EXP = {cw:2560, ch:1440, res:'2560', fps:'60', bg:'alpha', bgc:'#00FF00', fmt:'mov', obsEvery:10, obsFirst:2, obsShow:true, obsDyn:false, persist:false};
 const KIT_FONTS = ['Rajdhani','Inter','Roboto','Orbitron','Montserrat','Poppins'];
+function previewSnapAxis(position,size){
+  const guides=[[0,0],[5,0],[10,0],[50,size/2],[90,size],[95,size],[100,size]];
+  let nearest={position,guide:null}, distance=1.2;
+  for(const [guide,offset] of guides){
+    const snapped=guide-offset, gap=Math.abs(position-snapped);
+    if(snapped<0||snapped+size>100||gap>=distance) continue;
+    distance=gap; nearest={position:snapped,guide};
+  }
+  return nearest;
+}
 const profSnap = ()=>({name:profile.name||'Choky', colors:(profile.colors||[]).slice(0,2), nets:(profile.nets||[]).filter(n=>n.on!==false).map(n=>({type:n.type,handle:n.handle,url:n.url,bar:n.bar,text:n.text,icon:n.icon||''}))});
 // cfg guardada → cfg lista para dibujar: sonidos "auto" = los del tema (o los del elemento), colores y datos del perfil
 function kitResolve(c0){ const c=Object.assign({},c0), el=elOf(c), T=THEMES[c.tema]||{}, ts=T.sounds||{};

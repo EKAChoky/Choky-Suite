@@ -139,11 +139,18 @@ function sePlayBg(){
 }
 
 // ---------- deshacer / rehacer ----------
+const SC_HISTORY_BYTES=2*1024*1024;
+function sePushHistory(stack){
+  stack.push(seJSON(SC.S));
+  let bytes=stack.reduce((total,entry)=>total+entry.length*2,0);
+  while(stack.length>80||bytes>SC_HISTORY_BYTES) bytes-=stack.shift().length*2;
+}
 function seMark(key){ const now=performance.now(); if(key&&key===SC.uKey&&now-SC.uAt<900){ SC.uAt=now; return; }
-  SC.undo.push(seJSON(SC.S)); if(SC.undo.length>80) SC.undo.shift(); SC.redo=[]; SC.uKey=key||''; SC.uAt=now; }
+  sePushHistory(SC.undo); SC.redo=[]; SC.uKey=key||''; SC.uAt=now; }
 function seRestore(json){ const S=JSON.parse(json); scStore.scenes[S.id]=S; scStore.cur=S.id; SC.S=S; S.layers.forEach(L=>L._dirty=true); if(SC.sel&&!seSelItem()) SC.sel=null; seSave(); seAll(); }
-function seUndo(){ if(!SC.undo.length) return; SC.redo.push(seJSON(SC.S)); seRestore(SC.undo.pop()); SC.uKey=''; }
-function seRedo(){ if(!SC.redo.length) return; SC.undo.push(seJSON(SC.S)); seRestore(SC.redo.pop()); SC.uKey=''; }
+function seUndo(){ if(!SC.undo.length) return; sePushHistory(SC.redo); seRestore(SC.undo.pop()); SC.uKey=''; }
+function seRedo(){ if(!SC.redo.length) return; sePushHistory(SC.undo); seRestore(SC.redo.pop()); SC.uKey=''; }
+function seHistoryRefs(used){ for(const entry of [...SC.undo,...SC.redo]) seSceneRefs(JSON.parse(entry),used); }
 function seChanged(L){ if(L) L._dirty=true; seSave(); }
 
 // ---------- añadir capas ----------
@@ -258,6 +265,16 @@ function seTnDrag(p){ const [W,H]=seDims(), b=SC.S.bg; b.tn_cx=Math.round(clamp(
   ['tn_cx','tn_cy'].forEach(k=>{ const i=$('scBg').querySelector(`[data-sc="bg"][data-k="${k}"]`), r=$('scBg').querySelector(`[data-rv="bg.${k}"]`); if(i) i.value=b[k]; if(r) r.textContent=b[k]+' %'; }); }
 const seEndDrag=()=>{ if(!SC.drag) return; SC.drag=null; SC.lines=[]; seSave(); seAll(); };
 scCv.addEventListener('pointerup',seEndDrag); scCv.addEventListener('pointercancel',seEndDrag);
+scCv.addEventListener('lostpointercapture',seEndDrag);
+scCv.addEventListener('dblclick',e=>{
+  if(!SC.S||busy) return;
+  const hit=seHit(seToScene(e));
+  if(hit?.it.type!=='text'||hit.it.lock||hit.mode!=='move') return;
+  SC.sel={kind:'layer',id:hit.it.id};
+  seAll();
+  const field=document.querySelector('[data-page=escenas] [data-sc=p][data-k=text]');
+  field?.focus(); field?.select();
+});
 
 // ---------- teclado ----------
 addEventListener('keydown',e=>{ if(curTab!=='escenas'||!SC.S||!$('modal').hidden) return; if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]')) return;
