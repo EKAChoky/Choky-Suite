@@ -183,7 +183,7 @@ function makeKit(o){
     K.listPresets(); K.dirty=true; if(curTab===o.tab){ K.prevAspect(); } };
   K.prevAspect=()=>{ const c=K.cfg(); if(st.exp.res==='custom'||/^v/.test(st.exp.res)){ const [w,h]=canvasDims(st.exp.res,c.aspect,st.exp.cw,st.exp.ch); setPreviewAspect(c.aspect,w,h,o.previewLimit); } else setPreviewAspect(c.aspect,0,0,o.previewLimit); };
   // ---------- trabajo para la vista previa y las exportaciones ----------
-  K.job=(bg)=>{ if(!K.dirty && K._job && bg===undefined) return K._job; const c=kitResolve(K.cfg()); c.bg=bg!==undefined?bg:st.exp.bg; c.bgc=st.exp.bgc; c._photo=photo; if(bg===undefined) c._live=true;
+  K.job=(bg)=>{ if(!K.dirty && K._job && bg===undefined) return K._job; const c=kitResolve(K.cfg()); c.bg=bg!==undefined?bg:st.exp.bg; c.bgc=st.exp.bgc; c._photo=Object.hasOwn(c,'img_projectPhoto')?ASSET_IMGS[c.img_projectPhoto]||null:photo; if(bg===undefined) c._live=true;
     const ub={}; (el().sounds||[]).forEach(([e])=>{ if(c['s_'+e]==='file'&&c['f_'+e]&&audCache[c['f_'+e]]) ub[e]=audCache[c['f_'+e]]; });
     const j={cfg:c,ub}; if(bg===undefined){ K._job=j; K.dirty=false; } return j; };
   K.loadAssets=async()=>{ const c=K.cfg(); await kitLoadImgs(c);
@@ -213,9 +213,11 @@ function makeKit(o){
     if(t.dataset.snd){ const ev=t.dataset.snd; if(t.value==='file'){ K.sndFor=ev; $(id('sfile')).click(); t.value=K.cfg()['s_'+ev]||'auto'; return; } setC('s_'+ev,t.value); K.render(); }
     if(t.type==='checkbox'&&(t.dataset.f||t.dataset.x||t.dataset.rows)) t.dispatchEvent(new Event('input',{bubbles:true}));
     if(t.type==='color'&&t.dataset.f&&(fOf(t.dataset.f)||{}).t==='tcol') K.render(); });
+  K.openKind=async kind=>{ st.kind=kind; save(); K.render(); await K.loadAssets(); if(curTab===o.tab) replay(); };
+  K.applyTheme=theme=>{ setC('tema',theme); const T=THEMES[theme]; if(T?.font&&KIT_FONTS.includes(T.font)) setC('font',T.font); K.render(); replay(); };
   for(const target of [root,audio]) target.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return;
-    if(b.dataset.kind){ st.kind=b.dataset.kind; save(); K.render(); await K.loadAssets(); if(curTab===o.tab) replay(); return; }
-    if(b.dataset.t){ setC('tema',b.dataset.t); const T=THEMES[b.dataset.t]; if(T&&T.font&&KIT_FONTS.includes(T.font)) setC('font',T.font); K.render(); replay(); return; }
+    if(b.dataset.kind){ await K.openKind(b.dataset.kind); return; }
+    if(b.dataset.t){ K.applyTheme(b.dataset.t); return; }
     const rk=b.dataset.rowadd||b.dataset.rowdel||b.dataset.rowup||b.dataset.rowdown;
     if(rk){ const f=fOf(rk), rows=cloneJ(K.cfg()[rk]||[]), i=b.closest('tr')?+b.closest('tr').dataset.ri:-1;
       if(b.dataset.rowadd) rows.push(Object.fromEntries(f.cols.map(cl=>[cl.k,cl.t==='check'?true:cl.t==='number'?0:cl.t==='select'?cl.opts[0][0]:'']))); else if(b.dataset.rowdel) rows.splice(i,1);
@@ -259,7 +261,8 @@ function makeKit(o){
   }
   $(id('psave')).addEventListener('click',()=>{ const n=$(id('pname')).value.trim(); if(!n){ say(id('st'),'Escribe un nombre para el preset.'); return; }
     const p=presetsK(); p[n]={kind:st.kind,cfg:cloneJ(st.cfgs[st.kind]||{})}; try{ localStorage.setItem(PKEY,JSON.stringify(p)); say(id('st'),`Preset "${n}" guardado.`); }catch(e){ say(id('st'),'No se pudo guardar: '+e.message); } K.listPresets(); });
-  $(id('pload')).addEventListener('click',async()=>{ const n=$(id('psel')).value, p=presetsK()[n]; if(!p) return; st.kind=p.kind; st.cfgs[p.kind]=cloneJ(p.cfg); save(); K.render(); await K.loadAssets(); if(curTab===o.tab) replay(); say(id('st'),`Preset "${n}" cargado.`); });
+  K.loadPreset=async n=>{ const p=presetsK()[n]; if(!p||!o.kinds.includes(p.kind)) return; st.cfgs[p.kind]=cloneJ(p.cfg); await K.openKind(p.kind); say(id('st'),`Preset "${n}" cargado.`); };
+  $(id('pload')).addEventListener('click',()=>K.loadPreset($(id('psel')).value));
   $(id('pdel')).addEventListener('click',()=>{ const n=$(id('psel')).value; if(!n||!confirm(`¿Borrar el preset "${n}"?`)) return; const p=presetsK(); delete p[n]; try{ localStorage.setItem(PKEY,JSON.stringify(p)); }catch(e){} assetGC(); K.listPresets(); });
   K.refs=set=>{ Object.values(st.cfgs).forEach(c=>cfgRefs(c,set)); Object.values(projectRead(KEY,{}).cfgs||{}).forEach(c=>cfgRefs(c,set)); Object.values(presetsK()).forEach(p=>cfgRefs(p.cfg,set)); };
   // ---------- exportar ----------
@@ -285,7 +288,8 @@ function makeKit(o){
     run(`${K.fname(j.cfg)}_audio.wav`, async n=>{ await deliver(n, toWav(await mixAudio([{job:j,t0:0}],elDur(j.cfg)))); }); });
   K.snapshot=(kind=st.kind)=>{ const full=cloneJ(K.cfg(kind)), E=ELEMENTS[kind], snd={};
     const rs=kitResolve(Object.assign({},full)); (E.sounds||[]).forEach(([e])=>{ if(rs['s_'+e]==='file'&&rs['f_'+e]) snd[e]={k:rs['f_'+e],n:rs['n_'+e]||'propio'}; });
-    return {cfg:full, photo:(E.usesPhoto&&E.usesPhoto(full)&&photoURL)?assetPut(photoURL):null, snd}; };
+    const savedPhoto=E.usesPhoto?.(full)?full.img_projectPhoto??assetPut(photoURL):null;
+    return {cfg:full, photo:savedPhoto, snd}; };
   $(id('list')).addEventListener('click',()=>{ try{ const sn=K.snapshot(); addRow(sn, `${TAB_INFO[o.tab][0]} · ${elOf(sn.cfg).label}`); say(id('st'),'Añadido a la Lista (pestaña Suscripción, panel Lista). Puedes mezclarlo con botones y otros elementos.'); }
     catch(e){ say(id('st'),e.message); } });
   $(id('obs')).addEventListener('click',()=>{ const sn=K.snapshot(), c=sn.cfg, E=elOf(c); if(st.exp.bg==='tunnel'&&!E.tunnel) c.bg='tunnel';   // v4.6: el túnel también en OBS

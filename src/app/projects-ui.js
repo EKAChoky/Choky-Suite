@@ -20,7 +20,7 @@ const projectFormExport=data=>Object.fromEntries(['res','fps','aspect','profile'
 function refreshProjectSwitcher(){
   const select=$('activeProject');
   select.innerHTML=projectOptions([['','Sin proyecto'],...listProjects().filter(p=>!p.archived).map(p=>[p.id,p.name])],activeProject()?.id||'');
-  $('projectSwitcher').hidden=!listProjects().some(p=>!p.archived);
+  $('projectSwitcher').hidden=curTab!=='quick'&&!listProjects().some(p=>!p.archived);
   if(NEU) say('dirShow',projectDirectory()||saveDir);
 }
 function changeProject(id){
@@ -99,17 +99,37 @@ function findProjectResource(id){
     if(r) return r;
   }
 }
-function openProjectResource(r){
+const editableProjectResource=r=>Boolean(r&&(r.tool==='escenas'?r.scene:r.tool==='sub'?r.snapshot:KIT[r.tool]?.o.kinds.includes(r.snapshot?.cfg?.kind)));
+function duplicateProjectResource(r){
+  const p=activeProject();
+  if(!p||!editableProjectResource(r)) return;
+  projectUpdate(next=>next.projects[p.id].resources.unshift({...cloneJ(r),id:projectId(),name:r.name+' (copia editable)',files:[],date:new Date().toISOString()}));
+}
+async function openProjectResource(r, quickExport=false){
   if(busy) throw new Error('Espera a que termine la exportación.');
+  if(!editableProjectResource(r)) throw new Error('Este recurso no tiene una edición guardada compatible.');
+  const defaults=quickExport&&activeProject()?projectDefaults(activeProject()):null;
+  const applyVideoDefaults=settings=>{
+    const merged={...settings,...defaults?.exp};
+    if(defaults?.exp.profile==='standard'&&merged.bg==='alpha') setVideoProfile(merged,'standard');
+    return merged;
+  };
   const K=KIT[r.tool];
   if(K&&r.snapshot){
     showTab(r.tool);
     const c=cloneJ(r.snapshot.cfg), st=cloneJ(K.state());
-    const exp=Object.fromEntries(Object.keys(KIT_EXP).concat('profile','crop').filter(key=>r.settings[key]!==undefined).map(key=>[key,r.settings[key]]));
-    K.setState({...st,kind:c.kind,cfgs:{...st.cfgs,[c.kind]:c},exp:{...st.exp,...exp}});
-    K.loadAssets().then(()=>{ if(curTab===r.tool) replay(); });
+    if(ELEMENTS[c.kind].usesPhoto?.(c)&&Object.hasOwn(r.snapshot,'photo')) c.img_projectPhoto=r.snapshot.photo||'';
+    const settings=r.settings||{};
+    const exp=Object.fromEntries(Object.keys(KIT_EXP).concat('profile','crop').filter(key=>settings[key]!==undefined).map(key=>[key,settings[key]]));
+    if(defaults?.style.aspect) c.aspect=defaults.style.aspect;
+    K.setState({...st,kind:c.kind,cfgs:{...st.cfgs,[c.kind]:c},exp:applyVideoDefaults({...st.exp,...exp})});
+    if(defaults) K.exportVideo(false,true);
+    else { await K.loadAssets(); if(curTab===r.tool) replay(); }
   }else if(r.tool==='sub'&&r.snapshot){
-    showTab('sub'); loadSnap(r.snapshot);
+    showTab('sub');
+    const sn=r.snapshot;
+    loadSnap(defaults?{...sn,cfg:applyVideoDefaults({...asSnap(sn).cfg,...(defaults.style.aspect?{aspect:defaults.style.aspect}:{})})}:sn);
+    if(defaults) exportSubVideo(true);
   }else if(r.scene){
     const S=cloneJ(r.scene);
     S.id=seUid('S');
@@ -166,9 +186,9 @@ projectsPage.addEventListener('click',onProjectsAction(async e=>{
   }
   const r=findProjectResource(d.editResource||d.copyResource||d.fileResource||d.folderResource);
   if(!r) return;
-  if(d.editResource) openProjectResource(r);
+  if(d.editResource) await openProjectResource(r);
   if(d.copyResource&&activeProject()){
-    projectUpdate(next=>next.projects[projects.active].resources.unshift({...cloneJ(r),id:projectId(),name:r.name+' (copia editable)',files:[],date:new Date().toISOString()}));
+    duplicateProjectResource(r);
     projectResourceList();
   }
   if(d.fileResource||d.folderResource){

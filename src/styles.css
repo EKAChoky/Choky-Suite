@@ -32,7 +32,7 @@ fieldset{border:1px solid var(--line);background:var(--panel);border-radius:14px
 legend{font:700 20px Rajdhani,sans-serif;padding:0 6px}
 [hidden]{display:none!important}
 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-input[type=text],select,input[type=number],input[type=date],#ssnBase{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+input[type=text],select,input[type=number],input[type=date],#ssnBase,#quickSearch{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
 input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:4px}
 input[type=range]{accent-color:var(--acc);width:100%;min-height:32px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -408,6 +408,22 @@ body[data-tab="motion"] #setArea{padding:0 0 8px;scrollbar-gutter:auto;overflow:
 #findResource { width:100%; min-height:36px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; }
 .project-brand { width:48px; height:48px; object-fit:contain; margin-inline-end:10px; border-radius:6px; }
 #projectsStatus:empty { display:none; }
+.quick-toolbar,.quick-filters { display:flex; align-items:end; flex-wrap:wrap; gap:8px 12px; }
+.quick-toolbar>label { flex:1 1 280px; }
+.quick-toolbar label,.quick-filters label { margin:0; }
+.quick-filters label { flex:0 1 230px; }
+.quick-toolbar .btnrow { flex-wrap:wrap; }
+#quickChannel { margin:6px 0 10px; overflow-wrap:anywhere; }
+.quick-filters { margin-bottom:8px; }
+#setArea #quickHome { grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); }
+#quickStatus:empty { display:none; }
+#quickBrowse { margin-top:12px; }
+.quick-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px 10px; padding:7px 0; border-bottom:1px solid var(--line); }
+.quick-row>div:first-child { min-width:0; flex:1 1 160px; overflow-wrap:anywhere; }
+.quick-row small { display:block; color:var(--mute); }
+.quick-row .btnrow { flex-wrap:wrap; gap:5px; }
+.quick-row button { flex:none; font-size:12px; min-height:32px; padding:4px 8px; }
+#quickMore { margin-top:8px; }
 #exportDownloadsTip { flex-basis:100%; margin:0; font-size:12px; }
 .calendar-help { align-self: center; }
 

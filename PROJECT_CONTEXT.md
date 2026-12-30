@@ -29,3 +29,5 @@ Editor audiovisual de escritorio en español latinoamericano para creadores, str
 
 - Mis proyectos usa el catálogo local versionado `chokyProjects` y borradores separados en `chokyDraft/`. Reutiliza instantáneas de presets, referencias de recursos y la entrega de archivos de la BETA 4.10.6. Los valores del canal se aplican al iniciar borradores. Archivar conserva las rutas y los archivos.
 - Los accesos de comunidad abren el navegador del sistema. El enlace de Google Forms se configura desde «Enviar feedback». Las incidencias de error se abren como borradores con la versión y la revisión disponible.
+
+- Creación rápida (#108) consulta el catálogo de proyectos y los editores del kit. `chokyQuick` guarda referencias a favoritos y las últimas ocho herramientas. El catálogo de edición y las rutas de medios permanecen en `chokyProjects`. Duplicar añade una configuración al proyecto activo. Abrir y exportar carga esa configuración en el editor y aplica los ajustes de exportación del proyecto activo.

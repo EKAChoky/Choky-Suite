@@ -1,5 +1,10 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.12.0 · Creación rápida
+
+- Espacio de trabajo con selector de proyecto, canal activo, favoritos y herramientas recientes. El catálogo busca herramientas, diseños, temas, presets y recursos de proyectos.
+- Los recursos editables se pueden reabrir y duplicar en el proyecto activo. Abrir y exportar usa los ajustes de video del proyecto y genera otra salida en su carpeta. El acceso a Descargas abre el panel de WebView2 en la BETA de Windows.
+
 ## 4.11.1 · Comunidad
 
 - Accesos en la barra lateral para comentarios, incidencias, sugerencias y apoyo voluntario. El formulario de comentarios acepta un enlace local configurable de Google Forms.

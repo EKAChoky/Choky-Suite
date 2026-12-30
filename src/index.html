@@ -17,6 +17,7 @@
 <div class="app">
 <nav class="side" id="side" aria-label="Secciones">
   <p class="brand">Choky Studio<small>Botones y plantillas</small></p>
+  <button class="tab" data-tab="quick"><span class="ti" aria-hidden="true">✦</span>Creación rápida</button>
   <button class="tab" data-tab="projects"><span class="ti" aria-hidden="true">▣</span>Mis proyectos</button>
   <button class="tab" data-tab="sub"><span class="ti" aria-hidden="true">▶</span>Suscripción</button>
   <button class="tab" data-tab="qr"><span class="ti" aria-hidden="true">▦</span>QR</button>
@@ -91,6 +92,27 @@
 <p class="pvinfo" id="pvinfo" aria-live="polite"></p>
 </div>
 
+<section class="page" data-page="quick" hidden>
+  <div class="quick-toolbar">
+    <label>Buscar herramientas, diseños, temas, presets y recursos<input type="search" id="quickSearch" maxlength="150"></label>
+    <div class="btnrow"><button id="quickProjects">Gestionar proyectos</button><button id="quickDownloads" hidden>Descargas</button></div>
+  </div>
+  <p id="quickChannel" class="hint"></p>
+  <div class="quick-filters">
+    <label>Categoría<select id="quickCategory"><option value="">Todas</option><option value="tool">Herramientas</option><option value="variant">Diseños y variantes</option><option value="theme">Temas</option><option value="preset">Presets</option><option value="resource">Recursos de proyectos</option></select></label>
+    <label id="quickThemeTarget" hidden>Aplicar tema en<select id="quickThemeEditor"></select></label>
+  </div>
+  <p class="status" id="quickStatus" role="status"></p>
+  <div class="grid project-grid" id="quickHome">
+    <fieldset><legend>Favoritos</legend><div id="quickFavorites"></div></fieldset>
+    <fieldset><legend>Herramientas recientes</legend><div id="quickRecent"></div></fieldset>
+    <fieldset class="wide"><legend>Recursos del proyecto</legend><div id="quickResources"></div></fieldset>
+  </div>
+  <fieldset id="quickBrowse"><legend>Catálogo</legend>
+    <div id="quickResults"></div>
+    <button id="quickMore" hidden>Mostrar más</button>
+  </fieldset>
+</section>
 <section class="page" data-page="projects" hidden>
   <p class="status" id="projectsStatus" role="status"></p>
   <div id="projectsPage"></div>
@@ -739,6 +761,7 @@ if(NEU){
 //@include app/layout-ui.js
 //@include app/resource-monitor.js
 //@include app/projects-ui.js
+//@include app/quick-ui.js
 //@include app/main.js
 //@include app/community.js
 }

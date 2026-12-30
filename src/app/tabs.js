@@ -1,6 +1,7 @@
 
 // ---------- pestañas (barra lateral) ----------
 const TAB_INFO = {
+  quick:['Creación rápida','Abre tus herramientas y recursos habituales'],
   projects:["Mis proyectos","Organiza tus recursos, carpetas y perfiles de canal"],
   sub:['Suscripción','Animación de suscribirse / seguir con tu foto y nombre, lista para Premiere y OBS'],
   qr:['QR','Código QR animado para tus enlaces'], redes:['Redes','Tus redes sociales animadas'],
@@ -61,6 +62,8 @@ function showTab(id){
   say('tabTitle', TAB_INFO[id][0]); say('tabSub', TAB_INFO[id][1]); document.body.dataset.tab=id;
   try{ localStorage.setItem('chokyTab', id); }catch(e){}
   if (TAB_HOOKS[id]) TAB_HOOKS[id]();
+  $('projectSwitcher').hidden=id!=='quick'&&!listProjects().some(p=>!p.archived);
+  if(changed) rememberQuickTool(id);
   syncPreviewAudio();
   if (changed) {
     if (TAB_PREVIEW.has(id)) showPreview(id);

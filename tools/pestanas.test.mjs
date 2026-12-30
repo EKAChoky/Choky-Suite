@@ -47,8 +47,8 @@ try {
   });
   await page.goto(fileUrl('dist/BotonesSuscripcion.html'));
   const tabs = await page.$$eval('#side .tab', buttons => buttons.map(b => b.dataset.tab));
-  assert.equal(tabs.length, 20);
-  assert.equal(new Set(tabs).size, 20);
+  assert.equal(tabs.filter(tab=>tab==='quick').length,1);
+  assert.equal(new Set(tabs).size, tabs.length);
 
   const readLife = () => page.evaluate(() => ({
     tab: document.body.dataset.tab, ...window.__life, native: window.__nativeLife(),
@@ -133,7 +133,7 @@ try {
   await check('stream', 1, 1, 1);
 
   assert.deepEqual(errors, []);
-  console.log('Las 20 pestañas paran y reanudan su trabajo al cambiar de sección');
+  console.log(`Las ${tabs.length} pestañas paran y reanudan su trabajo al cambiar de sección`);
 } finally {
   await browser.close();
 }

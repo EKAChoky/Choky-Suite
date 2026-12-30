@@ -13,6 +13,8 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 
 ## Incidencia prioritaria
 
+[#108 · Creación rápida](https://github.com/EKAChoky/Choky-Suite/issues/108) · **In Progress**. Fase 1 de la sesión de desarrollo. Búsqueda y accesos personales a herramientas, variantes, temas, presets y recursos, sobre los proyectos de #106 y las descargas de #105.
+
 [#105 · Arrastre nativo de exportaciones](https://github.com/EKAChoky/Choky-Suite/issues/105) · **Ready for Beta Testing**. Premiere importó el MOV desde Descargas de WebView2 y el proyecto confirmó la ruta original. [BETA 4.10.6](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-a35aea4c0af5).
 
 [#64 · Calidad y rendimiento de exportación](https://github.com/EKAChoky/Choky-Suite/issues/64) · **Ready for Beta Testing**. La referencia práctica es UHD a 30 FPS, con 60 FPS para gráficos que lo necesiten. El flujo de un video de viajes en Premiere confirmó el uso de gráficos con alfa y reportó archivos de hasta unos 600 MB. La [BETA 4.10.5](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-97096ecbeaa5) incorpora #66 y la medición de memoria de exportación de #63. [Resultados y validación](docs/EXPORT_BENCHMARK.md).
@@ -90,6 +92,27 @@ Choky Studio se prepara como herramienta creativa independiente para editores de
 | Directos | Mejoras de streaming y sus integraciones existentes. |
 | Preparación de publicación | Auditorías de seguridad y de licencias. |
 | Comunidad | [#107 · Feedback y apoyo voluntario](https://github.com/EKAChoky/Choky-Suite/issues/107) · **Ready for Beta Testing**. [BETA 4.11.1](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-38e2a986adf0). |
+
+## Sesión autónoma de desarrollo
+
+| Fase | Orden de trabajo |
+|---|---|
+| 1 · Creación rápida | #108 · Favoritos, búsqueda y recuperación de recursos. |
+| 2 · Edición visual | #102 y #104 · Manipulación directa en editores compatibles, historial limitado y recuperación de borradores. |
+| 3 · Biblioteca compartida | #95 y #103 · Recursos reutilizables, búsqueda e importación local. |
+| 4 · Motion Scene Studio | #92 · Edición de capas, tiempos, encuadres y plantillas editables. |
+| 5 · Carteles | #100 · Mejoras de composición y diseños para usos concretos. |
+| 6 · Formatos adaptables | #69 y #70 · Composiciones independientes para proporciones compatibles. |
+| 7 · Usabilidad y comunidad | #96 y #107 · Consistencia, rendimiento y revisión de aportes. |
+
+### Desarrollo futuro
+
+- Meme Studio ligero con PNG, texto, audio y animaciones simples.
+- Mapas y rutas de viaje animados con datos cartográficos con licencia adecuada (#76).
+- Gráficos estadísticos animados (#81) y líneas de tiempo históricas (#82).
+- Materiales 3D avanzados, vidrio, metal, holografía y neón, iluminación y reflejos cinematográficos, y biseles de texto y logo (#99).
+- Stingers animados profesionales (#71), más herramientas de streaming y mejoras de Streamer.bot (#101).
+- Guías de contribución, auditorías independientes de seguridad y licencias, seguridad y firma del instalador y documentación pública.
 
 ## Evidencia y límites
 

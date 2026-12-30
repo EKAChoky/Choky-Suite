@@ -1,5 +1,12 @@
 # Relevo · Choky Studio
 
+## Sesión autónoma · Creación rápida (#108)
+
+- **In Progress** en `Choky`, sobre `6ca2d54`. La BETA publicada de partida es 4.11.1 (`38e2a986adf0`).
+- Fase 1 implementada en `src/app/quick-ui.js`, `projects-ui.js`, `tabkit.js` y la interfaz compartida. Favoritos locales, búsqueda con y sin proyecto, reapertura, duplicación y exportación desde recursos compatibles. La búsqueda incluye proyectos archivados.
+- `tools/projects.test.mjs` y `tools/quick.test.mjs` comprobaron recuperación, cambios de proyecto, seis variantes, dos tamaños de interfaz, colocación del MOV QTRLE a 24 FPS en la carpeta permanente y conservación del archivo anterior. El tablero de GitHub Projects requiere un permiso adicional; el estado se registra en la incidencia y ROADMAP.
+- Siguiente acción. Verificar el ciclo de vida de pestañas, confirmar y sincronizar la revisión de 4.12.0, instalar desde el script y verificar el acceso directo antes de publicar. Después, comenzar el lote de edición visual (#102, #104).
+
 - Fase 3 (#89–91) aprobada. #94 **Ready for Beta Testing**. Desarrollo en `Choky` → `origin/Choky` desde d7fe214, con toda la fase 4. [BETA Windows cdb7d4cfa114](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-cdb7d4cfa114) instalada y publicada como preliminar. Los cambios posteriores a la BETA son documentales.
 - src/app/tab-motion-scene.js, tabkit.js, src/engine/elements/motion-scene.js y src/styles.css. Selector independiente, paneles, encuadre y stingers por extremo. Herramientas en tools/motion-*.test.mjs. Los dos accesos de escritorio permanecen separados.
 - Cuatro escenarios. Editor y temas con retorno a Stingers. Imagen 3:1, zoom y preset. Secuencia de 3 s con entrada de barras, pausa y salida invertida, MOV QTRLE ARGB a 30 fps con 90 fotogramas, extremos transparentes y centro opaco verificados por decodificación. Apertura nativa con 33 opciones, 1280×720 y una muestra de CPU 6,1 %, RAM 333 MiB y GPU 3 %.
