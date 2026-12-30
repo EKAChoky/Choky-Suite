@@ -32,12 +32,50 @@ try{
   await page.mouse.up();
   const moved=(await state()).motion.nodes.find(n=>n.id==='heading');
   assert(moved.x>7&&moved.y>9,'arrastre del encabezado');
+  await page.keyboard.down('Control');
+  await page.keyboard.press('z');
+  await page.keyboard.up('Control');
+  assert.equal((await state()).motion.nodes.find(n=>n.id==='heading').x,7,'deshacer un arrastre completo');
+  await page.keyboard.down('Control');
+  await page.keyboard.down('Shift');
+  await page.keyboard.press('Z');
+  await page.keyboard.up('Shift');
+  await page.keyboard.up('Control');
+  assert.equal((await state()).motion.nodes.find(n=>n.id==='heading').x,moved.x,'rehacer el arrastre');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal((await state()).motion.nodes.find(n=>n.id==='heading').x,moved.x-1,'ajustar con el teclado');
+  await click('#motion_undo');
   const handle=await page.$eval('.motion-selection button',node=>{
     const r=node.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];
   });
   await page.mouse.move(...handle);await page.mouse.down();
   await page.mouse.move(handle[0]-30,handle[1]+10,{steps:3});await page.mouse.up();
   assert((await state()).motion.nodes.find(n=>n.id==='heading').w<moved.w,'redimensionar');
+  const headline=await page.$eval('.motion-selection',node=>{
+    const r=node.getBoundingClientRect(); return [r.x+r.width/2,r.y+r.height/2];
+  });
+  await page.mouse.click(...headline,{count:2});
+  assert.equal(await page.evaluate(()=>document.activeElement.dataset.msProp),'text','editar el texto con doble clic');
+  await action('center');
+  const centered=(await state()).motion.nodes.find(n=>n.id==='heading');
+  assert.equal(centered.x,(100-centered.w)/2);
+  assert.equal(centered.y,(100-centered.h)/2);
+  await click('#motion_undo');
+  const snapTarget=await page.$eval('.motion-selection',node=>{
+    const r=node.getBoundingClientRect(), stage=document.querySelector('#cv').getBoundingClientRect();
+    return {x:r.x+r.width/2,y:r.y+r.height/2,center:stage.x+stage.width*.498};
+  });
+  await click('#motion_snap');
+  await page.mouse.move(snapTarget.x,snapTarget.y);
+  await page.mouse.down();
+  await page.mouse.move(snapTarget.center,snapTarget.y,{steps:3});
+  assert.equal(await page.$eval('.motion-snap-guides',node=>node.hidden),false);
+  await page.mouse.up();
+  const aligned=(await state()).motion.nodes.find(n=>n.id==='heading');
+  assert.equal(aligned.x,(100-aligned.w)/2);
+  assert(await page.$eval('.motion-snap-guides',node=>node.hidden));
+  await click('#motion_undo');
+  await click('#motion_snap');
   await select('details');
   await prop('axis','row');
   await prop('gap',12);
@@ -56,6 +94,10 @@ try{
   const duplicate=(await state()).motion.nodes.at(-1);
   assert.notEqual(duplicate.id,added.id);
   await action('delete');
+  assert(!(await state()).motion.nodes.some(n=>n.id===duplicate.id));
+  await click('#motion_undo');
+  assert((await state()).motion.nodes.some(n=>n.id===duplicate.id));
+  await click('#motion_redo');
   assert(!(await state()).motion.nodes.some(n=>n.id===duplicate.id));
   console.log('1. Arrastre, redimensionado, jerarquía, reordenación y duplicado');
 
@@ -84,6 +126,12 @@ try{
     const x=c.getContext('2d'); x.fillStyle='#337788'; x.fillRect(0,0,160,120); return c.toDataURL().split(',')[1];
   }));
   await page.waitForFunction(key=>Boolean(__kit.KIT.motion.cfg().img_motion_cover!==key),{},firstAsset);
+  const savedAsset=(await state()).img_motion_cover;
+  await action('clear-image');
+  assert(!(await state()).img_motion_cover);
+  await click('#motion_undo');
+  assert.equal((await state()).img_motion_cover,savedAsset);
+  assert(await page.$eval('[data-ms-drop] img',node=>node.getAttribute('src').startsWith('data:image/')));
   await prop('title','Tarjeta editable');
   await prop('subtitle','Fuente propia');
   await prop('border','#abcdef');
@@ -101,15 +149,20 @@ try{
   await click('#motion_pload');
   await page.waitForFunction(()=>__kit.KIT.motion.cfg().motion.nodes.find(n=>n.id==='cover').title==='Tarjeta editable');
   assert((await state()).img_motion_cover);
+  assert(await page.$eval('#motion_undo',button=>button.disabled),'el preset inicia otra sesión de historial');
   await set('[data-page="motion"] [data-f="L_aspect"]','1:1');
   const dims=await page.$eval('#cv',node=>[node.width,node.height]);
   assert.deepEqual(dims,[720,720]);
   await set('[data-page="motion"] [data-f="L_aspect"]','16:9');
   await set('[data-page="motion"] [data-f="bgMode"]','theme');
-  const pixel=()=>page.$eval('#cv',cv=>[...cv.getContext('2d').getImageData(5,5,1,1).data]);
-  const first=await pixel();
-  await new Promise(resolve=>setTimeout(resolve,400));
-  assert.notDeepEqual(await pixel(),first,'fondo del tema dibujado con el reloj de la vista previa');
+  const pixels=time=>page.evaluate(async t=>{
+    const scrub=document.querySelector('#scrub'), cv=document.querySelector('#cv'), ctx=cv.getContext('2d');
+    scrub.value=t;
+    scrub.dispatchEvent(new Event('input'));
+    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    return [.2,.4,.6,.8].flatMap(x=>[...ctx.getImageData(cv.width*x,cv.height*.27,1,1).data]);
+  },time);
+  assert.notDeepEqual(await pixels(.2),await pixels(.8),'fondo del tema dibujado con el reloj de la vista previa');
   await page.screenshot({path:path.join(out,'studio.png')});
   console.log('2. Carga desde selector y arrastre, propiedades de tarjeta, preset y vista previa 720p');
 
@@ -175,6 +228,19 @@ try{
   const [video]=await exportBtn(page,DL,'#motion_exp',c,'Motion MOV animado');
   assert(video&&!c.fails.length);
   assert(fs.readFileSync(video).includes(Buffer.from('moov')));
+  await select('heading');
+  for(let i=0;i<22;i++) await prop('x',i%10);
+  let undos=0;
+  while(await page.$eval('#motion_undo',button=>!button.disabled)){
+    await click('#motion_undo');
+    assert(++undos<=20);
+  }
+  assert.equal(undos,20);
+  const recovered=(await state()).motion;
+  await page.reload();
+  await page.waitForSelector('.ms-left .motion-layers');
+  assert.deepEqual((await state()).motion,recovered);
+  assert(await page.$eval('#motion_redo',button=>button.disabled));
   assert.deepEqual(errors,[]);
   console.log('3. Animaciones y contador con paridad visual, MOV, PNG 4K y OBS');
 }finally{ await browser.close(); }

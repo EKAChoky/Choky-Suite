@@ -247,6 +247,11 @@ main.wrap.fixedlay{max-width:none;height:100vh;display:flex;flex-direction:colum
 body[data-tab="motion"] #stage{touch-action:none;cursor:crosshair}
 .motion-selection{position:absolute;border:1px solid #bda3ff;pointer-events:none;box-shadow:0 0 0 1px #21152f}
 .motion-selection button{position:absolute;right:0;bottom:0;width:15px;height:15px;min-height:0;padding:0;border-radius:2px;border:1px solid #251640;background:#c3aaff;pointer-events:auto;cursor:nwse-resize}
+.motion-snap-guides{position:absolute;inset:0;pointer-events:none;color:#ffd277}
+.motion-snap-guides span{position:absolute}
+.motion-snap-guides span:first-child{top:0;bottom:0;border-left:1px dashed}
+.motion-snap-guides span:last-child{left:0;right:0;border-top:1px dashed}
+body[data-tab="motion"] #stage:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media(max-width:700px){.motion-columns{grid-template-columns:1fr}}
 
 [data-page="motion"] fieldset:has(.motion-workspace){grid-column:1/-1}
@@ -290,6 +295,8 @@ body[data-tab="motion"] #setArea{padding:0 0 8px;scrollbar-gutter:auto;overflow:
 }
 .ms-bar,.ms-left,.ms-right,.ms-center{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:0}
 .ms-bar{grid-area:bar;display:flex;align-items:center;gap:8px;padding:5px 8px;flex-wrap:wrap;position:relative;z-index:4}
+.ms-history,.ms-snap{display:flex;align-items:center;gap:5px}
+.ms-snap{margin:0;white-space:nowrap}
 .ms-menu>summary{padding:5px 8px;border-radius:5px;font-size:13px;cursor:pointer}
 .ms-menu[open]>summary,.ms-menu>summary:hover{background:var(--bg)}
 .ms-menu>fieldset{position:absolute;top:100%;left:0;max-height:65vh;overflow:auto;width:min(620px,100%);z-index:4;background:var(--panel);box-shadow:0 10px 35px #0004}

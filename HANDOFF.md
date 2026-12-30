@@ -2,10 +2,17 @@
 
 ## Sesión autónoma · Creación rápida (#108)
 
-- **In Progress** en `Choky`, sobre `6ca2d54`. La BETA publicada de partida es 4.11.1 (`38e2a986adf0`).
+- #108 **Ready for Beta Testing** en `Choky`. BETA 4.12.0 publicada e instalada desde `0c3998b7381b`. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-0c3998b7381b/Instalar-Choky-Studio-BETA.exe).
 - Fase 1 implementada en `src/app/quick-ui.js`, `projects-ui.js`, `tabkit.js` y la interfaz compartida. Favoritos locales, búsqueda con y sin proyecto, reapertura, duplicación y exportación desde recursos compatibles. La búsqueda incluye proyectos archivados.
 - `tools/projects.test.mjs` y `tools/quick.test.mjs` comprobaron recuperación, cambios de proyecto, seis variantes, dos tamaños de interfaz, colocación del MOV QTRLE a 24 FPS en la carpeta permanente y conservación del archivo anterior. El tablero de GitHub Projects requiere un permiso adicional; el estado se registra en la incidencia y ROADMAP.
-- Siguiente acción. Verificar el ciclo de vida de pestañas, confirmar y sincronizar la revisión de 4.12.0, instalar desde el script y verificar el acceso directo antes de publicar. Después, comenzar el lote de edición visual (#102, #104).
+- Pasó el ciclo de vida de las 22 pestañas. Windows abrió desde el acceso directo, con título de revisión limpio y panel nativo de Descargas accesible desde Creación rápida. La huella del instalador publicado coincide. El arrastre a Premiere sigue pendiente de prueba en esta revisión.
+
+## Sesión autónoma · Edición visual (#102)
+
+- **In Progress** en `Choky`. El primer lote de fase 2 amplía el editor visual de Motion Scene Studio. Conserva la selección, los tiradores, la edición numérica y los borradores existentes. Sigue #104 para el trabajo en otros editores compatibles.
+- La candidata 4.12.1 incorpora historial de capas y pistas, doble clic, flechas, centrado, restablecimiento y ajuste a guías. Archivos principales: `src/app/tab-motion-scene.js`, `src/styles.css` y `tools/motion-scene.test.mjs`.
+- Pasaron edición y recuperación tras recarga, historial de 20 pasos, reapertura de presets, línea de tiempo y exportaciones MOV con alfa, PNG 4K y HTML de OBS. Se inspeccionó Chromium a 860 × 1180 y 1440 × 900. Queda por verificar la candidata instalada en Windows.
+- Siguiente acción. Ejecutar `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/deploy-beta.ps1` desde una revisión limpia de la candidata, con la BETA cerrada. Comprobar el acceso directo, el título y una edición en Motion Scene. Publicar la preliminar con `tools/publish-beta.ps1`. Las fases 3 a 7 siguen en ROADMAP.
 
 - Fase 3 (#89–91) aprobada. #94 **Ready for Beta Testing**. Desarrollo en `Choky` → `origin/Choky` desde d7fe214, con toda la fase 4. [BETA Windows cdb7d4cfa114](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-cdb7d4cfa114) instalada y publicada como preliminar. Los cambios posteriores a la BETA son documentales.
 - src/app/tab-motion-scene.js, tabkit.js, src/engine/elements/motion-scene.js y src/styles.css. Selector independiente, paneles, encuadre y stingers por extremo. Herramientas en tools/motion-*.test.mjs. Los dos accesos de escritorio permanecen separados.

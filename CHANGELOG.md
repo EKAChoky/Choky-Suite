@@ -1,5 +1,10 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.12.1 · Edición visual de Motion Scene Studio
+
+- Deshacer y rehacer cambios de capas y pistas. El historial de la sesión guarda referencias a las imágenes.
+- Doble clic para editar texto o títulos de tarjetas. Las capas libres se pueden mover con las flechas, centrar, restablecer y ajustar al centro y a los márgenes seguros con guías opcionales.
+
 ## 4.12.0 · Creación rápida
 
 - Espacio de trabajo con selector de proyecto, canal activo, favoritos y herramientas recientes. El catálogo busca herramientas, diseños, temas, presets y recursos de proyectos.

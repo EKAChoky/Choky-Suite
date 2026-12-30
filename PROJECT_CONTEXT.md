@@ -31,3 +31,5 @@ Editor audiovisual de escritorio en español latinoamericano para creadores, str
 - Los accesos de comunidad abren el navegador del sistema. El enlace de Google Forms se configura desde «Enviar feedback». Las incidencias de error se abren como borradores con la versión y la revisión disponible.
 
 - Creación rápida (#108) consulta el catálogo de proyectos y los editores del kit. `chokyQuick` guarda referencias a favoritos y las últimas ocho herramientas. El catálogo de edición y las rutas de medios permanecen en `chokyProjects`. Duplicar añade una configuración al proyecto activo. Abrir y exportar carga esa configuración en el editor y aplica los ajustes de exportación del proyecto activo.
+
+- Motion Scene Studio (#102) registra hasta 20 cambios de capas y pistas, limitados a 512 KiB estimados de configuración. Las imágenes quedan referenciadas por sus claves de recursos. Cargar otro preset o proyecto reinicia el historial. Los cambios confirmados usan el borrador del kit para recuperarse al reabrir. Los tiradores y las guías de ajuste se dibujan en elementos DOM de la vista previa.

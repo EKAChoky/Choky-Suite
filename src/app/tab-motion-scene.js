@@ -6,9 +6,18 @@ motionSelection.className='motion-selection';
 motionSelection.hidden=true;
 motionSelection.innerHTML='<button type="button" aria-label="Redimensionar capa" title="Redimensionar capa"></button>';
 motionStage.append(motionSelection);
+const motionGuides=document.createElement('div');
+motionGuides.className='motion-snap-guides';
+motionGuides.hidden=true;
+motionGuides.setAttribute('aria-hidden','true');
+motionGuides.innerHTML='<span></span><span></span>';
+motionStage.append(motionGuides);
 const MOTION_EFFECT_LABELS={none:'Ninguna',fade:'Fundido',wobble:'Bamboleo'};
 let motionSelected=null, motionDrag=null, motionWord=0;
 let motionTrackDrag=null, motionRuler=null;
+const motionUndo=[], motionRedo=[];
+let motionHistoryScene, motionHistoryScope;
+const MOTION_HISTORY_LIMIT=20, MOTION_HISTORY_BYTES=512*1024;
 const motionSides=[['msIn','Entrada'],['msOut','Salida']];
 const motionElement=ELEMENTS.motionScene;
 motionElement.sounds=motionSides.flatMap(([side])=>ELEMENTS.stg.sounds.map(([key,...rest])=>[side+'_'+key,...rest]));
@@ -45,7 +54,9 @@ function motionEditor(host,c,getCfg,fieldHTML,sndHTML){
       </section>
       <section class="motion-inspector" aria-label="Propiedades"><h3>${n?MOTION_TYPES[n.type]:'Propiedades'}</h3>
         ${n?`<div class="motion-fields">${motionSelect('parent','Contenedor',n.parent||'', [['','Lienzo'],...options.map(p=>[p.id,p.label||MOTION_TYPES.group])])}
-           ${motionInput(n,'label','Nombre de capa')}${motionProperties(n,c)}${motionAnimationProperties(n)}</div>`:'<p class="hint">Selecciona una capa en el lienzo o añade una nueva.</p>'}
+           ${motionInput(n,'label','Nombre de capa')}${motionProperties(n,c)}
+           <div class="btnrow">${n.parent?'':tool('center','Centrar')}${tool('reset-frame','Restablecer posición y tamaño')}</div>
+           ${motionAnimationProperties(n)}</div>`:'<p class="hint">Selecciona una capa en el lienzo o añade una nueva.</p>'}
       </section>
     </div>
   </div>`);
@@ -142,14 +153,14 @@ function motionImageControl(n,c){
 
 async function motionImportImage(file,id){
   if(!file||!id) return;
-  const original=motionScene(motionKit.cfg());
+  const original=motionScene(motionKit.cfg()), scope=projectEditorKey('chokyTab_motion');
   try{
     const types={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'};
     const extension=file.name.split('.').at(-1).toLowerCase(), type=file.type||types[extension];
     if(!Object.values(types).includes(type)||file.size>12e6) throw Error('Elige un PNG, JPG o WebP de hasta 12 MB.');
     const image=await readImage(file.type?file:new File([file],file.name,{type}));
     if(image.width*image.height>16e6) throw Error('La imagen supera 16 megapíxeles.');
-    if(motionScene(motionKit.cfg())!==original) throw Error('La composición cambió. Vuelve a elegir la imagen.');
+    if(projectEditorKey('chokyTab_motion')!==scope||motionScene(motionKit.cfg())!==original) throw Error('La composición cambió. Vuelve a elegir la imagen.');
     if(!original.nodes.some(node=>node.id===id&&node.type==='card')) return;
     const key=assetPut(image.src);
     ASSET_IMGS[key]=image;
@@ -179,11 +190,60 @@ function motionDescendants(nodes,id){
   return found;
 }
 
-function motionChange(edit,render=true){
-  const c=motionKit.cfg(), scene=cloneJ(motionScene(c)), fields={motion:scene};
-  if(edit(scene.nodes,fields,c)===false) return;
+function motionHistoryButtons(){
+  $('motion_undo').disabled=!motionUndo.length;
+  $('motion_redo').disabled=!motionRedo.length;
+}
+function motionSyncHistory(scene){
+  const scope=projectEditorKey('chokyTab_motion');
+  if(scope===motionHistoryScope&&scene===motionHistoryScene) return;
+  motionHistoryScene=scene; motionHistoryScope=scope;
+  motionUndo.length=motionRedo.length=0;
+  motionHistoryButtons();
+}
+function motionCommit(fields,c,previousScene,selected,render=true){
+  motionSyncHistory(previousScene);
+  const before={motion:previousScene};
+  for(const key of Object.keys(fields)) if(key.startsWith('img_motion_')) before[key]=c[key]||'';
+  const old=JSON.stringify(before), next=JSON.stringify(fields);
+  if(old!==next){
+    motionRedo.length=0;
+    motionUndo.push({before,after:fields,selected,nextSelected:motionSelected,bytes:2*(old.length+next.length)});
+    let bytes=motionUndo.reduce((total,entry)=>total+entry.bytes,0);
+    while(motionUndo.length>MOTION_HISTORY_LIMIT||bytes>MOTION_HISTORY_BYTES) bytes-=motionUndo.shift().bytes;
+  }
+  motionHistoryScene=fields.motion;
   motionKit.setFields(fields,render);
   if(!render) motionRenderTracks(motionKit.cfg());
+  motionHistoryButtons();
+}
+function motionStepHistory(redo){
+  if(busy||motionDrag||motionTrackDrag) return;
+  motionSyncHistory(motionScene(motionKit.cfg()));
+  const from=redo?motionRedo:motionUndo, to=redo?motionUndo:motionRedo;
+  const entry=from.pop();
+  if(!entry) return;
+  to.push(entry);
+  const fields=redo?entry.after:entry.before;
+  motionSelected=redo?entry.nextSelected:entry.selected;
+  motionWord=0;
+  motionHistoryScene=fields.motion;
+  motionKit.setFields(fields);
+  motionHistoryButtons();
+  motionKit.loadAssets().then(()=>{ if(curTab==='motion') motionUpdateSelection(); });
+}
+const motionBaseRefs=motionKit.refs;
+motionKit.refs=used=>{
+  motionBaseRefs(used);
+  for(const entry of [...motionUndo,...motionRedo]){
+    cfgRefs(entry.before,used); cfgRefs(entry.after,used);
+  }
+};
+
+function motionChange(edit,render=true,previousScene){
+  const c=motionKit.cfg(), current=motionScene(c), scene=cloneJ(current), fields={motion:scene}, selected=motionSelected;
+  if(edit(scene.nodes,fields,c)===false) return;
+  motionCommit(fields,c,previousScene||current,selected,render);
 }
 
 function motionNewId(){ return 'm'+crypto.randomUUID().replaceAll('-',''); }
@@ -252,6 +312,16 @@ motionPage.addEventListener('click',e=>{
       const siblings=nodes.filter(n=>n.parent===node.parent), index=siblings.indexOf(node);
       const target=siblings[index+(action==='up'?-1:1)];
       if(target) motionReorder(nodes,node.id,target.id,action==='down');
+    }else if(action==='center'){
+      if(node.parent) return false;
+      node.x=(100-node.w)/2; node.y=(100-node.h)/2;
+    }else if(action==='reset-frame'){
+      const initial=motionNode(node.id,node.type,node.parent);
+      Object.assign(node,{x:initial.x,y:initial.y,w:initial.w,h:initial.h});
+      if(node.type==='card'&&node.lockRatio) motionFitCard(node,'w');
+      if(!node.parent){
+        node.x=clamp(node.x,0,100-node.w); node.y=clamp(node.y,0,100-node.h);
+      }
     }else if(action==='clear-word') delete node.wordColors?.[motionWord];
     else if(action==='clear-image') fields['img_motion_'+node.id]='';
     else if(action==='clear-fill') node.fill='';
@@ -342,6 +412,22 @@ function motionHit(layout,point,ignore=new Set()){
   }
   return null;
 }
+function motionSnapAxis(position,size){
+  const candidates=[[0,0],[5,0],[10,0],[50,size/2],[90,size],[95,size],[100,size]];
+  let nearest=null, distance=1.2;
+  for(const [guide,offset] of candidates){
+    const snapped=guide-offset, gap=Math.abs(position-snapped);
+    if(snapped<0||snapped+size>100||gap>=distance) continue;
+    distance=gap; nearest={position:snapped,guide};
+  }
+  return nearest||{position,guide:null};
+}
+function motionShowSnap(x=null,y=null){
+  motionGuides.hidden=x===null&&y===null;
+  const [vertical,horizontal]=motionGuides.children;
+  vertical.hidden=x===null; horizontal.hidden=y===null;
+  vertical.style.left=x+'%'; horizontal.style.top=y+'%';
+}
 function motionDropTarget(e){
   const inputZone=e.target.closest('[data-ms-drop]');
   if(inputZone) return inputZone.dataset.msDrop;
@@ -369,14 +455,14 @@ for(const surface of [motionPage,motionStage]){
   });
 }
 motionStage.addEventListener('pointerdown',e=>{
-  if(curTab!=='motion'||e.button!==0) return;
+  if(curTab!=='motion'||e.button!==0||busy) return;
   const scene=motionScene(motionKit.job().cfg), layout=motionLayout(scene,motionCanvas.width/motionCanvas.height*720);
   const point=motionPointer(e,layout), resize=e.target===motionSelection.firstElementChild;
   const hit=resize?layout.byId.get(motionSelected):motionHit(layout,point);
   if(!hit) return;
   motionSelected=hit.node.id; motionWord=0;
   motionDrag={pointer:e.pointerId,layout,hit,point,resize,scene};
-  motionStage.setPointerCapture(e.pointerId);
+  motionStage.focus({preventScroll:true});
   motionKit.render();
   e.preventDefault();
 });
@@ -386,7 +472,9 @@ motionStage.addEventListener('pointermove',e=>{
   const point=motionPointer(e,drag.layout), dx=point.x-drag.point.x, dy=point.y-drag.point.y;
   const box=drag.hit;
   if(Math.abs(dx)+Math.abs(dy)<2&&!drag.moved) return;
+  if(!drag.moved) motionStage.setPointerCapture(e.pointerId);
   drag.moved=true;
+  const snap=$('motion_snap').checked&&!e.altKey;
   const scene={...drag.scene,nodes:drag.scene.nodes.map(n=>{
     if(n.id!==box.node.id) return n;
     const changed={...box.node};
@@ -403,6 +491,11 @@ motionStage.addEventListener('pointermove',e=>{
     }else if(!n.parent){
       changed.x=clamp(n.x+100*dx/drag.layout.width,0,100-n.w);
       changed.y=clamp(n.y+100*dy/720,0,100-n.h);
+      if(snap){
+        const x=motionSnapAxis(changed.x,n.w), y=motionSnapAxis(changed.y,n.h);
+        changed.x=x.position; changed.y=y.position;
+        motionShowSnap(x.guide,y.guide);
+      }else motionShowSnap();
     }
     return changed;
   })};
@@ -413,6 +506,7 @@ function motionFinish(e,cancel=false){
   const drag=motionDrag;
   if(!drag||drag.pointer!==e.pointerId) return;
   motionDrag=null;
+  motionShowSnap();
   if(cancel||!drag.moved){ motionKit.previewFields({motion:drag.scene}); motionKit.render(); return; }
   motionChange(nodes=>{
     if(drag.resize) return;
@@ -436,12 +530,49 @@ function motionFinish(e,cancel=false){
       node.x=clamp(100*(point.x-(drag.point.x-drag.hit.x))/drag.layout.width,0,100-node.w);
       node.y=clamp(100*(point.y-(drag.point.y-drag.hit.y))/720,0,100-node.h);
     }
-  });
+  },true,drag.scene);
 }
 motionStage.addEventListener('pointerup',e=>motionFinish(e));
 motionStage.addEventListener('pointercancel',e=>motionFinish(e,true));
-addTabLife('motion',{onShow:motionUpdateSelection,onHide(){
+motionStage.addEventListener('lostpointercapture',e=>motionFinish(e,true));
+motionStage.addEventListener('pointerleave',e=>{ if(!motionDrag?.moved) motionFinish(e,true); });
+motionStage.addEventListener('dblclick',e=>{
+  if(curTab!=='motion'||busy||e.target===motionSelection.firstElementChild) return;
+  const layout=motionLayout(motionScene(motionKit.cfg()),motionCanvas.width/motionCanvas.height*720);
+  const node=motionHit(layout,motionPointer(e,layout))?.node;
+  if(node?.id!==motionSelected) return;
+  if(!node||!['text','card'].includes(node.type)) return;
+  const properties=motionPage.querySelector('.ms-properties');
+  properties.open=true;
+  const field=properties.querySelector(`[data-ms-prop="${node.type==='text'?'text':'title'}"]`);
+  field?.focus(); field?.select();
+});
+document.addEventListener('keydown',e=>{
+  if(curTab!=='motion'||busy||e.target.closest('input,textarea,select,[contenteditable]')) return;
+  const key=e.key.toLowerCase();
+  if((e.ctrlKey||e.metaKey)&&['z','y'].includes(key)){
+    e.preventDefault();
+    motionStepHistory(key==='y'||e.shiftKey);
+  }else if(e.target===motionStage&&['arrowleft','arrowright','arrowup','arrowdown'].includes(key)){
+    e.preventDefault();
+    const step=e.shiftKey?5:1;
+    motionChange(nodes=>{
+      const node=nodes.find(n=>n.id===motionSelected);
+      if(!node||node.parent) return false;
+      node.x=clamp(node.x+step*(Number(key==='arrowright')-Number(key==='arrowleft')),0,100-node.w);
+      node.y=clamp(node.y+step*(Number(key==='arrowdown')-Number(key==='arrowup')),0,100-node.h);
+    });
+  }
+});
+addTabLife('motion',{onShow(){
+  motionStage.tabIndex=0;
+  motionUpdateSelection();
+},onHide(){
   if(motionDrag){ motionKit.previewFields({motion:motionDrag.scene}); motionDrag=null; }
+  if(motionTrackDrag?.node) motionKit.previewFields({motion:motionTrackDrag.scene});
+  motionTrackDrag=null;
+  motionStage.removeAttribute('tabindex');
+  motionShowSnap();
   motionSelection.hidden=true;
 }});
 
@@ -567,7 +698,7 @@ function motionEndTrack(e){
     return;
   }
   motionSelected=drag.node.id;
-  if(drag.next) motionKit.setFields({motion:drag.next});
+  if(drag.next) motionCommit({motion:drag.next},motionKit.cfg(),drag.scene,motionSelected);
   else motionKit.render();
 }
 for(const event of ['pointerup','pointercancel','lostpointercapture']) motionPage.addEventListener(event,motionEndTrack);
@@ -665,6 +796,11 @@ function motionMountEditor(){
     <div class="ms-bar">
       <details class="ms-menu"><summary>Proyecto · Presets</summary></details>
       <details class="ms-menu"><summary>Exportación</summary></details>
+      <div class="ms-history" role="group" aria-label="Edición de capas">
+        <button type="button" id="motion_undo" title="Deshacer cambios de capas (Ctrl+Z)" disabled>Deshacer</button>
+        <button type="button" id="motion_redo" title="Rehacer cambios de capas (Ctrl+Mayús+Z)" disabled>Rehacer</button>
+      </div>
+      <label class="ms-snap" title="Ajustar capas al centro y a márgenes seguros. Alt desactiva el imán durante el arrastre."><input type="checkbox" id="motion_snap">Ajustar a guías</label>
       <button type="button" class="go" id="motion_sequence">MOV con alfa</button>
       <span class="ms-status"></span>
     </div>
@@ -678,6 +814,8 @@ function motionMountEditor(){
       <details class="ms-properties" open><summary>Capa seleccionada</summary><div></div></details>
     </aside>`);
   const menus=motionPage.querySelectorAll('.ms-menu');
+  $('motion_undo').onclick=()=>motionStepHistory(false);
+  $('motion_redo').onclick=()=>motionStepHistory(true);
   // Mantén el selector de tema y el resumen de la capa a mano en ventanas pequeñas.
   for(const section of motionPage.querySelectorAll('.ms-bg,.ms-design')){
     section.addEventListener('toggle',()=>{
@@ -722,6 +860,7 @@ function motionMountEditor(){
 
 function motionArrange(host,c,fieldHTML,sndHTML){
   if(!motionPage.querySelector('.ms-bar')) motionMountEditor();
+  if(!motionDrag&&!motionTrackDrag) motionSyncHistory(motionScene(c));
   const q=sel=>motionPage.querySelector(sel), space=host.querySelector('.motion-workspace');
   const left=q('.ms-left'), top=left.scrollTop;
   left.replaceChildren(space.querySelector('.motion-tools'),space.querySelector('.motion-layers'));

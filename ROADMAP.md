@@ -13,7 +13,7 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 
 ## Incidencia prioritaria
 
-[#108 · Creación rápida](https://github.com/EKAChoky/Choky-Suite/issues/108) · **In Progress**. Fase 1 de la sesión de desarrollo. Búsqueda y accesos personales a herramientas, variantes, temas, presets y recursos, sobre los proyectos de #106 y las descargas de #105.
+[#108 · Creación rápida](https://github.com/EKAChoky/Choky-Suite/issues/108) · **Ready for Beta Testing**. Búsqueda y accesos personales a herramientas, variantes, temas, presets y recursos. [Instalador BETA 4.12.0](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-0c3998b7381b/Instalar-Choky-Studio-BETA.exe).
 
 [#105 · Arrastre nativo de exportaciones](https://github.com/EKAChoky/Choky-Suite/issues/105) · **Ready for Beta Testing**. Premiere importó el MOV desde Descargas de WebView2 y el proyecto confirmó la ruta original. [BETA 4.10.6](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-a35aea4c0af5).
 
@@ -98,7 +98,7 @@ Choky Studio se prepara como herramienta creativa independiente para editores de
 | Fase | Orden de trabajo |
 |---|---|
 | 1 · Creación rápida | #108 · Favoritos, búsqueda y recuperación de recursos. |
-| 2 · Edición visual | #102 y #104 · Manipulación directa en editores compatibles, historial limitado y recuperación de borradores. |
+| 2 · Edición visual | #102 **In Progress** y #104 · Primer lote sobre las capas de Motion Scene Studio. Luego, extender a editores compatibles. |
 | 3 · Biblioteca compartida | #95 y #103 · Recursos reutilizables, búsqueda e importación local. |
 | 4 · Motion Scene Studio | #92 · Edición de capas, tiempos, encuadres y plantillas editables. |
 | 5 · Carteles | #100 · Mejoras de composición y diseños para usos concretos. |
