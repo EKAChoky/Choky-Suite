@@ -54,6 +54,7 @@
 - CPU, RAM y GPU se consultan desde el encabezado compartido en Windows.
 
 ## Sin publicar
+- **Formatos adaptables (#110).** Carteles y Motion Scene guardan copias editables con resolución, FPS, fondo y formato de salida propios. Motion Scene adapta columnas y texto al cambiar de proporción.
 - **Carteles (#109).** Titular editorial, Destino y Pros y contras. Los diseños hacen fluir y encajar el texto según el lienzo. Titular y Destino ofrecen una imagen opcional con encuadre editable.
 - **Motion Scene Studio (#92).** Seis plantillas originales, preservación de la escena previa como preset, controles de contenido más accesibles, alineación al lienzo y desglose de tiempos.
 - **Biblioteca creativa (#95, #103).** Busca temas, paletas, fuentes, sonidos, transiciones y materiales. Importa recursos locales, fíjalos como favoritos y reutiliza el mismo archivo en campos compatibles.

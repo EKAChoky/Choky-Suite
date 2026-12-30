@@ -102,7 +102,7 @@ Choky Studio se prepara como herramienta creativa independiente para editores de
 | 3 · Biblioteca compartida | #95 y #103 · Catálogo, búsqueda e importación local verificados. Compatibilidad incremental con editores del kit y tarjetas de Motion Scene. |
 | 4 · Motion Scene Studio | #92 · Seis plantillas editables, controles de capa y tiempos verificados. Pendiente del próximo instalador. |
 | 5 · Carteles | #109 · Titular editorial, Destino y Pros y contras verificados en tres proporciones. |
-| 6 · Formatos adaptables | #69 y #70 · Composiciones independientes para proporciones compatibles. |
+| 6 · Formatos adaptables | #110 · Copias no destructivas para Carteles y Motion Scene verificadas. #69 y #70 siguen para transiciones. |
 | 7 · Usabilidad y comunidad | #96 y #107 · Consistencia, rendimiento y revisión de aportes. |
 
 ### Desarrollo futuro

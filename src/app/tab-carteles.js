@@ -14,6 +14,7 @@ function crtSerie(K){ const st=K.state(), c0=K.cfg(), kind=st.kind;
       if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliverInto(fname,blob); blob=null; await new Promise(r=>setTimeout(r,30)); }
     await deliverInto('LEEME.txt', new Blob([`Serie de ${lines.length} carteles (${ELEMENTS[kind].label}) · ${W}×${H} · ${fps} fps · ${fmt.toUpperCase()}\nCreado con Choky Studio v${VERSION}\n\n`+lines.map((l,i)=>`${String(i+1).padStart(2,'0')}: ${crtPlain(l)}`).join('\n')],{type:'text/plain'})); },{folder:true}); }
 const posterKit=makeKit({tab:'carteles', kinds:CRT_KINDS_LIST, defaults:Object.fromEntries(CRT_KINDS_LIST.map(k=>[k,{tema:'amarillo'}])),
+  adaptFormat:formatPoster,
   warn:c=>crtWarn(c),
   info:c=>'Escribe *entre asteriscos* las palabras que van en color de acento. Sale centrado (lo colocas en Premiere); la caja crece con el texto y salta de línea al llegar al ancho máximo. Nunca se corta.',
   extra:[{label:'Exportar serie numerada (un archivo por línea)', run:K=>crtSerie(K)}]});

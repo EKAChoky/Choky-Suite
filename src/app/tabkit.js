@@ -120,6 +120,7 @@ function makeKit(o){
         <label data-xs="fmt">Formato transparente<select data-x="fmt">${FMT_OPTS}</select></label></div>
       <details class="context-help"><summary aria-label="Ayuda sobre formatos de salida" title="Qué formato elegir">?</summary><p>MOV o ProRes con alfa conservan la transparencia. MP4 usa el fondo seleccionado. El HTML de OBS se abre como fuente de navegador y, si activas el calendario, incluye una copia de las fechas.</p></details>
       <details class="editor-section"><summary>Ajustes avanzados de video</summary><div class="qrow" data-qual="1"></div></details>
+      ${o.adaptFormat?formatCopyHTML():''}
       <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button>${exportShelfOn?`<button type="button" id="${id('expQuick')}" title="Usar la última carpeta de video y elegir un nombre disponible">Exportar rápido</button>`:''}<button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${extraButtons(false)}</div>
       <h3>OBS</h3>
       <div class="row3"><label>Repetir cada (min)<input type="number" data-x="obsEvery" min="0" max="180"></label><label>Primera vez a los (min)<input type="number" data-x="obsFirst" min="0" max="180" step="0.5"></label>
@@ -230,12 +231,23 @@ function makeKit(o){
       if(['profile','bg','fmt','res','cw','ch','crop'].includes(x)) K.render();
     } });
   for(const target of [root,audio]) target.addEventListener('change',e=>{ const t=e.target;
+    if(t.hasAttribute('data-format-target')) t.closest('.format-copy').querySelector('[data-format-custom]').hidden=t.value!=='custom';
     if(t.dataset.snd){ const ev=t.dataset.snd; if(t.value==='file'){ K.sndFor=ev; $(id('sfile')).click(); t.value=K.cfg()['s_'+ev]||'auto'; return; } setC('s_'+ev,t.value); K.render(); }
     if(t.type==='checkbox'&&(t.dataset.f||t.dataset.x||t.dataset.rows)) t.dispatchEvent(new Event('input',{bubbles:true}));
     if(t.type==='color'&&t.dataset.f&&(fOf(t.dataset.f)||{}).t==='tcol') K.render(); });
   K.openKind=async kind=>{ st.kind=kind; save(); K.render(); await K.loadAssets(); if(curTab===o.tab) replay(); };
   K.applyTheme=theme=>{ setC('tema',theme); const T=THEMES[theme]; if(T?.font&&KIT_FONTS.includes(T.font)) setC('font',T.font); K.render(); replay(); };
   for(const target of [root,audio]) target.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return;
+    if(b.hasAttribute('data-format-save')){
+      const panel=b.closest('.format-copy'), status=panel.querySelector('[data-format-status]');
+      try{
+        if(busy) throw new Error('Espera a que termine la exportación.');
+        const name=formatCopy(K,panel);
+        $(id('psel')).value=name;
+        status.textContent=`Copia guardada en Mis presets: ${name}.`;
+      }catch(error){ status.textContent=errTxt(error); }
+      return;
+    }
     if(b.dataset.kind){ await K.openKind(b.dataset.kind); return; }
     if(b.dataset.t){ K.applyTheme(b.dataset.t); return; }
     const rk=b.dataset.rowadd||b.dataset.rowdel||b.dataset.rowup||b.dataset.rowdown;
@@ -288,11 +300,11 @@ function makeKit(o){
   // ---------- presets ----------
   const presetsK=()=>{ try{ return JSON.parse(localStorage.getItem(PKEY)||'{}')||{}; }catch(e){ return {}; } };
   K.presets=presetsK;
-  K.savePresetCopy=(label,cfg)=>{
+  K.savePresetCopy=(label,cfg,exp)=>{
     const called=presetsK();
     let name=label, count=2;
     while(Object.hasOwn(called,name)) name=`${label} (${count++})`;
-    called[name]={kind:cfg.kind,cfg:cloneJ(cfg)};
+    called[name]={kind:cfg.kind,cfg:cloneJ(cfg),...(exp?{exp:cloneJ(exp)}:{})};
     localStorage.setItem(PKEY,JSON.stringify(called));
     K.listPresets();
     return name;
@@ -307,8 +319,19 @@ function makeKit(o){
     exportPanel.after(status);
   }
   $(id('psave')).addEventListener('click',()=>{ const n=$(id('pname')).value.trim(); if(!n){ say(id('st'),'Escribe un nombre para el preset.'); return; }
-    const p=presetsK(); p[n]={kind:st.kind,cfg:cloneJ(st.cfgs[st.kind]||{})}; try{ localStorage.setItem(PKEY,JSON.stringify(p)); say(id('st'),`Preset "${n}" guardado.`); }catch(e){ say(id('st'),'No se pudo guardar: '+e.message); } K.listPresets(); });
-  K.loadPreset=async n=>{ const p=presetsK()[n]; if(!p||!o.kinds.includes(p.kind)) return; st.cfgs[p.kind]=cloneJ(p.cfg); await K.openKind(p.kind); say(id('st'),`Preset "${n}" cargado.`); };
+    const p=presetsK(), exp=p[n]?.exp&&o.adaptFormat?cloneJ(st.exp):null;
+    p[n]={kind:st.kind,cfg:cloneJ(st.cfgs[st.kind]||{}),...(exp?{exp}:{})}; try{ localStorage.setItem(PKEY,JSON.stringify(p)); say(id('st'),`Preset "${n}" guardado.`); }catch(e){ say(id('st'),'No se pudo guardar: '+e.message); } K.listPresets(); });
+  K.loadPreset=async n=>{
+    const p=presetsK()[n];
+    if(!p||!o.kinds.includes(p.kind)) return;
+    st.cfgs[p.kind]=cloneJ(p.cfg);
+    if(p.exp&&o.adaptFormat){
+      for(const key of [...Object.keys(KIT_EXP),'profile','crop']) if(Object.hasOwn(p.exp,key)) st.exp[key]=p.exp[key];
+      $(id('pname')).value=n;
+    }
+    await K.openKind(p.kind);
+    say(id('st'),`Preset "${n}" cargado.`);
+  };
   $(id('pload')).addEventListener('click',()=>K.loadPreset($(id('psel')).value));
   $(id('pdel')).addEventListener('click',()=>{ const n=$(id('psel')).value; if(!n||!confirm(`¿Borrar el preset "${n}"?`)) return; const p=presetsK(); delete p[n]; try{ localStorage.setItem(PKEY,JSON.stringify(p)); }catch(e){} assetGC(); K.listPresets(); });
   K.refs=set=>{ Object.values(st.cfgs).forEach(c=>cfgRefs(c,set)); Object.values(projectRead(KEY,{}).cfgs||{}).forEach(c=>cfgRefs(c,set)); Object.values(presetsK()).forEach(p=>cfgRefs(p.cfg,set)); };

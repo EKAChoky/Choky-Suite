@@ -34,6 +34,7 @@ motionElement.resolve=(c,raw)=>{
 };
 const motionKit=makeKit({
   tab:'motion',kinds:['motionScene'],previewLimit:true,compactThemes:true,exp:{res:'1920',fps:'30'},
+  adaptFormat:formatMotion,
   renderContent:motionEditor,info:()=> 'Arrastra en la vista previa para mover o reordenar capas. Usa el tirador para redimensionar.'
 });
 TAB_LISTA.delete('motion');
