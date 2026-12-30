@@ -14,7 +14,11 @@
 - Pasaron edición y recuperación tras recarga, historial de 20 pasos, reapertura de presets, línea de tiempo y exportaciones MOV con alfa, PNG 4K y HTML de OBS. Se inspeccionó Chromium a 860 × 1180 y 1440 × 900. Queda por verificar la candidata instalada en Windows.
 - BETA 4.12.1 publicada e instalada desde `da935950a9b5`. Se verificaron el acceso directo, el título, Motion Scene Studio, la reproducción y el panel nativo de Descargas. Coincide la huella del instalador publicado. Queda pendiente el arrastre manual a Premiere. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-da935950a9b5/Instalar-Choky-Studio-BETA.exe).
 - Segundo lote de fase 2 verificado en Chromium (#100, #102). Noticia / Foco conserva el marco y agrega ajuste, historial, edición del pie, centrado, restauración y tamaño libre o proporcional. Escenas agrega doble clic y limita su historial por espacio. Pasaron `tools/ui-reorganization.test.mjs` y `tools/scenes.test.mjs`, incluidos PNG, MOV con alfa y HTML para OBS. El lote queda para el próximo instalador; la beta publicada actualmente es 4.12.1.
-- Siguiente fase. Centralizar recursos reutilizables sobre los motores y el almacén local existentes (#95, #103). Las fases 4 a 7 siguen en ROADMAP.
+
+## Sesión autónoma · Biblioteca creativa (#95, #103)
+
+- Biblioteca sobre los descriptores y el almacén local existentes. Ofrece categorías, búsqueda, favoritos, importación local y miniaturas limitadas. Las imágenes importadas se pueden reutilizar en el kit y en las tarjetas de Motion Scene. Se protegen sus referencias durante la limpieza de recursos. «Mi setup» incluye el nuevo catálogo.
+- Verificación en `tools/creative-library.test.mjs` con temas, importación, duplicados y un mismo logo en dos editores. Carteles y Escenas de la fase 2 quedaron en `8c1b0950e2ec`. Siguiente fase. Refinar Motion Scene con plantillas, controles de capas y tiempos (#92, #104).
 
 - Fase 3 (#89–91) aprobada. #94 **Ready for Beta Testing**. Desarrollo en `Choky` → `origin/Choky` desde d7fe214, con toda la fase 4. [BETA Windows cdb7d4cfa114](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-cdb7d4cfa114) instalada y publicada como preliminar. Los cambios posteriores a la BETA son documentales.
 - src/app/tab-motion-scene.js, tabkit.js, src/engine/elements/motion-scene.js y src/styles.css. Selector independiente, paneles, encuadre y stingers por extremo. Herramientas en tools/motion-*.test.mjs. Los dos accesos de escritorio permanecen separados.

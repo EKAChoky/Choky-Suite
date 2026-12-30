@@ -19,6 +19,7 @@
   <p class="brand">Choky Studio<small>Botones y plantillas</small></p>
   <button class="tab" data-tab="quick"><span class="ti" aria-hidden="true">✦</span>Creación rápida</button>
   <button class="tab" data-tab="projects"><span class="ti" aria-hidden="true">▣</span>Mis proyectos</button>
+  <button class="tab" data-tab="library"><span class="ti" aria-hidden="true">▤</span>Biblioteca creativa</button>
   <button class="tab" data-tab="sub"><span class="ti" aria-hidden="true">▶</span>Suscripción</button>
   <button class="tab" data-tab="qr"><span class="ti" aria-hidden="true">▦</span>QR</button>
   <button class="tab" data-tab="redes"><span class="ti" aria-hidden="true">◎</span>Redes</button>
@@ -116,6 +117,22 @@
 <section class="page" data-page="projects" hidden>
   <p class="status" id="projectsStatus" role="status"></p>
   <div id="projectsPage"></div>
+</section>
+<section class="page" data-page="library" hidden>
+  <div class="grid project-grid">
+    <fieldset><legend>Recursos</legend>
+      <div id="creativeFilters"></div>
+      <div id="creativeResults"></div>
+    </fieldset>
+    <fieldset class="creative-import-panel"><legend>Importar recurso local</legend>
+      <form id="creativeImport">
+        <label>Categoría<select name="kind"></select></label>
+        <label>Archivo<input type="file" name="file" required></label>
+        <button class="go">Añadir a la biblioteca</button>
+      </form>
+      <p id="creativeStatus" class="status" role="status"></p>
+    </fieldset>
+  </div>
 </section>
 <section class="page" data-page="sub">
 <div class="grid">
@@ -625,6 +642,12 @@
 </main>
 </div>
 
+<dialog id="creativePicker" aria-labelledby="creativePickerTitle">
+  <div class="creative-picker-head"><h2 id="creativePickerTitle">Elegir recurso</h2><form method="dialog"><button>Cerrar</button></form></div>
+  <div id="creativePickerFilters"></div>
+  <p id="creativePickerStatus" class="status" role="status"></p>
+  <div id="creativePickerResults"></div>
+</dialog>
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <h2 id="mTitle">Exportando…</h2>
   <div class="bar" id="mbar"><i id="mbarI"></i></div>
@@ -762,6 +785,7 @@ if(NEU){
 //@include app/resource-monitor.js
 //@include app/projects-ui.js
 //@include app/quick-ui.js
+//@include app/creative-library.js
 //@include app/main.js
 //@include app/community.js
 }

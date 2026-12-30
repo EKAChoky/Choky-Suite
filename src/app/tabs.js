@@ -3,6 +3,7 @@
 const TAB_INFO = {
   quick:['Creación rápida','Abre tus herramientas y recursos habituales'],
   projects:["Mis proyectos","Organiza tus recursos, carpetas y perfiles de canal"],
+  library:['Biblioteca creativa','Reutiliza tus recursos locales y los estilos de Choky Studio'],
   sub:['Suscripción','Animación de suscribirse / seguir con tu foto y nombre, lista para Premiere y OBS'],
   qr:['QR','Código QR animado para tus enlaces'], redes:['Redes','Tus redes sociales animadas'],
   alertas:['Alertas','Alertas en directo con Streamer.bot'], stream:['Stream','Elementos automáticos para el directo'],

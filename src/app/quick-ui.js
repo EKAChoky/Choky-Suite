@@ -4,7 +4,7 @@ const quickStored=projectRead(QUICK_KEY,{});
 let quickFavorites=new Set(Array.isArray(quickStored.favorites)?quickStored.favorites:[]);
 let quickRecent=Array.isArray(quickStored.recent)?quickStored.recent.slice(0,8):[];
 let quickLimit=QUICK_PAGE_SIZE, quickItems=new Map();
-const quickTools=Object.keys(TAB_INFO).filter(tab=>!['quick','projects','ajustes'].includes(tab));
+const quickTools=Object.keys(TAB_INFO).filter(tab=>!['quick','projects','library','ajustes'].includes(tab));
 const quickKey=(type,...path)=>JSON.stringify([type,...path]);
 const quickNormalize=value=>String(value||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase();
 function saveQuick(favorites,recent){

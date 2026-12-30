@@ -143,6 +143,7 @@ function motionImageControl(n,c){
     ${url?`<img src="${esc(url)}" alt="Imagen actual de la tarjeta">`:''}
     <div>
       <button class="go" type="button" data-ms-action="pick-image">${key?'Cambiar imagen…':'Cargar imagen…'}</button>
+      <button type="button" data-ms-action="library-image">Biblioteca</button>
       <input type="file" data-ms-image accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
       ${key?'<button type="button" data-ms-action="clear-image">Quitar imagen</button>':''}
       <p class="hint">También puedes arrastrar un PNG, JPG o WebP aquí o sobre la tarjeta.</p>
@@ -163,16 +164,20 @@ async function motionImportImage(file,id){
     if(projectEditorKey('chokyTab_motion')!==scope||motionScene(motionKit.cfg())!==original) throw Error('La composición cambió. Vuelve a elegir la imagen.');
     if(!original.nodes.some(node=>node.id===id&&node.type==='card')) return;
     const key=assetPut(image.src);
-    ASSET_IMGS[key]=image;
-    motionSelected=id;
-    motionChange((nodes,fields)=>{
-      fields['img_motion_'+id]=key;
-      const node=nodes.find(n=>n.id===id);
-      if(node.imageFit==='native') motionFitCard(node,'imageFit',image);
-    });
+    motionAttachImage(id,key,image);
     assetGC();
     motionImageMessage('Imagen cargada.');
   }catch(error){ motionImageMessage(error.message); }
+}
+function motionAttachImage(id,key,image){
+  ASSET_IMGS[key]=image;
+  motionSelected=id;
+  motionChange((nodes,fields)=>{
+    const node=nodes.find(n=>n.id===id&&n.type==='card');
+    if(!node) return false;
+    fields['img_motion_'+id]=key;
+    if(node.imageFit==='native') motionFitCard(node,'imageFit',image);
+  });
 }
 function motionImageMessage(text){
   const message=motionPage.querySelector('.motion-image-message');
@@ -275,6 +280,18 @@ motionPage.addEventListener('click',e=>{
   const action=e.target.closest('[data-ms-action]')?.dataset.msAction;
   if(!action) return;
   if(action==='pick-image'){ e.target.closest('[data-ms-drop]').querySelector('[data-ms-image]').click(); return; }
+  if(action==='library-image'){
+    const id=e.target.closest('[data-ms-drop]').dataset.msDrop;
+    const scope=projectEditorKey('chokyTab_motion'), scene=motionScene(motionKit.cfg());
+    openCreativePicker('Imagen de la tarjeta',CREATIVE_IMAGES,async item=>{
+      const image=ASSET_IMGS[item.asset]||await loadImg(assetGet(item.asset));
+      if(!image) throw new Error('No se pudo abrir la imagen.');
+      if(curTab!=='motion'||projectEditorKey('chokyTab_motion')!==scope||motionScene(motionKit.cfg())!==scene)
+        throw new Error('La composición cambió. Vuelve a elegir la imagen.');
+      motionAttachImage(id,item.asset,image);
+    });
+    return;
+  }
   const updated=motionScene(motionKit.cfg()).nodes;
   if(action.startsWith('add-')&&updated.length>=MOTION_MAX){ motionNotice('Máximo de 48 capas por composición.'); return; }
   motionChange((nodes,fields,c)=>{

@@ -23,6 +23,7 @@ const RESTORE_TEXT_KEYS = new Set(['chokyTab', 'chokyPvH', 'subBtnPhoto']);
 const RESTORE_OBJECT_KEYS = new Set([
   'chokyScenes', 'chokySceneLayout', 'chokySceneExp', 'chokyThemes', 'chokyQuality', 'chokyProfile',
   'chokyShapes', 'chokyAlerts', 'chokyPacks', 'chokyPackCur', 'subBtnCfg', 'subBtnPresets', 'subBtnLists', 'subBtnListCur',
+  'chokyCreativeLibrary',
 ]);
 const RESTORE_OBJECT_PREFIX = ['chokyPresets_', 'chokyTab_', 'subBtnSnd_', 'botonesOBS_'];
 const RESTORE_FILE_KEY = /^[\w.-]{1,80}$/;

@@ -1,0 +1,210 @@
+const CREATIVE_KEY='chokyCreativeLibrary', CREATIVE_PAGE_SIZE=18;
+const CREATIVE_KINDS={
+  image:'Imágenes',logo:'Logos',icon:'Iconos',background:'Fondos',theme:'Temas',
+  palette:'Paletas',animation:'Animaciones',sound:'Sonidos',font:'Fuentes',transition:'Transiciones',material:'Materiales'
+};
+const CREATIVE_IMAGES=['image','logo','icon','background'];
+const CREATIVE_IMPORT=[...CREATIVE_IMAGES,'sound','font'];
+const CREATIVE_ACCEPT={
+  sound:'audio/wav,audio/mpeg,audio/ogg,audio/mp4,.wav,.mp3,.ogg,.m4a,.aac,.flac',
+  font:'.ttf,.otf,.woff,.woff2'
+};
+const creativeSaved=projectRead(CREATIVE_KEY,{});
+let creativeLocal=Array.isArray(creativeSaved.items)?creativeSaved.items.filter(item=>
+  item&&CREATIVE_IMPORT.includes(item.kind)&&typeof item.key==='string'&&typeof item.label==='string'&&typeof item.asset==='string'):[];
+let creativeFavorites=new Set(Array.isArray(creativeSaved.favorites)?creativeSaved.favorites:[]);
+let creativeCallback=null;
+const creativeDialog=$('creativePicker'), creativeForm=$('creativeImport');
+const creativeAudio=new Audio();
+let creativeAudioURL='';
+
+function creativeRefs(used){
+  for(const item of creativeLocal) if(item.asset) used.add(item.asset);
+}
+function creativeSave(items,favorites){
+  localStorage.setItem(CREATIVE_KEY,JSON.stringify({items,favorites:[...favorites]}));
+  creativeLocal=items; creativeFavorites=favorites;
+}
+function creativeEntry(kind,id,label,fields={}){
+  return {key:`${kind}:${id}`,kind,id,label,...fields};
+}
+function creativeCatalog(){
+  const variants=(kind,options)=>options.map(([id,label])=>creativeEntry(kind,id,label));
+  const builtins=[
+    ...Object.entries(THEMES).map(([id,T])=>creativeEntry('theme',id,T.label||id,{colors:T.swatch})),
+    ...Object.entries(THEMES).filter(([,T])=>T.swatch?.length).map(([id,T])=>creativeEntry('palette',id,T.label||id,{colors:T.swatch})),
+    ...variants('background',ELEMENTS.motionScene.fields.find(f=>f.k==='bgMode').opts.filter(([id])=>id!=='image')),
+    ...variants('animation',ANIM_IN), ...variants('sound',Object.entries(LIB).filter(([id])=>!['none','file'].includes(id))),
+    ...variants('font',KIT_FONTS.map(font=>[font,font])),
+    ...variants('transition',STG_FORMAS.filter(([id])=>id!=='png')),
+    ...variants('material',T3_FIELDS.find(f=>f.k==='mat').opts)
+  ];
+  const channels=listChannels().flatMap(c=>[
+    c.logo&&creativeEntry('logo','channel-'+c.id+'-logo',c.name+' · Logo',{asset:c.logo,source:'Perfil de canal'}),
+    c.avatar&&creativeEntry('image','channel-'+c.id+'-avatar',c.name+' · Avatar',{asset:c.avatar,source:'Perfil de canal'}),
+    ...(c.links||[]).filter(n=>n.icon).map((n,i)=>creativeEntry('icon',`channel-${c.id}-${i}`,c.name+' · '+(n.handle||n.type),{asset:n.icon,source:'Perfil de canal'}))
+  ].filter(Boolean));
+  return [...creativeLocal,...channels,...builtins];
+}
+function creativeReadFile(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(new Error('No se pudo leer el archivo.'));
+    reader.readAsDataURL(file);
+  });
+}
+async function creativeImportFile(kind,file){
+  if(!CREATIVE_IMPORT.includes(kind)||!file?.size||file.size>12e6) throw new Error('Elige un archivo de hasta 12 MB.');
+  let asset, preview;
+  if(CREATIVE_IMAGES.includes(kind)){
+    if(!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('Elige una imagen PNG, JPG o WebP.');
+    const image=await readImage(file);
+    if(image.width*image.height>16e6) throw new Error('La imagen supera 16 megapíxeles.');
+    asset=assetPut(image.src);
+    const scale=Math.min(1,112/Math.max(image.width,image.height)), canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(image.width*scale)); canvas.height=Math.max(1,Math.round(image.height*scale));
+    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+    preview=canvas.toDataURL('image/webp',.68);
+  }else{
+    const supported=kind==='font'?/\.(ttf|otf|woff2?)$/i.test(file.name):/\.(wav|mp3|ogg|m4a|aac|flac)$/i.test(file.name);
+    if(!supported) throw new Error(kind==='font'?'Elige una fuente TTF, OTF, WOFF o WOFF2.':'Elige un sonido WAV, MP3, OGG, M4A, AAC o FLAC.');
+    asset=assetPut(await creativeReadFile(file));
+  }
+  const existing=creativeLocal.find(item=>item.kind===kind&&item.asset===asset);
+  if(existing) return 'Este recurso ya está en tu biblioteca.';
+  const label=file.name.replace(/\.[^.]+$/,'').slice(0,120)||file.name.slice(0,120);
+  creativeSave([creativeEntry(kind,projectId(),label,{asset,preview,source:'Archivo local'}),...creativeLocal],creativeFavorites);
+  return 'Recurso añadido a la biblioteca.';
+}
+function creativeFilters(host,kinds){
+  host.innerHTML=`<div class="quick-filters">
+    <label>Buscar<input type="search" maxlength="150" data-creative-search></label>
+    <label>Categoría<select data-creative-kind>${projectOptions([['','Todas'],...kinds.map(k=>[k,CREATIVE_KINDS[k]])],'')}</select></label>
+    <label class="creative-favorites"><input type="checkbox" data-creative-favorites>Solo favoritos</label>
+  </div>`;
+}
+function creativeView(filters,results,status,picker=false){
+  let limit=CREATIVE_PAGE_SIZE, kinds=[], entries=new Map();
+  function render(){
+    const term=quickNormalize(filters.querySelector('[data-creative-search]').value).trim().split(/\s+/);
+    const kind=filters.querySelector('[data-creative-kind]').value, stars=filters.querySelector('[data-creative-favorites]').checked;
+    const found=creativeCatalog().filter(item=>kinds.includes(item.kind)&&(!picker||item.asset)&&
+      (!kind||item.kind===kind)&&(!stars||creativeFavorites.has(item.key))&&
+      term.every(word=>quickNormalize(`${item.label} ${item.source||''}`).includes(word)));
+    entries=new Map(found.slice(0,limit).map(item=>[item.key,item]));
+    results.innerHTML=[...entries.values()].map(item=>{
+      const preview=/^data:image\/(webp|png);base64,[a-z0-9+/=]+$/i.test(item.preview||'')?
+        `<img loading="lazy" src="${item.preview}" alt="">`:
+        item.colors?.map(color=>`<span class="creative-swatch" aria-hidden="true" style="background:${esc(cssColor(color))}"></span>`).join('')||'';
+      const favorite=creativeFavorites.has(item.key);
+      const canOpen=!item.asset&&['theme','palette','background','animation','font','transition','material'].includes(item.kind);
+      return `<article class="quick-row creative-row" data-creative-key="${esc(item.key)}">
+        <div class="creative-label">${preview}<div><strong>${esc(item.label)}</strong><small>${esc(CREATIVE_KINDS[item.kind])} · ${esc(item.source||'Incluido')}</small></div></div>
+        <div class="btnrow">
+          ${item.kind==='sound'?'<button data-creative-action="listen">Escuchar</button>':''}
+          ${picker||canOpen?`<button data-creative-action="use">${picker?'Elegir':'Aplicar'}</button>`:''}
+          <button data-creative-action="favorite" aria-label="${esc('Favorito: '+item.label)}" aria-pressed="${favorite}">${favorite?'★':'☆'}</button>
+        </div></article>`;
+    }).join('')||(picker?'<p class="hint">Importa recursos compatibles en Biblioteca creativa.</p>':'<p class="hint">No hay coincidencias.</p>');
+    if(found.length>limit) results.insertAdjacentHTML('beforeend','<button class="creative-more" data-creative-action="more">Mostrar más</button>');
+  }
+  filters.addEventListener('input',()=>{limit=CREATIVE_PAGE_SIZE;render();});
+  results.addEventListener('click',async e=>{
+    const button=e.target.closest('[data-creative-action]');
+    if(!button) return;
+    const action=button.dataset.creativeAction, row=button.closest('[data-creative-key]'), item=entries.get(row?.dataset.creativeKey);
+    say(status,'');
+    try{
+      if(action==='more'){
+        const firstNew=limit;
+        limit+=CREATIVE_PAGE_SIZE; render();
+        results.children[firstNew]?.querySelector('button')?.focus();
+      }else if(!item) return;
+      else if(action==='favorite'){
+        const next=new Set(creativeFavorites);
+        if(next.has(item.key)) next.delete(item.key); else next.add(item.key);
+        creativeSave(creativeLocal,next);
+        if(filters.querySelector('[data-creative-favorites]').checked&&!next.has(item.key)){
+          render(); filters.querySelector('[data-creative-search]').focus();
+        }else{
+          button.textContent=next.has(item.key)?'★':'☆';
+          button.setAttribute('aria-pressed',String(next.has(item.key)));
+        }
+      }else if(action==='listen') await creativePlay(item);
+      else if(picker){
+        const apply=creativeCallback;
+        if(!apply) return;
+        button.disabled=true;
+        try{ await apply(item); creativeDialog.close(); }
+        finally{ button.disabled=false; }
+      }else await creativeApplyBuiltin(item);
+    }catch(error){ say(status,errTxt(error)); }
+  });
+  return {render,reset(types){ kinds=types; limit=CREATIVE_PAGE_SIZE; creativeFilters(filters,kinds); render(); }};
+}
+function creativeStop(){
+  creativeAudio.pause(); creativeAudio.removeAttribute('src'); creativeAudio.load();
+  if(creativeAudioURL) URL.revokeObjectURL(creativeAudioURL);
+  creativeAudioURL='';
+}
+async function creativePlay(item){
+  creativeStop();
+  const url=item.asset?assetGet(item.asset):URL.createObjectURL(toWav(synthBuf(item.id)));
+  if(!url) throw new Error('El archivo de audio no está disponible.');
+  if(!item.asset) creativeAudioURL=url;
+  creativeAudio.src=url;
+  try{ await creativeAudio.play(); }
+  catch(error){ if(error.name!=='AbortError') throw error; }
+}
+creativeAudio.addEventListener('ended',creativeStop);
+const creativeMain=creativeView($('creativeFilters'),$('creativeResults'),'creativeStatus');
+const creativeSelection=creativeView($('creativePickerFilters'),$('creativePickerResults'),'creativePickerStatus',true);
+function openCreativePicker(title,kinds,apply){
+  if(busy) return;
+  creativeCallback=apply;
+  say('creativePickerTitle',title);
+  say('creativePickerStatus','');
+  creativeSelection.reset(kinds);
+  creativeDialog.showModal();
+}
+creativeDialog.addEventListener('close',()=>{creativeCallback=null;creativeStop();});
+async function creativeApplyBuiltin(item){
+  if(busy) throw new Error('Espera a que termine la exportación.');
+  const tab={background:'motion',transition:'stingers',material:'efectos'}[item.kind]||$('creativeEditor').value;
+  const K=KIT[tab];
+  if(item.kind==='animation'&&tab==='motion') throw new Error('Elige un editor con animación general. Motion Scene anima cada capa desde su inspector.');
+  showQuickTool(tab);
+  if(item.kind==='theme') K.applyTheme(item.id);
+  else if(item.kind==='palette') K.setFields({brand:item.colors[1]||item.colors[0],brand2:item.colors[0]});
+  else if(item.kind==='animation') K.setFields({aIn:item.id});
+  else if(item.kind==='font'){ K.setFields({font:item.id}); await ensureFont([item.id]); }
+  else if(item.kind==='background') K.setFields({bgMode:item.id});
+  else if(item.kind==='transition') K.setFields({forma:item.id});
+  else if(item.kind==='material'){
+    if(!['texto3d','logo3d'].includes(K.cfg().kind)) await K.openKind('texto3d');
+    K.setFields({mat:item.id});
+  }
+  if(curTab===tab) replay();
+}
+creativeForm.elements.kind.innerHTML=projectOptions(CREATIVE_IMPORT.map(k=>[k,CREATIVE_KINDS[k]]),'image');
+const creativeAccept=()=>{creativeForm.elements.file.accept=CREATIVE_ACCEPT[creativeForm.elements.kind.value]||'image/png,image/jpeg,image/webp';};
+creativeForm.elements.kind.addEventListener('change',creativeAccept);
+creativeAccept();
+creativeForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const button=creativeForm.querySelector('button');
+  button.disabled=true;
+  try{
+    const message=await creativeImportFile(creativeForm.elements.kind.value,creativeForm.elements.file.files[0]);
+    creativeMain.render(); say('creativeStatus',message);
+  }catch(error){ say('creativeStatus',errTxt(error)); }
+  finally{ creativeForm.elements.file.value=''; button.disabled=false; }
+});
+TAB_READY.add('library');
+TAB_HOOKS.library=()=>{
+  creativeMain.reset(Object.keys(CREATIVE_KINDS));
+  const host=$('creativeFilters').firstElementChild;
+  host.insertAdjacentHTML('beforeend',`<label>Editor para aplicar<select id="creativeEditor">${projectOptions(Object.keys(KIT).map(tab=>[tab,TAB_INFO[tab][0]]),'carteles')}</select></label>`);
+};
+addTabLife('library',{onHide:creativeStop});

@@ -77,15 +77,15 @@ function makeKit(o){
   // ---------- HTML ----------
   const fieldHTML=(f,c)=>{ const v=c[f.k], lab=esc(f.label||f.k), da=`data-f="${f.k}"`;
     if(f.t==='h') return `<h3 class="kith">${lab}</h3>`;
-    if(f.t==='audio') return `<div class="imgf"><span>${lab}</span><em class="hint">${esc(c['n_'+f.k]||'ninguno')}</em><button data-aud="${f.k}">Elegir audio…</button></div>`;
-    if(f.t==='fontfile') return `<div class="imgf"><span>${lab}</span><em class="hint">${esc(c.fontName||'ninguna')}</em><button data-fontup="1">Subir fuente (.ttf, .otf, .woff, .woff2)…</button></div>`;
+    if(f.t==='audio') return `<div class="imgf"><span>${lab}</span><em class="hint">${esc(c['n_'+f.k]||'ninguno')}</em><button data-aud="${f.k}">Elegir audio…</button><button data-library-audio="${f.k}">Biblioteca</button></div>`;
+    if(f.t==='fontfile') return `<div class="imgf"><span>${lab}</span><em class="hint">${esc(c.fontName||'ninguna')}</em><button data-fontup="1">Subir fuente (.ttf, .otf, .woff, .woff2)…</button><button data-library-font>Biblioteca</button></div>`;
     if(f.t==='check') return `<div class="checks"><label><input type="checkbox" ${da} ${v?'checked':''}>${lab}</label></div>`;
     if(f.t==='tcol'){ const A=tnColsOf(kitResolve(c)), eff=v||(f.i<0?A.auto.base:A.auto.cols[f.i]);   // v4.6: vacío = el del tema
       return `<div class="tcol"><label>${lab} <em class="hint" data-tcauto="${f.k}">${v?'(elegido)':'(del tema)'}</em><input type="color" ${da} value="${esc(tnHex(eff))}"></label><button class="mini" data-tcreset="${f.k}" ${v?'':'disabled'} title="Volver al color del tema" aria-label="${lab}: volver al color del tema">↺</button></div>`; }
     if(f.t==='select') return `<label>${lab}<select ${da}>${f.opts.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
     if(f.t==='area') return `<label>${lab}<textarea ${da} rows="${f.rows||3}">${esc(v)}</textarea></label>`;
     if(f.t==='range') return `<label>${lab}: <span data-rv="${f.k}">${esc(v)}${esc(f.unit||'')}</span><input type="range" ${da} min="${f.min}" max="${f.max}" step="${f.step||1}" value="${esc(v)}"></label>`;
-    if(f.t==='image') return `<div class="imgf"><span>${lab}</span>${v?`<img src="${esc(assetGet(v))}" alt="">`:'<em class="hint">ninguna</em>'}<button data-img="${f.k}">Elegir imagen…</button>${v?`<button data-noimg="${f.k}">Quitar</button>`:''}</div>`;
+    if(f.t==='image') return `<div class="imgf"><span>${lab}</span>${v?`<img src="${esc(assetGet(v))}" alt="">`:'<em class="hint">ninguna</em>'}<button data-img="${f.k}">Elegir imagen…</button><button data-library-image="${f.k}">Biblioteca</button>${v?`<button data-noimg="${f.k}">Quitar</button>`:''}</div>`;
     if(f.t==='rows'){ const rows=Array.isArray(v)?v:[];
       return `<div class="kitrows"><span class="hint">${lab}</span><div class="scroll"><table class="tbl"><thead><tr>${f.cols.map(cl=>`<th>${esc(cl.label)}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr data-ri="${i}">${f.cols.map(cl=>`<td>${cl.t==='select'
         ?`<select data-rows="${f.k}" data-c="${cl.k}">${cl.opts.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(r[cl.k])?'selected':''}>${esc(b)}</option>`).join('')}</select>`
@@ -95,7 +95,7 @@ function makeKit(o){
     return `<label>${lab}<input type="${f.t==='number'?'number':f.t==='color'?'color':'text'}" ${da} value="${esc(v)}" ${f.list?`list="${f.list}"`:''} ${f.min!==undefined?`min="${f.min}"`:''} ${f.max!==undefined?`max="${f.max}"`:''} ${f.step?`step="${f.step}"`:''}${f.maxLength?` maxlength="${f.maxLength}"`:''}></label>`; };
   const sndHTML=(c,channels=el().sounds||[])=>channels.map(([e,lab])=>`<div class="snd"><label>${esc(lab)}<select data-snd="${e}"><option value="auto">Del tema</option>${sndOpts}</select></label>
       <input type="range" data-vol="${e}" data-audio-volume="${e}" aria-label="Volumen de ${esc(lab)}" min="0" max="1.5" step="0.05" value="${+c['v_'+e]}"><button class="mini" data-ptest="${e}" aria-label="Probar ${esc(lab)}">▶</button>
-      <p class="fn">${c['s_'+e]==='file'?'Archivo: '+esc(c['n_'+e]||'propio'):''}</p></div>`).join('');
+      <p class="fn">${c['s_'+e]==='file'?'Archivo: '+esc(c['n_'+e]||'propio'):''}</p><button class="mini" data-library-sound="${e}" aria-label="Sonido de biblioteca para ${esc(lab)}">Biblioteca</button></div>`).join('');
   const extraButtons=preview=>(o.extra||[]).map((action,i)=>!!action.preview===preview
     ?`<button data-extra="${i}">${esc(action.label)}</button>`:'').join('');
   const previewActions=extraButtons(true);
@@ -201,6 +201,16 @@ function makeKit(o){
   // ---------- eventos ----------
   const num=(f,v)=>f&&['number','range'].includes(f.t)?(+v||0):v;
   const fOf=k2=>(el().fields||[]).concat(TN_FIELDS).find(f=>f.k===k2);
+  function selectCreative(title,kinds,apply){
+    const kind=st.kind, scope=projectEditorKey(KEY);
+    openCreativePicker(title,kinds,async item=>{
+      if(curTab!==o.tab||st.kind!==kind||projectEditorKey(KEY)!==scope) throw new Error('El editor cambió. Vuelve a elegir el recurso.');
+      if(!assetGet(item.asset)) throw new Error('El archivo guardado no está disponible.');
+      await apply(item);
+      await K.loadAssets();
+      if(curTab===o.tab) replay();
+    });
+  }
   for(const target of [root,audio]) target.addEventListener('input',e=>{ const t=e.target;
     if(t.dataset.f){ const k2=t.dataset.f;
       if(k2.startsWith('L_')){ const k3=k2.slice(2); if(k3==='posV'||k3==='posH'){ const c=K.cfg(); setC('pos',posOf(k3==='posV'?t.value:posV(c.pos),k3==='posH'?t.value:posH(c.pos))); }
@@ -235,6 +245,24 @@ function makeKit(o){
       setC(rk,rows); K.render(); return; }
     if(b.dataset.tcreset){ setC(b.dataset.tcreset,''); K.render(); return; }   // v4.6: volver al color del tema
     if(b.dataset.tool!==undefined){ o.tools[+b.dataset.tool].run(K); return; }
+    if(b.dataset.libraryImage){
+      selectCreative('Elegir imagen',CREATIVE_IMAGES,item=>K.setFields({[b.dataset.libraryImage]:item.asset})); return;
+    }
+    if(b.dataset.librarySound){
+      const e=b.dataset.librarySound;
+      selectCreative('Elegir sonido',['sound'],item=>K.setFields({['s_'+e]:'file',['f_'+e]:item.asset,['n_'+e]:item.label})); return;
+    }
+    if(b.dataset.libraryAudio){
+      const key=b.dataset.libraryAudio, field=fOf(key);
+      selectCreative('Elegir audio',['sound'],item=>K.setFields({[key]:item.asset,['n_'+key]:item.label,...(field?.sets?{[field.sets]:'custom'}:{})})); return;
+    }
+    if(b.hasAttribute('data-library-font')){
+      selectCreative('Elegir fuente',['font'],async item=>{
+        const name=item.label.replace(/["\\]/g,'')||'Fuente propia';
+        await registerFont(name,assetGet(item.asset));
+        K.setFields({fontFile:item.asset,fontName:name,fuente:name});
+      }); return;
+    }
     if(b.dataset.aud){ K.audFor=b.dataset.aud; afile.click(); return; }
     if(b.dataset.fontup){ ffile.click(); return; }
     if(b.dataset.extra!==undefined){ const x=o.extra[+b.dataset.extra]; await K.loadAssets(); x.run(K, kitResolve(Object.assign(K.cfg(),{_photo:photo}))); return; }
