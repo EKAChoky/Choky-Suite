@@ -89,7 +89,7 @@ Choky Studio se prepara como herramienta creativa independiente para editores de
 | Creación | Nuevos diseños de Carteles. |
 | Directos | Mejoras de streaming y sus integraciones existentes. |
 | Preparación de publicación | Auditorías de seguridad y de licencias. |
-| Comunidad | [#107 · Feedback y apoyo voluntario](https://github.com/EKAChoky/Choky-Suite/issues/107) · **In Progress**. |
+| Comunidad | [#107 · Feedback y apoyo voluntario](https://github.com/EKAChoky/Choky-Suite/issues/107) · **Ready for Beta Testing**. [BETA 4.11.1](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-38e2a986adf0). |
 
 ## Evidencia y límites
 

@@ -78,5 +78,5 @@
 
 ## Comunidad (#107)
 
-- **In Progress** en `Choky` desde BETA 4.11.0. Menú de feedback y donación opcional en la barra lateral. Google Forms queda configurable en el menú. Pasaron las comprobaciones de enlaces, borrador de GitHub y diseño vertical y horizontal.
-- Para compilar la beta pública se puede definir `CHOKY_WINDOWS_BUILD_ROOT` en una carpeta sin nombre de usuario. Siguiente acción. Verificar el instalador, desplegar, abrir el acceso directo y publicar.
+- **Ready for Beta Testing** en Choky. [BETA 4.11.1](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-38e2a986adf0) publicada e instalada desde 38e2a986adf0. Menú de feedback y donación opcional en la barra lateral. Google Forms queda configurable en el menú. Pasaron las comprobaciones de enlaces, borrador de GitHub y diseño vertical y horizontal.
+- Para compilar la beta pública se puede definir `CHOKY_WINDOWS_BUILD_ROOT` en una carpeta sin nombre de usuario. Instalador publicado y acceso directo verificados. Validar los enlaces en el navegador habitual.
