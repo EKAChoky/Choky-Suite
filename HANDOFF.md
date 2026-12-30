@@ -10,9 +10,10 @@
 ## Sesión autónoma · Edición visual (#102)
 
 - **In Progress** en `Choky`. El primer lote de fase 2 amplía el editor visual de Motion Scene Studio. Conserva la selección, los tiradores, la edición numérica y los borradores existentes. Sigue #104 para el trabajo en otros editores compatibles.
-- La candidata 4.12.1 incorpora historial de capas y pistas, doble clic, flechas, centrado, restablecimiento y ajuste a guías. Archivos principales: `src/app/tab-motion-scene.js`, `src/styles.css` y `tools/motion-scene.test.mjs`.
+- La candidata 4.12.1 incorpora historial de capas y pistas, doble clic, flechas, centrado, restablecimiento y ajuste a guías. El código probado está en `f67ba852a00d`, publicado en `origin/Choky`. Archivos principales: `src/app/tab-motion-scene.js`, `src/styles.css` y `tools/motion-scene.test.mjs`.
 - Pasaron edición y recuperación tras recarga, historial de 20 pasos, reapertura de presets, línea de tiempo y exportaciones MOV con alfa, PNG 4K y HTML de OBS. Se inspeccionó Chromium a 860 × 1180 y 1440 × 900. Queda por verificar la candidata instalada en Windows.
-- Siguiente acción. Ejecutar `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/deploy-beta.ps1` desde una revisión limpia de la candidata, con la BETA cerrada. Comprobar el acceso directo, el título y una edición en Motion Scene. Publicar la preliminar con `tools/publish-beta.ps1`. Las fases 3 a 7 siguen en ROADMAP.
+- El despliegue se detuvo porque la BETA 4.12.0 está abierta. Se puede preparar el instalador local en `dist/Instalar-Choky-Studio-BETA.exe` desde la revisión limpia actual.
+- Siguiente acción. Cuando la BETA se cierre, ejecutar `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/deploy-beta.ps1` desde la raíz. Comprobar el acceso directo, el título y una edición en Motion Scene. Publicar la preliminar con `tools/publish-beta.ps1`. Queda la extensión de la fase 2 a otros editores compatibles. Las fases 3 a 7 siguen en ROADMAP.
 
 - Fase 3 (#89–91) aprobada. #94 **Ready for Beta Testing**. Desarrollo en `Choky` → `origin/Choky` desde d7fe214, con toda la fase 4. [BETA Windows cdb7d4cfa114](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-cdb7d4cfa114) instalada y publicada como preliminar. Los cambios posteriores a la BETA son documentales.
 - src/app/tab-motion-scene.js, tabkit.js, src/engine/elements/motion-scene.js y src/styles.css. Selector independiente, paneles, encuadre y stingers por extremo. Herramientas en tools/motion-*.test.mjs. Los dos accesos de escritorio permanecen separados.

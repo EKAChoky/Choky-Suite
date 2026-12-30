@@ -98,7 +98,7 @@ Choky Studio se prepara como herramienta creativa independiente para editores de
 | Fase | Orden de trabajo |
 |---|---|
 | 1 · Creación rápida | #108 · Favoritos, búsqueda y recuperación de recursos. |
-| 2 · Edición visual | #102 **In Progress** y #104 · Primer lote sobre las capas de Motion Scene Studio. Luego, extender a editores compatibles. |
+| 2 · Edición visual | #102 **In Progress** y #104 · Primer lote de Motion Scene Studio verificado en Chromium. BETA 4.12.1 pendiente de instalación con la aplicación cerrada. Luego, extender a editores compatibles. |
 | 3 · Biblioteca compartida | #95 y #103 · Recursos reutilizables, búsqueda e importación local. |
 | 4 · Motion Scene Studio | #92 · Edición de capas, tiempos, encuadres y plantillas editables. |
 | 5 · Carteles | #100 · Mejoras de composición y diseños para usos concretos. |
