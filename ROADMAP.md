@@ -101,7 +101,7 @@ Choky Studio se prepara como herramienta creativa independiente para editores de
 | 2 · Edición visual | #102 y #100 · Motion Scene Studio disponible en [BETA 4.12.1](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-da935950a9b5). Carteles y Escenas verificados, pendientes del siguiente instalador. |
 | 3 · Biblioteca compartida | #95 y #103 · Catálogo, búsqueda e importación local verificados. Compatibilidad incremental con editores del kit y tarjetas de Motion Scene. |
 | 4 · Motion Scene Studio | #92 · Seis plantillas editables, controles de capa y tiempos verificados. Pendiente del próximo instalador. |
-| 5 · Carteles | #100 · Mejoras de composición y diseños para usos concretos. |
+| 5 · Carteles | #109 · Titular editorial, Destino y Pros y contras verificados en tres proporciones. |
 | 6 · Formatos adaptables | #69 y #70 · Composiciones independientes para proporciones compatibles. |
 | 7 · Usabilidad y comunidad | #96 y #107 · Consistencia, rendimiento y revisión de aportes. |
 

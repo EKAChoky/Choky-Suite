@@ -25,6 +25,11 @@
 - Fase 4 verificada. Seis plantillas editables para análisis de juegos, noticias, viajes, lecciones, comparativas y resultados. Al abrir una se conserva la composición anterior en un preset. El inspector muestra primero el contenido y permite alinear capas libres. Las pistas describen su inicio y duración, y muestran el desglose de la secuencia.
 - Pasaron `tools/motion-templates.test.mjs`, `tools/motion-timeline.test.mjs` y `tools/motion-stingers.test.mjs`. Se inspeccionó el PNG exportado y se verificó MOV QTRLE con alfa y stingers. Siguiente fase. Añadir diseños diferenciados a Carteles con el motor existente.
 
+## Sesión autónoma · Carteles editoriales (#109)
+
+- Fase 5 verificada. Titular editorial y Destino admiten imagen, ajustes de encuadre y pie. Pros y contras usa columnas en horizontal y apila las dos tarjetas en vertical. Los tres reutilizan la edición, los presets y el exportador de Carteles.
+- Pasó `tools/carteles-editoriales.test.mjs`. Se verificaron alfa en los bordes en tres proporciones y la salida PNG vertical de 720 × 1280 con una imagen de prueba. Siguiente fase. Copias adaptables para conservar por separado la composición original y sus ajustes de entrega.
+
 - Fase 3 (#89–91) aprobada. #94 **Ready for Beta Testing**. Desarrollo en `Choky` → `origin/Choky` desde d7fe214, con toda la fase 4. [BETA Windows cdb7d4cfa114](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-cdb7d4cfa114) instalada y publicada como preliminar. Los cambios posteriores a la BETA son documentales.
 - src/app/tab-motion-scene.js, tabkit.js, src/engine/elements/motion-scene.js y src/styles.css. Selector independiente, paneles, encuadre y stingers por extremo. Herramientas en tools/motion-*.test.mjs. Los dos accesos de escritorio permanecen separados.
 - Cuatro escenarios. Editor y temas con retorno a Stingers. Imagen 3:1, zoom y preset. Secuencia de 3 s con entrada de barras, pausa y salida invertida, MOV QTRLE ARGB a 30 fps con 90 fotogramas, extremos transparentes y centro opaco verificados por decodificación. Apertura nativa con 33 opciones, 1280×720 y una muestra de CPU 6,1 %, RAM 333 MiB y GPU 3 %.

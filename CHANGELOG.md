@@ -54,6 +54,7 @@
 - CPU, RAM y GPU se consultan desde el encabezado compartido en Windows.
 
 ## Sin publicar
+- **Carteles (#109).** Titular editorial, Destino y Pros y contras. Los diseños hacen fluir y encajar el texto según el lienzo. Titular y Destino ofrecen una imagen opcional con encuadre editable.
 - **Motion Scene Studio (#92).** Seis plantillas originales, preservación de la escena previa como preset, controles de contenido más accesibles, alineación al lienzo y desglose de tiempos.
 - **Biblioteca creativa (#95, #103).** Busca temas, paletas, fuentes, sonidos, transiciones y materiales. Importa recursos locales, fíjalos como favoritos y reutiliza el mismo archivo en campos compatibles.
 - **Edición visual (#100, #102).** Noticia / Foco añade historial, ajuste a guías, tamaño libre o proporcional, flechas y edición del pie con doble clic. En Escenas, el doble clic abre el texto de la capa y el historial tiene un límite de memoria.

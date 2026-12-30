@@ -269,6 +269,115 @@ crtEl('cartel_cita','Cita','Comillas grandes de acento, la frase y el autor deba
   [{k:'texto',t:'area',label:'Cita (*acento*)',rows:3},{k:'autor',t:'text',label:'Autor'},...crtStyleF({noUpper:true})],{texto:'Esto *no es* un parche,\nes otro juego',autor:'— Choky',tam:60,peso:'800'});
 crtEl('cartel_sub','Subtítulo destacado','Subtítulo grande (sin caja) con las *palabras clave* resaltadas en el color de acento. Sombra de lectura automática; placa opcional.',
   [{k:'texto',t:'area',label:'Subtítulo (*acento*)',rows:3},{k:'placa',t:'check',label:'Placa oscura detrás'},...crtStyleF({noBorder:true})],{texto:'Esto *lo cambia todo*',tam:72,maxW:80,placa:false,opac:70,mayus:true,sombra:false});
+// Los diseños editoriales usan las mismas cajas, fuentes y animaciones que los demás carteles.
+function crtEditorialFit(x,W,H,c,w,h,draw){
+  const factor=Math.min(1,W*.92/w,H*.86/h), bw=w*factor, bh=h*factor;
+  const {x:X,y:Y}=place(W,H,c,bw,bh,60);
+  x.save(); crtTilt(x,X+bw/2,Y+bh/2,+c.inclina||0); x.translate(X,Y); x.scale(factor,factor);
+  draw();
+  x.restore();
+  return {x0:X,y0:Y,x1:X+bw,y1:Y+bh};
+}
+function crtEditorialPhoto(x,image,X,Y,w,h,c,u){
+  if(!image) return;
+  const radius=Math.min((+c.radio||0)*u,w/2,h/2);
+  x.save(); x.beginPath(); x.roundRect(X,Y,w,h,radius); x.clip();
+  const scale=c.fotoAjuste==='contain'?Math.min(w/image.width,h/image.height):Math.max(w/image.width,h/image.height);
+  const bw=image.width*scale,bh=image.height*scale,focus=(c.fotoFoco??50)/100;
+  x.drawImage(image,X+(w-bw)*(c.fotoAjuste==='contain'?.5:focus),Y+(h-bh)/2,bw,bh);
+  x.restore();
+}
+function crtEditorialText(x,c,size,w,lead=.45){
+  const label=crtLayout(x,c.etiqueta,size*lead,w,c,{upper:true,weight:800,ls:8});
+  const title=crtLayout(x,c.texto,size,w,c,{weight:c.peso||900});
+  const note=crtPlain(c.fuenteTxt).trim()?crtLayout(x,c.fuenteTxt,size*.48,w,c,{upper:false,weight:700}):null;
+  return {label,title,note};
+}
+CRT_KINDS.cartel_titular=(x,W,H,t,c,P,R,u)=>{
+  const w=W*(+c.maxW||76)/100, pad=Math.min((+c.pad||30)*u,w*.11,H*.09), size=(+c.tam||72)*u;
+  const photo=crtNewsImage(c), horizontal=photo&&W>=H*1.2, photoW=horizontal?w*.31:w-2*pad;
+  const textW=Math.max(1,w-2*pad-(horizontal?photoW+pad:0));
+  const {label,title,note}=crtEditorialText(x,c,size,textW-pad*.65);
+  const tag=label.h+pad*.55, textH=tag+title.h+pad+(note?note.h+pad*.6:0);
+  const photoH=photo?Math.min(H*.32,photoW*.58):0;
+  const h=pad*2+(horizontal?Math.max(textH,photoH):textH+(photoH?photoH+pad:0));
+  return crtEditorialFit(x,W,H,c,w,h,()=>{
+    crtFrame(x,0,0,w,h,crtBoxO(c,P,u));
+    x.fillStyle=P.acc; x.fillRect(0,0,pad*.23,h);
+    x.save(); x.globalAlpha*=R.cont; x.fillRect(pad,pad,label.w+pad*.65,tag); x.restore();
+    crtText(x,label,pad*1.3,pad+pad*.27,'l',{txt:P.dark,acc:P.dark},R.lab,c);
+    const y=pad+tag+pad*.6;
+    crtText(x,title,pad,y,'l',P,R,c);
+    if(note) crtText(x,note,pad,y+title.h+pad*.68,'l',{txt:P.mute,acc:P.acc},R.two,c);
+    if(photo){
+      x.save(); x.globalAlpha*=R.cont2;
+      crtEditorialPhoto(x,photo,horizontal?w-pad-photoW:pad,horizontal?(h-photoH)/2:h-pad-photoH,photoW,photoH,c,u);
+      x.restore();
+    }
+  });
+};
+CRT_KINDS.cartel_destino=(x,W,H,t,c,P,R,u)=>{
+  const w=W*(+c.maxW||65)/100, pad=Math.min((+c.pad||30)*u,w*.11,H*.09), size=(+c.tam||68)*u;
+  const photo=crtNewsImage(c), photoH=photo?Math.min(H*.44,w*(W>=H?.43:.56)):0;
+  const {label,title,note}=crtEditorialText(x,c,size,w-2*pad,.39);
+  const rule=pad*.12, h=photoH+pad*2+label.h+title.h+pad*.95+(note?note.h+pad*.55:0);
+  return crtEditorialFit(x,W,H,c,w,h,()=>{
+    crtFrame(x,0,0,w,h,crtBoxO(c,P,u));
+    if(photo){
+      x.save(); x.globalAlpha*=R.cont;
+      crtEditorialPhoto(x,photo,pad*.45,pad*.45,w-pad*.9,photoH-pad*.45,c,u); x.restore();
+    }
+    const y=photoH+pad;
+    x.fillStyle=P.acc; x.fillRect(pad,y,w*.13,rule);
+    crtText(x,label,pad,y+pad*.45,'l',{txt:P.acc,acc:P.acc},R.lab,c);
+    crtText(x,title,pad,y+pad*.95+label.h,'l',P,R,c);
+    if(note) crtText(x,note,pad,y+pad*1.5+label.h+title.h,'l',{txt:P.mute,acc:P.acc},R.two,c);
+  });
+};
+CRT_KINDS.cartel_balance=(x,W,H,t,c,P,R,u)=>{
+  const w=W*(+c.maxW||79)/100, pad=Math.min((+c.pad||30)*u,w*.1,H*.09), size=(+c.tam||54)*u, stack=H>W*1.12;
+  const gap=pad*.65, column=stack?w:(w-gap)/2, textW=Math.max(1,column-2*pad);
+  const heading=crtLayout(x,c.texto,size*.85,w,c);
+  const labels=[c.etiqueta1,c.etiqueta2].map(s=>crtLayout(x,s,size*.48,textW,c,{upper:true,weight:800,ls:6}));
+  const bodies=[c.texto1,c.texto2].map(s=>crtLayout(x,s,size*.8,textW,c,{upper:false,weight:700}));
+  const tops=labels.map((label,i)=>pad*2.65+label.h+bodies[i].h);
+  const top=heading.h+pad*.65, height=Math.max(...tops), h=top+(stack?tops[0]+gap+tops[1]:height);
+  return crtEditorialFit(x,W,H,c,w,h,()=>{
+    crtText(x,heading,0,0,'l',{txt:P.txt,acc:P.acc},R.lab,c);
+    for(let i=0;i<2;i++){
+      const bx=stack?0:i*(column+gap), by=top+(stack&&i?tops[0]+gap:0), bh=stack?tops[i]:height;
+      const color=i?P.mute:P.acc;
+      x.save(); x.globalAlpha*=i?R.cont2:R.cont;
+      crtFrame(x,bx,by,column,bh,crtBoxO(c,P,u,{stroke:color}));
+      x.fillStyle=color; x.fillRect(bx+pad,by+pad,pad*.6,pad*.1);
+      crtText(x,labels[i],bx+pad,by+pad*1.35,'l',{txt:color,acc:P.acc},R.lab,c);
+      crtText(x,bodies[i],bx+pad,by+pad*1.65+labels[i].h,'l',P,i?R:R.one,c);
+      x.restore();
+    }
+  });
+};
+const crtEditorialFields=label=>[
+  {k:'etiqueta',t:'text',label:'Etiqueta'},
+  {k:'texto',t:'area',label,rows:3},
+  {k:'fuenteTxt',t:'text',label:'Pie o fuente'},
+  {k:'img_foto',t:'image',label:'Imagen opcional'},
+  {k:'fotoAjuste',t:'select',label:'Encuadre',opts:[['cover','Llenar marco'],['contain','Imagen completa']],show:c=>!!c.img_foto},
+  {k:'fotoFoco',t:'range',label:'Foco horizontal',min:0,max:100,step:1,unit:' %',show:c=>!!c.img_foto&&c.fotoAjuste!=='contain'},
+  ...crtStyleF()
+];
+Object.assign(CRT_MOT,{cartel_titular:'wipe',cartel_destino:'fade',cartel_balance:'slide'});
+crtEl('cartel_titular','Titular editorial','Etiqueta, titular y fuente con imagen opcional. La fotografía baja debajo del texto en vertical.',
+  crtEditorialFields('Titular (*acento*)'),{etiqueta:'ACTUALIDAD',texto:'La nueva medida entra en vigor el lunes',fuenteTxt:'FUENTE · COMUNICADO OFICIAL',
+    tam:72,maxW:76,dur:5,fotoAjuste:'cover',fotoFoco:50,colores:'mios',cAcc:'#ff6473',cBox:'#191822',borde:'solid',bw:2});
+crtEl('cartel_destino','Destino','Tarjeta de viaje con espacio para una fotografía, nombre del lugar y un dato práctico.',
+  crtEditorialFields('Destino (*acento*)'),{etiqueta:'RUTA DEL PACÍFICO',texto:'Mirador *Punta del Sol*',fuenteTxt:'Llegada recomendada · 07:30',
+    tam:68,maxW:65,dur:5,fotoAjuste:'cover',fotoFoco:50,colores:'mios',cAcc:'#7cdfc6',cBox:'#14272d',radio:20});
+crtEl('cartel_balance','Pros y contras','Dos tarjetas equilibradas que se apilan en vertical y conservan sus textos editables.',
+  [{k:'texto',t:'text',label:'Tema de la comparación'},{k:'etiqueta1',t:'text',label:'Etiqueta a favor'},
+   {k:'texto1',t:'area',label:'A favor (*acento*)',rows:3},{k:'etiqueta2',t:'text',label:'Etiqueta en contra'},
+   {k:'texto2',t:'area',label:'En contra (*acento*)',rows:3},...crtStyleF()],
+  {texto:'Balance de la prueba',etiqueta1:'A FAVOR',texto1:'*Rápido* de configurar\nBuen manejo del color',
+    etiqueta2:'EN CONTRA',texto2:'Requiere una carpeta dedicada\nMás espacio de disco',tam:56,maxW:79,dur:6,borde:'solid',bw:3});
 const CRT_KINDS_LIST = Object.keys(CRT_KINDS);
 // avisos de lectura: contraste y tiempo para leer (< 3 s)
 function crtWarn(c){ const P=crtPal(c), m=[], wds=crtPlain([c.texto,c.texto1,c.texto2,c.etiqueta].filter(Boolean).join(' ')).split(/\s+/).filter(Boolean).length, read=0.6+wds/3.3, D=crtDur(c)-2*crtA(c);
