@@ -89,7 +89,7 @@ Choky Studio se prepara como herramienta creativa independiente para editores de
 | Creación | Nuevos diseños de Carteles. |
 | Directos | Mejoras de streaming y sus integraciones existentes. |
 | Preparación de publicación | Auditorías de seguridad y de licencias. |
-| Apoyo | Donaciones opcionales mediante [Buy Me a Coffee](https://buymeacoffee.com/ichokytv). |
+| Comunidad | [#107 · Feedback y apoyo voluntario](https://github.com/EKAChoky/Choky-Suite/issues/107) · **In Progress**. |
 
 ## Evidencia y límites
 

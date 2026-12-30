@@ -38,8 +38,22 @@
   <button class="tab" data-tab="packs"><span class="ti" aria-hidden="true">▤</span>Packs</button>
   <button class="tab" data-tab="calendario"><span class="ti" aria-hidden="true">▦</span>Calendario de festividades</button>
   <button class="tab" data-tab="ajustes"><span class="ti" aria-hidden="true">⚙</span>Ajustes</button>
+  <div class="community-actions">
+    <button type="button" popovertarget="feedbackMenu" title="Abre las opciones para enviar comentarios, informar de errores o proponer mejoras.">Enviar feedback</button>
+    <button type="button" id="communityCoffee" title="Apoyo voluntario al desarrollo de Choky Studio."><span aria-hidden="true">☕</span> Buy me a coffee</button>
+  </div>
   <p class="sidever">v__VERSION__</p>
 </nav>
+<section popover id="feedbackMenu" aria-label="Enviar feedback">
+  <button type="button" id="feedbackGeneral">Comentarios y sugerencias</button>
+  <button type="button" id="feedbackBug">Informar de un error</button>
+  <button type="button" id="feedbackFeature">Proponer una función</button>
+  <details><summary>Configurar formulario</summary>
+    <form id="feedbackForm"><label>URL de Google Forms<input id="feedbackUrl" type="url" placeholder="https://forms.gle/…"></label>
+    <button type="submit">Guardar enlace</button></form>
+  </details>
+  <p id="feedbackStatus" class="status" role="status"></p>
+</section>
 <main class="wrap">
 <header>
   <h1><span id="tabTitle">Suscripción</span> <span class="ver" id="ver">v__VERSION__</span><small id="tabSub">Animación de suscribirse / seguir con tu foto y nombre, lista para Premiere y OBS</small></h1>
@@ -726,6 +740,7 @@ if(NEU){
 //@include app/resource-monitor.js
 //@include app/projects-ui.js
 //@include app/main.js
+//@include app/community.js
 }
 </script>
 </body>

@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
-    $root = Join-Path $PWD 'test-out/neutralino-native'
+    $root = if ($env:CHOKY_WINDOWS_BUILD_ROOT) { $env:CHOKY_WINDOWS_BUILD_ROOT } else { Join-Path $PWD 'test-out/neutralino-native' }
     $source = Join-Path $root 'source'
     $commit = '2cec764ac5e3ccc5b1b44d046d6e6d6c85c3099e'
     if (!(Test-Path -LiteralPath (Join-Path $source '.git'))) {

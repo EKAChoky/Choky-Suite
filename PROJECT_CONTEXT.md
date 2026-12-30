@@ -28,3 +28,4 @@ Editor audiovisual de escritorio en español latinoamericano para creadores, str
 - En la BETA de Windows, `export-downloads.js` entrega exportaciones individuales a las descargas de WebView2. El adaptador del host asigna la ruta definitiva con `DownloadStarting`. Las conversiones de FFmpeg se leen como un flujo. El panel nativo aporta el arrastre, los recientes y las acciones de archivo. Los HTML de integraciones conservan su confirmación específica.
 
 - Mis proyectos usa el catálogo local versionado `chokyProjects` y borradores separados en `chokyDraft/`. Reutiliza instantáneas de presets, referencias de recursos y la entrega de archivos de la BETA 4.10.6. Los valores del canal se aplican al iniciar borradores. Archivar conserva las rutas y los archivos.
+- Los accesos de comunidad abren el navegador del sistema. El enlace de Google Forms se configura desde «Enviar feedback». Las incidencias de error se abren como borradores con la versión y la revisión disponible.

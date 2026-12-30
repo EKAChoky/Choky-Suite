@@ -75,3 +75,8 @@
 - La reapertura editable cubre Suscripción, el kit y Escenas. Los demás módulos pueden registrar la salida física. Las exportaciones de lote se agrupan. En navegador el sistema conserva la descarga habitual. El catálogo permanece local al perfil de la aplicación.
 - Pruebas superadas de persistencia, aislamiento de canal, sufijos y recuperación editable. Inspección de la interfaz a 860 × 1180 y 1440 × 900. WebView2 guardó y registró MOV QTRLE y ProRes en la carpeta del proyecto, sin duplicados en Descargas.
 - Siguiente acción del responsable. Cambiar entre dos proyectos, reabrir un recurso y arrastrar una versión nueva desde Descargas a Premiere. Registrar la validación en #106 antes de autorizar otro lote.
+
+## Comunidad (#107)
+
+- **In Progress** en `Choky` desde BETA 4.11.0. Menú de feedback y donación opcional en la barra lateral. Google Forms queda configurable en el menú. Pasaron las comprobaciones de enlaces, borrador de GitHub y diseño vertical y horizontal.
+- Para compilar la beta pública se puede definir `CHOKY_WINDOWS_BUILD_ROOT` en una carpeta sin nombre de usuario. Siguiente acción. Verificar el instalador, desplegar, abrir el acceso directo y publicar.

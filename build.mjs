@@ -95,7 +95,7 @@ function writeNative(directory, html, version, { target, share = false, beta } =
       dataLocation: 'app', storageLocation: 'app'
     });
     config.modes.window.title = 'Choky Studio BETA v' + version + ' - ' + beta;
-    config.modes.window.globalVariables = { NATIVE_EXPORT_DOWNLOADS: true };
+    config.modes.window.globalVariables = { NATIVE_EXPORT_DOWNLOADS: true, CHOKY_REVISION: beta };
   }
   const json = JSON.stringify(config, null, 2) + '\n';
   if ((target || share) && json.search(SHARE_FORBIDDEN) !== -1) throw new Error('build: quedan datos personales en la configuración de distribución');

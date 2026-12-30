@@ -99,6 +99,15 @@ button:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visibl
 .tab[aria-current=page]{background:var(--acc);border-color:var(--acc);color:#fff}
 .tab .ti{width:22px;text-align:center;font-size:16px;flex:none;opacity:.9}
 .sidever{margin:auto 8px 0;padding-top:14px;font:600 12px Inter,sans-serif;color:var(--mute)}
+.community-actions{display:grid;gap:6px;margin-top:auto;padding:6px 0;flex:none}
+.community-actions button,#feedbackMenu button{min-height:32px;padding:5px 9px;font-size:13px;white-space:nowrap}
+#communityCoffee{background:#ffdb56;color:#281d07;border-color:#e7be39;font-weight:800}
+#communityCoffee:hover{background:#ffe587}
+#feedbackMenu{position:fixed;inset:auto auto 16px 202px;margin:0;width:min(290px,calc(100vw - 24px));padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);box-shadow:0 8px 28px #0006}
+#feedbackMenu>button{display:block;width:100%;text-align:left;margin-bottom:5px}
+#feedbackMenu details{margin-top:8px}
+#feedbackStatus:empty{display:none}
+@media(max-width:900px){.community-actions{display:flex;align-items:center;padding:0}#feedbackMenu{inset:60px 12px auto auto}}
 main.wrap{max-width:1240px;width:100%;margin:0 auto}
 .shared{margin-top:12px}
 .editor-actions{display:flex;align-items:center;gap:8px}

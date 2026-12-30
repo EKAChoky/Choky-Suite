@@ -1,5 +1,9 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.11.1 · Comunidad
+
+- Accesos en la barra lateral para comentarios, incidencias, sugerencias y apoyo voluntario. El formulario de comentarios acepta un enlace local configurable de Google Forms.
+
 ## 4.11.0 · Mis proyectos
 
 - Proyectos de video, streaming y creación con carpeta seleccionada, valores de exportación y perfiles de canal.
