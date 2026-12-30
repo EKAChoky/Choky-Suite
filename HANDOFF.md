@@ -4,7 +4,8 @@
 
 - Fases 1–6 verificadas por lote y sincronizadas en `Choky`. La fase 7 agrega Ctrl+K, recuento de resultados, disposición adaptable e indicación durante la importación. La búsqueda tarda 9 ms frente a 175 ms de mediana para 24 consultas sobre 2400 recursos en una prueba de Chromium. La medición cubre el filtrado y la actualización del DOM.
 - Regresión de 4.13.0. Creación rápida pasó con restauración de seis variantes, proyecto activo y exportación sin sobrescritura. Empaquetado con 10 pruebas superadas y dos omitidas por plataforma. Ciclo de vida de 23 pestañas verificado. Se revisaron las incidencias abiertas recientes; el perfil nativo de rendimiento y las transiciones adaptables conservan su seguimiento propio.
-- Siguiente acción. Instalar el hito 4.13.0 desde la revisión limpia, abrir el acceso directo, comprobar los editores y Descargas de WebView2 y publicar la preliminar. Arrastrar a Premiere queda como prueba manual.
+- **Ready for Beta Testing** en `Choky`. BETA 4.13.0 publicada e instalada desde `d607e0277964b3c15ea9d1b33fe2de5eabce1812`. El acceso directo conserva su destino. Se comprobaron el título, la ventana, Motion Scene, Biblioteca, el monitor y Descargas de WebView2. Coincide la huella del instalador publicado. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-d607e0277964/Instalar-Choky-Studio-BETA.exe).
+- Siguiente acción. Exportar un MOV con alfa a la carpeta del proyecto, arrastrarlo de Descargas a Premiere y confirmar la ruta del original en #105/#106. Probar una copia vertical de Motion Scene y volver a abrir su preset. Revisar incidencias si se solicita un nuevo lote. GitHub Projects sigue pendiente de permisos en la credencial disponible.
 
 ## Sesión autónoma · Creación rápida (#108)
 
@@ -19,7 +20,7 @@
 - La candidata 4.12.1 incorpora historial de capas y pistas, doble clic, flechas, centrado, restablecimiento y ajuste a guías. El código probado está en `f67ba852a00d`, publicado en `origin/Choky`. Archivos principales: `src/app/tab-motion-scene.js`, `src/styles.css` y `tools/motion-scene.test.mjs`.
 - Pasaron edición y recuperación tras recarga, historial de 20 pasos, reapertura de presets, línea de tiempo y exportaciones MOV con alfa, PNG 4K y HTML de OBS. Se inspeccionó Chromium a 860 × 1180 y 1440 × 900.
 - BETA 4.12.1 publicada e instalada desde `da935950a9b5`. Se verificaron el acceso directo, el título, Motion Scene Studio, la reproducción y el panel nativo de Descargas. Coincide la huella del instalador publicado. Queda pendiente el arrastre manual a Premiere. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-da935950a9b5/Instalar-Choky-Studio-BETA.exe).
-- Segundo lote de fase 2 verificado en Chromium (#100, #102). Noticia / Foco conserva el marco y agrega ajuste, historial, edición del pie, centrado, restauración y tamaño libre o proporcional. Escenas agrega doble clic y limita su historial por espacio. Pasaron `tools/ui-reorganization.test.mjs` y `tools/scenes.test.mjs`, incluidos PNG, MOV con alfa y HTML para OBS. El lote queda para el próximo instalador; la beta publicada actualmente es 4.12.1.
+- Segundo lote de fase 2 incluido en 4.13.0 (#100, #102). Noticia / Foco conserva el marco y agrega ajuste, historial, edición del pie, centrado, restauración y tamaño libre o proporcional. Escenas agrega doble clic y limita su historial por espacio. Pasaron `tools/ui-reorganization.test.mjs` y `tools/scenes.test.mjs`, incluidos PNG, MOV con alfa y HTML para OBS.
 
 ## Sesión autónoma · Biblioteca creativa (#95, #103)
 

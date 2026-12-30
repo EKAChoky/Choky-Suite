@@ -95,15 +95,17 @@ Choky Studio se prepara como herramienta creativa independiente para editores de
 
 ## Sesión autónoma de desarrollo
 
+El hito [BETA 4.13.0](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-d607e0277964) reúne las fases 1–7 en `Choky`. El arrastre de un nuevo MOV desde Descargas a Premiere sigue pendiente de prueba manual.
+
 | Fase | Orden de trabajo |
 |---|---|
 | 1 · Creación rápida | #108 · Favoritos, búsqueda y recuperación de recursos. |
-| 2 · Edición visual | #102 y #100 · Motion Scene Studio disponible en [BETA 4.12.1](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-da935950a9b5). Carteles y Escenas verificados, pendientes del siguiente instalador. |
-| 3 · Biblioteca compartida | #95 y #103 · Catálogo, búsqueda e importación local verificados. Compatibilidad incremental con editores del kit y tarjetas de Motion Scene. |
-| 4 · Motion Scene Studio | #92 · Seis plantillas editables, controles de capa y tiempos verificados. Pendiente del próximo instalador. |
-| 5 · Carteles | #109 · Titular editorial, Destino y Pros y contras verificados en tres proporciones. |
-| 6 · Formatos adaptables | #110 · Copias no destructivas para Carteles y Motion Scene verificadas. #69 y #70 siguen para transiciones. |
-| 7 · Usabilidad y comunidad | #68 **In Progress** · Ctrl+K, recuento accesible, ajuste de columnas e indicación de importación verificados. #96 y #107 conservan el seguimiento general. |
+| 2 · Edición visual | #102 y #100 **Ready for Beta Testing** · Historial, guías y controles de Motion Scene, Carteles y Escenas. |
+| 3 · Biblioteca compartida | #95 y #103 **Ready for Beta Testing** · Catálogo, búsqueda e importación local. Compatibilidad incremental con editores del kit y tarjetas de Motion Scene. |
+| 4 · Motion Scene Studio | #92 **Ready for Beta Testing** · Seis plantillas editables, controles de capa y tiempos. |
+| 5 · Carteles | #109 **Ready for Beta Testing** · Titular editorial, Destino y Pros y contras en tres proporciones. |
+| 6 · Formatos adaptables | #110 **Ready for Beta Testing** · Copias no destructivas para Carteles y Motion Scene. #69 y #70 siguen para transiciones. |
+| 7 · Usabilidad y comunidad | #68 **Ready for Beta Testing** · Ctrl+K, recuento accesible, ajuste de columnas e indicación de importación. #96 y #107 conservan el seguimiento general. |
 
 ### Desarrollo futuro
 
