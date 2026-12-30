@@ -20,6 +20,11 @@
 - Biblioteca sobre los descriptores y el almacén local existentes. Ofrece categorías, búsqueda, favoritos, importación local y miniaturas limitadas. Las imágenes importadas se pueden reutilizar en el kit y en las tarjetas de Motion Scene. Se protegen sus referencias durante la limpieza de recursos. «Mi setup» incluye el nuevo catálogo.
 - Verificación en `tools/creative-library.test.mjs` con temas, importación, duplicados y un mismo logo en dos editores. Carteles y Escenas de la fase 2 quedaron en `8c1b0950e2ec`. Siguiente fase. Refinar Motion Scene con plantillas, controles de capas y tiempos (#92, #104).
 
+## Sesión autónoma · Motion Scene Studio (#92)
+
+- Fase 4 verificada. Seis plantillas editables para análisis de juegos, noticias, viajes, lecciones, comparativas y resultados. Al abrir una se conserva la composición anterior en un preset. El inspector muestra primero el contenido y permite alinear capas libres. Las pistas describen su inicio y duración, y muestran el desglose de la secuencia.
+- Pasaron `tools/motion-templates.test.mjs`, `tools/motion-timeline.test.mjs` y `tools/motion-stingers.test.mjs`. Se inspeccionó el PNG exportado y se verificó MOV QTRLE con alfa y stingers. Siguiente fase. Añadir diseños diferenciados a Carteles con el motor existente.
+
 - Fase 3 (#89–91) aprobada. #94 **Ready for Beta Testing**. Desarrollo en `Choky` → `origin/Choky` desde d7fe214, con toda la fase 4. [BETA Windows cdb7d4cfa114](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-cdb7d4cfa114) instalada y publicada como preliminar. Los cambios posteriores a la BETA son documentales.
 - src/app/tab-motion-scene.js, tabkit.js, src/engine/elements/motion-scene.js y src/styles.css. Selector independiente, paneles, encuadre y stingers por extremo. Herramientas en tools/motion-*.test.mjs. Los dos accesos de escritorio permanecen separados.
 - Cuatro escenarios. Editor y temas con retorno a Stingers. Imagen 3:1, zoom y preset. Secuencia de 3 s con entrada de barras, pausa y salida invertida, MOV QTRLE ARGB a 30 fps con 90 fotogramas, extremos transparentes y centro opaco verificados por decodificación. Apertura nativa con 33 opciones, 1280×720 y una muestra de CPU 6,1 %, RAM 333 MiB y GPU 3 %.

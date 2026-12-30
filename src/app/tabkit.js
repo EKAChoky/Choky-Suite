@@ -288,6 +288,15 @@ function makeKit(o){
   // ---------- presets ----------
   const presetsK=()=>{ try{ return JSON.parse(localStorage.getItem(PKEY)||'{}')||{}; }catch(e){ return {}; } };
   K.presets=presetsK;
+  K.savePresetCopy=(label,cfg)=>{
+    const called=presetsK();
+    let name=label, count=2;
+    while(Object.hasOwn(called,name)) name=`${label} (${count++})`;
+    called[name]={kind:cfg.kind,cfg:cloneJ(cfg)};
+    localStorage.setItem(PKEY,JSON.stringify(called));
+    K.listPresets();
+    return name;
+  };
   K.listPresets=()=>{ const p=presetsK(), names=Object.keys(p).sort((a,b)=>a.localeCompare(b));
     $(id('psel')).innerHTML=names.length?names.map(n=>`<option value="${esc(n)}">${esc(n)} · ${esc((ELEMENTS[p[n].kind]||{label:'?'}).label)}</option>`).join(''):'<option value="">(todavía no hay presets)</option>';
     $(id('pload')).disabled=$(id('pdel')).disabled=!names.length; };

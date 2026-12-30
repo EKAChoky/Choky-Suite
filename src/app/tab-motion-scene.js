@@ -56,6 +56,10 @@ function motionEditor(host,c,getCfg,fieldHTML,sndHTML){
         ${n?`<div class="motion-fields">${motionSelect('parent','Contenedor',n.parent||'', [['','Lienzo'],...options.map(p=>[p.id,p.label||MOTION_TYPES.group])])}
            ${motionInput(n,'label','Nombre de capa')}${motionProperties(n,c)}
            <div class="btnrow">${n.parent?'':tool('center','Centrar')}${tool('reset-frame','Restablecer posición y tamaño')}</div>
+           ${n.parent?'':`<label>Alinear al lienzo<select data-ms-align>
+             <option value="">Elegir borde</option><option value="left">Izquierda</option><option value="right">Derecha</option>
+             <option value="top">Arriba</option><option value="bottom">Abajo</option>
+           </select></label>`}
            ${motionAnimationProperties(n)}</div>`:'<p class="hint">Selecciona una capa en el lienzo o añade una nueva.</p>'}
       </section>
     </div>
@@ -98,13 +102,13 @@ function motionProperties(n,c){
     input('gap','Separación','number',0,160)+input('pad','Relleno','number',0,160)+
     input('fill','Fondo del contenedor','color')+
     '<button type="button" data-ms-action="clear-fill">Quitar fondo</button>';
-  if(n.type==='card') return motionImageControl(n,c)+
+  if(n.type==='card') return input('title','Título')+input('subtitle','Subtítulo')+motionImageControl(n,c)+
     motionSelect('imageFit','Encuadre',n.imageFit||'cover',[['cover','Llenar marco'],['contain','Imagen completa'],['native','Marco proporcional a la imagen']])+
     input('lockRatio','Bloquear proporción','checkbox')+input('clearImage','Fondo y sombra transparentes','checkbox')+
     motionInput({...n,zoom:n.zoom??1},'zoom','Zoom (×)','number',.1,8,.05)+
     motionInput({...n,panX:n.panX??0},'panX','Imagen X (%)','number',-100,100)+
     motionInput({...n,panY:n.panY??0},'panY','Imagen Y (%)','number',-100,100)+
-    pos+size+input('title','Título')+input('subtitle','Subtítulo')+
+    pos+size+
     input('top','Inicio del degradado','color')+input('bottom','Final del degradado','color')+
     input('shade','Intensidad del degradado (%)','number',0,100)+input('border','Color del borde','color')+
     input('stroke','Grosor del borde','number',0,16)+input('radius','Redondeo','number',0,100);
@@ -122,8 +126,8 @@ function motionProperties(n,c){
     motionInput({...n,countDuration:n.countDuration??1.2},'countDuration','Duración del conteo (s)','number',.1,30,.1);
   const words=(n.text.match(/\S+/g)||[]).slice(0,140);
   motionWord=Math.min(motionWord,Math.max(0,words.length-1));
-  return pos+size+typography+`<label class="motion-copy">Texto<textarea data-ms-prop="text" rows="3" maxlength="800">${esc(n.text)}</textarea></label>
-    ${words.length?`<label>Palabra<select data-ms-word>${words.map((word,i)=>`<option value="${i}" ${i===motionWord?'selected':''}>${i+1} · ${esc(word)}</option>`).join('')}</select></label>
+  return `<label class="motion-copy">Texto<textarea data-ms-prop="text" rows="3" maxlength="800">${esc(n.text)}</textarea></label>`+pos+size+typography+
+    `${words.length?`<label>Palabra<select data-ms-word>${words.map((word,i)=>`<option value="${i}" ${i===motionWord?'selected':''}>${i+1} · ${esc(word)}</option>`).join('')}</select></label>
     <label>Color de la palabra<input type="color" data-ms-word-color value="${esc(n.wordColors?.[motionWord]||n.color||palette.ink)}"></label>
     <button type="button" data-ms-action="clear-word">Quitar color de palabra</button>`:''}`;
 }
@@ -209,7 +213,7 @@ function motionSyncHistory(scene){
 function motionCommit(fields,c,previousScene,selected,render=true){
   motionSyncHistory(previousScene);
   const before={motion:previousScene};
-  for(const key of Object.keys(fields)) if(key.startsWith('img_motion_')) before[key]=c[key]||'';
+  for(const key of Object.keys(fields)) if(key!=='motion') before[key]=c[key];
   const old=JSON.stringify(before), next=JSON.stringify(fields);
   if(old!==next){
     motionRedo.length=0;
@@ -350,6 +354,17 @@ motionPage.addEventListener('click',e=>{
 motionPage.addEventListener('change',async e=>{
   const field=e.target, prop=field.dataset.msProp;
   if(field.matches('[data-ms-word]')){ motionWord=+field.value; motionKit.render(); return; }
+  if(field.dataset.msAlign!==undefined){
+    const edge=field.value, fields={left:['x',0],right:['x',100],top:['y',0],bottom:['y',100]};
+    if(!Object.hasOwn(fields,edge)) return;
+    motionChange(nodes=>{
+      const node=nodes.find(n=>n.id===motionSelected);
+      if(!node||node.parent) return false;
+      const [axis,edgeValue]=fields[edge];
+      node[axis]=edgeValue?edgeValue-node[axis==='x'?'w':'h']:0;
+    });
+    return;
+  }
   if(field.matches('[data-ms-image]')){
     const file=field.files?.[0];
     field.value='';
@@ -605,7 +620,7 @@ function motionRenderTracks(c){
     const left=100*(plan.start+start)/plan.duration, width=100*span/plan.duration;
     return `<div class="ms-row">
       <button type="button" data-ms-layer="${id}" aria-pressed="${n.id===motionSelected}" style="padding-left:${6+Math.min(depth,5)*9}px" title="${name}">${name}</button>
-      <div class="ms-lane"><button type="button" class="ms-clip" data-track="${id}" style="left:${left}%;width:${width}%" title="${name} · ${start.toFixed(2)} s · Arrastra para mover" aria-label="Inicio de ${name} en ${start.toFixed(2)} s">${span?'<i title="Arrastra para ajustar la duración"></i>':''}</button></div>
+      <div class="ms-lane"><button type="button" class="ms-clip" data-track="${id}" style="left:${left}%;width:${width}%" title="${name} · Inicio ${start.toFixed(2)} s · Duración ${span.toFixed(2)} s" aria-label="${name}, inicio ${start.toFixed(2)} s, duración ${span.toFixed(2)} s">${span?'<i title="Arrastra para ajustar la duración"></i>':''}</button></div>
     </div>`;
   }).join('');
   const ends=plan.intro||plan.outro?`<div class="ms-row"><small>Stingers</small><div class="ms-lane">${motionSides.map(([side,label],i)=>{
@@ -619,7 +634,8 @@ function motionRenderTracks(c){
     ${plan.manual?`<label>Escena (s) <input data-clock="motionDuration" type="number" min=".1" max="210" step=".1" value="${plan.requested}"></label>`:''}
     <label>Pausa final (s) <input data-clock="motionHold" type="number" min="0" max="60" step=".1" value="${plan.hold}"></label>
 
-    <output>${plan.duration.toFixed(2)} s</output>
+    <small class="ms-duration-breakdown">${plan.intro?`Entrada ${plan.intro.length.toFixed(2)} s · `:''}Contenido ${(plan.sceneDuration-plan.hold).toFixed(2)} s${plan.outro?` · Salida ${plan.outro.length.toFixed(2)} s`:''}</small>
+    <output aria-label="Duración total">${plan.duration.toFixed(2)} s</output>
     ${plan.manual&&plan.sceneDuration>plan.requested?'<small>Se amplió para completar las capas y la pausa.</small>':''}
   </div><div class="ms-scroll"><div class="ms-row ms-axis"><small>Inicio · duración</small><div class="ms-lane"><span>0 s</span><span>${(plan.duration/2).toFixed(2)}</span><span>${plan.duration.toFixed(2)} s</span></div></div>${ends}${rows}</div>`;
   motionRuler=panel.querySelector('.ms-scroll');
@@ -648,7 +664,7 @@ motionPage.addEventListener('change',e=>{
   const plan=motionPlan(motionKit.cfg());
   const changes={motionHold:plan.hold,[key]:value};
   if(key==='motionMode'&&value==='manual') changes.motionDuration=plan.sceneDuration;
-  motionKit.setFields(changes);
+  motionChange((_,fields)=>Object.assign(fields,changes));
 });
 
 function motionSeek(seconds){
@@ -803,6 +819,12 @@ function motionMountEditor(){
     <div class="ms-bar">
       <details class="ms-menu"><summary>Proyecto · Presets</summary></details>
       <details class="ms-menu"><summary>Exportación</summary></details>
+      <details class="ms-menu" id="motion_templates"><summary>Plantillas</summary>
+        <fieldset><legend>Composiciones editables</legend>
+          <label>Plantilla<select id="motion_template">${Object.entries(MOTION_TEMPLATES).map(([id,t])=>`<option value="${id}">${esc(t.label)}</option>`).join('')}</select></label>
+          <button type="button" class="go" id="motion_load_template">Guardar escena y abrir plantilla</button>
+        </fieldset>
+      </details>
       <div class="ms-history" role="group" aria-label="Edición de capas">
         <button type="button" id="motion_undo" title="Deshacer cambios de capas (Ctrl+Z)" disabled>Deshacer</button>
         <button type="button" id="motion_redo" title="Rehacer cambios de capas (Ctrl+Mayús+Z)" disabled>Rehacer</button>
@@ -823,6 +845,23 @@ function motionMountEditor(){
   const menus=motionPage.querySelectorAll('.ms-menu');
   $('motion_undo').onclick=()=>motionStepHistory(false);
   $('motion_redo').onclick=()=>motionStepHistory(true);
+  $('motion_load_template').onclick=()=>{
+    if(busy||motionDrag||motionTrackDrag) return;
+    const template=MOTION_TEMPLATES[$('motion_template').value];
+    if(!template) return;
+    try{
+      const current=motionKit.cfg();
+      const saved=motionKit.savePresetCopy('Escena anterior a '+template.label,current);
+      const fields=motionTemplateFields(template);
+      const before=motionScene(current), selected=motionSelected;
+      for(const key of Object.keys(current)) if(key.startsWith('img_motion_')) fields[key]='';
+      motionSelected=fields.motion.nodes[0].id; motionWord=0;
+      motionCommit(fields,current,before,selected);
+      $('motion_templates').open=false;
+      motionNotice(`Escena anterior guardada en «${saved}».`);
+      replay();
+    }catch(error){ motionNotice(errTxt(error)); }
+  };
   // Mantén el selector de tema y el resumen de la capa a mano en ventanas pequeñas.
   for(const section of motionPage.querySelectorAll('.ms-bg,.ms-design')){
     section.addEventListener('toggle',()=>{
