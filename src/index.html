@@ -95,7 +95,7 @@
 
 <section class="page" data-page="quick" hidden>
   <div class="quick-toolbar">
-    <label>Buscar herramientas, diseños, temas, presets y recursos<input type="search" id="quickSearch" maxlength="150"></label>
+    <label>Buscar herramientas, diseños, temas, presets y recursos<input type="search" id="quickSearch" maxlength="150" placeholder="Ctrl+K" aria-keyshortcuts="Control+K Meta+K"></label>
     <div class="btnrow"><button id="quickProjects">Gestionar proyectos</button><button id="quickDownloads" hidden>Descargas</button></div>
   </div>
   <p id="quickChannel" class="hint"></p>
@@ -110,6 +110,7 @@
     <fieldset class="wide"><legend>Recursos del proyecto</legend><div id="quickResources"></div></fieldset>
   </div>
   <fieldset id="quickBrowse"><legend>Catálogo</legend>
+    <p class="hint" id="quickResultCount" role="status" hidden></p>
     <div id="quickResults"></div>
     <button id="quickMore" hidden>Mostrar más</button>
   </fieldset>

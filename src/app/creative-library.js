@@ -195,6 +195,7 @@ creativeForm.addEventListener('submit',async e=>{
   e.preventDefault();
   const button=creativeForm.querySelector('button');
   button.disabled=true;
+  say('creativeStatus','Leyendo el archivo…');
   try{
     const message=await creativeImportFile(creativeForm.elements.kind.value,creativeForm.elements.file.files[0]);
     creativeMain.render(); say('creativeStatus',message);

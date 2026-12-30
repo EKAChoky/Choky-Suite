@@ -1,5 +1,14 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.13.0 · Biblioteca, plantillas y formatos
+
+- **Biblioteca creativa (#95, #103).** Busca temas, paletas, fuentes, sonidos, transiciones y materiales. Importa recursos locales, fíjalos como favoritos y reutiliza el mismo archivo en campos compatibles.
+- **Motion Scene Studio (#92).** Seis plantillas originales, preservación de la escena previa como preset, controles de contenido más accesibles, alineación al lienzo y desglose de tiempos.
+- **Carteles (#109).** Titular editorial, Destino y Pros y contras. Los diseños hacen fluir y encajar el texto según el lienzo. Titular y Destino ofrecen una imagen opcional con encuadre editable.
+- **Formatos adaptables (#110).** Carteles y Motion Scene guardan copias editables con resolución, FPS, fondo y formato de salida propios. Motion Scene adapta columnas y texto al cambiar de proporción.
+- **Edición visual (#100, #102).** Noticia / Foco añade historial, ajuste a guías, tamaño libre o proporcional, flechas y edición del pie con doble clic. En Escenas, el doble clic abre el texto de la capa y el historial tiene un límite de memoria.
+- **Creación rápida (#68).** Ctrl+K enfoca la búsqueda. Los resultados indican el número de coincidencias y aprovechan mejor las ventanas anchas.
+
 ## 4.12.1 · Edición visual de Motion Scene Studio
 
 - Deshacer y rehacer cambios de capas y pistas. El historial de la sesión guarda referencias a las imágenes.
@@ -54,11 +63,6 @@
 - CPU, RAM y GPU se consultan desde el encabezado compartido en Windows.
 
 ## Sin publicar
-- **Formatos adaptables (#110).** Carteles y Motion Scene guardan copias editables con resolución, FPS, fondo y formato de salida propios. Motion Scene adapta columnas y texto al cambiar de proporción.
-- **Carteles (#109).** Titular editorial, Destino y Pros y contras. Los diseños hacen fluir y encajar el texto según el lienzo. Titular y Destino ofrecen una imagen opcional con encuadre editable.
-- **Motion Scene Studio (#92).** Seis plantillas originales, preservación de la escena previa como preset, controles de contenido más accesibles, alineación al lienzo y desglose de tiempos.
-- **Biblioteca creativa (#95, #103).** Busca temas, paletas, fuentes, sonidos, transiciones y materiales. Importa recursos locales, fíjalos como favoritos y reutiliza el mismo archivo en campos compatibles.
-- **Edición visual (#100, #102).** Noticia / Foco añade historial, ajuste a guías, tamaño libre o proporcional, flechas y edición del pie con doble clic. En Escenas, el doble clic abre el texto de la capa y el historial tiene un límite de memoria.
 - **[BETA cdb7d4cfa114](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-cdb7d4cfa114) · Motion Scene Studio (#94).** Editor por paneles, selector independiente de temas, tres encuadres de imagen, zoom y bloqueo de proporción. Stingers opcionales por extremo con presets y sonido. El botón MOV con alfa reúne las transiciones y la escena en un archivo.
 - **[BETA 55ca13f776c2](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-55ca13f776c2) · Motion Scene Studio (#89–91).** Pistas arrastrables, cursor de reproducción, tiempo automático o manual y pausa final. Pulso por capa, fondos compartidos y medición manual de CPU, RAM y GPU en Windows.
 - **Motion Scene Studio (#86–#88).** Carga visible y arrastre de imágenes a tarjetas. Entradas por capa y cifras animadas con tiempos propios, visibles al reproducir y reiniciar la vista previa.

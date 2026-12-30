@@ -421,9 +421,13 @@ body[data-tab="motion"] #setArea{padding:0 0 8px;scrollbar-gutter:auto;overflow:
 .quick-toolbar label,.quick-filters label { margin:0; }
 .quick-filters label { flex:0 1 230px; }
 .quick-toolbar .btnrow { flex-wrap:wrap; }
+.quick-toolbar .btnrow>button { flex:none; }
 #quickChannel { margin:6px 0 10px; overflow-wrap:anywhere; }
 .quick-filters { margin-bottom:8px; }
-#setArea #quickHome { grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); }
+#setArea #quickHome { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#quickResults { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr)); column-gap:16px; }
+#quickResultCount { margin:0; }
+@media(max-width:700px){#setArea #quickHome { grid-template-columns:minmax(0,1fr); }}
 #quickStatus:empty { display:none; }
 #quickBrowse { margin-top:12px; }
 .quick-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px 10px; padding:7px 0; border-bottom:1px solid var(--line); }

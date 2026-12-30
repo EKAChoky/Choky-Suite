@@ -19,9 +19,14 @@ try{
     if(!button||!button.getClientRects().length) throw new Error(`No se puede pulsar ${label} · ${action}`);
     button.click();
   },area,label,action);
-  await go('quick');
+  await go('carteles');
+  await pg.keyboard.down('Control');
+  await pg.keyboard.press('k');
+  await pg.keyboard.up('Control');
+  assert.equal(await pg.evaluate(()=>document.activeElement.id),'quickSearch');
   assert.equal(await pg.$eval('#activeProject',node=>node.selectedOptions[0].textContent),'Sin proyecto');
   await search('rotulos');
+  assert.match(await pg.$eval('#quickResultCount',node=>node.textContent),/resultado/);
   await row('quickResults','Rótulos','favorite');
   await search('logo 3d');
   await row('quickResults','Logo 3D','favorite');

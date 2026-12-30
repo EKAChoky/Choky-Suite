@@ -103,7 +103,7 @@ Choky Studio se prepara como herramienta creativa independiente para editores de
 | 4 · Motion Scene Studio | #92 · Seis plantillas editables, controles de capa y tiempos verificados. Pendiente del próximo instalador. |
 | 5 · Carteles | #109 · Titular editorial, Destino y Pros y contras verificados en tres proporciones. |
 | 6 · Formatos adaptables | #110 · Copias no destructivas para Carteles y Motion Scene verificadas. #69 y #70 siguen para transiciones. |
-| 7 · Usabilidad y comunidad | #96 y #107 · Consistencia, rendimiento y revisión de aportes. |
+| 7 · Usabilidad y comunidad | #68 **In Progress** · Ctrl+K, recuento accesible, ajuste de columnas e indicación de importación verificados. #96 y #107 conservan el seguimiento general. |
 
 ### Desarrollo futuro
 

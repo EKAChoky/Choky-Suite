@@ -41,7 +41,9 @@ function quickCatalog(){
       detail:[TAB_INFO[tool]?.[0],p.name,p.archived?'Archivado':'',resource.settings?.format?.toUpperCase()].filter(Boolean).join(' · '),
       hint:ELEMENTS[snapshot?.cfg?.kind]?.label};
   })).sort((a,b)=>b.date.localeCompare(a.date));
-  return [...entries,...resources];
+  return [...entries,...resources].map(entry=>({
+    ...entry,search:quickNormalize([entry.label,entry.detail,entry.hint].join(' '))
+  }));
 }
 function quickRows(entries,empty){
   return entries.map(entry=>{
@@ -63,8 +65,13 @@ function quickRows(entries,empty){
 function renderQuickResults(){
   const category=$('quickCategory').value, search=quickNormalize($('quickSearch').value).trim(), words=search.split(/\s+/);
   const results=[...quickItems.values()].filter(entry=>(!category||entry.type===category)&&
-    words.every(word=>quickNormalize([entry.label,entry.detail,entry.hint].join(' ')).includes(word)));
+    words.every(word=>entry.search.includes(word)));
   $('quickHome').hidden=Boolean(search||category);
+  $('quickResultCount').hidden=!$('quickHome').hidden;
+  if($('quickHome').hidden){
+    const count=results.length;
+    say('quickResultCount',count===1?'1 resultado':`${count} resultados`);
+  }
   // El selector debe estar disponible también para los temas fijados arriba.
   $('quickThemeTarget').hidden=!results.slice(0,quickLimit).some(e=>e.type==='theme')&&
     ($('quickHome').hidden||![...quickFavorites].some(key=>quickItems.get(key)?.type==='theme'));
@@ -95,6 +102,14 @@ $('quickDownloads').addEventListener('click',()=>$('exportResultsOpen').click())
 function filterQuick(){ quickLimit=QUICK_PAGE_SIZE; renderQuickResults(); }
 $('quickSearch').addEventListener('input',filterQuick);
 $('quickCategory').addEventListener('change',filterQuick);
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.key.toLowerCase()!=='k'||
+    busy||!$('modal').hidden||$('creativePicker').open) return;
+  e.preventDefault();
+  if(curTab!=='quick') showQuickTool('quick');
+  $('quickSearch').focus();
+  $('quickSearch').select();
+});
 $('quickMore').addEventListener('click',()=>{
   const next=quickLimit;
   quickLimit+=QUICK_PAGE_SIZE;
