@@ -70,16 +70,33 @@ function movData(size, parts){
 function dims(){ return canvasDims(cfg.res, cfg.aspect, cfg.cw, cfg.ch); }
 const slug=()=>(cfg.name||'boton').replace(/[^a-z0-9]+/gi,'_')+'_'+cfg.plat;
 let cancel=false;
-async function run(name,job,opt={}){ if(busy) return; saved=null; saveTo=null; batchDir=null;
-  modal('work',''); status('Preparando…');
-  fellBack=null; try{ const pr=opt.folder?pickFolder(name):pick(name), ok=(NEU&&saveAsOn())?await pr:await Promise.race([pr, new Promise((_,rej)=>setTimeout(()=>rej(new Error('el programa no respondió al preparar la carpeta')),10000))]); if(!ok){ modal('off'); return; } }catch(e){ modal('err','No se pudo preparar la carpeta de guardado. '+errTxt(e)); return; }
-  busy=true; cancel=false; $('export').disabled=$('still').disabled=$('lExport').disabled=true; prog(0); modal('work',''); status('Preparando…');
-  try{ await ensureFont(); await job(name);
+async function run(name,job,opt={}){
+  if(busy) return;
+  saved=null; saveTo=null; batchDir=null; fellBack=null; busy=true; cancel=false;
+  $('export').disabled=$('exportQuick').disabled=$('still').disabled=$('lExport').disabled=true;
+  modal('work',''); status('Preparando…'); prog(0);
+  try{
+    let ok;
+    try{
+      const pr=opt.folder?pickFolder(name):pick(name,opt.quick);
+      ok=(NEU&&saveAsOn()&&!opt.quick)?await pr:await Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error('el programa no respondió al preparar la carpeta')),10000))]);
+    }catch(e){ throw new Error('No se pudo preparar la carpeta de guardado. '+errTxt(e)); }
+    if(!ok){ modal('off'); return; }
+    if(!cancel){ await ensureFont(); await job(name); }
     if(cancel){ modal('cancel', saved&&saved.count?`Se paró. Ya se habían guardado ${saved.count} archivos.`:'No se guardó nada.'); }
-    else if(saved){ modal('done', saved.dir ? `${saved.count} archivos (${mb(saved.size)} en total)`+(saved.path?' guardados en la carpeta:':'') : (KIND[extOf(name)]||'Archivo')+' de '+mb(saved.size)+(saved.path?' guardado en:':'')); if(fellBack) $('mMsg').textContent=fellBack+' '+$('mMsg').textContent; }
+    else if(saved){
+      if(saved.download){
+        status([fellBack,'Guardado.'].filter(Boolean).join(' '));
+        modal('off');
+      }else{
+        modal('done',saved.dir?`${saved.count} archivos (${mb(saved.size)} en total)`+(saved.path?' guardados en la carpeta:':''):(KIND[extOf(name)]||'Archivo')+' de '+mb(saved.size)+(saved.path?' guardado en:':''));
+        if(fellBack) $('mMsg').textContent=fellBack+' '+$('mMsg').textContent;
+      }
+    }
     else modal('off');
   } catch(e){ modal('err', errTxt(e)); }
-  busy=false; $('export').disabled=$('still').disabled=$('lExport').disabled=false; prog(null); }
+  finally{ busy=false; $('export').disabled=$('exportQuick').disabled=$('still').disabled=$('lExport').disabled=false; prog(null); }
+}
 
 // Renderiza uno o varios botones seguidos (segs) en MOV / ZIP / MP4.
 // segs = [{job:{cfg,ub}, t0, D}]; los huecos entre botones quedan transparentes (o del color de croma en MP4).

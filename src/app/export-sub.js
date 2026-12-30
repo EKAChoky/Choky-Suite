@@ -1,10 +1,13 @@
 function expName(){ const [W,H]=dims(), fps=+cfg.fps; return cfg.bg!=='alpha' ? `${slug()}_${W}x${H}_${fps}fps_croma.mp4` : `${slug()}${cfg.crop?'_recorte':''}_${W}x${H}_${fps}fps_${fmtTail(cfg.fmt)}`; }
-$('export').addEventListener('click',()=>run(expName(), async name=>{
+const exportSubVideo=quick=>run(expName(),async name=>{
   const D=timeline(+cfg.dur,cfg.bell).D, fmt=cfg.bg!=='alpha'?'mp4':cfg.fmt;
   const [W,H]=dims(), crop=(cfg.crop&&fmt!=='mp4')?cropRect(Object.assign({},cfg,{_photo:photo}),W,H):null;
   const blob=await renderVideo(name,[{job:curJob(),t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{crop});
   if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliver(name, blob);
-}));
+},{quick});
+$('export').addEventListener('click',()=>exportSubVideo(false));
+$('exportQuick').hidden=!exportShelfOn;
+$('exportQuick').addEventListener('click',()=>exportSubVideo(true));
 $('still').addEventListener('click',()=>run(`${slug()}${(cfg.crop&&cfg.bg==='alpha')?'_recorte':''}_${dims()[0]}x${dims()[1]}.png`, async name=>{
   const [W,H]=dims(), tl=timeline(+cfg.dur,cfg.bell), oc=new OffscreenCanvas(W,H);
   const t=Math.min((tl.bellT||tl.click)+0.9, tl.outA-0.05), keep=cfg.cursor; cfg.cursor=false;

@@ -60,3 +60,11 @@
 - Codificación y guardado en `encode.js`, `quality.js` y `save.js`. Perfiles en Suscripción y el kit. Las nuevas imágenes de Noticia / Foco conservan detalle para la salida. [Banco de pruebas UHD](docs/EXPORT_BENCHMARK.md). Pruebas de perfiles, Stingers y empaquetado superadas. Premiere Pro 2026 importó y reprodujo ProRes y QTRLE con alfa en el cartel de prueba.
 - Título, acceso directo y panel de exportación comprobados en Windows. Una lectura del monitor en Carteles mostró CPU 10,1 %, RAM 643 MiB y GPU 1 %. La medición comparativa de CPU, GPU y 3D sigue pendiente en #63. GitHub Projects devolvió `unknown owner type`; el seguimiento está en Issues y ROADMAP.
 - Siguiente acción del responsable. Exportar un gráfico real a UHD 30 FPS y superponerlo en Premiere. Probar UHD 60 FPS si lo usa en edición. Registrar resultados en #64 y #66 antes de autorizar otro lote.
+
+## Arrastre de exportaciones (#105)
+
+- **Changes Requested** en `Choky` desde la BETA 4.10.5 y el relevo `8f6f7cc`. [Punto de recuperación](https://github.com/EKAChoky/Choky-Suite/tree/drag-export-base-v4.10.5-8f6f7cc).
+- El responsable confirmó que Descargas de WebView2 entregó un MOV a Premiere. El panel de arrastre OLE propio falló para ese destino y queda sustituido.
+- La revisión usa un único diálogo de WebView2, con el destino final seleccionado por el usuario y sin un segundo guardado. El botón del encabezado permite volver a los recientes. [Procedimiento](docs/NATIVE_EXPORT_DRAG.md).
+- Confirmación superada en Premiere Pro 2026. El responsable importó desde Descargas y aprobó el flujo. El autoguardado verificó que el MOV QTRLE referenciaba el original de la carpeta Vídeos. Se añadió la ayuda inicial y el texto contextual del botón.
+- Siguiente acción. Compilar el instalador, verificar el título y el acceso directo, y publicar la BETA 4.10.6 desde la revisión limpia.

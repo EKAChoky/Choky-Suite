@@ -32,7 +32,7 @@ function runNode(file, args, cwd) {
   });
 }
 
-export async function withNativeExe({ share = false, update = false, beta }, useExe) {
+export async function withNativeExe({ share = false, update = false, beta, windowsBinary }, useExe) {
   const source = join('app/bin', binary);
   if (!update && !fs.lstatSync(source, { throwIfNoEntry: false })?.isFile()) {
     throw new Error(`falta ${source}; prepara el binario Neutralino antes de empaquetar`);
@@ -48,6 +48,7 @@ export async function withNativeExe({ share = false, update = false, beta }, use
       fs.mkdirSync(join(dir, 'bin'));
       fs.copyFileSync(source, binPath);
     }
+    if (windowsBinary) fs.copyFileSync(windowsBinary, binPath);
     try {
       await runNode(fileURLToPath(new URL('set-icon.mjs', import.meta.url)), [binPath, resolve(beta ? 'app/iconBeta.ico' : 'app/icon.ico')], dir);
     } catch (error) {

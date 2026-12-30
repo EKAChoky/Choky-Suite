@@ -32,7 +32,14 @@ const waitModal = () => page.waitForFunction(() => !document.getElementById('mod
 const modalInfo = () => page.evaluate(() => ({ title: document.getElementById('mTitle').textContent, msg: document.getElementById('mMsg').textContent, path: document.getElementById('mPath').textContent, openDir: !document.getElementById('mOpenDir').hidden, open: !document.getElementById('mOpen').hidden }));
 const close = () => page.click('#mClose');
 const lastDlg = () => page.evaluate(() => window.__dlg[window.__dlg.length - 1]);
-const exportWith = async (sel, answer, mode = 'ok') => { await page.evaluate((a, m) => { window.__dlgAnswer = a; window.__dlgMode = m; }, answer, mode); await page.click(sel); };
+const exportWith = async (sel, answer, mode = 'ok') => {
+  await page.evaluate((selector, a, m) => {
+    window.__dlgAnswer = a; window.__dlgMode = m;
+    for(let parent=document.querySelector(selector).parentElement;parent;parent=parent.parentElement)
+      if(parent.tagName==='DETAILS') parent.open=true;
+  }, sel, answer, mode);
+  await page.click(sel);
+};
 // 1) PNG de Suscripción → diálogo con la carpeta de siempre + buen nombre; elijo mi_boton.png en CarpetaA
 await exportWith('#still', path.join(A, 'mi_boton.png')); await waitModal();
 let d = await lastDlg(), m = await modalInfo();

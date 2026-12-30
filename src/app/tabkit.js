@@ -97,7 +97,7 @@ function makeKit(o){
         <label data-xs="fmt">Formato transparente<select data-x="fmt">${FMT_OPTS}</select></label></div>
       <details class="context-help"><summary aria-label="Ayuda sobre formatos de salida" title="Qué formato elegir">?</summary><p>MOV o ProRes con alfa conservan la transparencia. MP4 usa el fondo seleccionado. El HTML de OBS se abre como fuente de navegador y, si activas el calendario, incluye una copia de las fechas.</p></details>
       <details class="editor-section"><summary>Ajustes avanzados de video</summary><div class="qrow" data-qual="1"></div></details>
-      <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button><button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${extraButtons(false)}</div>
+      <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button>${exportShelfOn?`<button type="button" id="${id('expQuick')}" title="Usar la última carpeta de video y elegir un nombre disponible">Exportar rápido</button>`:''}<button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${extraButtons(false)}</div>
       <h3>OBS</h3>
       <div class="row3"><label>Repetir cada (min)<input type="number" data-x="obsEvery" min="0" max="180"></label><label>Primera vez a los (min)<input type="number" data-x="obsFirst" min="0" max="180" step="0.5"></label>
         <div class="checks"><label data-xs="crop"><input type="checkbox" data-x="crop">Recortar al contenido (MOV / PNG): solo la caja del elemento, sin lienzo vacío</label><label><input type="checkbox" data-x="obsShow">Salir al hacer visible la fuente</label><label><input type="checkbox" data-x="obsDyn">Activar calendario de festividades</label><button type="button" class="mini calendar-help" aria-label="Abrir el calendario de festividades" title="Administra las festividades activas en el calendario">?</button><label data-xs="persist"><input type="checkbox" data-x="persist">Siempre visible</label></div></div>
@@ -254,14 +254,15 @@ function makeKit(o){
   K.fname=c=>`${elOf(c).name(c).split('_').map(s=>plain(s)).filter(Boolean).join('_')||o.tab}`;
   // las escenas con fondo propio no necesitan transparencia: van en MP4 (un MOV a pantalla completa ocuparía cientos de MB)
   $(id('exp')).addEventListener('click',()=>K.exportVideo());
-  K.exportVideo=(alphaMov=false)=>{ const c0=K.cfg(), [W,H]=dimsK(c0), fps=+st.exp.fps, opq=!alphaMov&&!!(elOf(c0).opaque&&elOf(c0).opaque(kitResolve(c0))), fmt=alphaMov?'mov':(opq||st.exp.bg!=='alpha')?'mp4':st.exp.fmt;
+  $(id('expQuick'))?.addEventListener('click',()=>K.exportVideo(false,true));
+  K.exportVideo=(alphaMov=false,quick=false)=>{ const c0=K.cfg(), [W,H]=dimsK(c0), fps=+st.exp.fps, opq=!alphaMov&&!!(elOf(c0).opaque&&elOf(c0).opaque(kitResolve(c0))), fmt=alphaMov?'mov':(opq||st.exp.bg!=='alpha')?'mp4':st.exp.fmt;
     const cutTag=elOf(c0).cutName?elOf(c0).cutName(kitResolve(c0),fps):elOf(c0).cut?`_cut${Math.round(elOf(c0).cut(kitResolve(c0))*fps)}`:'';   // fotograma de corte del stinger (OBS / Premiere)
     const cropTag=(st.exp.crop&&!opq&&st.exp.bg==='alpha'&&o.tab!=='contador')?'_recorte':'';
     run(`${K.fname(c0)}${cutTag}${cropTag}_${W}x${H}_${fps}fps_${opq?'fondo.mp4':fmt==='mp4'?(st.exp.bg==='tunnel'?'tunel.mp4':'croma.mp4'):fmtTail(fmt)}`, async name=>{
       await K.loadAssets(); const j=K.job(fmt==='mp4'&&!opq?st.exp.bg:'alpha'); await ensureFont([j.cfg.font]); const D=elDur(j.cfg);
       const crop=(st.exp.crop&&fmt!=='mp4'&&o.tab!=='contador')?cropRect(j.cfg,W,H):null;
       const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps,crop});
-      if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliver(name,blob); }); };
+      if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliver(name,blob); },{quick}); };
   $(id('png')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0);
     run(`${K.fname(c0)}${(st.exp.crop&&st.exp.bg==='alpha'&&o.tab!=='contador'&&!elOf(c0).full)?'_recorte':''}_${W}x${H}.png`, async name=>{ await K.loadAssets(); const j=K.job(); await ensureFont([j.cfg.font]); const oc=new OffscreenCanvas(W,H);
       elDraw(oc.getContext('2d'),W,H,elOf(j.cfg).still(j.cfg),j.cfg,j.cfg.bg==='alpha'); const cr=(st.exp.crop&&j.cfg.bg==='alpha'&&o.tab!=='contador')?cropRect(j.cfg,W,H):null;

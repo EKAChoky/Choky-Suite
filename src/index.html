@@ -47,6 +47,8 @@
     <button type="button" class="go" id="editorExport" hidden>Exportar</button>
   </div>
   <button type="button" id="resourceStats" class="mini" title="CPU y memoria privada de Choky Studio y sus procesos hijos. GPU muestra el motor más ocupado. Pulsa para actualizar.">CPU — · RAM — · GPU —</button>
+  <button type="button" id="exportResultsOpen" class="mini" title="Abre el panel de archivos exportados. Arrastra tus recursos directamente a Premiere, OBS u otras aplicaciones compatibles." hidden>Exportaciones</button>
+  <p id="exportDownloadsTip" class="hint" hidden>Al terminar una exportación, arrastra el archivo desde Descargas a tu editor.</p>
   <button id="install">Instalar como app</button>
 </header>
 
@@ -173,6 +175,7 @@
       <div class="row"><button id="dirChange">Cambiar carpeta…</button><button id="dirOpen">Abrir carpeta</button></div></div>
     <div class="checks" id="cropWrap"><label><input type="checkbox" id="crop">Recortar al contenido (MOV / PNG): solo la caja del botón y sus efectos</label></div>
     <button class="go" id="export">Exportar</button>
+    <button id="exportQuick" type="button" title="Usar la última carpeta de video y elegir un nombre disponible" hidden>Exportar rápido</button>
     <button id="still">Exportar PNG fijo (estado final)</button>
     <div class="bar" id="bar"><i id="barI"></i></div>
     <p class="status" id="status" role="status"></p>
@@ -677,6 +680,7 @@ if(NEU){
 //@include app/backup.js
 //@include app/obs.js
 //@include app/save.js
+//@include app/export-downloads.js
 //@include app/encode.js
 //@include app/export-sub.js
 //@include app/tabs.js

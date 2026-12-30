@@ -37,20 +37,26 @@ function dirOf(p){
   const sep=p.lastIndexOf('/');
   return sep<0 ? '.' : p.slice(0,sep)||'/';
 }
-async function autoPick(name){
-  const dir = await getDir();
-  if (!(await exists(dir))){ try{ await Neutralino.filesystem.createDirectory(dir); }catch(e){} }
-  const dot = name.lastIndexOf('.'), base = name.slice(0,dot), ext = name.slice(dot);
-  let p = join(dir,name), k = 2;
-  while (await exists(p)) p = join(dir, `${base} (${k++})${ext}`);
-  saveTo = p; return true;
+async function availableExportPath(path){
+  const dot=path.lastIndexOf('.'), base=path.slice(0,dot), ext=path.slice(dot);
+  let candidate=path, suffix=2;
+  while(await exists(candidate)) candidate=`${base} (${suffix++})${ext}`;
+  return candidate;
 }
-async function pick(name){
+async function autoPick(name, quick){
+  const dirs=quick?lastDirs():{};
+  const dir=dirs[extOf(name)]||dirs.video||await getDir();
+  if (!(await exists(dir))){ try{ await Neutralino.filesystem.createDirectory(dir); }catch(e){} }
+  saveTo=await availableExportPath(join(dir,name)); return true;
+}
+async function pick(name, quick){
   if (!NEU) return true;
+  if (quick) return autoPick(name,true);
   if (saveAsOn()){ const ext=extOf(name);
     try{ const d=lastDirs()[ext]||await getDir();
       if(!(await exists(d))){ try{ await Neutralino.filesystem.createDirectory(d); }catch(e){} }
-      const p=await Neutralino.os.showSaveDialog('Guardar '+(KIND[ext]||'archivo').toLowerCase()+' como…',{defaultPath:join(d,name),filters:[{name:KIND[ext]||ext.toUpperCase(),extensions:[ext]},{name:'Todos los archivos',extensions:['*']}]});
+      const target=await availableExportPath(join(d,name));
+      const p=await Neutralino.os.showSaveDialog('Guardar '+(KIND[ext]||'archivo').toLowerCase()+' como…',{defaultPath:target,filters:[{name:KIND[ext]||ext.toUpperCase(),extensions:[ext]},{name:'Todos los archivos',extensions:['*']}]});
       if(!p) return false;                          // cancelado por el usuario
       let q=fix(p); if(!q.toLowerCase().endsWith('.'+ext)) q+='.'+ext;
       saveTo=q; setLastDir(ext,dirOf(q)); return true;
@@ -85,10 +91,35 @@ async function download(name, blob){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   return {name,size:blob.size,browser:true}; }
 async function deliver(name, data){
-  if (data && data.__file){ await moveFFFile(data, NEU&&saveTo); saved={path:saveTo,size:data.size}; return; }
+  if(NEU&&saveTo&&exportShelfOn){
+    const destination=await availableExportPath(saveTo);
+    if(destination!==saveTo) fellBack=[fellBack,'El nombre ya existía. Se guardó con un sufijo.'].filter(Boolean).join(' ');
+    saveTo=destination;
+    if(nativeExportType(saveTo)){
+      const blob=data.__file||data instanceof Blob?data:new Blob([data]);
+      try{
+        await nativeExportDownload(saveTo,blob);
+        if(!cancel){
+          saved={path:saveTo,size:blob.size,download:true};
+          rememberExport(saved);
+        }
+      }finally{ if(data.__file) await ffRemoveTemp(data.tempDir); }
+      return;
+    }
+  }
+  if (data && data.__file){
+    await moveFFFile(data, NEU&&saveTo);
+    saved={path:saveTo,size:data.size};
+    return;
+  }
   const blob = data instanceof Blob ? data : new Blob([data]);
   if (NEU && saveTo){ await writeTo(saveTo, blob, true); saved={path:saveTo,size:blob.size}; return; }
   saved = await download(name, blob);
+}
+function rememberExport(entry){
+  const ext=extOf(entry.path), dir=dirOf(entry.path);
+  setLastDir(ext,dir);
+  if(['mov','mp4','webm','zip'].includes(ext)) setLastDir('video',dir);
 }
 function safeRel(name){
   const rel = name.replace(/\\/g,'/');
@@ -101,8 +132,9 @@ function safeRel(name){
 async function deliverInto(fname, blob){ // un archivo de un lote
   try{ fname = safeRel(fname); }
   catch(e){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); throw e; }
-  if (blob && blob.__file){ await moveFFFile(blob, NEU&&batchDir&&join(batchDir,fname)); }
-  else if (NEU && batchDir){ await writeTo(join(batchDir,fname), blob, false); }
+  const path=NEU&&batchDir?join(batchDir,fname):null;
+  if (blob && blob.__file){ await moveFFFile(blob,path); }
+  else if (path){ await writeTo(path, blob, false); }
   else await download(fname, blob);
   saved = saved || {dir:true, path:batchDir, size:0, count:0, browser:!NEU}; saved.size+=blob.size; saved.count++; }
 const mb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';

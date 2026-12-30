@@ -13,6 +13,8 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 
 ## Incidencia prioritaria
 
+[#105 · Arrastre nativo de exportaciones](https://github.com/EKAChoky/Choky-Suite/issues/105) · **Changes Requested**. La prueba manual confirmó que Descargas de WebView2 entrega un MOV a Premiere. La copia local integra ese panel y queda pendiente de verificar que Premiere referencia la salida en su carpeta definitiva.
+
 [#64 · Calidad y rendimiento de exportación](https://github.com/EKAChoky/Choky-Suite/issues/64) · **Ready for Beta Testing**. La referencia práctica es UHD a 30 FPS, con 60 FPS para gráficos que lo necesiten. El flujo de un video de viajes en Premiere confirmó el uso de gráficos con alfa y reportó archivos de hasta unos 600 MB. La [BETA 4.10.5](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-97096ecbeaa5) incorpora #66 y la medición de memoria de exportación de #63. [Resultados y validación](docs/EXPORT_BENCHMARK.md).
 
 [#85 · Memoria nativa 3D](https://github.com/EKAChoky/Choky-Suite/issues/85) · **Completed**. El responsable aprobó la corrección con su PNG complejo (~500 MB reportados). Próximo punto de control #57, seguida de #58 para validar el resto del flujo 3D.
@@ -82,7 +84,6 @@ Choky Studio se prepara como herramienta creativa independiente para editores de
 
 | Área | Trabajo futuro |
 |---|---|
-| Edición | Arrastrar archivos de exportación desde la aplicación hasta Premiere. |
 | Organización | Gestión de proyectos y perfiles por canal con sus preferencias y recursos. |
 | Interfaz | Diseño para monitores en vertical y mejoras de uso de Motion Scene Studio. |
 | Creación | Nuevos diseños de Carteles. |
