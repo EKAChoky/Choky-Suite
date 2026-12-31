@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## D6 · #114 PENDING MANUAL VALIDATION
+Choky · commit «D6 Celebrar la meta del contador con estelas configurables» · contador.js, tab-contador.js, counter-finish.test y versiones. En tiempo, distancia y número los cuadros antes y después coinciden con el efecto apagado y el cuadro del impacto cambia. Inspección visual del final. D3–D5 en 92bf6cb1fba2. Siguiente · desplegar y publicar BETA 4.13.3 para C–D.
+
 ## D3–D5 · #114 PENDING MANUAL VALIDATION
 Choky · commit «D3–D5 Personalizar REC y editar el foco sobre una referencia» · tab-efectos, tabkit, preview, efectos, three3d, estilos y effects-interaction.test. Seis colores y restablecimiento, arrastre a 65/51, tamaño 135 %, centro alfa sin referencia, cambio de pestaña y reloj de bucle sin pausa. D1–D2 d03390d3286d. Falta comprobar vídeo del usuario. Siguiente · D6 final configurable del contador.
 

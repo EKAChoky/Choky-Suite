@@ -1,5 +1,9 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.13.3 · Redes, efectos y 3D
+
+- Celebrar la meta del contador con estelas configurables (#114).
+
 - Personalizar REC y editar el foco sobre una referencia (#114).
 
 - Orientar paredes interiores y conservar el arte del logo 3D (#99).

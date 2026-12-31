@@ -20,6 +20,10 @@
     rng('pop','Pop al cambiar',0,30,1,' %'),{k:'blink',t:'check',label:'Parpadeo aviso'},rng('shake','Sacudida final',0,60),
     {k:'hold',t:'number',label:'Mantener al final (s, en los videos)',min:0,step:0.5},
     {k:'_m',t:'h',label:'Modo MrBeast y efectos finales'},
+    {k:'finishBurst',t:'check',label:'Celebración con estelas de luz',hint:'Usa al menos un segundo de pausa final para ver la celebración.',rerender:true},
+    {...rng('finishTime','Duración de la celebración',.4,3,.1,' s'),show:c=>c.finishBurst},
+    {...rng('finishPower','Intensidad de luz',10,100,5,' %'),show:c=>c.finishBurst},
+    {k:'finishColor',t:'tcol',label:'Color de las estelas',autoColor:c=>themeFor(c,true)?.flash||'#FFD786',show:c=>c.finishBurst},
     {k:'mrbeast',t:'check',label:'Modo MrBeast: corre y frena al final, tics que se aceleran y suben de tono, ¡TIN! con destello, golpe y sacudida',rerender:true},
     {k:'mrbConfetti',t:'check',label:'Confeti en el final MrBeast',show:c=>c.mrbeast},
     {k:'fx_glitch',t:'check',label:'Final: estallido glitch'},{k:'fx_flash',t:'check',label:'Final: destello'},{k:'fx_sweep',t:'check',label:'Final: brillo que cruza el texto'},
@@ -61,7 +65,7 @@
   ];
   ELEMENTS.contador.noSoundPanel = true;
   // v4.3: ajustes rápidos (botones arriba del formulario). CNT_PRO_OFF limpia lo que no use cada uno.
-  const CNT_PRO_OFF = {pro3d:false, innerGlow:false, sweepIdle:false, mblur:false, roll:false, camZoom:false, fx_wave:false, fx_glitch:false, fx_flash:false, fx_sweep:false, fx_confetti:false,
+  const CNT_PRO_OFF = {finishBurst:false,pro3d:false, innerGlow:false, sweepIdle:false, mblur:false, roll:false, camZoom:false, fx_wave:false, fx_glitch:false, fx_flash:false, fx_sweep:false, fx_confetti:false,
     fx_sparks:false, fx_punch:false, fx_color:false, track:false, icon:'none', titulo:'', fin:'', pre:'', suf:'', clock:false, loop:false, delay:0, warnOn:false, mrbeast:false, gradOn:false, progT:'none'};
   const MRB_LOOK = {fuente:'Luckiest Guy', peso:'400', c1:'#FFFFFF', gradOn:true, c2:'#FFE066', stOn:true, stColor:'#111111', stW:9, exOn:true, pro3d:true, exColor:'#C0182F', exD:16,
     shOn:true, shColor:'#000000', shA:65, shBlur:26, shX:0, shY:14, glOn:true, glColor:'#FFC93C', glBlur:46, glPulse:true, innerGlow:true, igColor:'#FFF6C8', sweepIdle:true, mblur:true, roll:true,

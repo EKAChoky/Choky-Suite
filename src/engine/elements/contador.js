@@ -111,6 +111,39 @@ const CNT_ICONS={ ball(x,s,col){ x.fillStyle='#FFFFFF'; x.beginPath(); x.arc(0,0
     x.beginPath(); x.moveTo(0,0); x.lineTo(Math.cos(t*6-Math.PI/2)*s*0.7,Math.sin(t*6-Math.PI/2)*s*0.7); x.moveTo(0,0); x.lineTo(Math.cos(t*0.5-Math.PI/2)*s*0.45,Math.sin(t*0.5-Math.PI/2)*s*0.45); x.stroke(); } };
 function cntIcon(x,c,cx,cy,s,col,t){ if(c.icon==='custom'){ const im=imgOf(c.img_icon); if(!im) return; const r=Math.min(2*s/im.width,2*s/im.height); x.drawImage(im,cx-im.width*r/2,cy-im.height*r/2,im.width*r,im.height*r); return; }
   const f=CNT_ICONS[c.icon]; if(!f) return; x.save(); x.translate(cx,cy); f(x,s,col,t); x.restore(); }
+// Destello horizontal y dos ráfagas de estelas tras los dígitos.
+function cntCelebration(x,c,T,cx,cy,rx,ry,seconds,k){
+  const duration=Math.min(CNT_HOLD(c),+c.finishTime||1.6);
+  if(seconds<0||seconds>=duration||rx<=0||ry<=0) return;
+  const q=seconds/duration, power=clamp((+c.finishPower||75)/100,.1,1);
+  const col=c.finishColor||T?.flash||'#FFD786';
+  x.save();
+  x.globalCompositeOperation='lighter';
+  x.translate(cx,cy);
+  x.save();
+  x.scale(rx,ry*(.08+.25*q));
+  const glow=x.createRadialGradient(0,0,0,0,0,1);
+  glow.addColorStop(0,'white'); glow.addColorStop(.24,col); glow.addColorStop(1,rgba(col,0));
+  x.globalAlpha=power*(1-q)**4;
+  x.fillStyle=glow;
+  x.fillRect(-1,-1,2,2);
+  x.restore();
+  for(let i=0;i<64;i++){
+    const delay=(i%2)*.14+hr(i,510)*.07;
+    const p=clamp((q-delay)/(.54+.24*hr(i,511)));
+    if(!p||p>=1) continue;
+    const angle=hr(i,512)*TAU, reach=.5+.45*hr(i,513);
+    const dx=Math.cos(angle)*reach*rx,dy=Math.sin(angle)*reach*ry;
+    const radius=u=>1-(1-u)**3, head=radius(p), tail=radius(Math.max(0,p-.1));
+    const fall=ry*.12*p*p;
+    x.globalAlpha=power*Math.sin(Math.PI*p)**.7;
+    x.strokeStyle=x.fillStyle=i%4?col:'#FFFFFF';
+    x.lineWidth=Math.max(1,k*(1+hr(i,514)*3)*(1-p));
+    x.beginPath();x.moveTo(dx*tail,dy*tail+fall);x.lineTo(dx*head,dy*head+fall);x.stroke();
+    if(i%4===0) star4(x,dx*head,dy*head+fall,k*(4+10*hr(i,515))*(1-p));
+  }
+  x.restore();
+}
 function cntRender(x,W,H,c,S){ const k=Math.min(W,H)/1080*(+c.scale||1), T=themeFor(c,!(c.bg&&c.bg!=='alpha')), end=S.sinceEnd>=0?S.sinceEnd:-1;
   const base=Math.min(H,W*1.2)*(+c.tam||30)/100*(+c.scale||1), title=c.titulo; let cx=W/2, cy=H/2+(title?base*.22:0);
   // posición (centro = igual que la referencia)
@@ -137,6 +170,7 @@ function cntRender(x,W,H,c,S){ const k=Math.min(W,H)/1080*(+c.scale||1), T=theme
   const col=S.warn?warnCol:(endCol||c.c1), alpha=(S.warn&&c.blink&&end<0)?((S.e%600)<300?1:.25):1;
   // tema: brillo y partículas detrás
   if(T){ const G=kitG(cx-L0.total/2,cy-L0.size/2,L0.total,L0.size,k,(S.e||0)/1000,[hitT>=0?((S.e-hitT)/1000):999,null],c,1); if(hitT>=0||T.back) { x.save(); themeBack(x,T,G); x.restore(); } }
+  if(c.finishBurst&&hitT>=0) cntCelebration(x,c,T,cx,cy,aw/camZ,ah*.87/camZ,hitT/1000,k);
   const L=L0;
   // icono
   if(c.icon&&c.icon!=='none'){ cx+=(c.iconSide==='r'?-1:1)*L.size*0.55; }
@@ -144,6 +178,7 @@ function cntRender(x,W,H,c,S){ const k=Math.min(W,H)/1080*(+c.scale||1), T=theme
   if(title){ const TL=cntLayout(x,W,title,base*.3,c); cntDrawText(x,W,cx,cy-base*.82,TL,1,c.c1,k,{alpha:1,decay:0,box:false,warn:false,glitch:0,sweep:0},c); }
   const glitch=fx.glitch&&hitT>=0?Math.max(0,1-hitT/500)*(hr(Math.floor(hitT/40),7)>0.3?1:0.2):0;
   let sweep=fx.sweep&&hitT>=0?clamp(hitT/700):0;
+  if(c.finishBurst&&hitT>=0) sweep=clamp(hitT/Math.max(1,Math.min(850,CNT_HOLD(c)*750)));
   if(!sweep&&c.sweepIdle){ const ph=((S.e||0)/1000%2.6)/0.95; if(ph<1) sweep=ph; }     // v4.3: brillo que recorre los dígitos cada 2,6 s
   const roll=c.roll&&!S.ended&&S.roll?S.roll:null, mblur=c.mblur?(S.rate||0):0;
   cntDrawText(x,W,cx,cy,L,sc,col,k,{alpha,decay:S.decay,box:true,warn:S.warn,glitch,sweep,glow:T&&c.glOn?T.flash:null,c1:endCol||null,flat:!!endCol,roll,mblur},c);
@@ -212,6 +247,6 @@ ELEMENTS.contador.defaults = { tipo:'time', desde:'00:10', hasta:'0', formato:'a
   exOn:false, exColor:'#7a1408', exD:14, rgbOn:false, rgbA:6, rgbJump:true, boxOn:false, boxColor:'#000000', boxA:60, boxR:20, progT:'none',
   tick:'click', tickW:'beep', tickEvery:0, endS:'boom', vol:60, hold:2,
   pro3d:false, innerGlow:false, igColor:'#FFF3B0', sweepIdle:false, mblur:false, roll:false, camZoom:false, fx_wave:false,
-  mrbeast:false, mrbConfetti:true, fx_glitch:false, fx_flash:false, fx_sweep:false, fx_confetti:false, fx_sparks:false, fx_punch:false, fx_color:false, endColor:'#FFD23F',
+  finishBurst:false, finishTime:1.6, finishPower:75, finishColor:'', mrbeast:false, mrbConfetti:true, fx_glitch:false, fx_flash:false, fx_sweep:false, fx_confetti:false, fx_sparks:false, fx_punch:false, fx_color:false, endColor:'#FFD23F',
   icon:'none', iconSide:'l', iconColor:'#e8402a', img_icon:'', track:false, clock:false, clockAt:'20:00', pos:'c', tema:'none' };
 { const r0=ELEMENTS.contador.resolve; ELEMENTS.contador.resolve=c=>{ r0(c); c.fx={glitch:c.fx_glitch,flash:c.fx_flash,sweep:c.fx_sweep,confetti:c.fx_confetti,sparks:c.fx_sparks,punch:c.fx_punch,color:c.fx_color,wave:c.fx_wave}; }; }

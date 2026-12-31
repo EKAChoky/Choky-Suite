@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- finishBurst es opcional, determinista y se limita a la pausa al final sin cambiar duración, valores, audio o formatos.
+
 - El foco comparte la geometría de focusRadius con la guía DOM y reutiliza los fondos CSS solo de previsualización. En reproducción de bucle se omite la pausa de 0,4 s.
 
 - Three.js necesita exterior horario e interiores antihorarios. Logo conserva una única textura sRGB liberada con la vista previa y usa materiales originales para laterales. Colores originales y reverso legible se pueden desactivar.
