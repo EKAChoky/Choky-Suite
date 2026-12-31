@@ -1,12 +1,16 @@
 # Relevo · Choky Studio
 
-## #116 · Meme Studio · In Progress
+## #116 · Meme Studio · Ready for Beta Testing
 
 `Choky` y `origin/Choky` verificados en la base `2cae52f92c99`, con la BETA 4.13.5 incluida. [Punto de recuperación](https://github.com/EKAChoky/Choky-Suite/tree/recovery/pre-meme-studio-2cae52f92c99) verificado antes de editar. [Incidencia #116](https://github.com/EKAChoky/Choky-Suite/issues/116).
 
 Compositor y pistas en `src/app/tab-meme-studio.js` y `src/engine/elements/meme-studio.js`. Integraciones en el kit, activos, Biblioteca, transporte, mezcla y codificación. `tools/meme-studio.test.mjs` verificó cuatro flujos en WebView2 aislado de Windows. Composición de PNG, texto, audio, animaciones y edición directa. Cabezal sincronizado al recortar y mover una pista. MOV ARGB/PCM, PNG con píxeles transparentes, WAV recortado y MP4 cuadrado. Restauración desde Mis proyectos, Descargas nativas y nombre distinto para la segunda exportación. Premiere queda pendiente de prueba manual.
 
-Siguiente · confirmar revisión limpia, desplegar 4.13.6, verificar título, acceso directo y contrato del actualizador, y publicar la BETA con su manifiesto.
+BETA Windows 4.13.6 desplegada y publicada desde `fc879e6dc0c4` en `Choky`. [Instalador](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-fc879e6dc0c4/Instalar-Choky-Studio-BETA.exe) y [manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-fc879e6dc0c4/choky-update.json) con digest verificado. El acceso directo conservó su hash y abrió la ventana receptiva con el título esperado. El respaldo `.previous` coincide con el ejecutable instalado anterior.
+
+La prueba nativa del actualizador usa el manifiesto de entrega. Una copia aislada de 4.13.5 detectó y descargó el instalador publicado, verificó el SHA-256 y llegó al paso «Instalar ahora». La BETA instalada se abrió desde el acceso directo después de aplicar el instalador de la publicación. La credencial de GitHub carece del alcance necesario para GitHub Projects. La incidencia y ROADMAP registran el estado del lote.
+
+Siguiente · el responsable valida una composición con sus archivos y el arrastre de un MOV transparente desde Descargas de WebView2 al panel Proyecto de Premiere. Esperar su aprobación antes de otro lote.
 
 ## Política permanente de licencias · lote documental
 

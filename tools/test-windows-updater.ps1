@@ -11,7 +11,9 @@ try {
     & cl.exe /nologo /EHsc /std:c++17 /DNOMINMAX "/I$lib" "/I$lib/webview/windows" "/Fe$test" /Fotest-out/windows-updater.test.obj tools/windows-updater.test.cpp /link ole32.lib shell32.lib uuid.lib
     if ($LASTEXITCODE) { throw 'No se pudo compilar la prueba del actualizador.' }
     $installer = 'dist/Instalar-Choky-Studio-BETA.exe'
-    $hash = (Get-FileHash $installer).Hash.ToLowerInvariant()
-    & $test $installer $hash $Revision
+    $manifest = 'dist/choky-update.json'
+    $info = Get-Content -Raw -LiteralPath $manifest | ConvertFrom-Json
+    if ($info.revision -ne $Revision) { throw 'El manifiesto no corresponde a la revisión probada.' }
+    & $test $installer $manifest
     if ($LASTEXITCODE) { throw 'Falló la prueba del actualizador.' }
 } finally { Pop-Location }

@@ -1,6 +1,6 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
-## 4.13.6 · Meme Studio
+## 4.13.6 · Meme Studio · beta-fc879e6dc0c4
 
 - Componer overlays con imágenes transparentes, texto editable y hasta cuatro pistas de audio independientes. Incluye transformaciones directas, orden, visibilidad, duplicado y deshacer/rehacer. [#116](https://github.com/EKAChoky/Choky-Suite/issues/116)
 - Recortar y desplazar pistas, ajustar la duración, oír el audio desde el cabezal y aplicar entradas, salidas y animaciones continuas.

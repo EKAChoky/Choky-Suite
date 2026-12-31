@@ -29,22 +29,26 @@ int main(int argc, char** argv) {
             std::cout << "Official API request failed cleanly without network.\n";
             return 0;
         }
-        require(argc == 4, "installer-path sha256 revision");
-        const std::string rev = argv[3];
+        require(argc == 3, "installer-path manifest-path");
+        std::ifstream manifest(argv[2]);
+        require(bool(manifest), "open release manifest");
+        Json info = Json::parse(manifest);
+        const std::string rev = info.at("revision").get<std::string>();
         const std::string tag = "beta-" + rev;
         const fs::path path(argv[1]);
         const auto size = fs::file_size(path);
         const std::string url = repo + tag + "/" + installer;
         const Json asset = {{"name", installer}, {"size", size}, {"state", "uploaded"}, {"browser_download_url", url}};
         const Json release = {{"body", "Notas"}, {"assets", Json::array({asset})}};
-        Json info = {{"schema", 1}, {"channel", "beta"}, {"platform", "windows-x64"}, {"product", "com.chokystudio.beta"},
-                     {"installer", installer}, {"version", "4.13.5"}, {"sequence", 100}, {"revision", rev}, {"size", size}, {"sha256", argv[2]}};
         auto candidate = parseCandidate(release, asset, info, tag, "beta");
-        require(newer(candidate.build, {version("4.13.4"), "4.13.4", "111111111111", 90}), "old version");
-        require(newer(candidate.build, {version("4.13.5"), "4.13.5", "111111111111", 99}), "same version, newer revision");
-        require(!newer(candidate.build, {version("4.13.5"), "4.13.5", "111111111111", 100}), "ambiguous same sequence");
-        require(!newer(candidate.build, {version("4.13.5"), "4.13.5", rev, 90}), "same revision");
-        require(!newer(candidate.build, {version("4.13.10"), "4.13.10", "111111111111", 101}), "numeric ordering");
+        const auto current = info.at("version").get<std::string>();
+        const auto sequence = info.at("sequence").get<int64_t>();
+        require(newer(candidate.build, {version("0.0.1"), "0.0.1", "111111111111", sequence - 1}), "old version");
+        require(newer(candidate.build, {version(current), current, "111111111111", sequence - 1}), "same version, newer revision");
+        require(!newer(candidate.build, {version(current), current, "111111111111", sequence}), "ambiguous same sequence");
+        require(!newer(candidate.build, {version(current), current, rev, sequence - 1}), "same revision");
+        require(newer({version("4.13.10"), "4.13.10", "222222222222", 101},
+                      {version("4.13.9"), "4.13.9", "111111111111", 100}), "numeric ordering");
         rejects("metadata", [&] { parseCandidate(release, asset, info, tag, "stable"); });
         info["channel"] = "stable";
         auto stable = parseCandidate(release, asset, info, "stable-" + rev, "stable");

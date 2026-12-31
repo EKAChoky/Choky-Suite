@@ -2,6 +2,8 @@
 
 - Meme Studio (#116) usa el kit de pestañas para persistencia, formatos, perfiles, exportaciones e historial de proyectos. La composición guarda referencias a medios y geometría relativa al lienzo. Imagen y audio se decodifican para el editor activo y se liberan al salir. El MOV nativo se escribe por bloques a un archivo temporal y pasa por la misma entrega de Descargas WebView2 que ProRes. La mezcla usa la misma posición, recorte y volumen que el transporte. El inspector compacto prescinde de controles de OBS y Lista para centrar el flujo en medios de edición. No incorpora dependencias ni medios de terceros.
 
+- `tools/test-windows-updater.ps1` valida el instalador y su manifiesto generado por `tools/publish-beta.ps1`. Para una revisión de binario distinta del HEAD documental, pasa su revisión de 12 caracteres a `-Revision`.
+
 - La [política permanente de propiedad intelectual y licencias](AGENTS.md#propiedad-intelectual-y-licencias) se aplica antes de incorporar o actualizar dependencias y recursos en cualquier función. Comprueba procedencia y permiso para uso, modificación y redistribución comercial. Registra versiones, fuentes, licencias y atribuciones en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Ese inventario distingue las incorporaciones del proyecto del contenido importado por el usuario.
 - El [hito obligatorio de lanzamiento](ROADMAP.md#hito-obligatorio-antes-del-lanzamiento-público-formal) exige una auditoría independiente de seguridad, dependencias y propiedad intelectual de la revisión candidata y sus artefactos. La publicación pública formal queda bloqueada hasta resolver y verificar los hallazgos bloqueantes.
 
