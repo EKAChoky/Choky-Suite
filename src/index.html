@@ -418,14 +418,35 @@
         <button id="routeUseCity" class="go" type="submit">Usar ciudad</button>
       </form>
       <button id="routePlace" type="button" aria-pressed="false">Colocar en el mapa</button>
+      <details id="routeManual">
+        <summary>Coordenadas y nombre del punto</summary>
+        <form id="routeManualForm" class="route-city-form">
+          <label>Nombre personalizado<input id="routePointName" type="text" maxlength="80"></label>
+          <div class="row">
+            <label>Latitud (°)<input id="routeLatitude" type="number" min="-90" max="90" step="any" required></label>
+            <label>Longitud (°)<input id="routeLongitude" type="number" min="-180" max="180" step="any" required></label>
+          </div>
+          <button type="submit">Guardar punto</button>
+        </form>
+      </details>
       <p id="routeNotice" class="hint" role="status">Elige el origen y el destino para trazar la ruta.</p>
     </fieldset>
     <fieldset>
       <legend>Animación de la ruta</legend>
       <div class="row">
+        <label>Vehículo<select id="routeVehicle">
+          <option value="none">Sin vehículo</option><option value="airplane">Avión</option>
+          <option value="car">Auto</option><option value="train">Tren</option><option value="boat">Barco</option>
+        </select></label>
+        <label>Estilo de línea<select id="routeStyle">
+          <option value="solid">Continua</option><option value="dashed">Discontinua</option>
+          <option value="glow">Brillante</option>
+        </select></label>
         <label>Color<input id="routeColor" type="color" value="#ffad52"></label>
         <label>Grosor (px)<input id="routeWidth" type="number" min="1" max="24" step="1" value="5"></label>
         <label>Duración (s)<input id="routeDuration" type="number" min="0.5" max="60" step="0.1" value="5"></label>
+        <label>Velocidad (×)<input id="routeSpeed" type="number" min="0.25" max="4" step="0.05" value="1"></label>
+        <label>Pausa final (s)<input id="routeHold" type="number" min="0" max="30" step="0.1" value="0"></label>
         <label>Curva<select id="routeEase">
           <option value="linear">Lineal</option>
           <option value="inOut">Entrada y salida suaves</option>
@@ -435,17 +456,25 @@
       <div class="checks">
         <label><input id="routeMarkers" type="checkbox" checked>Marcadores</label>
         <label><input id="routeNames" type="checkbox" checked>Nombres de ciudades</label>
+        <label><input id="routeAnimateStops" type="checkbox">Animar marcadores y nombres al llegar</label>
       </div>
     </fieldset>
     <fieldset>
       <legend>Vista del mapa</legend>
+      <label>Cámara<select id="routeCamera">
+        <option value="manual">Manual</option><option value="overview">Vista general del recorrido</option>
+        <option value="follow">Seguir el recorrido</option><option value="zoom">Acercamiento suave</option>
+      </select></label>
       <div class="btnrow route-zoom">
         <button id="routeZoomOut" type="button" aria-label="Alejar mapa">−</button>
         <button id="routeZoomIn" type="button" aria-label="Acercar mapa">+</button>
         <button id="routeReset" type="button">Ver mundo</button>
       </div>
       <p class="hint" id="routeMapHelp">Arrastra el mapa o usa las flechas para desplazarte. Para colocar en el centro con el teclado, pulsa Intro sobre el mapa.</p>
-      <p class="hint">Datos de Natural Earth. Límites de facto a escala mundial.</p>
+      <p class="hint">Rutas ilustrativas. Mapa de Natural Earth con límites de facto.</p>
+      <p class="hint">Whistler · Natural Resources Canada.
+        <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">Contains information licensed under the Open Government Licence – Canada.</a>
+      </p>
     </fieldset>
   </div>
 </section>
@@ -844,6 +873,7 @@ if(NEU){
 </script>
 <script>
 //@include data/natural-earth.js
+//@include data/route-places.js
 {
 //@include app/life.js
 //@include app/state.js

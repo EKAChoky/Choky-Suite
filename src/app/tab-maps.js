@@ -1,12 +1,21 @@
 const ROUTE_STOP_LIMIT=12;
 const routeJob={cfg:{
   kind:'mapsRoute',points:[null,null],color:'#ffad52',width:5,duration:5,aEase:'linear',
-  names:true,markers:true,zoom:1,lon:0,lat:0
+  names:true,markers:true,zoom:1,lon:0,lat:0,speed:1,hold:0,
+  camera:'manual',animateStops:false,style:'solid',vehicle:'none',wrap:false
 },ub:{}};
-let routePointIndex=0,routeDrag=null,routeCityIndex;
+let routePointIndex=0,routeDrag=null,routeSearchFrame=0;
+const routeCitySources=[...ROUTE_CITIES,...ROUTE_CANADA_CITIES,...ROUTE_EXTRA_CITIES];
+const routeCityIndex=[];
+const routeCountryNames=new Map();
+const routeSpanishNames={'Mexico City':'Ciudad de México','Bogota':'Bogotá','New York':'Nueva York',
+  'London':'Londres','Rome':'Roma','Beijing':'Pekín','Tokyo':'Tokio','Lisbon':'Lisboa','Moscow':'Moscú'};
+const routeCountriesEs=new Intl.DisplayNames(['es'],{type:'region'});
+const routeCountriesEn=new Intl.DisplayNames(['en'],{type:'region'});
 const routeConfig=()=>routeJob.cfg;
 const routePointLabel=i=>i===0?'Origen':i===routeConfig().points.length-1?'Destino':`Parada ${i}`;
-const routeNormalize=s=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
+const routeNormalize=s=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase()
+  .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 
 function routeUpdate(patch){
   routeJob.cfg={...routeConfig(),...patch};
@@ -31,11 +40,23 @@ function routeRefreshPoints(){
   $('routeOrder').hidden=routePointIndex===0||routePointIndex===last;
   $('routeEarlier').disabled=routePointIndex<=1;
   $('routeLater').disabled=routePointIndex>=last-1;
+  const point=points[routePointIndex];
+  $('routeLongitude').value=point?.[0]??'';
+  $('routeLatitude').value=point?.[1]??'';
+  $('routePointName').value=point?.[2]??'';
+}
+
+function routeSyncDuration(showEnd=false){
+  const duration=routeDuration(routeConfig());
+  $('scrub').max=duration;
+  tt=showEnd&&!playing?duration:Math.min(tt,duration);
+  $('scrub').value=tt;
+  if(playing) t0=performance.now()-tt*1000;
 }
 
 function routeSetPoints(points){
   routeUpdate({points});
-  if(!playing) tt=$('scrub').value=routeConfig().duration;
+  routeSyncDuration(true);
   routeRefreshPoints();
   say('routeNotice',points.every(Boolean)?'Ruta lista. Pulsa Probar para iniciar la animación.':
     'Asigna el origen, el destino y cada parada añadida.');
@@ -51,33 +72,56 @@ function routeAssign(point){
   routeSetPoints(points);
 }
 
+function routeIndexCity(i){
+  const [name,region,code,lon,lat,...aliases]=routeCitySources[i];
+  if(!routeCountryNames.has(code)){
+    const names=/^[A-Z]{2}$/.test(code)?[routeCountriesEs.of(code),routeCountriesEn.of(code)]:['',''];
+    routeCountryNames.set(code,names);
+  }
+  const [country,countryEn]=routeCountryNames.get(code);
+  const label=Object.hasOwn(routeSpanishNames,name)?routeSpanishNames[name]:name;
+  return {i,detail:[...new Set([label,region,country].filter(Boolean))].join(' · '),
+    titles:[...new Set([label,name,...aliases].map(routeNormalize))],
+    keywords:routeNormalize([label,name,region,country,countryEn,code,...aliases].join(' ')),
+    point:[lon,lat,label]};
+}
+
 function routeFindCities(){
+  cancelAnimationFrame(routeSearchFrame);
+  routeSearchFrame=0;
   const query=routeNormalize($('routeQuery').value);
   const results=$('routeResults');
+  const use=$('routeUseCity');
+  use.disabled=true;
   if(query.length<2){
     results.replaceChildren(new Option('Escribe al menos dos caracteres',''));
-    $('routeUseCity').disabled=true;
     return;
   }
-  if(!routeCityIndex){
-    const countries=new Intl.DisplayNames(['es'],{type:'region'});
-    const spanishNames={'Mexico City':'Ciudad de México','Bogota':'Bogotá','New York':'Nueva York','London':'Londres',
-      'Rome':'Roma','Beijing':'Pekín','Tokyo':'Tokio','Lisbon':'Lisboa','Moscow':'Moscú'};
-    routeCityIndex=ROUTE_CITIES.map(([name,region,code,lon,lat,...aliases],i)=>{
-      const label=Object.hasOwn(spanishNames,name)?spanishNames[name]:name;
-      const country=/^[A-Z]{2}$/.test(code)?countries.of(code):'';
-      return {i,detail:[label,region,country].filter(Boolean).join(' · '),
-        title:routeNormalize(label),keywords:routeNormalize([label,name,region,country,...aliases].join(' ')),
-        point:[lon,lat,label]};
-    });
-  }
+  results.replaceChildren(new Option('Buscando…',''));
   const words=query.split(/\s+/);
-  const matches=routeCityIndex.filter(city=>words.every(word=>city.keywords.includes(word)));
-  const rank=city=>city.title===query?0:city.title.startsWith(query)?1:2;
-  matches.sort((a,b)=>rank(a)-rank(b));
-  results.replaceChildren(...matches.slice(0,25).map(city=>new Option(city.detail,city.i)));
-  if(!matches.length) results.add(new Option('Sin coincidencias',''));
-  $('routeUseCity').disabled=!matches.length;
+  const groups=[[],[],[]];
+  let i=0;
+  function scan(){
+    // Cede el hilo al lienzo y al teclado, incluso durante la primera indexación.
+    const deadline=performance.now()+4;
+    do {
+      const city=routeCityIndex[i]??(routeCityIndex[i]=routeIndexCity(i));
+      i++;
+      if(!words.every(word=>city.keywords.includes(word))) continue;
+      const rank=city.titles.includes(query)?0:city.titles.some(title=>title.startsWith(words[0]))?1:2;
+      if(groups[rank].length<25) groups[rank].push(city);
+    } while(i<routeCitySources.length&&performance.now()<deadline);
+    if(i<routeCitySources.length) {
+      routeSearchFrame=requestAnimationFrame(scan);
+      return;
+    }
+    routeSearchFrame=0;
+    const matches=groups.flat().slice(0,25);
+    results.replaceChildren(...matches.map(city=>new Option(city.detail,city.i)));
+    if(!matches.length) results.add(new Option('Sin coincidencias',''));
+    use.disabled=!matches.length;
+  }
+  routeSearchFrame=requestAnimationFrame(scan);
 }
 
 $('routeQuery').addEventListener('input',routeFindCities);
@@ -89,6 +133,13 @@ $('routeCityForm').addEventListener('submit',e=>{
   $('routeQuery').value='';
   routeFindCities();
   $('routeQuery').focus();
+});
+$('routeManualForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const lat=$('routeLatitude').valueAsNumber, lon=$('routeLongitude').valueAsNumber;
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180) return;
+  routeAssign([lon,lat,$('routePointName').value.trim()]);
+  $('routePoint').focus();
 });
 $('routePoint').addEventListener('change',e=>{
   routePointIndex=+e.target.value;
@@ -118,38 +169,46 @@ for(const [id,delta] of [['routeEarlier',-1],['routeLater',1]]){
   });
 }
 
-for(const [id,key] of [['Color','color'],['Width','width'],['Duration','duration'],
-  ['Ease','aEase'],['Names','names'],['Markers','markers']]){
+for(const [id,key] of [['Color','color'],['Width','width'],['Duration','duration'],['Speed','speed'],['Hold','hold'],
+  ['Ease','aEase'],['Names','names'],['Markers','markers'],['AnimateStops','animateStops'],
+  ['Style','style'],['Vehicle','vehicle'],['Camera','camera']]){
   const input=$('route'+id);
   input.addEventListener('input',()=>{
     if(!input.validity.valid||(input.type==='number'&&!Number.isFinite(input.valueAsNumber))) return;
     const value=input.type==='number'?input.valueAsNumber:input.type==='checkbox'?input.checked:input.value;
     routeUpdate({[key]:value});
-    if(key==='duration'){
-      $('scrub').max=value;
-      if(!playing) tt=$('scrub').value=value;
-    }
+    if(['duration','speed','hold'].includes(key)) routeSyncDuration(true);
+    if(key==='camera') routeZoomButtons(routeCurrentView().zoom);
   });
   if(input.type==='number') input.addEventListener('blur',()=>{ input.value=routeConfig()[key]; });
 }
 
+const routeCurrentView=()=>routeFrame(cv.width,cv.height,tt,routeConfig()).view;
+function routeZoomButtons(zoom){
+  $('routeZoomOut').disabled=zoom<=1;
+  $('routeZoomIn').disabled=zoom>=ROUTE_MAX_ZOOM;
+}
 function routeSetCamera(patch){
-  const camera={...routeConfig(),...patch};
+  const camera={...routeCurrentView(),...patch};
   const view=routeView(cv.width,cv.height,camera);
-  routeUpdate({zoom:camera.zoom,lon:view.lon,lat:view.lat});
-  $('routeZoomOut').disabled=camera.zoom<=1;
-  $('routeZoomIn').disabled=camera.zoom>=12;
+  routeUpdate({camera:'manual',zoom:view.zoom,lon:routeLongitude(view.lon),lat:view.lat,wrap:view.wrap});
+  $('routeCamera').value='manual';
+  routeZoomButtons(view.zoom);
 }
 function routeZoom(factor){
-  routeSetCamera({zoom:clamp(routeConfig().zoom*factor,1,12)});
+  routeSetCamera({zoom:clamp(routeCurrentView().zoom*factor,1,ROUTE_MAX_ZOOM)});
 }
 $('routeZoomIn').addEventListener('click',()=>routeZoom(1.5));
 $('routeZoomOut').addEventListener('click',()=>routeZoom(1/1.5));
-$('routeReset').addEventListener('click',()=>routeSetCamera({zoom:1,lon:0,lat:0}));
+$('routeReset').addEventListener('click',()=>routeSetCamera({zoom:1,lon:0,lat:0,wrap:false}));
 $('routePlace').addEventListener('click',()=>{
   const active=!cv.classList.contains('route-placing');
   routeSetPlacement(active);
   if(active){
+    if(routeConfig().camera!=='manual'){
+      if(playing) $('scrub').dispatchEvent(new Event('input'));
+      routeSetCamera({});
+    }
     say('routeNotice','Haz clic en el mapa o pulsa Intro para colocar el punto en el centro.');
     cv.focus();
   } else say('routeNotice','Colocación cancelada.');
@@ -159,13 +218,13 @@ function routePlaceAt(lon,lat){
     say('routeNotice','Elige un punto dentro del mapa.');
     return;
   }
-  routeAssign([Number(lon.toFixed(4)),Number(lat.toFixed(4)),'']);
+  routeAssign([Number(lon.toFixed(4)),Number(lat.toFixed(4)),$('routePointName').value.trim()]);
   $('routePoint').focus();
 }
 cv.addEventListener('pointerdown',e=>{
   if(curTab!=='maps'||!e.isPrimary||e.button!==0) return;
   cv.setPointerCapture(e.pointerId);
-  const rect=cv.getBoundingClientRect(), view=routeView(cv.width,cv.height,routeConfig());
+  const rect=cv.getBoundingClientRect(), view=routeCurrentView();
   routeDrag={id:e.pointerId,x:e.clientX,y:e.clientY,rect,view,moved:false};
 });
 cv.addEventListener('pointermove',e=>{
@@ -173,7 +232,7 @@ cv.addEventListener('pointermove',e=>{
   const {x,y,rect,view}=routeDrag, dx=e.clientX-x,dy=e.clientY-y;
   if(!routeDrag.moved&&Math.hypot(dx,dy)<4) return;
   routeDrag.moved=true;
-  routeSetCamera({lon:view.lon-dx*cv.width/(rect.width*view.scale),
+  routeSetCamera({zoom:view.zoom,wrap:view.wrap,lon:view.lon-dx*cv.width/(rect.width*view.scale),
     lat:view.lat+dy*cv.height/(rect.height*view.scale)});
 });
 cv.addEventListener('pointerup',e=>{
@@ -181,13 +240,13 @@ cv.addEventListener('pointerup',e=>{
   const {rect,view,moved}=routeDrag;
   routeDrag=null;
   if(moved||!cv.classList.contains('route-placing')) return;
-  routePlaceAt(((e.clientX-rect.left)*cv.width/rect.width-view.x)/view.scale,
-    (view.y-(e.clientY-rect.top)*cv.height/rect.height)/view.scale);
+  const lon=((e.clientX-rect.left)*cv.width/rect.width-view.x)/view.scale;
+  routePlaceAt(view.wrap?routeLongitude(lon):lon,(view.y-(e.clientY-rect.top)*cv.height/rect.height)/view.scale);
 });
 cv.addEventListener('lostpointercapture',e=>{ if(routeDrag?.id===e.pointerId) routeDrag=null; });
 cv.addEventListener('keydown',e=>{
   if(curTab!=='maps') return;
-  const {lon,lat,scale}=routeView(cv.width,cv.height,routeConfig());
+  const {lon,lat,scale,wrap}=routeCurrentView();
   const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
   if(Object.hasOwn(arrows,e.key)){
     e.preventDefault();
@@ -195,7 +254,7 @@ cv.addEventListener('keydown',e=>{
     routeSetCamera({lon:lon+dx*step,lat:lat+dy*step});
   } else if(e.key==='Enter'&&cv.classList.contains('route-placing')){
     e.preventDefault();
-    routePlaceAt(lon,lat);
+    routePlaceAt(wrap?routeLongitude(lon):lon,lat);
   }
 });
 
@@ -204,11 +263,14 @@ TAB_PREVIEW.add('maps');
 TAB_HOOKS.maps=()=>setPreviewAspect('16:9');
 addTabLife('maps',{
   onShow(){
+    routeFindCities();
     cv.tabIndex=0;
     cv.setAttribute('aria-label','Mapa mundial interactivo');
     cv.setAttribute('aria-describedby','routeMapHelp');
   },
   onHide(){
+    cancelAnimationFrame(routeSearchFrame);
+    routeSearchFrame=0;
     routeDrag=null;
     routeSetPlacement(false);
     cv.removeAttribute('tabindex');

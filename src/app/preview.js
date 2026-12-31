@@ -168,7 +168,7 @@ function loop(now){
   let job = pv ? pv.jobs[pv.i] : curJob(), D=elDur(job.cfg);
   if (playing){
     if (pv){ tt=Math.max(0,(now-t0)/1000); if(tt>D+(pv.i<pv.jobs.length-1?pv.gap:0.4)){ pv.i++; if(pv.i>=pv.jobs.length){ endPv(); job=curJob(); D=elDur(cfg); } else { t0=now; tt=0; lastT=0; job=pv.jobs[pv.i]; D=elDur(job.cfg); pvLabel(); } } }
-    else tt=Math.max(0,((now-t0)/1000)%(['motion','meme'].includes(curTab)||ambientLoop(job.cfg)?D:D+0.4));   // el reloj del fotograma puede ir un poco por detrás de t0 justo tras reiniciar
+    else tt=Math.max(0,((now-t0)/1000)%(['motion','meme','maps'].includes(curTab)||ambientLoop(job.cfg)?D:D+0.4));   // el reloj del fotograma puede ir un poco por detrás de t0 justo tras reiniciar
     $('scrub').max=D; $('scrub').value=Math.min(tt,D);
     if (curTab!=='meme'&&cfg.prevSnd && ac && ac.state==='running' && !busy){ const a=tt>=lastT?lastT:-1; events(job).forEach(x=>{ if(x.t>a && x.t<=tt) playNow(x.buf,x.vol,x.rate,pv?undefined:previewSoundKey(x.e)); }); }
     lastT=tt; }

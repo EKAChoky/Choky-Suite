@@ -1,5 +1,10 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.13.12 · Mapas y rutas, fase 2
+
+- Busca Whistler y miles de localidades adicionales sin conexión. Introduce coordenadas y nombres propios para cualquier punto. [#76](https://github.com/EKAChoky/Choky-Suite/issues/76)
+- Anima avión, auto, tren o barco con línea continua, discontinua o brillante. Configura cámara, llegada a los puntos, velocidad y pausa final.
+
 ## 4.13.11 · Mapas y rutas, fase 1 · beta-4552fac5dc28
 
 - Traza recorridos con origen, destino y hasta doce paradas. Busca ciudades sin conexión o coloca puntos sobre el mapa mundial. [#76](https://github.com/EKAChoky/Choky-Suite/issues/76)

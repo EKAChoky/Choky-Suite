@@ -1,5 +1,11 @@
 # Relevo · Choky Studio
 
+## #76 · Mapas y rutas, fase 2 · In Progress
+
+Base `8008277` de `Choky`, sincronizada con `origin/Choky` tras fetch. Incluye BETA 4.13.11 `4552fac5dc28` y base protegida `ff0683a27d72`. El responsable encontró Vancouver y reportó que faltaba Whistler. Fase 2 autorizada y registrada en [#76](https://github.com/EKAChoky/Choky-Suite/issues/76). La fase 3 queda pendiente.
+
+Natural Earth 1:10m 5.1.2 complementa la capa anterior. Whistler usa la ficha canadiense JCJHI verificada contra el catálogo federal. Archivos del lote en `src/data/route-places.js`, `src/app/tab-maps.js`, `src/engine/elements/maps.js`, HTML, transporte y documentación. Pasaron las cuatro comprobaciones de `tools/maps.test.mjs` sin conexión, con Vancouver y Whistler, coordenadas, aportes de ambas fases, cámara y pausa final. La interfaz, arranque, archivos nativos y puerta del monitor coinciden con la base protegida. Siguiente · preparar la revisión limpia, ejecutar la regresión Windows, instalar y publicar la BETA si pasa.
+
 ## #76 · Mapas y rutas, fase 1 · Ready for Beta Testing
 
 Base `c4d253f0fc82` de `Choky`, sincronizada con `origin/Choky` tras fetch. Incluye BETA 4.13.10 `3cee48579770` y base protegida `ff0683a27d72`. El responsable aprobó Gráficos y estadísticas, fondos animados y el monitor CPU/RAM/GPU. Aprobaciones registradas en #80, #81 y #111. Pulido visual global reservado para la etapa final.
