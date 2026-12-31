@@ -1,5 +1,13 @@
 # Relevo · Choky Studio
 
+## Actualizador integrado · BETA 4.13.5 · In Progress
+
+Rama `Choky`, base remota `709bf60f1b6d`. [Recuperación previa](https://github.com/EKAChoky/Choky-Suite/tree/recovery/pre-updater-4.13.4-709bf60f1b6d) publicada y verificada. Incidencia nueva pendiente de autorización de publicación. Antecedentes #60 y #84.
+
+Implementados el puente Windows/WebView2, Ajustes y diálogo de actualización, identidad y firma, modo de reinstalación del instalador y manifiesto de publicación. Pasaron compilación de HTML/host y la prueba nativa del contrato de canales, revisiones, identidad, archivo alterado y fallo de red en sandbox. WebView2 aislado verificó ambos canales y persistencia de las preferencias. La suite dist tiene tres fallos de fixture por ausencia de `streamerbot/choky_shoutout.cs` en sus directorios temporales. La prueba local del instalador está en `tools/test-windows-updater.ps1`.
+
+Siguiente · desplegar desde el commit limpio, verificar la actualización de 4.13.4 con copia previa del ejecutable, acceso directo y perfil, comprobar título y publicar el instalador y el manifiesto juntos. La BETA 4.13.4 usa la instalación manual para llegar a 4.13.5.
+
 ## Entrega A–G · BETA 4.13.4 · Choky
 Publicación e instalación COMPLETED · [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-037c143e20a7/Instalar-Choky-Studio-BETA.exe) · recuperación beta-037c143e20a7. SHA-256 descargado y local 865C99A8AC1E7FC1583FCB39DF59B31FFDD305DE93D0E3B9826702280200CB05. Acceso directo y título 037c143e20a7 verificados, monitor activo, Shoutout y botones independientes en WebView2 aislado 1440×900 y 860×1180.
 

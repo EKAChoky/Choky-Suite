@@ -466,8 +466,11 @@ body[data-tab="motion"] #setArea{padding:0 0 8px;scrollbar-gutter:auto;overflow:
 #creativeUses{margin:0;overflow-wrap:anywhere;max-height:18vh;overflow:auto}
 #creativeDestination form{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
 #creativeDestination label{min-width:0}
-#creativeDestination,#creativeManage,#creativePicker{width:min(620px,calc(100% - 24px));max-height:85vh;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
-#creativeDestination::backdrop,#creativeManage::backdrop,#creativePicker::backdrop{background:#080610b8}
+#creativeDestination,#creativeManage,#creativePicker,#updateDialog{width:min(620px,calc(100% - 24px));max-height:85vh;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+#creativeDestination::backdrop,#creativeManage::backdrop,#creativePicker::backdrop,#updateDialog::backdrop{background:#080610b8}
+#updateDialog{max-width:480px}
+#updateNotes{max-height:12em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#updateProgress{width:100%;accent-color:var(--acc)}
 .creative-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .creative-picker-head h2{margin:0}
 #exportDownloadsTip { flex-basis:100%; margin:0; font-size:12px; }

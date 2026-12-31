@@ -15,16 +15,37 @@ try {
     $include = '#include "api/os/os.h"'
     $navigate = '    nativeWindow->navigate(windowProps.url);'
     if (!$original.Contains($include) -or !$original.Contains($navigate)) { throw 'Cambió el punto de integración de WebView2.' }
-    $patched = $original.Replace($include, "$include`n#if defined(_WIN32)`n#include `"choky-downloads.h`"`n#endif")
-    $patched = $patched.Replace($navigate, "#if defined(_WIN32)`n    choky_downloads::attach(static_cast<ICoreWebView2*>(nativeWindow->wv()), windowProps.url);`n#endif`n$navigate")
+    $patched = $original.Replace($include, "$include`n#if defined(_WIN32)`n#include `"choky-downloads.h`"`n#include `"choky-updates.h`"`n#endif")
+    $integration = @'
+#if defined(_WIN32)
+    auto* view = static_cast<ICoreWebView2*>(nativeWindow->wv());
+    choky_downloads::attach(view, windowProps.url);
+    try {
+        const auto globals = settings::getOptionForCurrentMode("globalVariables");
+        const auto revision = globals.value("CHOKY_REVISION", "");
+        const auto sequence = globals.value("CHOKY_UPDATE_SEQUENCE", int64_t(0));
+        const auto release = settings::getConfig().value("version", "");
+        if (sequence > 0 && std::regex_match(revision, std::regex("[a-f0-9]{12}"))) {
+            choky_updates::attach(view, windowProps.url,
+                {choky_updates::version(release), release, revision, sequence},
+                [](std::function<void()> task) { nativeWindow->dispatch(std::move(task)); });
+        }
+    } catch (...) {
+        // A development or portable build can start without the updater.
+    }
+#endif
+'@
+    $patched = $patched.Replace($navigate, "$integration`n$navigate")
     $target = Join-Path $source $file
     if ([IO.File]::ReadAllText($target) -ne "$patched`n") {
         [IO.File]::WriteAllText($target, "$patched`n", (New-Object Text.UTF8Encoding($false)))
     }
-    $header = Join-Path $source 'api/window/choky-downloads.h'
-    $input = Join-Path $PSScriptRoot 'choky-downloads.h'
-    if (!(Test-Path -LiteralPath $header) -or [IO.File]::ReadAllText($header) -cne [IO.File]::ReadAllText($input)) {
-        Copy-Item -LiteralPath $input -Destination $header
+    foreach ($name in 'choky-downloads.h', 'choky-updates.h') {
+        $header = Join-Path $source "api/window/$name"
+        $input = Join-Path $PSScriptRoot $name
+        if (!(Test-Path -LiteralPath $header) -or [IO.File]::ReadAllText($header) -cne [IO.File]::ReadAllText($input)) {
+            Copy-Item -LiteralPath $input -Destination $header
+        }
     }
 
     $find = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'

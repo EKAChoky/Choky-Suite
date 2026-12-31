@@ -3,6 +3,7 @@
 import { generateIcons } from './tools/icons.mjs';
 import fs from 'fs';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Script } from 'node:vm';
@@ -99,6 +100,10 @@ function writeNative(directory, html, version, { target, share = false, beta } =
     });
     config.modes.window.title = 'Choky Studio BETA v' + version + ' - ' + beta;
     config.modes.window.globalVariables = { NATIVE_EXPORT_DOWNLOADS: true, CHOKY_REVISION: beta };
+    if (/^[a-f0-9]{12}$/.test(beta)) {
+      config.modes.window.globalVariables.CHOKY_UPDATE_SEQUENCE =
+        Number(execFileSync('git', ['show', '-s', '--format=%ct', beta], { encoding: 'utf8' }).trim());
+    }
   }
   const json = JSON.stringify(config, null, 2) + '\n';
   if ((target || share) && json.search(SHARE_FORBIDDEN) !== -1) throw new Error('build: quedan datos personales en la configuración de distribución');

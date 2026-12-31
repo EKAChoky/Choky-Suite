@@ -29,6 +29,8 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 
 ## Incidencia prioritaria
 
+**Actualizador Windows integrado** · **In Progress** · BETA 4.13.5. Búsqueda asíncrona por canal, verificación de instaladores, confirmación de cierre y actualización con el mismo acceso directo. Antecedentes [#60](https://github.com/EKAChoky/Choky-Suite/issues/60) y [#84](https://github.com/EKAChoky/Choky-Suite/issues/84). Ficha nueva pendiente de autorización de publicación.
+
 [#108 · Creación rápida](https://github.com/EKAChoky/Choky-Suite/issues/108) · **Ready for Beta Testing**. Búsqueda y accesos personales a herramientas, variantes, temas, presets y recursos. [Instalador BETA 4.12.0](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-0c3998b7381b/Instalar-Choky-Studio-BETA.exe).
 
 [#105 · Arrastre nativo de exportaciones](https://github.com/EKAChoky/Choky-Suite/issues/105) · **Ready for Beta Testing**. Premiere importó el MOV desde Descargas de WebView2 y el proyecto confirmó la ruta original. [BETA 4.10.6](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-a35aea4c0af5).

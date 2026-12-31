@@ -1,5 +1,11 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.13.5 · Actualizaciones de software
+
+- Buscar actualizaciones de Windows al abrir o desde Ajustes, con canales Estable y BETA configurable.
+- Consultar notas y progreso, verificar el instalador y continuar solo tras guardar el trabajo y confirmar.
+- Publicar un manifiesto SHA-256 junto al instalador y conservar la instalación manual.
+
 ## 4.13.4 · Editores y Stream · beta-037c143e20a7
 
 - Separar Biblioteca de la prueba de sonido y ajustar Copiar C# (#101).

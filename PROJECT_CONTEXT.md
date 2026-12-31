@@ -1,5 +1,8 @@
 # Choky Studio · contexto operativo
 
+- El actualizador Windows de 4.13.5 vive en `tools/choky-updates.h`, junto al adaptador WebView2, con su propio protocolo y una sola operación en segundo plano. El renderizador solicita un canal y confirma los pasos. WinHTTP consulta la API pública del repositorio y descarga únicamente activos oficiales. El host verifica el contrato del manifiesto, bytes, metadatos PE y firma válida si el archivo lleva firma. La identidad del editor exige una firma de confianza. Los binarios BETA de este flujo pueden publicarse sin firma.
+- El instalador conserva destino, acceso directo, ID, puerto y perfil. Tras el cierre normal reemplaza el ejecutable en el mismo volumen, conserva `.previous` y solicita la reapertura. La disponibilidad Estable requiere una publicación compatible explícita. El volcado portátil o estable existente conserva su flujo de distribución.
+
 - 4.13.4 (037c143e20a7) conserva ID, puerto y almacenamiento. La revisión del título corresponde al binario, los commits documentales posteriores no requieren reinstalar.
 
 - En el panel de audio, reservar la columna de prueba y una fila propia para Biblioteca. Evitar ancho fijo para botones con texto.

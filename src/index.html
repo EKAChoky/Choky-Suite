@@ -491,6 +491,21 @@
 <section class="page" data-page="temas" hidden></section>
 <section class="page" data-page="ajustes" hidden>
 <div class="grid">
+  <fieldset class="wide" id="softwareUpdates" hidden>
+    <legend>Actualizaciones de software</legend>
+    <p>Versión instalada <strong id="updateInstalled"></strong></p>
+    <p>Última comprobación <span id="updateLastCheck"></span></p>
+    <div class="row">
+      <label>Canal<select id="updateChannel"><option value="stable">Estable</option><option value="beta">BETA</option></select></label>
+      <label class="chk"><input type="checkbox" id="updateAutomatic">Buscar automáticamente al abrir</label>
+    </div>
+    <div class="btnrow">
+      <button id="updateCheck" type="button">Buscar actualizaciones</button>
+      <button id="updateDetails" type="button" hidden>Ver actualización</button>
+      <button id="updateManual" type="button">Publicaciones oficiales</button>
+    </div>
+    <p id="updateCheckStatus" class="status" role="status"></p>
+  </fieldset>
   <fieldset class="wide" id="perfil">
     <legend>Mi perfil</legend>
     <p class="hint">Lo usan todas las pestañas (alertas, redes, QR, pantallas finales…). Se guarda en la copia de seguridad .json.</p>
@@ -653,6 +668,18 @@
     <div class="btnrow"><button type="button">Cancelar</button><button class="go">Aplicar</button></div>
   </form>
 </dialog>
+<dialog id="updateDialog" aria-labelledby="updateTitle">
+  <h2 id="updateTitle">Actualización disponible</h2>
+  <p>Instalada <strong id="updateFrom"></strong></p>
+  <p>Disponible <strong id="updateTo"></strong></p>
+  <details open><summary>Notas de la versión</summary><p id="updateNotes" tabindex="0"></p></details>
+  <progress id="updateProgress" aria-label="Progreso de descarga" max="100" hidden></progress>
+  <p id="updateStatus" class="status" role="status"></p>
+  <div class="btnrow">
+    <button id="updateLater" type="button" autofocus>Más tarde</button>
+    <button id="updateAction" class="primary" type="button">Descargar e instalar</button>
+  </div>
+</dialog>
 <dialog id="creativeManage" aria-labelledby="creativeManageTitle">
   <form>
     <h2 id="creativeManageTitle">Gestionar recurso</h2>
@@ -683,9 +710,7 @@
 <script id="native-startup">
 const NEU = !!(window.Neutralino && window.NL_PORT);
 let appBeforeExit, appClosing=false;
-if(NEU){
-  // La ventana debe poder cerrarse aunque falle la inicialización del resto de la app.
-  Neutralino.events.on('windowClose',async()=>{
+async function closeChoky(){
     if(appClosing) return;
     appClosing=true;
     let deadline;
@@ -700,7 +725,10 @@ if(NEU){
       clearTimeout(deadline);
       Neutralino.app.exit();
     }
-  });
+}
+if(NEU){
+  // La ventana debe poder cerrarse aunque falle la inicialización del resto de la app.
+  Neutralino.events.on('windowClose',closeChoky);
   try{ Neutralino.init(); }catch(e){}
 }
 </script>
@@ -810,6 +838,7 @@ if(NEU){
 //@include app/setup-backup.js
 //@include app/layout-ui.js
 //@include app/resource-monitor.js
+//@include app/software-updates.js
 //@include app/projects-ui.js
 //@include app/quick-ui.js
 //@include app/creative-library.js

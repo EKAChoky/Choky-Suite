@@ -12,6 +12,10 @@
 
 Compara los 12 caracteres del final del título de la ventana con los de la publicación que acabas de descargar. Ambos deben coincidir. Para actualizar, repite los pasos con la publicación preliminar más reciente. El instalador muestra la revisión antes y después de instalar. El aviso de aplicación abierta indica que debes cerrarla y ejecutar nuevamente el instalador.
 
+## Actualizar desde Choky Studio BETA
+
+Desde 4.13.5, abre **Ajustes → Actualizaciones de software**. Selecciona un canal y pulsa **Buscar actualizaciones**. Las instalaciones BETA consultan el canal BETA al abrir, como máximo una vez cada 24 horas por canal. Dentro del diálogo, **Descargar e instalar** descarga y verifica el archivo. La confirmación **Instalar ahora** te permite guardar el trabajo antes de cerrar. El instalador intenta reabrir Choky Studio. Si Windows lo bloquea o tienes una versión anterior a 4.13.5, sigue el procedimiento manual de la publicación oficial.
+
 ## Volver a una beta que funcionaba
 
 1. Guarda tu trabajo y cierra la beta.
@@ -22,3 +26,9 @@ Compara los 12 caracteres del final del título de la ventana con los de la publ
 ## Para quienes publican
 
 Tras las pruebas, usa desde un checkout limpio `tools/deploy-beta.ps1`. Este comando compila la beta y el instalador e instala el mismo archivo que se distribuirá. Verifica título y arranque, publica el commit y ejecuta `tools/publish-beta.ps1` en Windows PowerShell con GitHub CLI autenticada. Comprueba la descarga y comparte su enlace directo. Cada revisión usa una etiqueta `beta-<revisión>` y una publicación preliminar independiente, sin sustituir la estable. Conserva las preliminares anteriores para recuperación.
+
+Publica juntos `Instalar-Choky-Studio-BETA.exe` y `choky-update.json`. Para publicar por la web, prepara y valida ambos activos mediante `tools/publish-beta.ps1 -PrepareOnly`. La secuencia del manifiesto es la fecha Unix del commit de compilación. Si publicas otra revisión de la misma versión, la secuencia debe aumentar.
+
+El canal Estable acepta publicaciones normales etiquetadas `stable-<revisión>` con canal `stable` en el manifiesto y el mismo contrato de instalación Windows x64. Las publicaciones beta usan `beta-<revisión>` y el canal `beta`. La selección BETA admite releases compatibles de ambos tipos. El catálogo consulta las 50 publicaciones más recientes. Los paquetes sin manifiesto siguen disponibles para instalación manual.
+
+El SHA-256 permite comprobar la integridad contra el manifiesto publicado en GitHub. Para autenticar criptográficamente al editor hace falta una firma de confianza. El actualizador comprueba Authenticode cuando existe y aplica las políticas de Windows para los archivos descargados.
