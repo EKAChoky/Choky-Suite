@@ -1,10 +1,14 @@
 # Relevo · Choky Studio
 
-## #76 · Mapas y rutas, fase 1 · In Progress
+## #76 · Mapas y rutas, fase 1 · Ready for Beta Testing
 
-Base `c4d253f0fc82` de `Choky`, sincronizada con `origin/Choky` tras fetch. Incluye BETA 4.13.10 `3cee48579770` y base protegida `ff0683a27d72`. El responsable aprobó Gráficos y estadísticas, fondos animados y el monitor CPU/RAM/GPU. Aprobaciones registradas en #80, #81 y #111. Pulido visual global reservado para la etapa final. [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) en In Progress.
+Base `c4d253f0fc82` de `Choky`, sincronizada con `origin/Choky` tras fetch. Incluye BETA 4.13.10 `3cee48579770` y base protegida `ff0683a27d72`. El responsable aprobó Gráficos y estadísticas, fondos animados y el monitor CPU/RAM/GPU. Aprobaciones registradas en #80, #81 y #111. Pulido visual global reservado para la etapa final.
 
-Editor en `src/app/tab-maps.js`, elemento Canvas en `src/engine/elements/maps.js`, datos y procedencia en `src/data/natural-earth.js` y THIRD_PARTY_NOTICES. Pasaron las tres comprobaciones de `tools/maps.test.mjs` en Chromium, con red desactivada, destinos y paradas, entrada por puntero y teclado, antimeridiano, controles de animación y vista de 650 px. Los archivos protegidos y el bloque del monitor coinciden con la base. Publicación 4.13.11 pendiente de la puerta Windows. Siguiente · compilar e instalar desde el commit limpio, comprobar el acceso habitual de Explorer, sincronizar y publicar.
+Editor en `src/app/tab-maps.js`, elemento Canvas en `src/engine/elements/maps.js`, datos y procedencia en `src/data/natural-earth.js` y THIRD_PARTY_NOTICES. Pasaron las tres comprobaciones de `tools/maps.test.mjs` en Chromium, con red desactivada, destinos y paradas, entrada por puntero y teclado, antimeridiano, controles de animación y vista de 650 px. Los archivos protegidos y el bloque del monitor coinciden con la base.
+
+BETA 4.13.11 instalada y publicada desde `4552fac5dc28` de `Choky`. Pasó la regresión Windows con monitor, Descargas MOV y ProRes, proyectos, presets y actualizador. La segunda apertura aislada desde Explorer dio CPU 3,6 %, RAM 463 MiB y GPU 3 %. El refresco dio 3,8 %/475 MiB/3 %. El acceso habitual abrió la revisión prevista de forma receptiva y mostró el editor, con 1,2 %/369 MiB/0 %. La descarga pública de ambos activos coincide por tamaño y SHA-256. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-4552fac5dc28/Instalar-Choky-Studio-BETA.exe) [Manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-4552fac5dc28/choky-update.json)
+
+Siguiente · el responsable busca dos ciudades sin conexión, coloca una parada, prueba zoom y desplazamiento y reproduce la ruta en una ventana estrecha. Esperar su aprobación. [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) y ROADMAP están en Ready for Beta Testing. La credencial carece de permisos para GitHub Projects.
 
 ## #81 · Fondos y Biblioteca en Gráficos · Ready for Beta Testing
 

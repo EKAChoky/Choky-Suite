@@ -2,7 +2,7 @@
 
 ## BETA 4.13.11 · Mapas y rutas, fase 1
 
-[#76](https://github.com/EKAChoky/Choky-Suite/issues/76) · **In Progress**. Mapa mundial y búsqueda offline, origen, destino, paradas, colocación manual y ruta animada con zoom y desplazamiento. Cámara avanzada, vehículos, estilos decorativos y exportación completa quedan para fases posteriores. El pulido visual global pasa a la etapa final de desarrollo.
+[#76](https://github.com/EKAChoky/Choky-Suite/issues/76) · **Ready for Beta Testing**. Mapa mundial y búsqueda offline, origen, destino, paradas, colocación manual y ruta animada con zoom y desplazamiento. Pasaron las pruebas del editor y la puerta Windows en `4552fac5dc28`. Cámara avanzada, vehículos, estilos decorativos y exportación completa quedan para fases posteriores. El pulido visual global pasa a la etapa final de desarrollo. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-4552fac5dc28/Instalar-Choky-Studio-BETA.exe)
 
 ## BETA 4.13.10 · Fondos y Biblioteca en Gráficos
 
@@ -112,7 +112,7 @@ Pendientes en [GitHub](https://github.com/EKAChoky/Choky-Suite/issues): #95 bibl
 | Incidencia | Objetivo | Estado |
 |---|---|---|
 | [#75](https://github.com/EKAChoky/Choky-Suite/issues/75) | Travel Graphics Studio · gráficos de viaje | Backlog |
-| [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) | Mapas y rutas animadas · fase 1 | In Progress |
+| [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) | Mapas y rutas animadas · fase 1 | Ready for Beta Testing |
 | [#77](https://github.com/EKAChoky/Choky-Suite/issues/77) | Gaming Studio · marcadores y estadísticas | Backlog |
 | [#78](https://github.com/EKAChoky/Choky-Suite/issues/78) | Cinematic Titles Studio · títulos y créditos | Backlog |
 | [#79](https://github.com/EKAChoky/Choky-Suite/issues/79) | Social Media Studio · consolidación de gráficos sociales | Backlog |
