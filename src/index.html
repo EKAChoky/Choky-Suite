@@ -34,6 +34,7 @@
   <button class="tab" data-tab="efectos"><span class="ti" aria-hidden="true">✺</span>Efectos</button>
   <button class="tab" data-tab="motion"><span class="ti" aria-hidden="true">▤</span>Motion Scene Studio</button>
   <button class="tab" data-tab="meme"><span class="ti" aria-hidden="true">▧</span>Meme Studio</button>
+  <button class="tab" data-tab="charts"><span class="ti" aria-hidden="true">▥</span>Gráficos y estadísticas</button>
   <button class="tab" data-tab="escenas"><span class="ti" aria-hidden="true">⧉</span>Escenas</button>
   <button class="tab" data-tab="finales"><span class="ti" aria-hidden="true">▣</span>Pantallas finales</button>
   <button class="tab" data-tab="contador"><span class="ti" aria-hidden="true">⏱</span>Contador</button>
@@ -396,6 +397,7 @@
 <section class="page" data-page="intros" hidden><div class="soon"><h2>Intros y escenas</h2><p>Esta pestaña llega en una próxima versión de esta actualización. Mientras tanto, todo lo de Suscripción funciona igual que antes.</p></div></section>
 <section class="page" data-page="motion" hidden></section>
 <section class="page" data-page="meme" hidden></section>
+<section class="page" data-page="charts" hidden></section>
 <section class="page" data-page="escenas" hidden>
 <div class="scbar">
   <label>Escena<select id="scSel"></select></label>
@@ -785,6 +787,7 @@ if(NEU){
 //@include engine/gl3d.js
 //@include engine/fit.js
 //@include engine/anim.js
+//@include engine/elements/charts.js
 //@include engine/scene.js
 </script>
 <script>
@@ -831,6 +834,7 @@ if(NEU){
 //@include app/motion-templates.js
 //@include app/tab-motion-scene.js
 //@include app/tab-meme-studio.js
+//@include app/tab-charts.js
 //@include app/tab-comentarios.js
 //@include app/tab-carteles.js
 //@include app/tab-stingers.js

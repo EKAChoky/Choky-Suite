@@ -290,6 +290,28 @@ body[data-tab="motion"] #peakBtn,body[data-tab="motion"] #lTest{display:none}
 
 /* Meme Studio usa la geometría de pista y el inspector de Motion Scene. */
 [data-page="meme"] fieldset:has(.meme-workspace){grid-column:1/-1}
+[data-page="charts"] fieldset:has(.chart-content){grid-column:1/-1;min-width:0}
+.chart-content{min-width:0}
+.chart-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px 12px;align-items:end}
+.chart-fields>label,.chart-fields :is(input,select){min-width:0}
+.chart-fields>.imgf,.chart-fields>.chart-actions{grid-column:1/-1}
+.chart-options .chart-fields{padding-top:8px}
+.chart-main-fields{margin-bottom:10px}
+.chart-table-scroll{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.chart-table{width:100%;min-width:290px;border-collapse:collapse;table-layout:fixed}
+.chart-table th,.chart-table td{padding:3px 5px;text-align:left}
+.chart-table th{position:sticky;top:0;background:var(--panel);color:var(--mute);font-size:12px}
+.chart-table th:first-child{width:46px}
+.chart-table th:nth-child(3){width:23%}
+.chart-table th:nth-child(4){width:20%}
+.chart-table th:last-child{width:48px}
+.chart-table td input{width:100%;min-width:0;padding:4px 5px;font-size:13px}
+.chart-table td input[type=color]{height:30px;padding:2px}
+.chart-table td button{width:100%;padding:4px 1px}
+.chart-selected{background:#9870ed1a}
+.chart-selected button{border-color:var(--acc)}
+.chart-content .status:empty{display:none}
+body[data-tab="charts"] #lTest,body[data-tab="charts"] #peakBtn{display:none}
 .meme-workspace>.motion-tools{margin-bottom:8px}
 .meme-workspace .motion-inspector details{margin:6px 0}
 .meme-timeline{--head:var(--meme-playhead,0%);min-width:0;margin-bottom:9px;padding:5px 8px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}

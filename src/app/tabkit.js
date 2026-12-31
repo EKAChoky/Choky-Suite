@@ -47,6 +47,7 @@ async function kitLoadImgs(c){ if(c.fontFile&&c.fontName){ try{ await registerFo
 
 function makeKit(o){
   const K={o, ub:{}}, KEY='chokyTab_'+o.tab, PKEY='chokyPresets_'+o.tab, root=document.querySelector(`[data-page="${o.tab}"]`);
+  const videoOnly=o.overlayEditor||o.videoOnly;
   let st={kind:o.kinds[0], cfgs:{}, exp:Object.assign({},KIT_EXP,o.tab==='contador'?{res:'1920'}:{},o.exp||{})};   // el Contador se queda como estaba
   try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.cfgs){ st.kind=s.kind; st.cfgs=s.cfgs; Object.assign(st.exp,s.exp||{}); } }catch(e){}
   if(!o.kinds.includes(st.kind)) st.kind=o.kinds[0];
@@ -118,15 +119,15 @@ function makeKit(o){
       <div class="row3" data-xs="custom"><label>Ancho (px)<input type="number" data-x="cw" min="64" max="7680" step="2"></label><label>Alto (px)<input type="number" data-x="ch" min="64" max="7680" step="2"></label><p class="hint">Personalizado: este tamaño manda sobre el formato 16:9 / 9:16 / 1:1.</p></div>
       <div class="row3"><label data-xs="bgc">Color de fondo<input type="color" data-x="bgc"></label>
         <label data-xs="fmt">Formato transparente<select data-x="fmt">${FMT_OPTS}</select></label></div>
-      <details class="context-help"><summary aria-label="Ayuda sobre formatos de salida" title="Qué formato elegir">?</summary><p>${o.overlayEditor?'Usa MOV con alfa y un lienzo transparente para superponer el clip. Para MP4, elige un fondo de salida. PNG guarda el fotograma actual. En Windows puedes arrastrar el archivo desde Descargas de WebView2 a tu editor.':'MOV o ProRes con alfa conservan la transparencia. MP4 usa el fondo seleccionado. El HTML de OBS se abre como fuente de navegador y, si activas el calendario, incluye una copia de las fechas.'}</p></details>
+      <details class="context-help"><summary aria-label="Ayuda sobre formatos de salida" title="Qué formato elegir">?</summary><p>${o.overlayEditor?'Usa MOV con alfa y un lienzo transparente para superponer el clip. Para MP4, elige un fondo de salida. PNG guarda el fotograma actual. En Windows puedes arrastrar el archivo desde Descargas de WebView2 a tu editor.':videoOnly?'MOV o ProRes con alfa conservan la transparencia. Para MP4, elige un fondo de salida. En Windows puedes arrastrar el archivo desde Descargas de WebView2 a tu editor.':'MOV o ProRes con alfa conservan la transparencia. MP4 usa el fondo seleccionado. El HTML de OBS se abre como fuente de navegador y, si activas el calendario, incluye una copia de las fechas.'}</p></details>
       <details class="editor-section"><summary>Ajustes avanzados de video</summary><div class="qrow" data-qual="1"></div></details>
       ${o.adaptFormat?formatCopyHTML():''}
       <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button>${exportShelfOn?`<button type="button" id="${id('expQuick')}" title="Usar la última carpeta de video y elegir un nombre disponible">Exportar rápido</button>`:''}<button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}"${o.overlayEditor?' hidden':''}>Añadir a la Lista</button>${extraButtons(false)}</div>
-      ${o.overlayEditor?'<div hidden>':''}<h3>OBS</h3>
+      ${videoOnly?'<div hidden>':''}<h3>OBS</h3>
       <div class="row3"><label>Repetir cada (min)<input type="number" data-x="obsEvery" min="0" max="180"></label><label>Primera vez a los (min)<input type="number" data-x="obsFirst" min="0" max="180" step="0.5"></label>
         <div class="checks"><label data-xs="crop"><input type="checkbox" data-x="crop">Recortar al contenido (MOV / PNG): solo la caja del elemento, sin lienzo vacío</label><label><input type="checkbox" data-x="obsShow">Salir al hacer visible la fuente</label><label><input type="checkbox" data-x="obsDyn">Activar calendario de festividades</label><button type="button" class="mini calendar-help" aria-label="Abrir el calendario de festividades" title="Administra las festividades activas en el calendario">?</button><label data-xs="persist"><input type="checkbox" data-x="persist">Siempre visible</label></div></div>
       <button class="go" id="${id('obs')}">Descargar para OBS (.html)</button><button data-kitlink="${o.tab}" title="Programa de PC: un enlace fijo para OBS que se actualiza solo al cambiar los ajustes">🔗 Enlace en vivo para OBS</button>
-      <p class="hint" id="${id('xhint')}"></p>${o.overlayEditor?'</div>':''}<p class="status" id="${id('st')}" role="status"></p></fieldset>${o.tab==='motion'?'':'</details>'}</div>`;
+      <p class="hint" id="${id('xhint')}"></p>${videoOnly?'</div>':''}<p class="status" id="${id('st')}" role="status"></p></fieldset>${o.tab==='motion'?'':'</details>'}</div>`;
   $(id('temas')).innerHTML=themeChipsHTML();
   if(o.groups){
     const category=$(id('category')), kinds=$(id('kinds'));
@@ -167,7 +168,7 @@ function makeKit(o){
     const anim=$(id('anim'));
     if(anim) anim.innerHTML=layoutHTML(lay.filter(f=>f.k!=='h_anim'&&animHas(f)));
     $(id('lay')).innerHTML=layoutHTML(anim?lay.filter(f=>!animHas(f)):lay)+(o.overlayEditor?'':'<p class="hint">X/Y en píxeles de 1080p (se escalan solos a 1440p y 4K). Tamaño 100 % = el normal.</p>');
-    if(o.overlayEditor&&anim) anim.parentElement.hidden=true;
+    if(anim) anim.parentElement.hidden=!!o.overlayEditor||!anim.children.length;
     const tnc=Object.assign({},c,{bg:st.exp.bg}), tnOn=tnActive(tnc); $(id('tnset')).hidden=!tnOn;   // v4.6: panel del túnel solo cuando se usa
     if(tnOn){ $(id('tn')).innerHTML=TN_FIELDS.filter(f=>!(f.k==='tn_loop'&&(c.loopLen&&c.bgMode==='tunnel'))&&(!f.show||f.show(c))).map(f=>fieldHTML(f,c)).join(''); say(id('tninfo'),tnInfo(c,c.bgMode==='tunnel'&&c.loopLen?c.loopLen:tnLoopOf(c))); }
     root.querySelectorAll('[data-extra]').forEach(b=>{ const x=o.extra[+b.dataset.extra]; b.hidden=!!(x.show&&!x.show(c)); });
@@ -339,7 +340,7 @@ function makeKit(o){
     run(`${K.fname(c0)}${cutTag}${cropTag}_${W}x${H}_${fps}fps_${opq?'fondo.mp4':fmt==='mp4'?(st.exp.bg==='tunnel'?'tunel.mp4':'croma.mp4'):fmtTail(fmt)}`, async name=>{
       await K.loadAssets(); const j=K.job(fmt==='mp4'&&!opq?st.exp.bg:'alpha'); o.checkMedia?.(j.cfg); await ensureFont([j.cfg.font]); const D=elDur(j.cfg);
       const crop=(st.exp.crop&&fmt!=='mp4'&&o.tab!=='contador')?cropRect(j.cfg,W,H):null;
-      const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps,crop,streamMOV:o.overlayEditor});
+      const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps,crop,streamMOV:videoOnly});
       if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliver(name,blob); },{quick}); };
   $(id('png')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0), frameTime=o.stillTime?.();
     run(`${K.fname(c0)}${(st.exp.crop&&st.exp.bg==='alpha'&&o.tab!=='contador'&&!elOf(c0).full)?'_recorte':''}_${W}x${H}.png`, async name=>{ await K.loadAssets(); const j=K.job(); o.checkMedia?.(j.cfg); await ensureFont([j.cfg.font]); const oc=new OffscreenCanvas(W,H);
@@ -363,7 +364,9 @@ function makeKit(o){
       await deliver(n, obsHTML(rows,{id:'kit_'+o.tab+'_'+st.kind,mode:'order',every:+st.exp.obsEvery||0,first:+st.exp.obsFirst||0,once:false,onShow:!!st.exp.obsShow,dyn:!!st.exp.obsDyn,
         persist:!!(E.persistable&&(st.exp.persist||E.alwaysOn)), live:!!E.live})); }); });
   K.hook=async()=>{ K.prevAspect(); await K.loadAssets(); ensureFont([K.cfg().font]); };
-  K.o=o; KIT[o.tab]=K; window.__kit=Object.assign(Object.create(KIT),{KIT,kitResolve}); TAB_HOOKS[o.tab]=K.hook; TAB_READY.add(o.tab); TAB_PREVIEW.add(o.tab); TAB_LISTA.add(o.tab);
+  K.o=o; KIT[o.tab]=K; window.__kit=Object.assign(Object.create(KIT),{KIT,kitResolve}); TAB_HOOKS[o.tab]=K.hook; TAB_READY.add(o.tab); TAB_PREVIEW.add(o.tab);
+  if(o.videoOnly) $(id('list')).hidden=true;
+  else TAB_LISTA.add(o.tab);
   K.render(); return K;
 }
 // filas (snapshots) → datos para el .html de OBS: cfg resuelta + sonidos propios como data URL

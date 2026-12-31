@@ -180,6 +180,7 @@ function creativeDestination(item){
   const type=item.kind==='font'?'fontfile':item.kind==='sound'?'audio':'image';
   if((type==='image'&&item.asset)||type==='audio')
     targets.push({tab:'meme',kind:'memeStudio',label:'Meme Studio · Añadir pista'});
+  if(type==='image'&&item.asset) targets.push({tab:'charts',kind:'chartsStudio',label:'Gráficos y estadísticas · Imagen del dato seleccionado'});
   for(const [tab,K] of Object.entries(KIT)){
     for(const kind of K.o.kinds){
       const el=ELEMENTS[kind];
@@ -208,6 +209,7 @@ function creativeDestination(item){
       showQuickTool(tab);
       await K.openKind(kind);
       if(tab==='meme') await memeAddLibrary(item);
+      else if(tab==='charts'&&!field) await chartUseLibrary(item);
       else await creativeSetField(K,field,item);
       await K.loadAssets();
       dialog.close();

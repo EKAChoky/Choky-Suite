@@ -1,5 +1,15 @@
 # Relevo · Choky Studio
 
+## #81 y #80 · Gráficos y estadísticas · In Progress
+
+Inicio en `Choky`, HEAD y upstream sincronizados en `7e9f465` tras fetch. Incluye BETA 4.13.8 `ff0683a27d72`, base permanente del monitor. El responsable autorizó este lote y aprobó flujo básico de Meme Studio, PNG transparentes, reproducción de audio, Descargas nativas y arrastre a Premiere, y colores y materiales originales PNG 3D. Recorte en Meme Studio queda en el backlog.
+
+Editor y motor en `src/app/tab-charts.js` y `src/engine/elements/charts.js`. El lote usa el kit y la Biblioteca existentes. `tools/charts-studio.test.mjs` pasó cuatro comprobaciones en WebView2 aislado: CSV y edición de filas, diez tipos y sus fotogramas, edición directa y recuperación de PNG/preset/favorito, y Descargas nativas con MOV ARGB/PCM y MP4 cuadrado. El muestreo de 40 cuadros de gráficos a 480 × 270 con lectura de píxeles tomó 165 ms. Los archivos protegidos y el bloque del monitor coinciden con la base 4.13.8.
+
+Las etiquetas de #81 y #80 están en In Progress. El token permite actualizar incidencias y carece de alcance para GitHub Projects. Las aprobaciones se registraron en #116, #105 y D2 de #99.
+
+Siguiente · registrar la revisión candidata de 4.13.9 en `Choky`, compilar el instalador limpio, superar la puerta Windows, verificar la instalación desde Explorer y publicar el instalador y el manifiesto. [#81](https://github.com/EKAChoky/Choky-Suite/issues/81) [#80](https://github.com/EKAChoky/Choky-Suite/issues/80)
+
 ## #111 · Reapertura desde Explorer · Ready for Beta Testing
 
 Base BETA 4.13.7 `54dfafecc0b4`. Arrancar desde PowerShell medía incluso tras cerrar y reabrir. La vista de escritorio de Explorer reprodujo los tres guiones. Neutralino devolvió PID 0 antes de iniciar el auxiliar. En el mismo proceso, el comando corto funcionó y un argumento codificado largo falló con un script trivial. El mismo muestreador por entrada estándar devolvió CPU 2,4 %, RAM 605 MiB y GPU 3 %. El cambio se limita al arranque y al contrato de disponibilidad. La validación incorpora cierre total y reapertura desde Explorer sin depuración.

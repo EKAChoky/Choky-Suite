@@ -179,7 +179,8 @@ function loop(now){
     showPreviewCacheStatus('unavailable','vista previa ocupada');
   if(curTab==='motion'&&!pv) motionSyncClock(D);
   if(curTab==='meme') memeSyncTransport(job,D);
-  const motionTime=curTab==='motion'&&!pv?motionPreviewTime(job.cfg,Math.min(tt,D),playing):curTab==='meme'&&!playing?Math.min(tt,D):null;
+  const motionTime=curTab==='motion'&&!pv?motionPreviewTime(job.cfg,Math.min(tt,D),playing):
+    ['meme','charts'].includes(curTab)&&!playing?Math.min(tt,D):null;
   const staticMotion=motionTime!==null;
   const paintKey=motionPreviewPaint;
   const paintMatches=staticMotion&&paintKey?.job===job&&paintKey.w===cv.width&&paintKey.h===cv.height&&paintKey.guides===QUAL.guides&&paintKey.motionTime===motionTime;
@@ -195,7 +196,7 @@ function loop(now){
 const previewFrames = lifeFrame(loop), previewStates = new Map();
 function hidePreview(id){
   previewFrames.onHide();
-  if(id==='motion'||id==='meme') motionPreviewPaint=null;
+  if(id==='motion'||id==='meme'||id==='charts') motionPreviewPaint=null;
   if(id==='efectos'){ clearPreview3d(); t3ReleasePreview(); showPreviewCacheStatus(); }
   previewStates.set(id, { playing, tt, lastT, pv });
 }

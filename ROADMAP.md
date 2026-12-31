@@ -1,18 +1,24 @@
 # Choky Studio Development
 
+## Lote activo · Gráficos y estadísticas
+
+[#81](https://github.com/EKAChoky/Choky-Suite/issues/81) y [#80](https://github.com/EKAChoky/Choky-Suite/issues/80) · **In Progress**. Gráficos animados y comparativas con tabla, estilos y exportación compartida. Mapas y líneas temporales siguen en el backlog.
+
 ## Corrección prioritaria · Monitor Windows
 
 [#111](https://github.com/EKAChoky/Choky-Suite/issues/111) · **Ready for Beta Testing**. Arranque desde Explorer corregido. La validación obligatoria incluye cierre y reapertura. [BETA 4.13.8](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-ff0683a27d72) publicada e instalada con tres aperturas normales verificadas. La demora de primera entrada en Contador y Temas queda pendiente para un lote separado.
 
 ## BETA 4.13.6 · Meme Studio
 
-[#116](https://github.com/EKAChoky/Choky-Suite/issues/116) · **Ready for Beta Testing**. Editor ligero con capas, pistas de audio, animaciones, salida MOV alfa, MP4, PNG y WAV. Incluye proyectos, Biblioteca, Creación rápida y Descargas nativas. [BETA 4.13.6](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-fc879e6dc0c4) publicada e instalada. Pendiente de aprobación y comprobación con Premiere por el responsable. Base `2cae52f92c99` respaldada por la etiqueta `recovery/pre-meme-studio-2cae52f92c99`.
+[#116](https://github.com/EKAChoky/Choky-Suite/issues/116) · **Completed**. El responsable aprobó el flujo básico, la importación de PNG transparentes, la reproducción de audio y el flujo de Descargas nativas con arrastre a Premiere. También aprobó los colores y materiales originales de PNG 3D (D2). Las demás comprobaciones D conservan sus estados. [BETA 4.13.6](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-fc879e6dc0c4).
+
+Recorte de imágenes en Meme Studio · **Backlog**.
 
 ## Prioridad vigente · revisión de las 23 pestañas de 4.13.0
 
 **Entrega A–G en 4.13.4 · 037c143e20a7**. Publicación e instalación COMPLETED. Pruebas reales y aprobación PENDING MANUAL VALIDATION. F9 PENDING fuera de alcance.
 
-Orden histórico de la revisión A–G. Los módulos nuevos ajenos a #116 siguen aplazados. PENDING MANUAL VALIDATION equivale a Ready for Beta Testing. COMPLETED requiere aprobación.
+Orden histórico de la revisión A–G. PENDING MANUAL VALIDATION equivale a Ready for Beta Testing. COMPLETED requiere aprobación.
 
 - #111 BETA 4.13.1 bd6e4f0da98b · A1–A2 PENDING MANUAL VALIDATION · monitor Windows y Predicción.
 - A3 PENDING MANUAL VALIDATION · Biblioteca (#95/103) retirar solo referencias, renombrar, mover, reemplazar y mostrar usos sin romper presets. A4 PENDING MANUAL VALIDATION · Lago y montaña en Ubicación, Última hora y compatibles. A5 PENDING MANUAL VALIDATION · Verificar paleta de Glitch.
@@ -41,7 +47,7 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 
 [#108 · Creación rápida](https://github.com/EKAChoky/Choky-Suite/issues/108) · **Ready for Beta Testing**. Búsqueda y accesos personales a herramientas, variantes, temas, presets y recursos. [Instalador BETA 4.12.0](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-0c3998b7381b/Instalar-Choky-Studio-BETA.exe).
 
-[#105 · Arrastre nativo de exportaciones](https://github.com/EKAChoky/Choky-Suite/issues/105) · **Ready for Beta Testing**. Premiere importó el MOV desde Descargas de WebView2 y el proyecto confirmó la ruta original. [BETA 4.10.6](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-a35aea4c0af5).
+[#105 · Arrastre nativo de exportaciones](https://github.com/EKAChoky/Choky-Suite/issues/105) · **Completed**. Premiere importó el MOV desde Descargas de WebView2 y el proyecto confirmó la ruta original. El responsable aprobó el flujo de Descargas nativas y arrastre a Premiere. [BETA 4.10.6](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-a35aea4c0af5).
 
 [#64 · Calidad y rendimiento de exportación](https://github.com/EKAChoky/Choky-Suite/issues/64) · **Ready for Beta Testing**. La referencia práctica es UHD a 30 FPS, con 60 FPS para gráficos que lo necesiten. El flujo de un video de viajes en Premiere confirmó el uso de gráficos con alfa y reportó archivos de hasta unos 600 MB. La [BETA 4.10.5](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-97096ecbeaa5) incorpora #66 y la medición de memoria de exportación de #63. [Resultados y validación](docs/EXPORT_BENCHMARK.md).
 
@@ -102,8 +108,8 @@ Pendientes en [GitHub](https://github.com/EKAChoky/Choky-Suite/issues): #95 bibl
 | [#77](https://github.com/EKAChoky/Choky-Suite/issues/77) | Gaming Studio · marcadores y estadísticas | Backlog |
 | [#78](https://github.com/EKAChoky/Choky-Suite/issues/78) | Cinematic Titles Studio · títulos y créditos | Backlog |
 | [#79](https://github.com/EKAChoky/Choky-Suite/issues/79) | Social Media Studio · consolidación de gráficos sociales | Backlog |
-| [#80](https://github.com/EKAChoky/Choky-Suite/issues/80) | Comparison Studio · comparativas visuales | Backlog |
-| [#81](https://github.com/EKAChoky/Choky-Suite/issues/81) | Infographics Studio · visualización animada de datos | Backlog |
+| [#80](https://github.com/EKAChoky/Choky-Suite/issues/80) | Comparativas visuales dentro de Gráficos y estadísticas | In Progress |
+| [#81](https://github.com/EKAChoky/Choky-Suite/issues/81) | Gráficos y estadísticas · visualización animada de datos | In Progress |
 | [#82](https://github.com/EKAChoky/Choky-Suite/issues/82) | Documentary Studio · recursos documentales | Backlog |
 
 ## Publicación pública futura · Backlog

@@ -1,5 +1,11 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.13.9 · Gráficos y estadísticas
+
+- Crea barras, comparativas, líneas, gráficos circulares y de anillo, porcentajes, progresos, cifras y rankings animados. Edita hasta 20 datos con unidades, imágenes, colores e importación CSV. [#81](https://github.com/EKAChoky/Choky-Suite/issues/81) [#80](https://github.com/EKAChoky/Choky-Suite/issues/80)
+- Usa cinco estilos, temas de la aplicación, posición y tamaño directos, y animaciones con demora, curva y pausa final. Guarda y recupera composiciones desde presets, Creación rápida y Mis proyectos.
+- Exporta en horizontal, vertical o cuadrado con MOV o ProRes con alfa, MP4 con fondo, PNG y audio.
+
 ## 4.13.8 · Monitor al reabrir en Windows · beta-ff0683a27d72
 
 - Arrancar el auxiliar con el comando corto y confirmar que recibe el muestreador. Verificar cierre, reapertura y refresco desde un acceso directo de Explorer antes de publicar. [#111](https://github.com/EKAChoky/Choky-Suite/issues/111)
