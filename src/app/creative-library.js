@@ -54,7 +54,7 @@ function creativeReadFile(file){
     reader.readAsDataURL(file);
   });
 }
-async function creativeImportFile(kind,file){
+async function creativeReadAsset(kind,file){
   if(!CREATIVE_IMPORT.includes(kind)||!file?.size||file.size>12e6) throw new Error('Elige un archivo de hasta 12 MB.');
   let asset, preview;
   if(CREATIVE_IMAGES.includes(kind)){
@@ -71,11 +71,97 @@ async function creativeImportFile(kind,file){
     if(!supported) throw new Error(kind==='font'?'Elige una fuente TTF, OTF, WOFF o WOFF2.':'Elige un sonido WAV, MP3, OGG, M4A, AAC o FLAC.');
     asset=assetPut(await creativeReadFile(file));
   }
+  return {asset,preview};
+}
+async function creativeImportFile(kind,file){
+  const {asset,preview}=await creativeReadAsset(kind,file);
   const existing=creativeLocal.find(item=>item.kind===kind&&item.asset===asset);
   if(existing) return 'Este recurso ya está en tu biblioteca.';
   const label=file.name.replace(/\.[^.]+$/,'').slice(0,120)||file.name.slice(0,120);
   creativeSave([creativeEntry(kind,projectId(),label,{asset,preview,source:'Archivo local'}),...creativeLocal],creativeFavorites);
   return 'Recurso añadido a la biblioteca.';
+}
+function creativeUses(asset){
+  const uses=new Set();
+  const check=(label,collect)=>{
+    const refs=new Set();
+    collect(refs);
+    if(refs.has(asset)) uses.add(label);
+  };
+  const keys=Object.keys(localStorage);
+  for(const p of Object.values(projects.projects)){
+    for(const r of p.resources||[]) check(p.name+' · '+r.name,set=>{
+      if(r.snapshot) snapRefs(r.snapshot,set);
+      if(r.scene) seSceneRefs(r.scene,set);
+    });
+    const prefix=projectDraftKey(p,'chokyTab_');
+    for(const key of keys.filter(k=>k.startsWith(prefix))){
+      const draft=projectRead(key,{});
+      check(p.name+' · Borrador de '+(TAB_INFO[key.slice(prefix.length)]?.[0]||'editor'),set=>{
+        for(const cfg of [...Object.values(draft.cfgs||{}),draft.defaults]) if(cfg) snapRefs({cfg},set);
+      });
+    }
+  }
+  for(const c of listChannels()) if([c.logo,c.avatar,...(c.links||[]).map(n=>n.icon)].includes(asset)) uses.add('Canal · '+c.name);
+  for(const [tab,K] of Object.entries(KIT)){
+    check(TAB_INFO[tab][0],K.refs);
+    for(const [name,p] of Object.entries(projectRead('chokyPresets_'+tab,{})))
+      check('Preset · '+name,set=>snapRefs(p,set));
+  }
+  for(const [name,p] of Object.entries(presets())) check('Preset · '+name,set=>snapRefs(p,set));
+  for(const [name,l] of Object.entries(lists())) check('Lista · '+name,set=>(l.rows||[]).forEach(r=>snapRefs(r.snap,set)));
+  check('Escenas',sceneRefsAll);
+  check('Perfil',profileRefs);
+  check('Temas personalizados',utRefs);
+  check('Alertas',alertRefs);
+  return [...uses];
+}
+function creativeManage(item,render){
+  const dialog=$('creativeManage'), form=dialog.querySelector('form');
+  const {label,kind,file}=form.elements;
+  form.reset();
+  label.value=item.label;
+  const types=CREATIVE_IMAGES.includes(item.kind)?CREATIVE_IMAGES:[item.kind];
+  kind.innerHTML=projectOptions(types.map(k=>[k,CREATIVE_KINDS[k]]),item.kind);
+  kind.disabled=types.length===1;
+  file.accept=CREATIVE_ACCEPT[item.kind]||'image/png,image/jpeg,image/webp';
+  const uses=creativeUses(item.asset);
+  $('creativeUses').innerHTML=(uses.length?uses:['Sin usos detectados']).map(u=>'<li>'+esc(u)+'</li>').join('');
+  say('creativeEditStatus','');
+  const finish=message=>{
+    creativeStop();
+    dialog.close();
+    render();
+    say('creativeStatus',message);
+  };
+  form.querySelector('[data-cancel]').onclick=()=>dialog.close();
+  form.querySelector('[data-remove]').onclick=()=>{
+    if(!confirm('¿Quitar «'+item.label+'» de la biblioteca? Se conservan el original y sus usos actuales.')) return;
+    try{
+      const favorites=new Set(creativeFavorites);
+      favorites.delete(item.key);
+      creativeSave(creativeLocal.filter(entry=>entry!==item),favorites);
+      finish('Recurso retirado de la biblioteca.');
+    }catch(error){ say('creativeEditStatus',errTxt(error)); }
+  };
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const name=label.value.trim(), category=kind.value;
+    if(!name) return say('creativeEditStatus','Escribe un nombre.');
+    const controls=[...form.querySelectorAll('button')];
+    controls.forEach(b=>b.disabled=true);
+    dialog.oncancel=e=>e.preventDefault();
+    try{
+      const replacement=file.files[0]?await creativeReadAsset(category,file.files[0]):{};
+      const updated={...item,...replacement,label:name,kind:category};
+      if(creativeLocal.some(entry=>entry!==item&&entry.kind===category&&entry.asset===updated.asset))
+        throw new Error('El archivo ya está en esa categoría.');
+      creativeSave(creativeLocal.map(entry=>entry===item?updated:entry),creativeFavorites);
+      finish('Recurso actualizado en '+CREATIVE_KINDS[category]+'.');
+    }catch(error){ say('creativeEditStatus',errTxt(error)); }
+    finally{ dialog.oncancel=null; controls.forEach(b=>b.disabled=false); }
+  };
+  dialog.showModal();
 }
 function creativeFilters(host,kinds){
   host.innerHTML=`<div class="quick-filters">
@@ -102,6 +188,7 @@ function creativeView(filters,results,status,picker=false){
       return `<article class="quick-row creative-row" data-creative-key="${esc(item.key)}">
         <div class="creative-label">${preview}<div><strong>${esc(item.label)}</strong><small>${esc(CREATIVE_KINDS[item.kind])} · ${esc(item.source||'Incluido')}</small></div></div>
         <div class="btnrow">
+          ${!picker&&creativeLocal.includes(item)?'<button data-creative-action="manage">Gestionar</button>':''}
           ${item.kind==='sound'?'<button data-creative-action="listen">Escuchar</button>':''}
           ${picker||canOpen?`<button data-creative-action="use">${picker?'Elegir':'Aplicar'}</button>`:''}
           <button data-creative-action="favorite" aria-label="${esc('Favorito: '+item.label)}" aria-pressed="${favorite}">${favorite?'★':'☆'}</button>
@@ -121,6 +208,7 @@ function creativeView(filters,results,status,picker=false){
         limit+=CREATIVE_PAGE_SIZE; render();
         results.children[firstNew]?.querySelector('button')?.focus();
       }else if(!item) return;
+      else if(action==='manage') creativeManage(item,render);
       else if(action==='favorite'){
         const next=new Set(creativeFavorites);
         if(next.has(item.key)) next.delete(item.key); else next.add(item.key);

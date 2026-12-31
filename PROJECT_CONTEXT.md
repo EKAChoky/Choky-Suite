@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- Biblioteca identifica favoritos por key estable y referencias a contenido por asset. Cambiar el catálogo nunca debe reescribir proyectos ni invocar borrado de medios.
+
 - La simulación de Predicción solo se habilita en el trabajo de previsualización de Stream sin ronda. No mutar votos reales ni activar en OBS.
 
 - Monitor Windows #111. Usar Max(0.0, delta) para evitar que PowerShell redondee a segundos enteros. Una consulta pendiente, pausa oculta, recuperación a los 20 s de silencio y reintento a los 30 s.

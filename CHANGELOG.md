@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- Gestionar permite consultar usos, renombrar, reclasificar imágenes, reemplazar y retirar importaciones sin borrar originales (#111)
+
 - Predicción muestra segundos, votos y porcentajes simulados sin chat y deja paso a la ronda real (#111)
 
 - El monitor de Windows conserva fracciones de CPU, muestra RAM antes de GPU y permite reintentar si el auxiliar falla (#111)

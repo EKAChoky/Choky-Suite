@@ -2,6 +2,8 @@
 
 ## Revisión integral · #111 IN PROGRESS
 
+- A3 PENDING MANUAL VALIDATION · commit Choky identificado por «A3» (#111). src/app/creative-library.js, src/index.html, src/styles.css y tools/creative-library.test.mjs. Chromium a 860 y 1440 px, catálogo, dos editores y retirada tras cambio de imagen con referencia Motion intacta. Usos limitados a datos locales reconocidos. A2 en ffdc2d64eb53. Siguiente tarea vigente al entregar este cambio · A4 revisar geometría y animación de montañas en Rótulos.
+
 - A2 PENDING MANUAL VALIDATION · commit Choky identificado por «A2» (#111). src/app/tabkit.js, src/engine/elements/prediccion.js, tools/prediction-preview.test.mjs. Antes 211 errores cues desde Pregunta. Después ambos cambios desde Pregunta y Emotes sin errores, 60→59 s y 2→6 votos. 23 pruebas de rondas correctas y todos los tipos Stream declaran cues. Sin OBS real. A1 en 08dbeb02c9cc. Siguiente tarea vigente al entregar este cambio · A3 gestionar importaciones de Biblioteca.
 
 - A1 PENDING MANUAL VALIDATION · commit Choky identificado por «A1» (#111). src/app/resource-monitor.js. WebView2 instalado con script local en perfil de prueba, 3,6 % / 548 MiB / 3 % y tras interrumpir el auxiliar y diez clics un solo reinicio, 3,4 % / 479 MiB / 3 %. Pendiente empaquetado. Siguiente tarea vigente al entregar este cambio · A2 corregir cues y simulación de Predicción.

@@ -643,6 +643,20 @@
 </main>
 </div>
 
+<dialog id="creativeManage" aria-labelledby="creativeManageTitle">
+  <form>
+    <h2 id="creativeManageTitle">Gestionar recurso</h2>
+    <label>Nombre<input name="label" required maxlength="120"></label>
+    <label>Categoría<select name="kind"></select></label>
+    <label>Reemplazar en la biblioteca (opcional)<input type="file" name="file"></label>
+    <p class="hint">Reemplazar o quitar solo cambia el catálogo. El archivo original y las versiones usadas en proyectos y presets se conservan.</p>
+    <strong>Usos detectados</strong>
+    <ul id="creativeUses"></ul>
+    <p class="status" role="status" id="creativeEditStatus"></p>
+    <div class="btnrow"><button type="button" data-remove>Quitar de la biblioteca</button>
+      <button type="button" data-cancel>Cancelar</button><button class="primary">Guardar</button></div>
+  </form>
+</dialog>
 <dialog id="creativePicker" aria-labelledby="creativePickerTitle">
   <div class="creative-picker-head"><h2 id="creativePickerTitle">Elegir recurso</h2><form method="dialog"><button>Cerrar</button></form></div>
   <div id="creativePickerFilters"></div>

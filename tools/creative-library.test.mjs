@@ -75,4 +75,24 @@ try{
     assert(await page.$eval('[data-page=library]',node=>node.scrollWidth<=node.clientWidth+2));
     await page.screenshot({path:path.join(out,`library-${width}.png`)});
   }
+  await action('#creativeResults','marca local','manage');
+  await page.waitForSelector('#creativeManage[open]');
+  assert.match(await page.$eval('#creativeUses',n=>n.textContent),/Motion/);
+  await page.$eval('#creativeManage [name=label]',n=>n.value='Icono nuevo');
+  await page.select('#creativeManage [name=kind]','icon');
+  const other=path.join(out,'otro.png');
+  fs.writeFileSync(other,Buffer.from(await page.evaluate(()=>document.createElement('canvas').toDataURL().split(',')[1]),'base64'));
+  await (await page.$('#creativeManage [name=file]')).uploadFile(other);
+  await page.click('#creativeManage .primary');
+  await page.waitForSelector('#creativeManage:not([open])');
+  const changed=await page.evaluate(()=>JSON.parse(localStorage.chokyCreativeLibrary).items[0]);
+  assert.equal(changed.kind,'icon');
+  assert.notEqual(changed.asset,asset);
+  await action('#creativeResults','Icono nuevo','manage');
+  await page.click('#creativeManage [data-remove]');
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.chokyCreativeLibrary).items.length),0);
+  assert.equal(await page.evaluate(()=>__kit.KIT.motion.cfg().img_motion_cover),asset);
+  assert(await page.evaluate(k=>!!localStorage.getItem('subBtnAsset_'+k),asset));
+  assert.deepEqual(errors,[]);
+  console.log('3. Usos, cambio de categoría y nombre, reemplazo y retirada seguros');
 }finally{ await browser.close(); }
