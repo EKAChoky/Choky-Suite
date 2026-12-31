@@ -1,6 +1,6 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
-## 4.13.8 · Monitor al reabrir en Windows
+## 4.13.8 · Monitor al reabrir en Windows · beta-ff0683a27d72
 
 - Arrancar el auxiliar con el comando corto y confirmar que recibe el muestreador. Verificar cierre, reapertura y refresco desde un acceso directo de Explorer antes de publicar. [#111](https://github.com/EKAChoky/Choky-Suite/issues/111)
 

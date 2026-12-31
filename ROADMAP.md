@@ -2,7 +2,7 @@
 
 ## Corrección prioritaria · Monitor Windows
 
-[#111](https://github.com/EKAChoky/Choky-Suite/issues/111) · **In Progress**. Corregir el arranque del auxiliar desde Explorer y añadir cierre y reapertura a la validación obligatoria. Base instalada [BETA 4.13.7](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-54dfafecc0b4). La demora de primera entrada en Contador y Temas queda pendiente para un lote separado.
+[#111](https://github.com/EKAChoky/Choky-Suite/issues/111) · **Ready for Beta Testing**. Arranque desde Explorer corregido. La validación obligatoria incluye cierre y reapertura. [BETA 4.13.8](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-ff0683a27d72) publicada e instalada con tres aperturas normales verificadas. La demora de primera entrada en Contador y Temas queda pendiente para un lote separado.
 
 ## BETA 4.13.6 · Meme Studio
 

@@ -1,10 +1,12 @@
 # Relevo · Choky Studio
 
-## #111 · Reapertura desde Explorer · In Progress
+## #111 · Reapertura desde Explorer · Ready for Beta Testing
 
 Base BETA 4.13.7 `54dfafecc0b4`. Arrancar desde PowerShell medía incluso tras cerrar y reabrir. La vista de escritorio de Explorer reprodujo los tres guiones. Neutralino devolvió PID 0 antes de iniciar el auxiliar. En el mismo proceso, el comando corto funcionó y un argumento codificado largo falló con un script trivial. El mismo muestreador por entrada estándar devolvió CPU 2,4 %, RAM 605 MiB y GPU 3 %. El cambio se limita al arranque y al contrato de disponibilidad. La validación incorpora cierre total y reapertura desde Explorer sin depuración.
 
-Siguiente · desplegar el candidato limpio 4.13.8 con la puerta BETA y probar tres arranques del binario instalado desde el acceso directo real con el perfil habitual. Publicar solo tras superar ambos.
+BETA 4.13.8 publicada e instalada desde `ff0683a27d72` en `Choky`. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-ff0683a27d72/Instalar-Choky-Studio-BETA.exe). Pasó la puerta de regresión con reapertura en perfil exclusivo y los activos se verificaron antes de publicar. En el perfil habitual, Explorer abrió el acceso directo tres veces con procesos nuevos y dos cierres completos. CPU/RAM/GPU en cada arranque, 3,4 %/660 MiB/3 %, 3,4 %/659 MiB/3 % y 3,9 %/657 MiB/3 %. Tras pulsar el botón, 3,7 %/666 MiB/3 %. La última ventana quedó abierta.
+
+Siguiente · esperar la aprobación del responsable tras su próxima apertura habitual. No iniciar otro lote.
 
 ## #111 · Monitor Windows · Ready for Beta Testing
 
