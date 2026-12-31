@@ -1,5 +1,11 @@
 # Relevo · Choky Studio
 
+## #76 · Mapas y rutas, fase 1 · In Progress
+
+Base `c4d253f0fc82` de `Choky`, sincronizada con `origin/Choky` tras fetch. Incluye BETA 4.13.10 `3cee48579770` y base protegida `ff0683a27d72`. El responsable aprobó Gráficos y estadísticas, fondos animados y el monitor CPU/RAM/GPU. Aprobaciones registradas en #80, #81 y #111. Pulido visual global reservado para la etapa final. [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) en In Progress.
+
+Editor en `src/app/tab-maps.js`, elemento Canvas en `src/engine/elements/maps.js`, datos y procedencia en `src/data/natural-earth.js` y THIRD_PARTY_NOTICES. Pasaron las tres comprobaciones de `tools/maps.test.mjs` en Chromium, con red desactivada, destinos y paradas, entrada por puntero y teclado, antimeridiano, controles de animación y vista de 650 px. Los archivos protegidos y el bloque del monitor coinciden con la base. Publicación 4.13.11 pendiente de la puerta Windows. Siguiente · compilar e instalar desde el commit limpio, comprobar el acceso habitual de Explorer, sincronizar y publicar.
+
 ## #81 · Fondos y Biblioteca en Gráficos · Ready for Beta Testing
 
 Base BETA 4.13.9 `d378acb7eb3f`. Inicio en `Choky` y `origin/Choky` sincronizados en `58761da`. El responsable observó que «Aplicar» abría Motion Scene Studio y que el selector excluía los fondos sin archivo. La corrección reutiliza el fondo de Escenas, Intros y finales y Motion Scene con un tema independiente de los colores del gráfico. La BETA instalada estaba abierta al empezar. La puerta de regresión conserva la reapertura desde Explorer de la base protegida.

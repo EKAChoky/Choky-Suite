@@ -545,3 +545,10 @@ body[data-tab="motion"] #setArea{padding:0 0 8px;scrollbar-gutter:auto;overflow:
 .stream-guide summary{cursor:pointer;font-weight:650}
 .stream-guide ol{padding-left:20px;line-height:1.5;font-size:13px}
 .stream-guide li+li{margin-top:6px}
+.route-city-form{display:grid;gap:8px}
+.route-zoom>button{flex:1 1 auto}
+body[data-tab="maps"] #cv{touch-action:none;cursor:grab}
+body[data-tab="maps"] #cv:active{cursor:grabbing}
+body[data-tab="maps"] #cv.route-placing{cursor:crosshair}
+body[data-tab="maps"] #cv:focus-visible{outline:2px solid var(--acc);outline-offset:-3px}
+body[data-tab="maps"] #peakBtn{display:none}

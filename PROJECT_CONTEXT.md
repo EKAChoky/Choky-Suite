@@ -1,5 +1,8 @@
 # Choky Studio · contexto operativo
 
+- Mapas y rutas (#76, fase 1) registra `mapsRoute` como elemento Canvas 2D de lienzo completo. Usa la vista previa, el transporte, el divisor y el ciclo de pestañas compartidos. La edición se conserva entre pestañas durante la sesión. La exportación, la cámara animada y los vehículos quedan para fases posteriores. El lienzo enfocable admite flechas para desplazar e Intro para colocar en el centro. El editor mantiene controles cartográficos propios junto al formulario.
+- Natural Earth se incrusta en el bloque de aplicación a través de los includes existentes. El mapa usa proyección equirectangular, tramos rectos con corte en el antimeridiano y avance proporcional a la longitud proyectada. El catálogo local contiene 1.251 lugares y busca por nombre, alias, región y país sin distinguir tildes. Las fuentes, versiones y permisos figuran en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 - Meme Studio (#116) usa el kit de pestañas para persistencia, formatos, perfiles, exportaciones e historial de proyectos. La composición guarda referencias a medios y geometría relativa al lienzo. Imagen y audio se decodifican para el editor activo y se liberan al salir. El MOV nativo se escribe por bloques a un archivo temporal y pasa por la misma entrega de Descargas WebView2 que ProRes. La mezcla usa la misma posición, recorte y volumen que el transporte. El inspector compacto prescinde de controles de OBS y Lista para centrar el flujo en medios de edición. No incorpora dependencias ni medios de terceros.
 
 - `tools/test-windows-updater.ps1` valida el instalador y su manifiesto generado por `tools/publish-beta.ps1`. Para una revisión de binario distinta del HEAD documental, pasa su revisión de 12 caracteres a `-Revision`.

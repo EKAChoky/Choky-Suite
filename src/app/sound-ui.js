@@ -30,7 +30,7 @@ function suspendTabAudio(){
 document.addEventListener('pointerdown', e=>{ if (!e.target.closest?.('#side .tab')) unlockTabAudio(); });
 function synthBuf(name){ if(!synthCache[name]){ const d=synth(name), b=getAC().createBuffer(1,d.length,SR); b.copyToChannel(d,0); synthCache[name]=b; } return synthCache[name]; }
 function bufFor(c,ub,e){ const name=c['s_'+e]; if(!name||name==='none') return null; if(name==='file') return ub[e]||null; return synthBuf(name); }
-const curJob = ()=> curTab==='alertas' ? alertJob() : (typeof KIT!=='undefined'&&KIT[curTab]) ? KIT[curTab].job() : ({cfg:Object.assign({},cfg,{_photoShape:photoShapeNow()}), ub:userBuf});
+const curJob = ()=> curTab==='alertas' ? alertJob() : curTab==='maps' ? routeJob : (typeof KIT!=='undefined'&&KIT[curTab]) ? KIT[curTab].job() : ({cfg:Object.assign({},cfg,{_photoShape:photoShapeNow()}), ub:userBuf});
 function events(job){ const c=job.cfg, E=elOf(c); if(E.audioEvents) return E.audioEvents(job);
   const ev=elCues(c).map(([e,t,rate])=>({e,t,rate:rate||1})); return ev.map(o=>({...o,buf:bufFor(c,job.ub,o.e),vol:+c['v_'+o.e]})).filter(o=>o.buf&&o.vol>0); }
 // Conserva el volumen persistido como única fuente de verdad. Solo se recuerda el valor para reactivar el canal.

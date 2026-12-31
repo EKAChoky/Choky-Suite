@@ -1,5 +1,10 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.13.11 · Mapas y rutas, fase 1
+
+- Traza recorridos con origen, destino y hasta doce paradas. Busca ciudades sin conexión o coloca puntos sobre el mapa mundial. [#76](https://github.com/EKAChoky/Choky-Suite/issues/76)
+- Ajusta color, grosor, duración y curva. Alterna marcadores y nombres, acerca el mapa y desplázate en la vista previa compartida.
+
 ## 4.13.10 · Fondos y Biblioteca en Gráficos · beta-3cee48579770
 
 - Combina los colores del gráfico con fondos independientes. Incluye transparencia, color sólido, degradados, imágenes y las animaciones existentes de Escenas, Intros y finales, Créditos y Túnel. [#81](https://github.com/EKAChoky/Choky-Suite/issues/81)

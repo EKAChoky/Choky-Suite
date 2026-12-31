@@ -13,6 +13,7 @@ const TAB_INFO = {
   motion:['Motion Scene Studio','Compón escenas informativas con texto, imágenes y cifras'],
   meme:['Meme Studio','Crea overlays breves con imágenes, texto y sonido'],
   charts:['Gráficos y estadísticas','Anima datos, comparativas y rankings para tus videos'],
+  maps:['Mapas y rutas','Traza y anima recorridos en un mapa mundial sin conexión'],
   stingers:['Stingers','Transiciones a medida con formas (también tu PNG): stinger de OBS, Track Matte y clip para Premiere'],
   efectos:['Efectos','Efectos en un clic para Premiere: presets (.prfpset), efectos con transparencia, pack de transiciones y 3D de verdad'],
   finales:['Pantallas finales','Pantalla final de YouTube y despedidas'], contador:['Contador','Contadores animados de tiempo, distancia o números'],

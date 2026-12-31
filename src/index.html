@@ -35,6 +35,7 @@
   <button class="tab" data-tab="motion"><span class="ti" aria-hidden="true">▤</span>Motion Scene Studio</button>
   <button class="tab" data-tab="meme"><span class="ti" aria-hidden="true">▧</span>Meme Studio</button>
   <button class="tab" data-tab="charts"><span class="ti" aria-hidden="true">▥</span>Gráficos y estadísticas</button>
+  <button class="tab" data-tab="maps"><span class="ti" aria-hidden="true">⌖</span>Mapas y rutas</button>
   <button class="tab" data-tab="escenas"><span class="ti" aria-hidden="true">⧉</span>Escenas</button>
   <button class="tab" data-tab="finales"><span class="ti" aria-hidden="true">▣</span>Pantallas finales</button>
   <button class="tab" data-tab="contador"><span class="ti" aria-hidden="true">⏱</span>Contador</button>
@@ -398,6 +399,56 @@
 <section class="page" data-page="motion" hidden></section>
 <section class="page" data-page="meme" hidden></section>
 <section class="page" data-page="charts" hidden></section>
+<section class="page" data-page="maps" hidden>
+  <div class="grid">
+    <fieldset>
+      <legend>Recorrido</legend>
+      <label>Punto de la ruta<select id="routePoint"></select></label>
+      <div class="btnrow">
+        <button id="routeAddStop" type="button">Añadir parada</button>
+        <button id="routeRemovePoint" type="button">Quitar punto</button>
+      </div>
+      <div class="btnrow" id="routeOrder" aria-label="Orden de la parada" role="group" hidden>
+        <button id="routeEarlier" type="button">Adelantar parada</button>
+        <button id="routeLater" type="button">Retrasar parada</button>
+      </div>
+      <form id="routeCityForm" class="route-city-form">
+        <label>Buscar ciudad sin conexión<input id="routeQuery" type="search" maxlength="100" placeholder="Ciudad o país"></label>
+        <label>Coincidencias<select id="routeResults"></select></label>
+        <button id="routeUseCity" class="go" type="submit">Usar ciudad</button>
+      </form>
+      <button id="routePlace" type="button" aria-pressed="false">Colocar en el mapa</button>
+      <p id="routeNotice" class="hint" role="status">Elige el origen y el destino para trazar la ruta.</p>
+    </fieldset>
+    <fieldset>
+      <legend>Animación de la ruta</legend>
+      <div class="row">
+        <label>Color<input id="routeColor" type="color" value="#ffad52"></label>
+        <label>Grosor (px)<input id="routeWidth" type="number" min="1" max="24" step="1" value="5"></label>
+        <label>Duración (s)<input id="routeDuration" type="number" min="0.5" max="60" step="0.1" value="5"></label>
+        <label>Curva<select id="routeEase">
+          <option value="linear">Lineal</option>
+          <option value="inOut">Entrada y salida suaves</option>
+          <option value="smooth">Salida suave</option>
+        </select></label>
+      </div>
+      <div class="checks">
+        <label><input id="routeMarkers" type="checkbox" checked>Marcadores</label>
+        <label><input id="routeNames" type="checkbox" checked>Nombres de ciudades</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Vista del mapa</legend>
+      <div class="btnrow route-zoom">
+        <button id="routeZoomOut" type="button" aria-label="Alejar mapa">−</button>
+        <button id="routeZoomIn" type="button" aria-label="Acercar mapa">+</button>
+        <button id="routeReset" type="button">Ver mundo</button>
+      </div>
+      <p class="hint" id="routeMapHelp">Arrastra el mapa o usa las flechas para desplazarte. Para colocar en el centro con el teclado, pulsa Intro sobre el mapa.</p>
+      <p class="hint">Datos de Natural Earth. Límites de facto a escala mundial.</p>
+    </fieldset>
+  </div>
+</section>
 <section class="page" data-page="escenas" hidden>
 <div class="scbar">
   <label>Escena<select id="scSel"></select></label>
@@ -788,9 +839,11 @@ if(NEU){
 //@include engine/fit.js
 //@include engine/anim.js
 //@include engine/elements/charts.js
+//@include engine/elements/maps.js
 //@include engine/scene.js
 </script>
 <script>
+//@include data/natural-earth.js
 {
 //@include app/life.js
 //@include app/state.js
@@ -835,6 +888,7 @@ if(NEU){
 //@include app/tab-motion-scene.js
 //@include app/tab-meme-studio.js
 //@include app/tab-charts.js
+//@include app/tab-maps.js
 //@include app/tab-comentarios.js
 //@include app/tab-carteles.js
 //@include app/tab-stingers.js

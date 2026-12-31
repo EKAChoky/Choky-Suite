@@ -1,16 +1,20 @@
 # Choky Studio Development
 
+## BETA 4.13.11 · Mapas y rutas, fase 1
+
+[#76](https://github.com/EKAChoky/Choky-Suite/issues/76) · **In Progress**. Mapa mundial y búsqueda offline, origen, destino, paradas, colocación manual y ruta animada con zoom y desplazamiento. Cámara avanzada, vehículos, estilos decorativos y exportación completa quedan para fases posteriores. El pulido visual global pasa a la etapa final de desarrollo.
+
 ## BETA 4.13.10 · Fondos y Biblioteca en Gráficos
 
-[#81](https://github.com/EKAChoky/Choky-Suite/issues/81) · **Ready for Beta Testing**. Fondo independiente del tema de color, destino explícito en Biblioteca y recuperación de recetas e imágenes favoritas. Revisión `3cee48579770` de `Choky`. Pasaron las cuatro pruebas de fondos y la puerta Windows con reapertura desde Explorer. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-3cee48579770/Instalar-Choky-Studio-BETA.exe)
+[#81](https://github.com/EKAChoky/Choky-Suite/issues/81) · **Completed**. Fondos animados aprobados por el responsable. Fondo independiente del tema de color, destino explícito en Biblioteca y recuperación de recetas e imágenes favoritas. Revisión `3cee48579770` de `Choky`. Pasaron las cuatro pruebas de fondos y la puerta Windows con reapertura desde Explorer. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-3cee48579770/Instalar-Choky-Studio-BETA.exe)
 
 ## BETA 4.13.9 · Gráficos y estadísticas
 
-[#81](https://github.com/EKAChoky/Choky-Suite/issues/81) y [#80](https://github.com/EKAChoky/Choky-Suite/issues/80) · **Ready for Beta Testing**. Gráficos animados y comparativas con tabla, estilos y exportación compartida. Revisión `d378acb7eb3f` de `Choky`. Pasaron las cuatro pruebas del lote y la regresión Windows con reapertura desde Explorer. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-d378acb7eb3f/Instalar-Choky-Studio-BETA.exe).
+[#81](https://github.com/EKAChoky/Choky-Suite/issues/81) y [#80](https://github.com/EKAChoky/Choky-Suite/issues/80) · **Completed**. Gráficos y estadísticas aprobados por el responsable. Gráficos animados y comparativas con tabla, estilos y exportación compartida. Revisión `d378acb7eb3f` de `Choky`. Pasaron las cuatro pruebas del lote y la regresión Windows con reapertura desde Explorer. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-d378acb7eb3f/Instalar-Choky-Studio-BETA.exe).
 
 ## Corrección prioritaria · Monitor Windows
 
-[#111](https://github.com/EKAChoky/Choky-Suite/issues/111) · **Ready for Beta Testing**. Arranque desde Explorer corregido. La validación obligatoria incluye cierre y reapertura. [BETA 4.13.8](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-ff0683a27d72) publicada e instalada con tres aperturas normales verificadas. La demora de primera entrada en Contador y Temas queda pendiente para un lote separado.
+[#111](https://github.com/EKAChoky/Choky-Suite/issues/111) · **Completed** para el monitor CPU/RAM/GPU, cuyo funcionamiento aprobó el responsable. La validación obligatoria incluye cierre y reapertura. [BETA 4.13.8](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-ff0683a27d72) publicada e instalada con tres aperturas normales verificadas. La demora de primera entrada en Contador y Temas queda pendiente para un lote separado.
 
 ## BETA 4.13.6 · Meme Studio
 
@@ -108,12 +112,12 @@ Pendientes en [GitHub](https://github.com/EKAChoky/Choky-Suite/issues): #95 bibl
 | Incidencia | Objetivo | Estado |
 |---|---|---|
 | [#75](https://github.com/EKAChoky/Choky-Suite/issues/75) | Travel Graphics Studio · gráficos de viaje | Backlog |
-| [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) | Travel Route Generator · rutas animadas | Backlog |
+| [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) | Mapas y rutas animadas · fase 1 | In Progress |
 | [#77](https://github.com/EKAChoky/Choky-Suite/issues/77) | Gaming Studio · marcadores y estadísticas | Backlog |
 | [#78](https://github.com/EKAChoky/Choky-Suite/issues/78) | Cinematic Titles Studio · títulos y créditos | Backlog |
 | [#79](https://github.com/EKAChoky/Choky-Suite/issues/79) | Social Media Studio · consolidación de gráficos sociales | Backlog |
-| [#80](https://github.com/EKAChoky/Choky-Suite/issues/80) | Comparativas visuales dentro de Gráficos y estadísticas | Ready for Beta Testing |
-| [#81](https://github.com/EKAChoky/Choky-Suite/issues/81) | Gráficos y estadísticas · visualización animada de datos | Ready for Beta Testing |
+| [#80](https://github.com/EKAChoky/Choky-Suite/issues/80) | Comparativas visuales dentro de Gráficos y estadísticas | Completed |
+| [#81](https://github.com/EKAChoky/Choky-Suite/issues/81) | Gráficos y estadísticas · visualización animada de datos | Completed |
 | [#82](https://github.com/EKAChoky/Choky-Suite/issues/82) | Documentary Studio · recursos documentales | Backlog |
 
 ## Publicación pública futura · Backlog
