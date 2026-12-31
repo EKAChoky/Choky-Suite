@@ -194,7 +194,7 @@ function makeKit(o){
     K.listPresets(); K.dirty=true; if(curTab===o.tab){ K.prevAspect(); } };
   K.prevAspect=()=>{ const c=K.cfg(); if(st.exp.res==='custom'||/^v/.test(st.exp.res)){ const [w,h]=canvasDims(st.exp.res,c.aspect,st.exp.cw,st.exp.ch); setPreviewAspect(c.aspect,w,h,o.previewLimit); } else setPreviewAspect(c.aspect,0,0,o.previewLimit); };
   // ---------- trabajo para la vista previa y las exportaciones ----------
-  K.job=(bg)=>{ if(!K.dirty && K._job && bg===undefined) return K._job; const c=kitResolve(K.cfg()); c.bg=bg!==undefined?bg:st.exp.bg; c.bgc=st.exp.bgc; c._photo=Object.hasOwn(c,'img_projectPhoto')?ASSET_IMGS[c.img_projectPhoto]||null:photo; if(bg===undefined) c._live=true;
+  K.job=(bg)=>{ if(!K.dirty && K._job && bg===undefined) return K._job; const c=kitResolve(K.cfg()); c.bg=bg!==undefined?bg:st.exp.bg; c.bgc=st.exp.bgc; c._photo=Object.hasOwn(c,'img_projectPhoto')?ASSET_IMGS[c.img_projectPhoto]||null:photo; if(bg===undefined){ c._live=true; if(o.tab==='stream'&&c.kind==='prediccion') c._predictionPreview=true; }
     const ub={}; (el().sounds||[]).forEach(([e])=>{ if(c['s_'+e]==='file'&&c['f_'+e]&&audCache[c['f_'+e]]) ub[e]=audCache[c['f_'+e]]; });
     const j={cfg:c,ub}; if(bg===undefined){ K._job=j; K.dirty=false; } return j; };
   K.loadAssets=async()=>{ const c=K.cfg(); await kitLoadImgs(c);

@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- La simulación de Predicción solo se habilita en el trabajo de previsualización de Stream sin ronda. No mutar votos reales ni activar en OBS.
+
 - Monitor Windows #111. Usar Max(0.0, delta) para evitar que PowerShell redondee a segundos enteros. Una consulta pendiente, pausa oculta, recuperación a los 20 s de silencio y reintento a los 30 s.
 
 En la revisión de 4.13.0, el responsable confirmó el arrastre de Descargas WebView2 a Premiere. Conservar la integración. El orden autónomo A–G de ROADMAP tiene prioridad, con recuperación antes de cambios y betas agrupadas por hitos.

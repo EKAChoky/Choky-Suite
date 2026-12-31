@@ -81,7 +81,7 @@ ELEMENTS.prediccion = {
   fields:[{ k:'question', t:'text', label:'Pregunta', maxLength:160 },
     { k:'opts', t:'rows', label:'Opciones (2 a 4)', max:4, cols:[{ k:'t', label:'Opción', maxLength:40 }] },
     { k:'dur', t:'range', label:'Tiempo para votar', min:1, max:300, step:1, unit:' s' }],
-  noSoundPanel:true, dur:c => c._persist ? Infinity : prediccionDur(c), idle:() => [0,0], still:() => 0.5,
+  noSoundPanel:true, cues:()=>[], dur:c => c._persist ? Infinity : prediccionDur(c), idle:() => [0,0], still:() => 0.5,
   onLive(c, ev) {
     const ronda = prediccionRonda;
     if (ev.kind !== 'chat' || typeof ev.message !== 'string' || prediccionFase(ronda) !== 'abierta') return false;
@@ -102,7 +102,8 @@ ELEMENTS.prediccion = {
   draw(ctx,W,H,t,c,alpha) {
     const obs = inObs(), live = obs || c._live;
     const ronda = obs ? prediccionRemota : c._live ? prediccionRonda : null;
-    const hidden = live && !ronda && !c._bbm;
+    const demo = !obs && c._predictionPreview && !ronda && !c._bbm;
+    const hidden = live && !ronda && !c._bbm && !demo;
     kitClear(ctx,W,H,c,alpha || hidden);
     if (hidden) return;
     const u = Math.min(unitOf(W,H)*(+c.scale || 1), W/760, H/410);
@@ -118,15 +119,17 @@ ELEMENTS.prediccion = {
     const now = streamNow(true);
     const opts = ronda?.opts || prediccionOpciones(c);
     const question = ronda?.question ?? prediccionTexto(c.question,160);
-    const total = ronda?.cuentas.reduce((a,b) => a+b,0) || 0;
+    const elapsed = clamp(t,0,prediccionDur(c));
+    const counts = ronda?.cuentas || (demo ? opts.map((_,i)=>1+Math.floor(elapsed*(1.7-i*0.32))) : []);
+    const total = counts.reduce((a,b) => a+b,0);
     const fase = prediccionFase(ronda,now);
-    const status = !ronda ? 'Vista previa' : fase === 'abierta' ? `Abierta · ${Math.ceil((ronda.fin-now)/1000)} s`
+    const status = demo ? 'Simulación · '+Math.ceil(prediccionDur(c)-elapsed)+' s' : !ronda ? 'Vista previa' : fase === 'abierta' ? `Abierta · ${Math.ceil((ronda.fin-now)/1000)} s`
       : fase === 'resuelta' ? 'Resuelta' : 'Cerrada';
     const h = (128+64*opts.length)*u, y = top+(maxH-h)/2;
     const textW = w-2*pad, font = `"${c.font || 'Rajdhani'}", Inter, sans-serif`;
 
     ctx.save();
-    if (!ronda) ctx.globalAlpha *= 0.55;
+    if (!ronda && !demo) ctx.globalAlpha *= 0.55;
     rr(ctx,x,y,w,h,20*u);
     ctx.fillStyle = p.bg;
     ctx.fill();
@@ -144,7 +147,7 @@ ELEMENTS.prediccion = {
 
     opts.forEach((opt,i) => {
       const win = fase === 'resuelta' && ronda.ganadora === i;
-      const fraction = total ? ronda.cuentas[i]/total : 0;
+      const fraction = total ? counts[i]/total : 0;
       const rowY = y+(115+64*i)*u;
       ctx.textAlign = 'left';
       ctx.fillStyle = win ? p.acc : p.ink;

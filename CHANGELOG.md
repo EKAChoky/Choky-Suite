@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- Predicción muestra segundos, votos y porcentajes simulados sin chat y deja paso a la ronda real (#111)
+
 - El monitor de Windows conserva fracciones de CPU, muestra RAM antes de GPU y permite reintentar si el auxiliar falla (#111)
 
 - El responsable confirmó el arrastre nativo a Premiere en 4.13.0 (#105, #106).

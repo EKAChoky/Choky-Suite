@@ -4,8 +4,8 @@
 
 Orden autónomo autorizado en Choky. Un lote cada vez, documentación y push por tarea verificada, beta por hito estable. Meme Studio y módulos nuevos aplazados. PENDING MANUAL VALIDATION equivale a Ready for Beta Testing. COMPLETED requiere aprobación.
 
-- #111 A1 PENDING MANUAL VALIDATION · monitor Windows. A2 IN PROGRESS · Predicción.
-- A2–A5 PENDING · simular Predicción desde Pregunta y Emotes sin chat, revisar herramientas de eventos. Biblioteca (#95/103) retirar solo referencias, renombrar, mover, reemplazar y mostrar usos sin romper presets. Lago y montaña en Ubicación, Última hora y compatibles. Verificar paleta de Glitch.
+- #111 A1–A2 PENDING MANUAL VALIDATION · monitor Windows y Predicción.
+- A3 IN PROGRESS · Biblioteca (#95/103) retirar solo referencias, renombrar, mover, reemplazar y mostrar usos sin romper presets. A4–A5 PENDING · Lago y montaña en Ubicación, Última hora y compatibles. Verificar paleta de Glitch.
 - B1–B5 PENDING · simplificar Inicio (#108, Ctrl+K, proyecto, canal, frecuentes, favoritos, recientes, búsqueda y primera ayuda). Diferenciar canal reutilizable y videos (#106), investigar iChokyTV, aplicar redes, tema, fuente, logo y animaciones sin pisar cambios. Biblioteca visual con categorías, miniaturas, búsqueda, favoritos, importación, gestión y destinos. Bajar exportación de sonido en Suscripción conservando audio de vista previa. Ayuda contextual y aviso Escape.
 - C1–C5 PENDING · Redes individual y secuencia con fondo continuo y fundido final adaptable sin alargar, mantener palmeras. Barra con acento local, respiración opcional y fundido. Rotador aprobado intacto. Bucle temporal determinista opcional para Partículas y Motas en alfa y HTML OBS, conservar modo normal.
 - D1–D6 PENDING · biseles y paredes interiores OBP (#99), PNG 3D a color con silueta, huecos y dos caras legibles, caché limitada y exportación independiente. Colores REC por componente con valor global. Círculo de foco arrastrable y redimensionable con números y referencia de imagen o fotograma excluida de salida. Ejemplos de luz cálida, manchas, paralaje, foco y alfa en edición/OBS. Celebración cinematográfica configurable del contador.

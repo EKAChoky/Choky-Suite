@@ -2,6 +2,8 @@
 
 ## Revisión integral · #111 IN PROGRESS
 
+- A2 PENDING MANUAL VALIDATION · commit Choky identificado por «A2» (#111). src/app/tabkit.js, src/engine/elements/prediccion.js, tools/prediction-preview.test.mjs. Antes 211 errores cues desde Pregunta. Después ambos cambios desde Pregunta y Emotes sin errores, 60→59 s y 2→6 votos. 23 pruebas de rondas correctas y todos los tipos Stream declaran cues. Sin OBS real. A1 en 08dbeb02c9cc. Siguiente tarea vigente al entregar este cambio · A3 gestionar importaciones de Biblioteca.
+
 - A1 PENDING MANUAL VALIDATION · commit Choky identificado por «A1» (#111). src/app/resource-monitor.js. WebView2 instalado con script local en perfil de prueba, 3,6 % / 548 MiB / 3 % y tras interrumpir el auxiliar y diez clics un solo reinicio, 3,4 % / 479 MiB / 3 %. Pendiente empaquetado. Siguiente tarea vigente al entregar este cambio · A2 corregir cues y simulación de Predicción.
 Choky limpia y sincronizada en 0a837c428673, etiqueta remota recovery/pre-review-4.13.0-0a837c428673. BETA instalada d607e0277964. Confirmación del responsable en #105/#106 del arrastre a Premiere, ruta interna sin comprobar. Projects no accesible (unknown owner type), usar Issues y ROADMAP.  El orden vigente de ROADMAP sustituye las acciones históricas siguientes.
 
