@@ -1,8 +1,8 @@
 # Choky Studio Development
 
-## Lote activo · Gráficos y estadísticas
+## BETA 4.13.9 · Gráficos y estadísticas
 
-[#81](https://github.com/EKAChoky/Choky-Suite/issues/81) y [#80](https://github.com/EKAChoky/Choky-Suite/issues/80) · **In Progress**. Gráficos animados y comparativas con tabla, estilos y exportación compartida. Mapas y líneas temporales siguen en el backlog.
+[#81](https://github.com/EKAChoky/Choky-Suite/issues/81) y [#80](https://github.com/EKAChoky/Choky-Suite/issues/80) · **Ready for Beta Testing**. Gráficos animados y comparativas con tabla, estilos y exportación compartida. Revisión `d378acb7eb3f` de `Choky`. Pasaron las cuatro pruebas del lote y la regresión Windows con reapertura desde Explorer. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-d378acb7eb3f/Instalar-Choky-Studio-BETA.exe).
 
 ## Corrección prioritaria · Monitor Windows
 
@@ -24,7 +24,7 @@ Orden histórico de la revisión A–G. PENDING MANUAL VALIDATION equivale a Rea
 - A3 PENDING MANUAL VALIDATION · Biblioteca (#95/103) retirar solo referencias, renombrar, mover, reemplazar y mostrar usos sin romper presets. A4 PENDING MANUAL VALIDATION · Lago y montaña en Ubicación, Última hora y compatibles. A5 PENDING MANUAL VALIDATION · Verificar paleta de Glitch.
 - [#112](https://github.com/EKAChoky/Choky-Suite/issues/112) B1–B2 PENDING MANUAL VALIDATION, B3 PENDING MANUAL VALIDATION, B4–B5 PENDING MANUAL VALIDATION · simplificar Inicio (#108, Ctrl+K, proyecto, canal, frecuentes, favoritos, recientes, búsqueda y primera ayuda). Diferenciar canal reutilizable y videos (#106), investigar iChokyTV, aplicar redes, tema, fuente, logo y animaciones sin pisar cambios. Biblioteca visual con categorías, miniaturas, búsqueda, favoritos, importación, gestión y destinos. Bajar exportación de sonido en Suscripción conservando audio de vista previa. Ayuda contextual y aviso Escape.
 - BETA 4.13.2 b447f8f96ee7 publicada para #112. #113 C1–C3 PENDING MANUAL VALIDATION, C4 COMPLETED (conservar), C5 PENDING MANUAL VALIDATION · Redes individual y secuencia con fondo continuo y fundido final adaptable sin alargar, mantener palmeras. Barra con acento local, respiración opcional y fundido. Rotador aprobado intacto. Bucle temporal determinista opcional para Partículas y Motas en alfa y HTML OBS, conservar modo normal.
-- D1–D2 #99 PENDING MANUAL VALIDATION, D3–D5 #114 PENDING MANUAL VALIDATION, D6 PENDING MANUAL VALIDATION · biseles y paredes interiores OBP (#99), PNG 3D a color con silueta, huecos y dos caras legibles, caché limitada y exportación independiente. Colores REC por componente con valor global. Círculo de foco arrastrable y redimensionable con números y referencia de imagen o fotograma excluida de salida. Ejemplos de luz cálida, manchas, paralaje, foco y alfa en edición/OBS. Celebración cinematográfica configurable del contador.
+- D1 #99 PENDING MANUAL VALIDATION, D2 #99 colores y materiales originales de PNG 3D aprobados, D3–D5 #114 PENDING MANUAL VALIDATION, D6 PENDING MANUAL VALIDATION · biseles y paredes interiores OBP (#99), PNG 3D a color con silueta, huecos y dos caras legibles, caché limitada y exportación independiente. Colores REC por componente con valor global. Círculo de foco arrastrable y redimensionable con números y referencia de imagen o fotograma excluida de salida. Ejemplos de luz cálida, manchas, paralaje, foco y alfa en edición/OBS. Celebración cinematográfica configurable del contador.
 - C–D publicadas en 4.13.3 7c18b801fe1c. #115 E1 PENDING MANUAL VALIDATION, E2 #97, E3 y E5 PENDING MANUAL VALIDATION, E4 PENDING MANUAL VALIDATION · Pasos/lista múltiple simultánea o secuencial con orden y tiempos conservando paso único. Llevar Stinger antiguo a Legacy con controles y presets originales. Ayuda cápsula, reloj OBS vs video, cuenta fija, BRB/final en bucle, relleno vertical y ejemplo de paralaje en capas. Evaluar webcam solo optativa, local, liberada al salir y fuera de exportación. Explicar duplicación de temas y Packs como kit de canal.
 - F1–F2 PENDING MANUAL VALIDATION · #101 revisar HTML, esquemas y protocolos reales. Asistente por herramienta con requisitos, OBS, acciones Streamer.bot oficiales importables si viable o pasos manuales, disparador, valores copiables, simulación sin público y diagnóstico sin secretos. Cubrir Comandos, Shoutout, Pregunta, Predicción, Saludo, Destacado, Meta, Retos, Hype, Subathon, Último evento y Cápsula, Top, Eventos, Jarra, Créditos, Mascota, Emotes, Pared, Chat, Música y Pausa conservando categorías.
 - F3–F7 PENDING MANUAL VALIDATION · F8 PENDING MANUAL VALIDATION · F9 PENDING · !comandos configurable y programación vs publicar en chat, shoutout manual/raid y tema fijo/aleatorio, retos +/−/reset con Stream Deck, Top y Lista temporizados opcionales, duración video vs chat vivo, URL completa SSN (#12) con sesión privada, parámetros y estilos compatibles. Alertas queda fuera, revisión independiente pendiente.
@@ -108,8 +108,8 @@ Pendientes en [GitHub](https://github.com/EKAChoky/Choky-Suite/issues): #95 bibl
 | [#77](https://github.com/EKAChoky/Choky-Suite/issues/77) | Gaming Studio · marcadores y estadísticas | Backlog |
 | [#78](https://github.com/EKAChoky/Choky-Suite/issues/78) | Cinematic Titles Studio · títulos y créditos | Backlog |
 | [#79](https://github.com/EKAChoky/Choky-Suite/issues/79) | Social Media Studio · consolidación de gráficos sociales | Backlog |
-| [#80](https://github.com/EKAChoky/Choky-Suite/issues/80) | Comparativas visuales dentro de Gráficos y estadísticas | In Progress |
-| [#81](https://github.com/EKAChoky/Choky-Suite/issues/81) | Gráficos y estadísticas · visualización animada de datos | In Progress |
+| [#80](https://github.com/EKAChoky/Choky-Suite/issues/80) | Comparativas visuales dentro de Gráficos y estadísticas | Ready for Beta Testing |
+| [#81](https://github.com/EKAChoky/Choky-Suite/issues/81) | Gráficos y estadísticas · visualización animada de datos | Ready for Beta Testing |
 | [#82](https://github.com/EKAChoky/Choky-Suite/issues/82) | Documentary Studio · recursos documentales | Backlog |
 
 ## Publicación pública futura · Backlog

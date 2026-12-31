@@ -1,14 +1,16 @@
 # Relevo · Choky Studio
 
-## #81 y #80 · Gráficos y estadísticas · In Progress
+## #81 y #80 · Gráficos y estadísticas · Ready for Beta Testing
 
 Inicio en `Choky`, HEAD y upstream sincronizados en `7e9f465` tras fetch. Incluye BETA 4.13.8 `ff0683a27d72`, base permanente del monitor. El responsable autorizó este lote y aprobó flujo básico de Meme Studio, PNG transparentes, reproducción de audio, Descargas nativas y arrastre a Premiere, y colores y materiales originales PNG 3D. Recorte en Meme Studio queda en el backlog.
 
 Editor y motor en `src/app/tab-charts.js` y `src/engine/elements/charts.js`. El lote usa el kit y la Biblioteca existentes. `tools/charts-studio.test.mjs` pasó cuatro comprobaciones en WebView2 aislado: CSV y edición de filas, diez tipos y sus fotogramas, edición directa y recuperación de PNG/preset/favorito, y Descargas nativas con MOV ARGB/PCM y MP4 cuadrado. El muestreo de 40 cuadros de gráficos a 480 × 270 con lectura de píxeles tomó 165 ms. Los archivos protegidos y el bloque del monitor coinciden con la base 4.13.8.
 
-Las etiquetas de #81 y #80 están en In Progress. El token permite actualizar incidencias y carece de alcance para GitHub Projects. Las aprobaciones se registraron en #116, #105 y D2 de #99.
+BETA 4.13.9 instalada y publicada desde `d378acb7eb3f` en `Choky`. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-d378acb7eb3f/Instalar-Choky-Studio-BETA.exe) y [manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-d378acb7eb3f/choky-update.json) verificados por digest y tamaño en la publicación preliminar. La puerta Windows probó CPU/RAM/GPU, cambio de pestaña, Descargas MOV y ProRes, proyectos, presets y actualizador. Explorer abrió el perfil de prueba dos veces con cierre completo. La segunda apertura midió 4,3 %/463 MiB/3 % y el refresco 4,1 %/475 MiB/3 %. El acceso directo habitual abrió el binario gráfico con la revisión esperada y el editor receptivo. En el perfil habitual se observaron 2,6 %/471 MiB/1 %. La aplicación quedó abierta.
 
-Siguiente · registrar la revisión candidata de 4.13.9 en `Choky`, compilar el instalador limpio, superar la puerta Windows, verificar la instalación desde Explorer y publicar el instalador y el manifiesto. [#81](https://github.com/EKAChoky/Choky-Suite/issues/81) [#80](https://github.com/EKAChoky/Choky-Suite/issues/80)
+Las etiquetas de #81 y #80 están en Ready for Beta Testing. La credencial carece de alcance para GitHub Projects. Las aprobaciones se registraron en #116, #105 y D2 de #99.
+
+Siguiente · el responsable edita una comparativa con su CSV, ajusta un gráfico vertical y arrastra un MOV con alfa desde Descargas a Premiere. El CSV admite 20 datos y MP4 usa un fondo. Esperar aprobación antes de otro lote. [#81](https://github.com/EKAChoky/Choky-Suite/issues/81) [#80](https://github.com/EKAChoky/Choky-Suite/issues/80)
 
 ## #111 · Reapertura desde Explorer · Ready for Beta Testing
 
@@ -28,17 +30,17 @@ BETA 4.13.7 de `Choky` instalada y publicada desde `54dfafecc0b4`. [Instalador W
 
 Siguiente · el responsable comprueba lecturas al abrir con su perfil habitual, pulsa el monitor y cambia de pestaña. Esperar su aprobación. Registrar la demora de Contador y Temas para un lote separado.
 
-## #116 · Meme Studio · Ready for Beta Testing
+## #116 · Meme Studio · Completed
 
 `Choky` y `origin/Choky` verificados en la base `2cae52f92c99`, con la BETA 4.13.5 incluida. [Punto de recuperación](https://github.com/EKAChoky/Choky-Suite/tree/recovery/pre-meme-studio-2cae52f92c99) verificado antes de editar. [Incidencia #116](https://github.com/EKAChoky/Choky-Suite/issues/116).
 
-Compositor y pistas en `src/app/tab-meme-studio.js` y `src/engine/elements/meme-studio.js`. Integraciones en el kit, activos, Biblioteca, transporte, mezcla y codificación. `tools/meme-studio.test.mjs` verificó cuatro flujos en WebView2 aislado de Windows. Composición de PNG, texto, audio, animaciones y edición directa. Cabezal sincronizado al recortar y mover una pista. MOV ARGB/PCM, PNG con píxeles transparentes, WAV recortado y MP4 cuadrado. Restauración desde Mis proyectos, Descargas nativas y nombre distinto para la segunda exportación. Premiere queda pendiente de prueba manual.
+Compositor y pistas en `src/app/tab-meme-studio.js` y `src/engine/elements/meme-studio.js`. Integraciones en el kit, activos, Biblioteca, transporte, mezcla y codificación. `tools/meme-studio.test.mjs` verificó cuatro flujos en WebView2 aislado de Windows. Composición de PNG, texto, audio, animaciones y edición directa. Cabezal sincronizado al recortar y mover una pista. MOV ARGB/PCM, PNG con píxeles transparentes, WAV recortado y MP4 cuadrado. Restauración desde Mis proyectos, Descargas nativas y nombre distinto para la segunda exportación.
 
 BETA Windows 4.13.6 desplegada y publicada desde `fc879e6dc0c4` en `Choky`. [Instalador](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-fc879e6dc0c4/Instalar-Choky-Studio-BETA.exe) y [manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-fc879e6dc0c4/choky-update.json) con digest verificado. El acceso directo conservó su hash y abrió la ventana receptiva con el título esperado. El respaldo `.previous` coincide con el ejecutable instalado anterior.
 
 La prueba nativa del actualizador usa el manifiesto de entrega. Una copia aislada de 4.13.5 detectó y descargó el instalador publicado, verificó el SHA-256 y llegó al paso «Instalar ahora». La BETA instalada se abrió desde el acceso directo después de aplicar el instalador de la publicación. La credencial de GitHub carece del alcance necesario para GitHub Projects. La incidencia y ROADMAP registran el estado del lote.
 
-Siguiente · el responsable valida una composición con sus archivos y el arrastre de un MOV transparente desde Descargas de WebView2 al panel Proyecto de Premiere. Esperar su aprobación antes de otro lote.
+El responsable aprobó el flujo básico, los PNG transparentes, la reproducción de audio y el flujo de Descargas nativas con arrastre a Premiere. El recorte de imágenes queda en el backlog.
 
 ## Política permanente de licencias · lote documental
 
