@@ -1,6 +1,9 @@
 # Relevo · Choky Studio
 
-## Revisión integral · #111 IN PROGRESS
+## BETA 4.13.1 · #111 PENDING MANUAL VALIDATION
+Choky bd6e4f0da98b instalada y [publicada](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-bd6e4f0da98b/Instalar-Choky-Studio-BETA.exe), tag beta-bd6e4f0da98b, SHA-256 local y descarga idénticos. Acceso directo y título correctos, WebView2 aislado 1440×900 y 860×1180 con monitor activo. Siguiente #112 B1 simplificar Creación rápida, después B2 revisar redes de canal. Sin pruebas externas nuevas.
+
+## Historial de implementación · #111
 
 - A5 PENDING MANUAL VALIDATION · commit Choky identificado por «A5» (#111). src/engine/elements/efectos.js, tools/glitch.test.mjs, versiones package y Neutralino. Antes fallaron tema y color, después 3/3 correctas. A4 en a6e16de632a6. Falta validación en el instalador. Siguiente tarea vigente al entregar este cambio · desplegar 4.13.1 desde HEAD limpio, validar título y publicar antes de B1.
 
