@@ -1,5 +1,8 @@
 # Choky Studio · contexto operativo
 
+- La [política permanente de propiedad intelectual y licencias](AGENTS.md#propiedad-intelectual-y-licencias) se aplica antes de incorporar o actualizar dependencias y recursos en cualquier función. Comprueba procedencia y permiso para uso, modificación y redistribución comercial. Registra versiones, fuentes, licencias y atribuciones en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Ese inventario distingue las incorporaciones del proyecto del contenido importado por el usuario.
+- El [hito obligatorio de lanzamiento](ROADMAP.md#hito-obligatorio-antes-del-lanzamiento-público-formal) exige una auditoría independiente de seguridad, dependencias y propiedad intelectual de la revisión candidata y sus artefactos. La publicación pública formal queda bloqueada hasta resolver y verificar los hallazgos bloqueantes.
+
 - El actualizador Windows de 4.13.5 (`cee1a658ed09`) vive en `tools/choky-updates.h`, junto al adaptador WebView2, con su propio protocolo y una sola operación en segundo plano. El renderizador solicita un canal y confirma los pasos. WinHTTP consulta la API pública del repositorio y descarga únicamente activos oficiales. El host verifica el contrato del manifiesto, bytes, metadatos PE y firma válida si el archivo lleva firma. La identidad del editor exige una firma de confianza. Los binarios BETA de este flujo pueden publicarse sin firma.
 - El instalador conserva destino, acceso directo, ID, puerto y perfil. Tras el cierre normal reemplaza el ejecutable en el mismo volumen, conserva `.previous` y solicita la reapertura. La disponibilidad Estable requiere una publicación compatible explícita. El volcado portátil o estable existente conserva su flujo de distribución.
 

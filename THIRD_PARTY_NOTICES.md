@@ -2,6 +2,15 @@
 
 Este inventario cubre los recursos versionados y lo que incorporan las salidas web y nativas. La [licencia MIT del proyecto](LICENSE) cubre el código propio. Para redistribuir un HTML, ejecutable, ZIP o paquete, adjunta ambos documentos. Los scripts actuales de compilación y empaquetado no adjuntan este inventario automáticamente.
 
+## Registro de nuevas incorporaciones
+
+Actualiza este inventario en el mismo cambio que incorpora o actualiza una dependencia o un recurso de terceros, según la [política de licencias](AGENTS.md#propiedad-intelectual-y-licencias). Conserva los textos y avisos exigidos en la forma y el lugar que indiquen sus términos. Registra la comprobación con los campos de esta tabla.
+
+| Componente o recurso | Versión o revisión | Fuente original y evidencia | Licencia o permiso | Uso, modificación y redistribución comercial previstos | Atribución y avisos exigidos | Ruta y forma de distribución |
+| --- | --- | --- | --- | --- | --- | --- |
+
+Identifica si la incorporación se entrega con la aplicación, en un instalador, plantilla, ejemplo o exportación, o si se usa solo en desarrollo o pruebas. Los archivos que el usuario importa para sus propios proyectos quedan fuera del inventario de recursos distribuidos por Choky Studio. Si el proyecto decide incorporar o redistribuir uno de esos archivos, aplica la misma verificación previa y registra su procedencia y permisos.
+
 ## Fuentes
 
 [`build.mjs`](build.mjs) incrusta los WOFF2 de `vendor/fonts.css` y `vendor/fonts/*.css` en el HTML web y nativo. El repositorio también contiene los WOFF2 de `reference/generador-comentarios/extraido/resources/fonts/`, duplicados en su archivo `resources.neu`. Se comprobaron los nombres, versiones, copyrights y las URL de licencia de las tablas OpenType de los WOFF2. La licencia de Monoton se verificó en su [OFL original](https://github.com/google/fonts/blob/main/ofl/monoton/OFL.txt).

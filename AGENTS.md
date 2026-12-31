@@ -30,6 +30,19 @@ Aplica [UI_GUIDELINES.md](UI_GUIDELINES.md) a cada nuevo módulo, herramienta o 
 - No uses el checkout estable. No descartes, restablezcas ni sobrescribas trabajo ajeno. No publiques datos personales, secretos ni configuración privada. `master` es estable. Nunca trabajes directamente en ella. Ningún cambio ni fusión a `master` sin aprobación explícita del responsable.
 - Consulta Issues abiertos y cerrados antes de crear. Usa la estructura de [ROADMAP.md](ROADMAP.md). Commits descriptivos con referencia a la incidencia, sin cierre automático. Si se usó una rama temporal, dirige la revisión a `Choky`.
 
+## Propiedad intelectual y licencias
+
+Aplica estas comprobaciones a cada función futura, antes de integrar o actualizar una dependencia, un recurso, una fuente tipográfica, un sonido, una imagen, un icono, un mapa, un shader, una plantilla o código de terceros.
+
+- Verifica la procedencia original y la licencia o el permiso aplicable a la versión concreta. Confirma que permite el uso, la modificación y la redistribución previstos, incluida una posible distribución comercial futura.
+- Prefiere creaciones originales, recursos de dominio público verificado y licencias permisivas compatibles.
+- Conserva todas las atribuciones, avisos de copyright y textos de licencia exigidos en el código o en los artefactos que se distribuyan.
+- La disponibilidad pública y la generación mediante IA no acreditan que el contenido esté libre de derechos. Excluye recursos protegidos de videojuegos, música comercial, material gráfico de marcas y recursos propietarios si falta el permiso correspondiente. Si la procedencia o la licencia siguen sin aclararse, excluye el recurso.
+- Registra cada recurso de terceros en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) con su versión o revisión, fuente original, licencia o permiso y requisitos de atribución. Indica dónde se incorpora o distribuye.
+- Distingue los recursos que el proyecto incorpora de los archivos que el usuario importa en su trabajo. Si se propone distribuir un archivo importado como ejemplo, plantilla o recurso incluido, verifica y registra sus derechos antes de incorporarlo.
+
+Bloquea el lanzamiento público formal hasta que una revisión independiente y exhaustiva de seguridad, dependencias y propiedad intelectual se complete y se resuelvan y verifiquen los hallazgos bloqueantes. Registra el resultado en el [hito del tablero](ROADMAP.md#hito-obligatorio-antes-del-lanzamiento-público-formal).
+
 ## Validación y beta
 - Reutiliza pruebas relevantes. Cosmética 1–2, interfaz o corrección 2–3, función nueva 3–4, rendimiento o exportación 3–5 mediciones. Máximo habitual de cuatro. No repitas éxitos sin cambios pertinentes. Justifica ampliar por seguridad, arquitectura compartida, integridad, regresión importante o lanzamiento.
 - Tras superar las pruebas del lote, compila y despliega automáticamente desde la raíz como usuario del escritorio con `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/deploy-beta.ps1`. Si solo cambia la documentación, conserva la instalación y omite la publicación. No cierres la aplicación ni reemplaces un ejecutable activo. Informa del bloqueo. No borres perfiles, ajustes ni presets ni cambies ID, puerto o directorio en actualizaciones normales.

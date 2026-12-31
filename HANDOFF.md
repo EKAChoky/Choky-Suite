@@ -1,5 +1,11 @@
 # Relevo · Choky Studio
 
+## Política permanente de licencias · lote documental
+
+Rama `Choky`, base `b8765ff6e472`. Política previa a cada incorporación en [AGENTS.md](AGENTS.md#propiedad-intelectual-y-licencias), registrada también en [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md). [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) conserva el inventario existente y define los campos de registro. [ROADMAP.md](ROADMAP.md#hito-obligatorio-antes-del-lanzamiento-público-formal) registra el hito obligatorio de auditoría independiente. La BETA vigente es [4.13.5](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-cee1a658ed09), revisión `cee1a658ed09`.
+
+Siguiente · aplicar la verificación de procedencia, licencias y avisos en cada lote futuro. Antes del lanzamiento público formal, encargar la auditoría independiente de la revisión candidata y verificar el cierre de los hallazgos bloqueantes.
+
 ## Actualizador integrado · BETA 4.13.5 · Ready for Beta Testing
 
 Rama `Choky`, binario `cee1a658ed09`. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-cee1a658ed09/Instalar-Choky-Studio-BETA.exe) y [manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-cee1a658ed09/choky-update.json) publicados y descargados. SHA-256 del instalador `d2c8a26bcf1ac21764d58d155bfb66baf104e9f8247bda8d34007d194c5133e1`. [Recuperación previa](https://github.com/EKAChoky/Choky-Suite/tree/recovery/pre-updater-4.13.4-709bf60f1b6d) en `709bf60f1b6d`. Antecedentes #60 y #84. La revisión automática rechazó crear la incidencia nueva. Pendiente de autorización explícita.

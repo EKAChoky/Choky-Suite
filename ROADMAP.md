@@ -108,8 +108,18 @@ Choky Studio se prepara como herramienta creativa independiente para editores de
 | Interfaz | Diseño para monitores en vertical y mejoras de uso de Motion Scene Studio. |
 | Creación | Nuevos diseños de Carteles. |
 | Directos | Mejoras de streaming y sus integraciones existentes. |
-| Preparación de publicación | Auditorías de seguridad y de licencias. |
+| Preparación de publicación | [Auditoría independiente de seguridad, dependencias y propiedad intelectual](#hito-obligatorio-antes-del-lanzamiento-público-formal) · **Backlog** · requisito de lanzamiento. |
 | Comunidad | [#107 · Feedback y apoyo voluntario](https://github.com/EKAChoky/Choky-Suite/issues/107) · **Ready for Beta Testing**. [BETA 4.11.1](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-38e2a986adf0). |
+
+### Hito obligatorio antes del lanzamiento público formal
+
+**Pendiente.** Una persona o equipo independiente de la implementación debe auditar la revisión candidata y los artefactos que se distribuirán.
+
+- **Seguridad.** Revisar el código, las integraciones y los límites de confianza, incluidos compilación, empaquetado, instalador, actualizador y publicación.
+- **Dependencias.** Inventariar componentes directos, transitivos, incorporados y herramientas de compilación que afecten a los artefactos. Verificar versiones, procedencia, integridad, vulnerabilidades conocidas y licencias.
+- **Propiedad intelectual.** Contrastar los recursos y el código entregados con [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) y verificar permisos de modificación y redistribución comercial, licencias, atribuciones y avisos exigidos. Incluir los [pendientes ya identificados](PENDIENTES.md#antes-de-hacer-público-el-repositorio).
+
+Cierra el hito con un informe vinculado a la revisión auditada, evidencia de la corrección y verificación de los hallazgos bloqueantes y aprobación registrada del responsable antes de la publicación formal.
 
 ## Sesión autónoma de desarrollo
 
@@ -132,7 +142,7 @@ El hito [BETA 4.13.0](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-
 - Gráficos estadísticos animados (#81) y líneas de tiempo históricas (#82).
 - Materiales 3D avanzados, vidrio, metal, holografía y neón, iluminación y reflejos cinematográficos, y biseles de texto y logo (#99).
 - Stingers animados profesionales (#71), más herramientas de streaming y mejoras de Streamer.bot (#101).
-- Guías de contribución, auditorías independientes de seguridad y licencias, seguridad y firma del instalador y documentación pública.
+- Guías de contribución, firma del instalador y documentación pública.
 
 ## Evidencia y límites
 
