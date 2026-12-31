@@ -2,7 +2,7 @@
 
 ## Corrección prioritaria · Monitor Windows
 
-[#111](https://github.com/EKAChoky/Choky-Suite/issues/111) · **In Progress**. Restaurar la recuperación del monitor común y exigir pruebas críticas sobre el binario antes de publicar una BETA. La demora leve de primera entrada en Contador y Temas queda pendiente para un lote separado.
+[#111](https://github.com/EKAChoky/Choky-Suite/issues/111) · **Ready for Beta Testing**. Recuperación del monitor global y validación obligatoria de la BETA. [BETA 4.13.7](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-54dfafecc0b4) publicada e instalada. La demora leve de primera entrada en Contador y Temas queda pendiente para un lote separado.
 
 ## BETA 4.13.6 · Meme Studio
 

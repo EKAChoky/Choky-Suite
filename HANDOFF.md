@@ -1,12 +1,14 @@
 # Relevo · Choky Studio
 
-## #111 · Monitor Windows · In Progress
+## #111 · Monitor Windows · Ready for Beta Testing
 
 Base instalada 4.13.6 `fc879e6dc0c4`, rama `Choky`. El monitor fallaba en todas las pestañas del usuario. El mismo binario midió CPU/RAM/GPU con un arranque normal en perfil aislado. Al dejar pendiente la primera llamada nativa de arranque del auxiliar se reprodujeron los tres guiones y el botón inerte. `src/app/resource-monitor.js` iniciaba el temporizador solo después de resolver esa llamada y el botón ignoraba el estado pendiente. Se aisló el arranque de las pestañas y se añadió recuperación del arranque pendiente. El desencadenante original de la espera en el perfil del usuario no se observó directamente. La demora de primera entrada en Contador/Temas se conserva en ROADMAP.
 
 Cambios de empaquetado y validación en `build.mjs`, `tools/deploy-beta.ps1` y `tools/publish-beta.ps1`. La prueba de Windows reutiliza formatos y Descargas, proyectos y actualizador. Añade recuperación de arranque, lectura y refresco del monitor. Guía y protección en AGENTS y PROJECT_CONTEXT.
 
-Siguiente · compilar 4.13.7 desde un commit limpio y ejecutar `tools/deploy-beta.ps1` con Node, FFmpeg y FFprobe en PATH. Si las cuatro comprobaciones pasan, verificar también la ventana instalada y publicar esa misma revisión.
+BETA 4.13.7 de `Choky` instalada y publicada desde `54dfafecc0b4`. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-54dfafecc0b4/Instalar-Choky-Studio-BETA.exe) y [manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-54dfafecc0b4/choky-update.json) con huellas verificadas. La validación obligatoria pasó para los tres artefactos. Cubrió recuperación del arranque, refresco y cambio de pestaña, Descargas nativas MOV y ProRes, persistencia de proyectos y presets y contrato del actualizador. El acceso directo abrió el binario instalado, receptivo y con la revisión correcta. Lectura en esa instalación con perfil de prueba, CPU 2,5 %, RAM 403 MiB y GPU 3 %. Se verificaron refresco y cambio de pestaña y se reabrió con el perfil habitual.
+
+Siguiente · el responsable comprueba lecturas al abrir con su perfil habitual, pulsa el monitor y cambia de pestaña. Esperar su aprobación. Registrar la demora de Contador y Temas para un lote separado.
 
 ## #116 · Meme Studio · Ready for Beta Testing
 
