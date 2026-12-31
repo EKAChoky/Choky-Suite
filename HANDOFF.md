@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## C1–C4 · #113 PENDING MANUAL VALIDATION
+Choky · commit «C1–C4 Mantener fondos de Redes entre tarjetas y suavizar el cierre» · src/engine/fx.js, elements/redes.js, tools/redes-fiesta.test.mjs. Chromium verificó 16 combinaciones, pausas, salida, anchos y Rotador sin cambiar su lógica. Barra con pulso local y respiración opcional. Falta aprobación visual. Siguiente · C5 bucles opcionales en Partículas y Motas.
+
 ## BETA 4.13.2 · #112 PENDING MANUAL VALIDATION
 Choky b447f8f96ee7 instalada y [publicada](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-b447f8f96ee7/Instalar-Choky-Studio-BETA.exe), recuperación beta-b447f8f96ee7. Título, acceso directo, SHA-256 de descarga y monitor en WebView2 aislado 1440×900 y 860×1180 verificados. Inicio con cinco accesos y WAV en Exportar. Siguiente · #113 C1–C3 fondo continuo y fundidos de Redes.
 

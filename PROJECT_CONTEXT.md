@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- layerAlpha atenúa el resultado completo de themeBack. particleFrame permite animar las partículas por tarjeta con el fondo en tiempo absoluto.
+
 - El aviso de pantalla completa es DOM temporal de stage y nunca se dibuja en el lienzo. El botón WAV conserva el manejador original.
 
 - Biblioteca usa creativeSetField para el selector del editor y Usar en. Ofrecer campos directos compatibles y conservar los selectores especializados en cada editor.

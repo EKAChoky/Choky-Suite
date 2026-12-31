@@ -1,5 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+- Mantener fondos de Redes entre tarjetas y suavizar el cierre (#113).
+
 ## 4.13.2 · Inicio, perfiles y ayuda contextual
 
 - Agrupar WAV en Exportar y mostrar la salida de pantalla completa (#112).

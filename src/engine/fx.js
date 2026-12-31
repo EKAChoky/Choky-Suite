@@ -243,6 +243,12 @@ function themeBackRaw(ctx,T,G){
   const t=G.t, tl=G.tl; if(t<tl.click) return;
   let e=easeIO(clamp((t-tl.click)/0.5)); if(tl.bellT!==null && t>tl.bellT) e+=0.5*Math.exp(-(t-tl.bellT)*2.5);
   (T.back||[]).forEach(n=>{ if(FX_BACK[n]){ ctx.save(); FX_BACK[n](ctx,T,G,e); ctx.restore(); } });
+  if(G.particleFrame===null) return;
+  themeParticles(ctx,T,G.particleFrame||G);
+}
+function themeParticles(ctx,T,G){
+  const t=G.t,tl=G.tl;
+  if(t<tl.click) return;
   const waves=[[tl.click,G.bcx,0]]; if(tl.bellT!==null) waves.push([tl.bellT,G.bellX,1]);
   (T.particles||[]).forEach((sp,si)=>{ const f=sp.shape?(sp.motion==='self'?SELF[sp.shape]:genPart):FX_PART[sp.type]; if(!f) return;
     waves.forEach(([t0,wx,wave])=>{ const n=wave?(sp.bellCount??Math.max(1,Math.round(sp.count*0.7))):sp.count, life=sp.life||1.6;
@@ -285,8 +291,9 @@ function shakeAmt(t,tl){ let a=0; if(t>tl.click) a=Math.max(Math.exp(-(t-tl.clic
 const _fxL = {};
 function fxLayer(w,h){ const k=w+'x'+h; if(!_fxL[k]){ for(const q in _fxL) delete _fxL[q]; _fxL[k]=new OffscreenCanvas(Math.max(1,w),Math.max(1,h)); } return _fxL[k]; }
 function themeBack(ctx,T,G){ const c=G.c||{};
-  if(c.fxSize===undefined && c.fxGlow===undefined) return themeBackRaw(ctx,T,G);
-  const size=clamp((c.fxSize===undefined?30:+c.fxSize)/100,0,1), glow=clamp((c.fxGlow===undefined?100:+c.fxGlow)/100,0,1.5);
+  if(G.layerAlpha===undefined && c.fxSize===undefined && c.fxGlow===undefined) return themeBackRaw(ctx,T,G);
+  const layerAlpha=G.layerAlpha??1;
+  const size=G.layerAlpha!==undefined&&c.fxSize===undefined&&c.fxGlow===undefined?1:clamp((c.fxSize===undefined?30:+c.fxSize)/100,0,1), glow=clamp((c.fxGlow===undefined?100:+c.fxGlow)/100,0,1.5);
   if(size<=0.001||glow<=0.001) return;
   const cv=ctx.canvas, L=fxLayer(cv.width,cv.height), lx=L.getContext('2d'), M=ctx.getTransform();
   lx.setTransform(1,0,0,1,0,0); lx.globalCompositeOperation='source-over'; lx.clearRect(0,0,L.width,L.height);
@@ -297,4 +304,4 @@ function themeBack(ctx,T,G){ const c=G.c||{};
     lx.setTransform(M); lx.globalAlpha=1; lx.globalCompositeOperation='destination-in'; lx.translate(G.cx,G.cy); lx.scale(rx/ry,1);
     const g=lx.createRadialGradient(0,0,Math.max(1,Math.min(ry*0.6,G.cardH/2+R*0.35)),0,0,ry); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(1,'rgba(0,0,0,0)');
     lx.fillStyle=g; lx.fillRect(-1e5,-1e5,2e5,2e5); lx.globalCompositeOperation='source-over'; }
-  ctx.save(); (ctx.__devSet||((...a)=>ctx.setTransform(...a)))(1,0,0,1,0,0); ctx.globalAlpha=Math.min(1,glow); ctx.drawImage(L,0,0); if(glow>1){ ctx.globalAlpha=glow-1; ctx.drawImage(L,0,0); } ctx.restore(); }
+  ctx.save(); (ctx.__devSet||((...a)=>ctx.setTransform(...a)))(1,0,0,1,0,0); ctx.globalAlpha=layerAlpha*Math.min(1,glow); ctx.drawImage(L,0,0); if(glow>1){ ctx.globalAlpha=layerAlpha*(glow-1); ctx.drawImage(L,0,0); } ctx.restore(); }

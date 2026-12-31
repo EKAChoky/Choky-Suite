@@ -11,6 +11,9 @@ const spd = c=>Math.max(0.4,+c.speed||1);
 // tiempos de una red: aparece (0–0.35), se abre, espera, se cierra, el icono se va
 function redT(c,hold){ const s=spd(c), op=0.55/s, cl=0.45/s; return {pop:0.35, open:op, hold, close:cl, out:0.3, D:0.35+op+hold+cl+0.3}; }
 // una pastilla de red completa en el instante tl (segundos dentro de su animación). k = escala, box = {x0, y, W (ancho final), anchor}
+function socialFade(t,duration){
+  return Number.isFinite(duration)?easeIO(clamp((duration-t)/Math.min(1,duration*.35))):1;
+}
 function drawPill(ctx,c,net,tl,tm,k,geo,alpha,T,ev){ const S=netStyle(net), R=geo.R, H=2*R, F=`"${c.font||'Rajdhani'}", Inter, sans-serif`, dirL=c.dir!=='r';
   if(tl<0||tl>=tm.D) return; const pop=easeOutBack(clamp(tl/tm.pop)), gone=clamp((tl-(tm.D-tm.out))/tm.out);
   const p=tl<tm.pop?0:tl<tm.pop+tm.open?easeIO((tl-tm.pop)/tm.open):tl<tm.pop+tm.open+tm.hold?1:1-easeIO(clamp((tl-tm.pop-tm.open-tm.hold)/tm.close));
@@ -18,9 +21,15 @@ function drawPill(ctx,c,net,tl,tm,k,geo,alpha,T,ev){ const S=netStyle(net), R=ge
   const icx=dirL?L+R:Rr-R, isc=pop*(1-easeIO(gone)); if(isc<=0.01) return;
   ctx.save();
   if(T&&ev!==false){
+    if(c.kind==='red'){
+      const frame=kitG(x0,y,W,H,k,tl,[tm.pop*.6,null],c,1);
+      frame.layerAlpha=socialFade(tl,tm.D);
+      themeBack(ctx,T,frame);
+    }else{
     const exitStart=tm.pop+tm.open+tm.hold;
     const opacity=1-easeIO(clamp((tl-exitStart)/(tm.close+tm.out)));
     themeBack(ctx,T,kitG(L,y,Rr-L,H,k,tl,[tm.pop*0.6,null],c,opacity));
+    }
   }
   if(p>0.001){ ctx.save(); if(c.shadow!==false){ ctx.shadowColor='rgba(0,0,0,.4)'; ctx.shadowBlur=16*k; ctx.shadowOffsetY=5*k; }
     const rad=Math.min(R,(+c.radius>=0?+c.radius:100)/100*R); rr(ctx,L,y+H*0.1,Rr-L,H*0.8,rad*0.8); ctx.fillStyle=S.bar; ctx.fill(); ctx.restore();
@@ -78,19 +87,42 @@ ELEMENTS.redes_seq = { label:'Secuencia de redes', tab:'redes', persistable:true
   cues(c){ const {tm,nets,step}=this._items(c), ev=[]; nets.forEach((n,i)=>{ const b=i*step; ev.push(['in',b+0.02],['open',b+tm.pop],['close',b+tm.pop+tm.open+tm.hold]); }); return ev; },
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const {tm,nets,step}=this._items(c); if(!nets.length) return; const k=unitOf(W,H)*(+c.scale||1), R=38*k;
     t=Math.max(0,t); const cyc=nets.length*step, tt=c._persist?t%cyc:t, i=Math.floor(tt/step); if(i<0||i>=nets.length) return; const net=nets[i], w=pillW(ctx,c,net,R,k);
-    drawPill(ctx,c,net,tt-i*step,tm,k,pillGeo(ctx,W,H,c,w,R),alpha,themeFor(c,alpha)); },
+    const local=tt-i*step, T=themeFor(c,alpha), geo=pillGeo(ctx,W,H,c,w,R);
+    if(T){
+      const span=Math.max(...nets.map(n=>pillW(ctx,c,n,R,k))), shared=pillGeo(ctx,W,H,c,span,R);
+      const frame=kitG(shared.x0,shared.y,span,2*R,k,t,[tm.pop*.6,null],c,1);
+      frame.layerAlpha=socialFade(t,this.dur(c));
+      frame.particleFrame=local<tm.D?kitG(geo.x0,geo.y,w,2*R,k,local,[tm.pop*.6,null],c,socialFade(local,tm.D)):null;
+      themeBack(ctx,T,frame);
+    }
+    drawPill(ctx,c,net,local,tm,k,geo,alpha,null); },
   idle:()=>[0,0], still(c){ return redT(c,+c.sec||3).pop+1.2; }, name:c=>'Redes_secuencia' };
 
 ELEMENTS.redes_barra = { label:'Barra de redes', tab:'redes', persistable:true, hint:'Fila de iconos fija que se iluminan uno a uno mostrando tu usuario.',
   defaults:Object.assign({seq:[{type:'yt',text:'',on:true},{type:'tw',text:'',on:true},{type:'kick',text:'',on:true},{type:'tt',text:'',on:true},{type:'ig',text:'',on:true},{type:'discord',text:'',on:true}], sec:2.5, dur:20, label:true},REDES_DEF,{pos:'bc'}),
   fields:[{k:'seq',t:'rows',label:'Redes y orden',max:12,cols:[{k:'on',label:'Activa',t:'check'},{k:'type',label:'Red',t:'select',opts:NET_OPTS},{k:'text',label:'Texto propio'}]},
-    {k:'sec',t:'range',label:'Segundos por red',min:1,max:10,step:0.5,unit:' s'},{k:'dur',t:'range',label:'Duración (video)',min:4,max:60,step:1,unit:' s'},{k:'label',t:'check',label:'Mostrar el usuario de la red iluminada'},{k:'shadow',t:'check',label:'Sombra'},...REDES_BAR],
+    {k:'sec',t:'range',label:'Segundos por red',min:1,max:10,step:0.5,unit:' s'},{k:'dur',t:'range',label:'Duración (video)',min:4,max:60,step:1,unit:' s'},{k:'label',t:'check',label:'Mostrar el usuario de la red iluminada'},{k:'breathe',t:'check',label:'Variación suave de luz en el fondo'},{k:'shadow',t:'check',label:'Sombra'},...REDES_BAR],
   sounds:[['in','Aparecen','in','pop'],['tick','Cambia de red','click','tick']],
   dur:c=>c._persist?Infinity:Math.max(4,+c.dur||20),
   cues(c){ const D=elDur(c), n=netsOf(c).length||1, s=+c.sec||2.5, ev=[['in',0.02]]; for(let t=0.9;t<Math.min(D,600)-0.6;t+=s) ev.push(['tick',t]); return ev; },
   draw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const nets=netsOf(c); if(!nets.length) return; const D=elDur(c), k=unitOf(W,H)*(+c.scale||1), R=30*k, gp=16*k, w=nets.length*2*R+(nets.length-1)*gp, lab=c.label!==false?54*k:0;
     const {x,y}=place(W,H,c,w,2*R+lab,60), o=c._persist?0:kitOut(t,D), T=themeFor(c,alpha), F=`"${c.font||'Rajdhani'}", Inter, sans-serif`, act=t<0.9?-1:Math.floor((t-0.9)/(+c.sec||2.5))%nets.length;
-    if(T){ ctx.save(); ctx.globalAlpha=1-o; themeBack(ctx,T,kitG(x,y,w,2*R,k,t,[0.5,null],c,1-o)); ctx.restore(); }
+    if(T){
+      const frame=kitG(x,y,w,2*R,k,t,[.5,null],c,1);
+      frame.layerAlpha=socialFade(t,D)*(c.breathe ? .92+.08*Math.cos(TAU*t/5):1);
+      themeBack(ctx,T,frame);
+    }
+    if(act>=0&&nets.length>1){
+      const phase=clamp(((t-.9)%(+c.sec||2.5))/.52);
+      if(phase<1){
+        ctx.save();
+        ctx.globalAlpha=.65*Math.sin(Math.PI*phase)*(1-o);
+        ctx.strokeStyle=T?.flash||netStyle(nets[act]).icon;
+        ctx.lineWidth=(3-2*phase)*k;
+        ctx.beginPath(); ctx.arc(x+R+act*(2*R+gp),y+R,R*(1.22+.36*easeIO(phase)),0,TAU); ctx.stroke();
+        ctx.restore();
+      }
+    }
     nets.forEach((n,i)=>{ const a=easeOutBack(clamp((t-i*0.08)/0.45))*(1-o), on=i===act, cx=x+R+i*(2*R+gp), cy=y+R; if(a<=0.01) return;
       const z=a*(on?1.18+0.04*Math.sin(t*8):0.92); ctx.save(); ctx.translate(cx,cy); ctx.scale(z,z); ctx.globalAlpha=on?1:0.55;
       if(on){ ctx.shadowColor=netStyle(n).icon; ctx.shadowBlur=26*k; } else if(c.shadow!==false){ ctx.shadowColor='rgba(0,0,0,.4)'; ctx.shadowBlur=10*k; }
