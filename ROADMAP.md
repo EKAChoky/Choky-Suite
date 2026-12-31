@@ -1,5 +1,9 @@
 # Choky Studio Development
 
+## Lote activo · Fondos y Biblioteca en Gráficos
+
+[#81](https://github.com/EKAChoky/Choky-Suite/issues/81) · **In Progress**. Fondo independiente del tema de color, destino explícito en Biblioteca y recuperación de recetas e imágenes favoritas. Base BETA 4.13.9.
+
 ## BETA 4.13.9 · Gráficos y estadísticas
 
 [#81](https://github.com/EKAChoky/Choky-Suite/issues/81) y [#80](https://github.com/EKAChoky/Choky-Suite/issues/80) · **Ready for Beta Testing**. Gráficos animados y comparativas con tabla, estilos y exportación compartida. Revisión `d378acb7eb3f` de `Choky`. Pasaron las cuatro pruebas del lote y la regresión Windows con reapertura desde Explorer. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-d378acb7eb3f/Instalar-Choky-Studio-BETA.exe).

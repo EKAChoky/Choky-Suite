@@ -1,5 +1,10 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.13.10 · Fondos y Biblioteca en Gráficos
+
+- Combina los colores del gráfico con fondos independientes. Incluye transparencia, color sólido, degradados, imágenes y las animaciones existentes de Escenas, Intros y finales, Créditos y Túnel. [#81](https://github.com/EKAChoky/Choky-Suite/issues/81)
+- La Biblioteca aplica las recetas a su destino elegido y recupera imágenes y recetas favoritas desde Gráficos. Los presets y proyectos restauran el fondo y sus ajustes.
+
 ## 4.13.9 · Gráficos y estadísticas · beta-d378acb7eb3f
 
 - Crea barras, comparativas, líneas, gráficos circulares y de anillo, porcentajes, progresos, cifras y rankings animados. Edita hasta 20 datos con unidades, imágenes, colores e importación CSV. [#81](https://github.com/EKAChoky/Choky-Suite/issues/81) [#80](https://github.com/EKAChoky/Choky-Suite/issues/80)

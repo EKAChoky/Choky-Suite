@@ -33,7 +33,7 @@ const TN_HEX = {};
 function tnHex(col){ if(/^#[0-9a-f]{6}$/i.test(col||'')) return col; if(TN_HEX[col]) return TN_HEX[col]; const x=new OffscreenCanvas(1,1).getContext('2d'); x.fillStyle='#000000'; x.fillStyle=col||'#000000';
   const v=x.fillStyle; return TN_HEX[col]=/^#[0-9a-f]{6}$/i.test(v)?v:'#000000'; }
 const tnMix = (a,b,s)=>{ const A=hex(tnHex(a)), B=hex(tnHex(b)), k=clamp(s); return `rgb(${Math.round(A[0]+(B[0]-A[0])*k)},${Math.round(A[1]+(B[1]-A[1])*k)},${Math.round(A[2]+(B[2]-A[2])*k)})`; };
-function tnAuto(c){ const T=c.tema&&c.tema!=='none'?THEMES[c.tema]:null;
+function tnAuto(c){ const theme=c.bgMode==='tunnel'&&c.backgroundTheme||c.tema, T=theme&&theme!=='none'?THEMES[theme]:null;
   let cand = T ? [].concat(T.swatch||[],T.outline||[],[T.flash],(T.grad2||T.grad||[]).map(s=>s[1])) : [c.brand||'#7B5EF8','#FFFFFF',c.brand2||'#6B3FA0','#C9B8FF'];
   cand=[...new Set(cand.filter(Boolean).map(tnHex))]; if(cand.length<4) cand=cand.concat(['#FFFFFF','#2A1650','#C9B8FF','#120A24']);
   // el primero es el principal; cada siguiente, el que más contrasta con el anterior (entre los 6 primeros)

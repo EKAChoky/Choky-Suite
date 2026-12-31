@@ -257,14 +257,41 @@ function chartCards(ctx,s,b){
     chartLabel(ctx,s,row.label,px+dx/2,labelY,labelSize,width-dx,'center',s.muted);
   });
 }
+const chartBackgroundMode=c=>c.bgMode||(c.img_chartBackground?'image':'none');
+const chartBackdropConfigs=new WeakMap(),chartBackdropLayers=new WeakMap();
+function chartDrawBackground(ctx,W,H,t,c){
+  const mode=chartBackgroundMode(c);
+  if(mode==='none'||(mode==='image'&&!c.img_chartBackground)) return;
+  const opacity=chartNum(c.chartBackgroundOpacity??100,100,0,100)/100;
+  if(!opacity) return;
+  let background=chartBackdropConfigs.get(c);
+  if(!background){
+    background={...c,bgMode:mode,tema:Object.hasOwn(THEMES,c.backgroundTheme)?c.backgroundTheme:'manada',
+      img_motionBg:c.img_chartBackground,backgroundMatte:false};
+    chartBackdropConfigs.set(c,background);
+  }
+  const time=c.chartBackgroundAnimate===false?0:['theme','brand','credits'].includes(mode)?t*background.motionSpeed:t;
+  if(opacity===1){
+    studioBackgroundPaint(ctx,W,H,time,background,true);
+    return;
+  }
+  let buffer=chartBackdropLayers.get(ctx.canvas);
+  if(!buffer||buffer.width!==W||buffer.height!==H){
+    buffer=new OffscreenCanvas(W,H);
+    chartBackdropLayers.set(ctx.canvas,buffer);
+  }
+  const layer=buffer.getContext('2d');
+  kitClear(layer,W,H,background,true);
+  studioBackgroundPaint(layer,W,H,time,background,true);
+  ctx.save();
+  ctx.globalAlpha*=opacity;
+  ctx.drawImage(buffer,0,0);
+  ctx.restore();
+}
 function chartDraw(ctx,W,H,t,c,alpha){
   kitClear(ctx,W,H,c,alpha);
   if(!alpha&&c.bg==='alpha'&&!c._live) chartRect(ctx,0,0,W,H,'#000000');
-  const image=imgOf(c.img_chartBackground);
-  if(image){
-    const cover=Math.max(W/image.width,H/image.height);
-    ctx.drawImage(image,(W-image.width*cover)/2,(H-image.height*cover)/2,image.width*cover,image.height*cover);
-  }
+  chartDrawBackground(ctx,W,H,t,c);
   const data=chartPrepare(c), {rows,timing,style}=data, box=chartBox(c,W,H);
   const unit=Math.min(box.w,box.h)/23;
   const {x,y,w,h}=box;
@@ -304,7 +331,8 @@ function chartDraw(ctx,W,H,t,c,alpha){
 }
 ELEMENTS.chartsStudio={
   label:'Gráficos y estadísticas',full:true,nativeAnim:true,
-  defaults:{chartRows:CHART_DEFAULT_ROWS,chartType:'horizontal',chartTitle:'Distancias por ruta',chartSubtitle:'',
+  defaults:{...STUDIO_BACKGROUND_DEFAULTS,motionMove:false,motionCapsule:true,backgroundTheme:'manada',chartBackgroundOpacity:100,
+    chartBackgroundAnimate:true,chartRows:CHART_DEFAULT_ROWS,chartType:'horizontal',chartTitle:'Distancias por ruta',chartSubtitle:'',
     chartStyle:'documentary',chartFont:'style',chartTop:5,chartPrecision:0,chartLocale:'es',chartGrouping:true,
     chartAccent:'',chartInk:'',chartPanel:false,chartPanelColor:'#161923',chartAxes:true,chartGrid:true,chartLegend:true,
     chartValues:true,chartGap:38,chartOutline:0,chartShadow:10,...CHART_LAYOUT,
@@ -316,6 +344,10 @@ ELEMENTS.chartsStudio={
   cues:c=>[['chartDone',Math.max(.01,chartTiming(c).ready-.001)]],
   still:c=>chartTiming(c).ready,
   name:()=> 'Graficos_y_estadisticas',
+  upgrade:c=>{
+    c.bgMode=chartBackgroundMode(c);
+    if(!Object.hasOwn(THEMES,c.backgroundTheme)) c.backgroundTheme='manada';
+  },
   draw:chartDraw,
   assetRefs(c,refs){ for(const row of chartRows(c)) if(row.asset) refs.add(row.asset); }
 };

@@ -1,5 +1,13 @@
 # Relevo · Choky Studio
 
+## #81 · Fondos y Biblioteca en Gráficos · In Progress
+
+Base BETA 4.13.9 `d378acb7eb3f`. Inicio en `Choky` y `origin/Choky` sincronizados en `58761da`. El responsable observó que «Aplicar» abría Motion Scene Studio y que el selector excluía los fondos sin archivo. La corrección reutiliza el fondo de Escenas, Intros y finales y Motion Scene con un tema independiente de los colores del gráfico. La BETA instalada estaba abierta al empezar. La puerta de regresión conserva la reapertura desde Explorer de la base protegida.
+
+`tools/charts-background.test.mjs` pasó las cuatro comprobaciones de Windows en WebView2 aislado. Incluyó tema Vice City con fondo Ocarina y colores del túnel, destino de Biblioteca con rechazo explícito de incompatibles, PNG y receta favoritos, y restauración de preset y proyecto con MOV animado, opacidad y MOV transparente. Se reutilizaron los motores existentes de fondos y las muestras de tema. La BETA habitual ya está cerrada.
+
+Siguiente · registrar el candidato limpio en `Choky`, superar la puerta Windows, verificar la instalación abierta desde Explorer y publicar la BETA 4.13.10. [#81](https://github.com/EKAChoky/Choky-Suite/issues/81)
+
 ## #81 y #80 · Gráficos y estadísticas · Ready for Beta Testing
 
 Inicio en `Choky`, HEAD y upstream sincronizados en `7e9f465` tras fetch. Incluye BETA 4.13.8 `ff0683a27d72`, base permanente del monitor. El responsable autorizó este lote y aprobó flujo básico de Meme Studio, PNG transparentes, reproducción de audio, Descargas nativas y arrastre a Premiere, y colores y materiales originales PNG 3D. Recorte en Meme Studio queda en el backlog.

@@ -18,8 +18,24 @@ const chartStyleFields=[
   chartCheck('chartAxes','Ejes'),chartCheck('chartGrid','Cuadrícula'),
   chartCheck('chartLegend','Leyenda circular'),chartCheck('chartValues','Etiquetas de valores'),
   chartCheck('chartPanel','Fondo del gráfico'),
-  {k:'chartPanelColor',t:'color',label:'Color del fondo del gráfico',show:c=>c.chartPanel},
-  {k:'img_chartBackground',t:'image',label:'Imagen de fondo del lienzo',maxPx:3840}
+  {k:'chartPanelColor',t:'color',label:'Color del fondo del gráfico',show:c=>c.chartPanel}
+];
+const chartProceduralBackground=c=>[...STUDIO_THEME_BACKGROUNDS,'brand'].includes(c.bgMode);
+const chartBackgroundFields=[
+  ...STUDIO_BACKGROUND_FIELDS.map(field=>{
+    if(field.k==='bgMode') return {...field,opts:[
+      ['none','Transparente'],['solid','Color sólido'],['gradient','Degradado'],['image','Mi imagen'],
+      ...STUDIO_BACKGROUNDS.filter(([id])=>[...STUDIO_THEME_BACKGROUNDS,'brand','custom'].includes(id))
+    ]};
+    if(field.k==='img_motionBg') return {...field,k:'img_chartBackground',maxPx:3840,library:false};
+    if(field.k==='motionSpeed') return {...field,show:c=>
+      (c.chartBackgroundAnimate&&['scene','theme','brand','credits'].includes(c.bgMode))||
+      (c.motionMove&&['image','gradient'].includes(c.bgMode))};
+    return field;
+  }),
+  {...chartSelect('backgroundTheme','Tema del fondo',[]),show:c=>STUDIO_THEME_BACKGROUNDS.includes(c.bgMode)},
+  {...chartCheck('chartBackgroundAnimate','Animar fondo'),show:chartProceduralBackground},
+  {k:'chartBackgroundOpacity',t:'range',label:'Opacidad del fondo',min:0,max:100,unit:' %',show:c=>c.bgMode!=='none'}
 ];
 const chartPositionFields=[
   chartNumber('chartX','Centro X (%)',0,100,.1),chartNumber('chartY','Centro Y (%)',0,100,.1),
@@ -43,7 +59,7 @@ const chartMotionFields=[
   chartSelect('chartExit','Salida',CHART_TRANSITIONS),
   {...chartNumber('chartExitTime','Duración de salida (s)',.05,3,.05),show:c=>c.chartExit!=='none'}
 ];
-ELEMENTS.chartsStudio.fields=[...chartPrimaryFields,...chartStyleFields,...chartPositionFields,...chartFormatFields,chartTopField,...chartMotionFields];
+ELEMENTS.chartsStudio.fields=[...chartPrimaryFields,...chartStyleFields,...chartBackgroundFields,...chartPositionFields,...chartFormatFields,chartTopField,...chartMotionFields];
 
 let chartSelection=0,chartPending,chartFrameDrag,chartSections=new Set();
 const chartCsvFile=document.createElement('input'),chartIconFile=document.createElement('input');
@@ -70,7 +86,7 @@ async function chartLoadMedia(c){
 }
 function chartCheckMedia(c){
   const keys=chartMediaKeys(c);
-  if(c.img_chartBackground) keys.add(c.img_chartBackground);
+  if(chartBackgroundMode(c)==='image'&&c.img_chartBackground) keys.add(c.img_chartBackground);
   for(const key of keys) if(!ASSET_IMGS[key]) throw new Error('Falta una imagen del gráfico. Vuelve a añadirla antes de exportar.');
 }
 const chartsKit=makeKit({
@@ -87,6 +103,8 @@ function chartEditor(host,c,getConfig,fieldHTML){
   const fields=list=>list.filter(f=>!f.show||f.show(c)).map(f=>fieldHTML(f,c)).join('');
   const panel=(id,label,content)=>`<details class="editor-section chart-options" data-chart-section="${id}"${chartSections.has(id)?' open':''}><summary>${label}</summary><div class="chart-fields">${content}</div></details>`;
   const type=c.chartType;
+  const backgrounds=chartBackgroundFields.map(field=>field.k==='backgroundTheme'?{...field,
+    opts:Object.entries(THEMES).filter(([id])=>id!=='none').map(([id,theme])=>[id,theme.label||id])}:field);
   const style=chartStyleFields.filter(f=>{
     if(f.k==='chartLegend') return ['pie','donut'].includes(type);
     if(['chartAxes','chartGrid'].includes(f.k)) return ['horizontal','vertical','compare','rank','line'].includes(type);
@@ -119,7 +137,8 @@ function chartEditor(host,c,getConfig,fieldHTML){
       ${chartButton('library','Biblioteca',chartSelection<0)}${chartButton('clearIcon','Quitar imagen',!rows[chartSelection]?.asset)}
       ${chartButton('clearColor','Restablecer color',!rows[chartSelection]?.color)}</div>`)}
     ${panel('format','Formato de números',fields(chartFormatFields))}
-    ${panel('style','Estilo y fondo',fields(style))}
+    ${panel('style','Estilo',fields(style))}
+    ${panel('background','Fondo del lienzo',`<div class="motion-tools chart-actions">${chartButton('background','Biblioteca de fondos')}</div>${fields(backgrounds)}`)}
     ${panel('position','Posición y tamaño',fields(chartPositionFields))}
     ${panel('motion','Movimiento',fields(chartMotionFields))}
     <p id="chartNotice" class="status" role="status"></p></div>`;
@@ -232,6 +251,16 @@ chartPage.addEventListener('click',event=>{
   if(action==='library'){
     const token=chartSnapshot();
     openCreativePicker('Imagen para el dato',CREATIVE_IMAGES,item=>chartUseLibrary(item,index,token));
+    return;
+  }
+  if(action==='background'){
+    const token=chartSnapshot();
+    openCreativePicker('Fondo del lienzo',CREATIVE_IMAGES,async item=>{
+      if(busy||!chartSnapshotCurrent(token)) throw new Error('El editor cambió. Vuelve a elegir el fondo.');
+      chartsKit.setFields(creativeBackgroundPatch(chartsKit,item));
+      await chartsKit.loadAssets();
+      if(chartSnapshotCurrent(token)) replay();
+    },item=>!!(item.asset||item.backdrop));
     return;
   }
   if(action==='add'){

@@ -2,7 +2,8 @@
 // ---------- PESTAÑAS INTROS Y ESCENAS + PANTALLAS FINALES ----------
 // Fondos a pantalla completa (tema, tu marca o transparente) que se repiten sin cortes (todo es periódico en L segundos).
 const TAUL = (t,L,n)=>Math.sin(TAU*n*t/L);
-function sceneBg(ctx,W,H,c,t,L,alpha){ kitClear(ctx,W,H,c,alpha); const mode=c.bgMode||'theme'; if(mode==='none') return;
+function sceneBg(ctx,W,H,c,t,L,alpha){ kitClear(ctx,W,H,c,alpha); sceneBackdrop(ctx,W,H,c,t,L,alpha); }
+function sceneBackdrop(ctx,W,H,c,t,L,alpha){ const mode=c.bgMode||'theme'; if(mode==='none') return;
   if(mode==='tunnel'){ tnDraw(ctx,W,H,t,c,c.loopLen?L:tnLoopOf(c)); return; }   // v4.6: fondo túnel (en los bucles, el del video)
   const T=themeFor(c,alpha), P=palOf(c), g=ctx.createLinearGradient(0,0,W*0.4,H);
   const stops=mode==='brand'||!T?[[0,c.brand2||'#6B3FA0'],[1,'#120A24']]:(T.grad2||T.grad);

@@ -29,7 +29,7 @@ const scRef = (S,o)=>{ const [W,H]=scDims(S,o); return W>=H ? [1920,1080] : [108
 
 // ---------- FONDO ----------
 // bg = {type:'none'|'color'|'grad'|'image'|'video'|'theme', color, c1, c2, gtype:'linear'|'radial', angle, anim, img, video, fit:'cover'|'contain',
-//       tema, speed, intensity, blur, dark, vignette}
+//       tema, speed, intensity, blur, dark, vignette, matte (false conserva el alfa de la imagen)}
 function scBackdrop(ctx,W,H,S,t,o){ const bg=S.bg||{}, ty=bg.type||'none'; if(ty==='none') return;
   const blur=+bg.blur||0, k=ctx.getTransform().a||1, x0=ctx;
   let x=ctx, L=null; if(blur>0){ L=scOff('bg',W*k,H*k); x=L.getContext('2d'); x.setTransform(k,0,0,k,0,0); x.clearRect(0,0,W,H); }
@@ -40,7 +40,7 @@ function scBackdrop(ctx,W,H,S,t,o){ const bg=S.bg||{}, ty=bg.type||'none'; if(ty
       : x.createLinearGradient(W/2-Math.cos(a)*R,H/2-Math.sin(a)*R,W/2+Math.cos(a)*R,H/2+Math.sin(a)*R);
     g.addColorStop(0,bg.c1||'#6B3FA0'); g.addColorStop(1,bg.c2||'#120A24'); x.fillStyle=g; x.fillRect(0,0,W,H); }
   else if(ty==='image'||ty==='video'){ const im=ty==='video'?SC_VIDEOS[bg.video]:imgOf(bg.img);
-    x.fillStyle='#000'; x.fillRect(0,0,W,H);
+    if(bg.matte!==false){ x.fillStyle='#000'; x.fillRect(0,0,W,H); }
     const iw=im&&(im.videoWidth||im.width), ih=im&&(im.videoHeight||im.height);
     if(iw&&ih){ const z=bg.anim&&ty==='image'?1.06+0.04*Math.sin(TAU*tt/scPer(30,o)):1, s=(bg.fit==='contain'?Math.min(W/iw,H/ih):Math.max(W/iw,H/ih))*z;
       try{ x.drawImage(im,W/2-iw*s/2,H/2-ih*s/2,iw*s,ih*s); }catch(e){} } }

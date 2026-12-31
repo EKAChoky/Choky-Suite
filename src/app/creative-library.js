@@ -30,10 +30,15 @@ function creativeEntry(kind,id,label,fields={}){
 }
 function creativeCatalog(){
   const variants=(kind,options)=>options.map(([id,label])=>creativeEntry(kind,id,label));
+  const backgrounds=STUDIO_BACKGROUNDS.filter(([id])=>id!=='image').map(([mode,label])=>
+    creativeEntry('background',mode,label,{backdrop:{mode}}));
+  const themedBackgrounds=Object.entries(THEMES).filter(([id])=>id!=='none').flatMap(([theme,T])=>
+    [['scene','Escenas'],['theme','Intros y finales']].map(([mode,label])=>
+      creativeEntry('background',mode+':'+theme,(T.label||theme)+' · '+label,{backdrop:{mode,theme},colors:T.swatch})));
   const builtins=[
     ...Object.entries(THEMES).map(([id,T])=>creativeEntry('theme',id,T.label||id,{colors:T.swatch})),
     ...Object.entries(THEMES).filter(([,T])=>T.swatch?.length).map(([id,T])=>creativeEntry('palette',id,T.label||id,{colors:T.swatch})),
-    ...variants('background',ELEMENTS.motionScene.fields.find(f=>f.k==='bgMode').opts.filter(([id])=>id!=='image')),
+    ...backgrounds,...themedBackgrounds,
     ...variants('animation',ANIM_IN), ...variants('sound',Object.entries(LIB).filter(([id])=>!['none','file'].includes(id))),
     ...variants('font',KIT_FONTS.map(font=>[font,font])),
     ...variants('transition',STG_FORMAS.filter(([id])=>id!=='png')),
@@ -165,7 +170,7 @@ function creativeManage(item,render){
 }
 async function creativeSetField(K,field,item){
   const key=field.k;
-  if(field.t==='image') K.setFields({[key]:item.asset});
+  if(field.t==='image') K.setFields({[key]:item.asset,...(field.sets?{[field.sets]:'image'}:{})});
   if(field.t==='sound') K.setFields(item.asset?
     {['s_'+key]:'file',['f_'+key]:item.asset,['n_'+key]:item.label}:{['s_'+key]:item.id});
   if(field.t==='audio') K.setFields({[key]:item.asset,['n_'+key]:item.label,...(field.sets?{[field.sets]:'custom'}:{})});
@@ -174,6 +179,21 @@ async function creativeSetField(K,field,item){
     await registerFont(name,assetGet(item.asset));
     K.setFields({fontFile:item.asset,fontName:name,fuente:name});
   }
+}
+function creativeBackgroundPatch(K,item){
+  const fields=ELEMENTS[K?.state().kind]?.fields||[];
+  const mode=fields.find(field=>field.k==='bgMode');
+  if(item.asset){
+    const image=fields.find(field=>field.t==='image'&&field.sets==='bgMode');
+    if(!image) throw new Error('Este editor no admite imágenes como fondo del lienzo.');
+    if(!assetGet(item.asset)) throw new Error('El archivo de imagen guardado no está disponible.');
+    return {bgMode:'image',[image.k]:item.asset};
+  }
+  const recipe=item.backdrop;
+  if(!recipe||!mode?.opts.some(([id])=>id===recipe.mode)) throw new Error('Este editor no admite el fondo «'+item.label+'». Elige un fondo compatible.');
+  if(recipe.theme&&!Object.hasOwn(THEMES,recipe.theme)) throw new Error('El tema de este fondo ya no está disponible.');
+  const themeField=fields.some(field=>field.k==='backgroundTheme')?'backgroundTheme':'tema';
+  return {bgMode:recipe.mode,...(recipe.theme?{[themeField]:recipe.theme}:{})};
 }
 function creativeDestination(item){
   const dialog=$('creativeDestination'), form=dialog.querySelector('form'), targets=[];
@@ -227,11 +247,11 @@ function creativeFilters(host,kinds){
   </div>`;
 }
 function creativeView(filters,results,status,picker=false){
-  let limit=CREATIVE_PAGE_SIZE, kinds=[], entries=new Map();
+  let limit=CREATIVE_PAGE_SIZE, kinds=[], entries=new Map(), accept;
   function render(){
     const term=quickNormalize(filters.querySelector('[data-creative-search]').value).trim().split(/\s+/);
     const kind=filters.querySelector('[data-creative-kind]').value, stars=filters.querySelector('[data-creative-favorites]').checked;
-    const found=creativeCatalog().filter(item=>kinds.includes(item.kind)&&(!picker||item.asset)&&
+    const found=creativeCatalog().filter(item=>kinds.includes(item.kind)&&(!picker||accept(item))&&
       (!kind||item.kind===kind)&&(!stars||creativeFavorites.has(item.key))&&
       term.every(word=>quickNormalize(`${item.label} ${item.source||''}`).includes(word)));
     entries=new Map(found.slice(0,limit).map(item=>[item.key,item]));
@@ -242,7 +262,7 @@ function creativeView(filters,results,status,picker=false){
       const favorite=creativeFavorites.has(item.key);
       const canOpen=!item.asset&&['theme','palette','background','animation','font','transition','material'].includes(item.kind);
       return `<article class="quick-row creative-row" data-creative-key="${esc(item.key)}">
-        <div class="creative-label">${preview}<div><strong>${esc(item.label)}</strong><small>${esc(CREATIVE_KINDS[item.kind])} · ${esc(item.source||'Incluido')}</small></div></div>
+        <div class="creative-label">${preview}<div><strong>${esc(item.label)}</strong><small>${esc(CREATIVE_KINDS[item.kind])} · ${esc(item.source||(item.backdrop?'Receta incluida':'Incluido'))}</small></div></div>
         <div class="btnrow">
           ${!picker&&creativeLocal.includes(item)?'<button data-creative-action="manage">Gestionar</button>':''}
           ${!picker&&(item.asset||item.kind==='sound')?'<button data-creative-action="destination" title="Elegir editor y campo del borrador">Usar en…</button>':''}
@@ -287,7 +307,7 @@ function creativeView(filters,results,status,picker=false){
       }else await creativeApplyBuiltin(item);
     }catch(error){ say(status,errTxt(error)); }
   });
-  return {render,reset(types){ kinds=types; limit=CREATIVE_PAGE_SIZE; creativeFilters(filters,kinds); render(); }};
+  return {render,reset(types,filter=item=>!!item.asset){ kinds=types; accept=filter; limit=CREATIVE_PAGE_SIZE; creativeFilters(filters,kinds); render(); }};
 }
 function creativeStop(){
   creativeAudio.pause(); creativeAudio.removeAttribute('src'); creativeAudio.load();
@@ -306,26 +326,27 @@ async function creativePlay(item){
 creativeAudio.addEventListener('ended',creativeStop);
 const creativeMain=creativeView($('creativeFilters'),$('creativeResults'),'creativeStatus');
 const creativeSelection=creativeView($('creativePickerFilters'),$('creativePickerResults'),'creativePickerStatus',true);
-function openCreativePicker(title,kinds,apply){
+function openCreativePicker(title,kinds,apply,accept){
   if(busy) return;
   creativeCallback=apply;
   say('creativePickerTitle',title);
   say('creativePickerStatus','');
-  creativeSelection.reset(kinds);
+  creativeSelection.reset(kinds,accept);
   creativeDialog.showModal();
 }
 creativeDialog.addEventListener('close',()=>{creativeCallback=null;creativeStop();});
 async function creativeApplyBuiltin(item){
   if(busy) throw new Error('Espera a que termine la exportación.');
-  const tab={background:'motion',transition:'stingers',material:'efectos'}[item.kind]||$('creativeEditor').value;
+  const tab={transition:'stingers',material:'efectos'}[item.kind]||$('creativeEditor').value;
   const K=KIT[tab];
   if(item.kind==='animation'&&tab==='motion') throw new Error('Elige un editor con animación general. Motion Scene anima cada capa desde su inspector.');
+  const background=item.kind==='background'?creativeBackgroundPatch(K,item):null;
   showQuickTool(tab);
   if(item.kind==='theme') K.applyTheme(item.id);
   else if(item.kind==='palette') K.setFields({brand:item.colors[1]||item.colors[0],brand2:item.colors[0]});
   else if(item.kind==='animation') K.setFields({aIn:item.id});
   else if(item.kind==='font'){ K.setFields({font:item.id}); await ensureFont([item.id]); }
-  else if(item.kind==='background') K.setFields({bgMode:item.id});
+  else if(background){ K.setFields(background); await K.loadAssets(); }
   else if(item.kind==='transition') K.setFields({forma:item.id});
   else if(item.kind==='material'){
     if(!['texto3d','logo3d'].includes(K.cfg().kind)) await K.openKind('texto3d');
