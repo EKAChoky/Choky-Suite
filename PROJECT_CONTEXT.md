@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- Escenas mantiene el vídeo de referencia en el DOM fuera del render, solo bajo activación explícita.
+
 - Legacy (#97) comparte el kit intros y sus claves para presets y exportación. Mantener la navegación de Stingers sin duplicar el editor.
 
 - Paso / Lista usa serie en orden de línea y ajusta el intervalo a la duración. La exportación por archivos sigue forzando un paso individual.

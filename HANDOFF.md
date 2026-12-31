@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## E4 · #115 PENDING MANUAL VALIDATION
+Choky · commit «E4 Añadir cámara de referencia opcional a las guías» · src/index.html src/app/escenas-ed.js src/styles.css tools/camera-reference.test.mjs. Chromium sintético verificó sin audio, cierre y cancelación tardía. Hardware pendiente. E2–3/E5 d7dc1f321a99. Siguiente · F1–2 revisar protocolos y asistentes.
+
 ## E2–E3 y E5 · #115 PENDING MANUAL VALIDATION
 Choky · commit «E2–E3 y E5 Integrar Legacy en Stingers y aclarar Intros, Temas y Packs» · src/app/packs.js src/app/tab-escenas.js src/app/tab-stingers.js src/app/tab-temas.js src/engine/elements/escenas.js tools/legacy-nav.test.mjs. Chromium cargó un preset anterior, exportó MOV ARGB con corte 18 a 30 FPS y volvió a Stingers sin alterar su estado. Temas y Packs abrieron sin errores. E1 31e38b63049f. Siguiente · E4 evaluar cámara de referencia solo en el editor de Escenas.
 

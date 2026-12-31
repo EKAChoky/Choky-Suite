@@ -198,12 +198,80 @@ function seDrawOverlay(x){ const v=SC.view, it=seSelItem(); x.save(); x.setTrans
       const [rx,ry]=seRotHandle(b), RX=v.ox+rx*v.k, RY=v.oy+ry*v.k, top=[(cs[0][0]+cs[1][0])/2,(cs[0][1]+cs[1][1])/2];
       x.beginPath(); x.moveTo(top[0],top[1]); x.lineTo(RX,RY); x.stroke(); x.beginPath(); x.arc(RX,RY,7*v.dpr,0,TAU); x.fillStyle='#7B5EF8'; x.fill(); x.strokeStyle='#FFFFFF'; x.stroke(); } }
   x.restore(); }
+// La referencia es un video DOM local, nunca una capa, textura o recurso de la escena.
+const sceneCamera=(()=>{
+  const button=$('scCameraToggle'),video=$('scCameraPreview'),status=$('scCameraStatus');
+  let generation=0,stream=null,pending=false,scene,guide,box='';
+  const release=s=>s?.getTracks().forEach(track=>track.stop());
+  function stop(message='Cámara apagada. Solo se usa como referencia.'){
+    generation++;
+    pending=false;
+    video.hidden=true;
+    video.srcObject=null;
+    release(stream);
+    stream=null;
+    scene=guide=null;
+    button.textContent='Activar cámara de referencia';
+    button.setAttribute('aria-pressed','false');
+    status.textContent=message;
+  }
+  function update(){
+    if(!stream&&!pending) return;
+    if(!SC.guides||scene!==SC.S||!seGuides().includes(guide)||document.hidden||curTab!=='escenas'){
+      stop();
+      return;
+    }
+    const {k,ox,oy}=SC.view;
+    const {x,y,w,h,rot}=guide;
+    const next=[x,y,w,h,rot,k,ox,oy,scCv.width,scCv.height].join(',');
+    if(next===box) return;
+    box=next;
+    Object.assign(video.style,{left:100*(ox+x*k)/scCv.width+'%',top:100*(oy+y*k)/scCv.height+'%',
+      width:100*w*k/scCv.width+'%',height:100*h*k/scCv.height+'%',transform:'rotate('+(+rot||0)+'deg)'});
+  }
+  if(!navigator.mediaDevices?.getUserMedia){
+    button.disabled=true;
+    status.textContent='La cámara no está disponible en este entorno.';
+  }
+  button.onclick=async()=>{
+    if(pending||stream){stop();return;}
+    if(!SC.S||curTab!=='escenas'||document.hidden) return;
+    guide=seSelG()?.kind==='webcam'?seSelG():seGuides().find(g=>g.kind==='webcam');
+    if(!guide||!SC.guides){status.textContent='Activa Guías y añade una guía Webcam.';return;}
+    scene=SC.S;
+    pending=true;
+    const id=++generation;
+    button.textContent='Cancelar cámara';
+    status.textContent='Esperando permiso para la cámara…';
+    try{
+      const media=await navigator.mediaDevices.getUserMedia({audio:false,video:{width:{ideal:640},height:{ideal:360},frameRate:{ideal:15,max:24}}});
+      if(id!==generation){release(media);return;}
+      stream=media;
+      for(const track of stream.getVideoTracks()) track.onended=()=>{if(id===generation)stop();};
+      video.srcObject=media;
+      await video.play();
+      if(id!==generation) return;
+      pending=false;
+      update();
+      if(!stream) return;
+      video.hidden=false;
+      button.textContent='Apagar cámara';
+      button.setAttribute('aria-pressed','true');
+      status.textContent='Cámara activa en la guía. Sin audio ni exportación.';
+    }catch{ if(id===generation) stop('No se pudo abrir la cámara. Comprueba el permiso y si está ocupada.'); }
+  };
+  addTabLife('escenas',{onHide:()=>stop()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&(stream||pending))stop();});
+  window.addEventListener('pagehide',()=>stop());
+  return {update};
+})();
 function seFrame(now){ if(!SC.S) return; const t=SC.tFix!==null?SC.tFix:(now-SC.t0)/1000, v=seView(); let err='';   /* v4.10: momento fijo de la escena */
   const o={alpha:true,editor:true,vert:SC.edV,allVisible:!SC.live,now:new Date(),guides:SC.guides,onErr:m=>{ err=err||m; },freeze:seFreezeMap(t),simLive:SC.simLive,lowres:!!SC.drag};
   SC.S.layers.forEach(L=>{ try{ sePrep(L); }catch(e){ err=err||(L.name+': '+e.message); } });
   if(SC.bodySave){ SC.bodySave=false; seSave(); seBoxFields(); }
   try{ withSceneTime(()=>sceneDraw(scX,scCv.width,scCv.height,SC.S,t,o)); }catch(e){ err=err||e.message; }
   if(SC.snd&&getAC().state==='running'){ try{ sceneCues(SC.S,SC.lastT,t,o).forEach(q=>{ const b=bufFor(q.c,{},q.e), vol=+q.c['v_'+q.e]; if(b&&vol>0) playNow(b,vol); }); }catch(e){} }
+  sceneCamera.update();
   SC.lastT=t; seDrawOverlay(scX); if(SC.worst) seDrawWorst(scX);
   if(err){ scX.save(); scX.setTransform(1,0,0,1,0,0); scX.fillStyle='rgba(20,16,30,.85)'; scX.fillRect(0,scCv.height-34*v.dpr,scCv.width,34*v.dpr); scX.fillStyle='#ffb4b4';
     scX.font=`600 ${13*v.dpr}px Inter, sans-serif`; scX.textBaseline='middle'; scX.fillText('Aviso: '+err.slice(0,140),10*v.dpr,scCv.height-17*v.dpr); scX.restore(); }

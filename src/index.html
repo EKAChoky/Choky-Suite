@@ -418,7 +418,7 @@
   <button id="scGroup" title="Agrupar las capas elegidas (Mayús + clic para elegir varias)">Agrupar</button><button id="scUngroup">Desagrupar</button>
   <span class="time" id="scTime">0.0 s</span>
 </div>
-<div class="scstage" id="scStage"><canvas id="scCv" tabindex="0" aria-label="Lienzo de la escena: arrastra para mover, esquinas para cambiar el tamaño, el punto de arriba para girar"></canvas></div>
+<div class="scstage" id="scStage"><video id="scCameraPreview" muted playsinline hidden></video><canvas id="scCv" tabindex="0" aria-label="Lienzo de la escena: arrastra para mover, esquinas para cambiar el tamaño, el punto de arriba para girar"></canvas></div>
 <p class="hint" id="scHelp">Haz clic en una capa para elegirla. Arrastra para moverla, las esquinas para el tamaño (Mayús = mantener proporción) y el punto de arriba para girar. Flechas = mover 1 px (Mayús = 10 px). Ctrl+Z / Ctrl+Y, Ctrl+C / Ctrl+V, Supr para borrar.</p>
 <p class="warn" id="scErr" role="status"></p>
 <div class="warn" id="scOverlap" role="status"></div>
@@ -427,6 +427,8 @@
     <label>Añadir<select id="scAdd"><option value="">Añadir una capa…</option></select></label>
     <ul class="sclayers" id="scLayers" aria-label="Capas (la de arriba se ve encima)"></ul>
     <h3>Guías del editor <small class="hint">(nunca se exportan)</small></h3>
+    <div class="btnrow"><button id="scCameraToggle" type="button" aria-pressed="false">Activar cámara de referencia</button></div>
+    <p class="hint" id="scCameraStatus" role="status">Solo en la guía Webcam. Sin audio ni exportación.</p>
     <ul class="sclayers" id="scGuideList" aria-label="Guías"></ul>
     <div class="btnrow"><button data-gadd="webcam">+ Webcam</button><button data-gadd="chat">+ Chat</button><button data-gadd="juego">+ Juego</button><button data-gadd="otra">+ Otra</button></div>
     <div class="btnrow"><button id="scGSave">Guardar como «Mi distribución»</button><button id="scGLoad">Usar «Mi distribución»</button><button id="scGReset">Distribución de serie</button></div>
