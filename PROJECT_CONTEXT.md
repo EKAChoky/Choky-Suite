@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- ambientLoop limita la fase periódica a dos efectos. Ajustar por cuadros enteros en exportación individual y repetir solo el HTML individual. No alterar listas ni programaciones normales.
+
 - layerAlpha atenúa el resultado completo de themeBack. particleFrame permite animar las partículas por tarjeta con el fondo en tiempo absoluto.
 
 - El aviso de pantalla completa es DOM temporal de stage y nunca se dibuja en el lienzo. El botón WAV conserva el manejador original.

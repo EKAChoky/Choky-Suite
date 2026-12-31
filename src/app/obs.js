@@ -40,7 +40,9 @@ function obsPlayer(){
     const a=getAC(); if(a&&a.state!=='running'){ try{ await a.resume(); }catch(e){} }
     const D=elDur(c); c._cue=()=>{ cueSnd(r,i,c); }; await cueSnd(r,i,c);
     const t0=performance.now()+50;
-    const step=now=>{ const t=(now-t0)/1000; if(t>D){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); busy=false;
+    const step=now=>{ const elapsed=Math.max(0,(now-t0)/1000);
+      const t=OBS.persist&&ambientLoop(c)?elapsed%D:elapsed;
+      if(t>D){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); busy=false;
         if(waiting.length){ const [j,e2]=waiting.shift(); setTimeout(()=>playRow(j,e2),400); } return; }
       elDraw(ctx,cv.width,cv.height,Math.max(0,t),c,true); requestAnimationFrame(step); };
     requestAnimationFrame(step); }
@@ -69,6 +71,7 @@ function obsPlayer(){
     onStatus:s=>{ window.__sb=s; showOverlayAuth('Streamer.bot',s); } });
 }
 function obsHTML(rows, o){
+  if(o.id?.startsWith('kit_')&&rows.length===1&&ambientLoop(rows[0].cfg)) o={...o,persist:true};
   const fonts=document.getElementById('fonts'), core=coreSrc(), sbc=document.getElementById('sbclient');
   const js=x=>JSON.stringify(x).replace(/</g,'\\u003c');
   const cf=document.getElementById('cfonts'), used=new Set(rows.map(r=>r.cfg.fuente).filter(Boolean)), cfonts=cf?[...cf.textContent.matchAll(/\/\*@font ([^*]+)\*\/([\s\S]*?)\/\*@end\*\//g)].filter(m=>used.has(m[1])).map(m=>m[2]).join('\n'):'';

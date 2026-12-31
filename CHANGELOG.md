@@ -1,5 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+- Añadir bucles periódicos a Partículas y Motas (#113).
+
 - Mantener fondos de Redes entre tarjetas y suavizar el cierre (#113).
 
 ## 4.13.2 · Inicio, perfiles y ayuda contextual

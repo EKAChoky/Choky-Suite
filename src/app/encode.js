@@ -118,8 +118,10 @@ async function renderVideo(name, segs, total, fmt, onProg, o){
     c2.imageSmoothingEnabled=true; c2.imageSmoothingQuality='high'; ssDraw(c2,W,H,t-s.t0,c,alpha,SS,ssBuffer); };
   const MB=MBn?mbMaker(W,H):null, mbC=MBn?new OffscreenCanvas(W,H):null;
   window.__lastRV={fmt,fps,SS,MBn,mb:MB&&MB.kind,shutter:+QUAL.shutter};   /* diagnóstico para las pruebas */
-  const frame=(c2,i,alpha)=>{ const t=i/fps; if(!MB) return drawT(c2,t,alpha);
-    const s0=segAt(t), ts=mbTimes(t,fps,MBn,+QUAL.shutter).map(x=>Math.min(x,total-1e-6)).filter(x=>segAt(x)===s0);   // no mezcla dos elementos distintos
+  // Repartir el ciclo completo entre los cuadros reales, incluso con duración fraccionaria.
+  const cycle=segs.length===1&&ambientLoop(segs[0].job.cfg);
+  const frame=(c2,i,alpha)=>{ const t=cycle?i*total/N:i/fps; if(!MB) return drawT(c2,t,alpha);
+    const s0=segAt(t), ts=mbTimes(cycle?t+total:t,cycle?N/total:fps,MBn,+QUAL.shutter).map(x=>cycle?(x+total)%total:Math.min(x,total-1e-6)).filter(x=>segAt(x)===s0);   // no mezcla dos elementos distintos
     if(ts.length<2) return drawT(c2,t,alpha); const mx=mbC.getContext('2d'); MB.begin(); for(const x of ts){ drawT(mx,x,alpha); MB.add(mbC,1/ts.length); } MB.end(c2); };
   const tick=()=>new Promise(r=>setTimeout(r,0)), CR=(o&&o.crop&&fmt!=='mp4')?o.crop:null, cx0=CR?CR.x:0, cy0=CR?CR.y:0, CW=CR?CR.w:W, CH=CR?CR.h:H;   // recortar al contenido
   if(projectExport&&!projectExport.files.length) projectExport.dimensions={width:CW,height:CH,fps};
@@ -200,4 +202,3 @@ window.__exp={run,deliver,
   get renderVideo(){ return renderVideo; },
   set renderVideo(render){ renderVideo=render; }
 };   /* diagnóstico para las pruebas */
-

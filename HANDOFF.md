@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## C5 · #113 PENDING MANUAL VALIDATION
+Choky · commit «C5 Añadir bucles periódicos a Partículas y Motas» · efectos.js, encode.js, obs.js, tools/ambient-loop.test.mjs. Diferencia de alfa cero en 0 y D. Paso de costura frente al siguiente 1,12/1,13 M y 6464/6967. MOV QTRLE ARGB 1280×720 24 FPS 26 cuadros y HTML en Chromium tras dos ciclos. Sin OBS real. C1–C4 ad66e60a0a01. Siguiente · D1 #99 medir el sentido de las paredes de O, B y P.
+
 ## C1–C4 · #113 PENDING MANUAL VALIDATION
 Choky · commit «C1–C4 Mantener fondos de Redes entre tarjetas y suavizar el cierre» · src/engine/fx.js, elements/redes.js, tools/redes-fiesta.test.mjs. Chromium verificó 16 combinaciones, pausas, salida, anchos y Rotador sin cambiar su lógica. Barra con pulso local y respiración opcional. Falta aprobación visual. Siguiente · C5 bucles opcionales en Partículas y Motas.
 

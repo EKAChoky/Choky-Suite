@@ -9,6 +9,10 @@ const fxCols = (c,alpha)=>{ const T=themeFor(c,alpha); return c.fxCol?[c.fxCol,'
 const fxK = c=>clamp((+c.fxInt||100)/100,0.1,2), fxS = c=>clamp((+c.fxSize2||100)/100,0.3,2.5);
 const fxEnv = (t,D,a,r)=>clamp(Math.min(t/Math.max(0.001,a),(D-t)/Math.max(0.001,r)));   // sube en a, baja en r al final
 function fxThemeShape(c,alpha){ const T=themeFor(c,alpha), sp=T&&(T.particles||[]).find(p=>p.shape&&SHAPES[p.shape]); return sp?{f:SHAPES[sp.shape],cols:sp.colors}:null; }
+const FX_LOOP={k:'seamless',t:'check',label:'Bucle continuo',hint:'Sin entrada ni salida. Repite el video en tu editor o usa el HTML individual en OBS.'};
+function ambientLoop(c){
+  return !!c?.seamless && (c.kind==='fx_particles'||c.kind==='fx_dust');
+}
 function fxDef(key,label,hint,defaults,fields,draw,extra){ ELEMENTS[key]=Object.assign({label, tab:'efectos', full:true, hint, defaults:Object.assign({fxCol:'', fxSize2:100, fxInt:100, fxX:50, fxY:50, tema:'none'},defaults),
   fields:(fields||[]).concat(FX_COMMON), sounds:[], noSoundPanel:true, cues:()=>[], dur:c=>Math.max(0.4,+c.dur||2), idle:()=>[0,0], still:c=>Math.max(0.4,+c.dur||2)*0.35,
   noLayout:['card','posV','posH','offX','offY','scale','font','h_anim','aIn','aOut','aEase','aDir','aInt','aLen'],
@@ -67,8 +71,25 @@ fxDef('fx_rec','Marco de cámara / REC','Esquinas de visor, punto rojo «REC» q
     x.textAlign='right'; x.fillText(tc,W-m-30*u,m+52*u); x.strokeRect(W-m-150*u,H-m-70*u,90*u,40*u); x.fillRect(W-m-60*u,H-m-60*u,8*u,20*u); x.fillRect(W-m-145*u,H-m-65*u,60*u,30*u);
     x.lineWidth=Math.max(1,2*u); x.beginPath(); x.moveTo(W/2-30*u,H/2); x.lineTo(W/2+30*u,H/2); x.moveTo(W/2,H/2-30*u); x.lineTo(W/2,H/2+30*u); x.stroke(); });
 // 8) lluvia de partículas del tema
-fxDef('fx_particles','Lluvia de partículas del tema','Las partículas del tema (corazones, estrellas, hojas…) caen girando por toda la pantalla.',{dur:5,tema:'manada'},[],
+fxDef('fx_particles','Lluvia de partículas del tema','Las partículas del tema (corazones, estrellas, hojas…) caen girando por toda la pantalla.',{dur:5,tema:'manada'},[FX_LOOP],
   (x,W,H,t,c,alpha,D,u)=>{ const sp=fxThemeShape(c,alpha), cols=sp?sp.cols:fxCols(c,alpha), n=Math.round(60*fxK(c)), a=fxEnv(t,D,0.3,0.6);
+    if(ambientLoop(c)){
+      // Cada partícula reaparece fuera del encuadre tras un número entero de caídas.
+      const phase=(t%D)/D;
+      for(let i=0;i<n;i++){
+        const cycles=Math.max(1,Math.round(D*(.12+.18*hr(i,51))));
+        const p=(phase*cycles+hr(i,52))%1, age=p*D/cycles;
+        const sz=u*(1.4+1.6*hr(i,55))*fxS(c), margin=Math.max(H*.08,40*sz);
+        x.save();
+        x.globalAlpha=easeIO(clamp(Math.min(p,1-p)*24));
+        x.translate(hr(i,53)*W+Math.sin(age*1.3+i)*30*u,p*(H+2*margin)-margin);
+        x.rotate(age*(hr(i,54)-.5)*4);
+        if(sp) sp.f(x,sz,cols[i%cols.length],{age,u:j=>hr(i,j+60),G:{t:age,F:'Inter'}});
+        else { x.fillStyle=cols[i%cols.length]; star4(x,0,0,10*sz); }
+        x.restore();
+      }
+      return;
+    }
     for(let i=0;i<n;i++){ const sp2=0.12+0.18*hr(i,51), y=((t*sp2+hr(i,52))%1.15-0.08)*H, X=hr(i,53)*W+Math.sin(t*1.3+i)*30*u; x.save(); x.globalAlpha=a; x.translate(X,y); x.rotate(t*(hr(i,54)-0.5)*4); const sz=u*(1.4+1.6*hr(i,55))*fxS(c);
       if(sp) sp.f(x,sz,cols[i%cols.length],{age:t,u:j=>hr(i,j+60),G:{t,F:'Inter'}}); else { x.fillStyle=cols[i%cols.length]; star4(x,0,0,10*sz); } x.restore(); } });
 // 9) explosión de confeti
@@ -84,10 +105,11 @@ fxDef('fx_smoke','Humo','Bocanadas de humo suave que suben y se abren (gris o de
       const px=ox+(hr(i,73)-0.5)*W*0.25*fxS(c)+Math.sin(age*0.9+i)*40*u, py=oy-p*H*0.55*fxS(c), R=(60+260*p)*u*fxS(c), a=Math.sin(Math.PI*p)*0.32*Math.min(1.5,fxK(c));
       const g=x.createRadialGradient(px,py,0,px,py,R); g.addColorStop(0,rgba(col,a)); g.addColorStop(1,rgba(col,0)); x.fillStyle=g; x.fillRect(px-R,py-R,2*R,2*R); } });
 // 11) polvo
-fxDef('fx_dust','Polvo / motas','Motas de polvo y luz que flotan despacio, algunas desenfocadas (bokeh).',{dur:6,fxCol:'#FFF4D6'},[],
-  (x,W,H,t,c,alpha,D,u)=>{ const col=c.fxCol||'#FFF4D6', n=Math.round(120*fxK(c)), a0=fxEnv(t,D,0.5,0.6);
-    for(let i=0;i<n;i++){ const px=((hr(i,81)+t*0.02*(hr(i,82)-0.5))%1+1)%1*W, py=((hr(i,83)-t*0.015*(0.3+hr(i,84)))%1+1)%1*H, big=hr(i,85)>0.85, R=(big?10+18*hr(i,86):1.2+2.5*hr(i,86))*u*fxS(c);
-      const tw=0.5+0.5*Math.sin(t*(1+hr(i,87)*2)+i), a=a0*(big?0.18:0.7)*tw; if(big){ const g=x.createRadialGradient(px,py,0,px,py,R); g.addColorStop(0,rgba(col,a)); g.addColorStop(1,rgba(col,0)); x.fillStyle=g; }
+fxDef('fx_dust','Polvo / motas','Motas de polvo y luz que flotan despacio, algunas desenfocadas (bokeh).',{dur:6,fxCol:'#FFF4D6'},[FX_LOOP],
+  (x,W,H,t,c,alpha,D,u)=>{ const col=c.fxCol||'#FFF4D6', n=Math.round(120*fxK(c)), loop=ambientLoop(c), angle=TAU*(t%D)/D, a0=loop?1:fxEnv(t,D,0.5,0.6);
+    for(let i=0;i<n;i++){ const px=loop?W*(hr(i,81)+.0016*D*Math.sin(angle+i)):((hr(i,81)+t*0.02*(hr(i,82)-0.5))%1+1)%1*W, py=loop?H*(hr(i,83)+.0024*D*Math.cos(angle+hr(i,84)*TAU)):((hr(i,83)-t*0.015*(0.3+hr(i,84)))%1+1)%1*H, big=hr(i,85)>0.85, R=(big?10+18*hr(i,86):1.2+2.5*hr(i,86))*u*fxS(c);
+      const frequency=1+hr(i,87)*2;
+      const tw=0.5+0.5*Math.sin((loop?angle*Math.max(1,Math.round(D*frequency/TAU)):t*frequency)+i), a=a0*(big?0.18:0.7)*tw; if(big){ const g=x.createRadialGradient(px,py,0,px,py,R); g.addColorStop(0,rgba(col,a)); g.addColorStop(1,rgba(col,0)); x.fillStyle=g; }
       else x.fillStyle=rgba(col,a); x.beginPath(); x.arc(px,py,R,0,TAU); x.fill(); } });
 // 12) chispas
 fxDef('fx_sparks','Chispas','Chispas brillantes con estela que saltan desde un punto y caen (amoladora, fuegos artificiales).',{dur:2.5,fxCol:'#FFB23D',fxY:60},[...FX_POS],
