@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## BETA 4.13.2 · #112 PENDING MANUAL VALIDATION
+Choky b447f8f96ee7 instalada y [publicada](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-b447f8f96ee7/Instalar-Choky-Studio-BETA.exe), recuperación beta-b447f8f96ee7. Título, acceso directo, SHA-256 de descarga y monitor en WebView2 aislado 1440×900 y 860×1180 verificados. Inicio con cinco accesos y WAV en Exportar. Siguiente · #113 C1–C3 fondo continuo y fundidos de Redes.
+
 ## B4–B5 · #112 PENDING MANUAL VALIDATION
 Choky · commit «B4–B5 Agrupar WAV en Exportar y mostrar la salida de pantalla completa» · src/index.html, layout-ui.js, estilos, preview-audio.test y versiones. Chromium verificó audio de vista previa, WAV en Exportar, aviso temporal de Escape, cambios de pestaña y diseño adaptable. B3 d60c57471cf2. Siguiente · instalar 4.13.2 y verificar antes de C1–C3.
 
