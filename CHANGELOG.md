@@ -1,5 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+- Componer pasos y listas juntos o con entradas sucesivas (#115).
+
 ## 4.13.3 · Redes, efectos y 3D
 
 - Celebrar la meta del contador con estelas configurables (#114).

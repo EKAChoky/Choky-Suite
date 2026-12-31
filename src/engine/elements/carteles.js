@@ -151,14 +151,21 @@ const CRT_KINDS = {
   cartel_palabra(x,W,H,t,c,P,R,u){ const size=(+c.tam||80)*u, pad=(+c.pad||26)*u, L=crtLayout(x,c.texto,size,W*(+c.maxW||50)/100,c,{upper:c.mayus!==false}), w=L.w+pad*2.2, h=L.h+pad*1.3, {x:X,y:Y}=place(W,H,c,w,h,60);
     x.save(); crtTilt(x,X+w/2,Y+h/2,c.inclina??-6); crtFrame(x,X,Y,w,h,crtBoxO(c,P,u,{fill:P.acc,stroke:P.dark,style:c.borde||'offset',bw:(+c.bw||8)*u})); crtText(x,L,X+(w-L.w)/2,Y+(h-L.h)/2,'c',{txt:P.dark,acc:c.colores==='mios'?(c.cAcc2||'#FFFFFF'):'#FFFFFF'},R,c); x.restore();
     return {x0:X,y0:Y,x1:X+w,y1:Y+h}; },
-  cartel_paso(x,W,H,t,c,P,R,u){ const size=(+c.tam||58)*u, pad=(+c.pad||26)*u, maxW=W*(+c.maxW||55)/100, lista=c.modo==='lista', n=String(c.num??1);
+  cartel_paso(x,W,H,t,c,P,R,u,measure=false){
+    if(c.composition==='together'||c.composition==='reveal'){
+      const lines=String(c.serie||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+      if(lines.length) return crtSteps(x,W,H,t,c,P,R,u,lines);
+    }
+    const size=(+c.tam||58)*u, pad=(+c.pad||26)*u, maxW=W*(+c.maxW||55)/100, lista=c.modo==='lista', n=String(c.num??1);
     if(lista){ const LN=crtLayout(x,'#'+n,size*1.15,maxW,c,{upper:false}), L=crtLayout(x,c.texto,size,maxW,c), dash=size*0.9, w=pad+LN.w+dash+L.w+pad, h=Math.max(LN.h,L.h)+pad*1.4, {x:X,y:Y}=place(W,H,c,w,h,60);
+      if(measure) return {X,Y,w,h};
       x.save(); crtTilt(x,X+w/2,Y+h/2,+c.inclina||0); if(R.cont<1){ x.globalAlpha*=clamp(R.cont*2); x.translate(X,Y); x.scale(lerp(0.9,1,R.cont),1); x.translate(-X,-Y); }
       crtFrame(x,X,Y,w,h,crtBoxO(c,P,u)); crtText(x,LN,X+pad,Y+(h-LN.h)/2,'l',{txt:P.acc,acc:P.acc},R.lab,c);
       x.save(); x.strokeStyle=P.acc; x.lineWidth=size*0.07; x.lineCap='round'; const dy=Y+h/2; x.beginPath(); x.moveTo(X+pad+LN.w+dash*0.2,dy); x.lineTo(X+pad+LN.w+dash*0.2+dash*0.55*clamp(R.cont*1.5),dy); x.stroke(); x.restore();
       crtText(x,L,X+pad+LN.w+dash,Y+(h-L.h)/2,'l',{txt:P.txt,acc:P.acc},R,c); x.restore(); return {x0:X,y0:Y,x1:X+w,y1:Y+h}; }
     const LB=crtLayout(x,`${c.prefijo||'PASO'} ${n}`,size*0.42,maxW,c,{upper:true,weight:800,ls:12}), L=crtLayout(x,c.texto,size,maxW,c), LN=crtLayout(x,n,size*1.5,W,c,{upper:false});
     const bh=Math.max(LB.h+size*0.15+L.h+pad*2, LN.h+pad*1.2), bs=Math.max(bh,LN.w+pad*1.6), w=bs+pad*0.6+pad+Math.max(LB.w,L.w)+pad, {x:X,y:Y}=place(W,H,c,w,bh,60);
+    if(measure) return {X,Y,w,h:bh};
     x.save(); crtTilt(x,X+w/2,Y+bh/2,+c.inclina||0); const ce=R.cont;
     x.save(); if(ce<1){ const s=Math.max(0.01,easeOutBack(clamp(ce*1.2))); x.translate(X+bs/2,Y+bh/2); x.scale(s,s); x.translate(-X-bs/2,-Y-bh/2); }
     crtFrame(x,X,Y,bs,bh,{fill:P.acc,stroke:P.dark,bw:(+c.bw||0)*u,r:(+c.radio||14)*u,style:c.borde||'none',shadow:c.sombra!==false,u}); crtText(x,LN,X+(bs-LN.w)/2,Y+(bh-LN.h)/2,'c',{txt:P.dark,acc:P.dark},null,c); x.restore();
@@ -200,6 +207,34 @@ const crtMode = (c,out)=>{ const i=aInOf(c), o=aOutOf(c), a=out?(o!=='own'?o:(i!
 // fases: q = 0→1 al entrar (1→0 al salir); los textos de «máquina de escribir» necesitan tiempo para leerse
 function crtPhase(c,t){ const D=crtDur(c), A=crtA(c), mi=crtMode(c,false), mo=crtMode(c,true), Ai=CRT_TEXTMODES[mi]?Math.min(D*0.45,Math.max(A,A*1.8)):A, Ao=CRT_TEXTMODES[mo]?Math.min(D*0.3,A):A;
   if(t<Ai) return {mode:mi,q:clamp(t/Ai),A:Ai,out:false}; if(t>D-Ao) return {mode:mo,q:clamp((D-t)/Ao),A:Ao,out:true}; return {mode:mi,q:1,A:Ai,out:false}; }
+function crtSteps(x,W,H,t,c,P,R,u,lines){
+  const gap=20*u;
+  const rows=lines.map((texto,i)=>{
+    const row={...c,composition:'single',num:(+c.num||0)+i,texto,inclina:0};
+    return {row,...CRT_KINDS.cartel_paso(x,W,H,t,row,P,R,u,true)};
+  });
+  const width=rows.reduce((w,r)=>Math.max(w,r.w),0);
+  const height=rows.reduce((h,r)=>h+r.h+gap,-gap);
+  const scale=Math.min(1,W*.88/width,H*.84/height);
+  const w=width*scale,h=height*scale,{x:X,y:Y}=place(W,H,c,w,h,60);
+  const interval=c.composition==='reveal'?Math.min(+c.stepDelay||.6,crtDur(c)*.58/Math.max(1,rows.length-1)):0;
+  x.save();
+  crtTilt(x,X+w/2,Y+h/2,+c.inclina||0);
+  x.translate(X,Y); x.scale(scale,scale);
+  for(const [i,r] of rows.entries()){
+    const entry=i&&interval?easeIO(clamp((t-interval*i)/Math.min(.3,interval))):1;
+    if(entry>0){
+      x.save();
+      x.globalAlpha*=entry;
+      x.translate(-r.X,-r.Y+(1-entry)*gap);
+      CRT_KINDS.cartel_paso(x,W,H,t,r.row,P,R,u);
+      x.restore();
+    }
+    x.translate(0,r.h+gap);
+  }
+  x.restore();
+  return {x0:X,y0:Y,x1:X+w,y1:Y+h};
+}
 function crtDraw(ctx,W,H,t,c,alpha){ kitClear(ctx,W,H,c,alpha); const D=crtDur(c); if(t<0||t>D+1e-6) return; const u=unitOf(W,H)*(+c.scale||1), P=crtPal(c), fn=CRT_KINDS[c.kind]||CRT_KINDS.cartel_consejo;
   const ph=crtPhase(c,t), cur=p=>animCurve(c,p), txtMode=CRT_TEXTMODES[ph.mode];
   c._lowC=c.kind!=='cartel_sub'&&crtContrast(P.txt,P.box)<3.5;   // ayuda de lectura: sombra en el texto si hay poco contraste
@@ -258,10 +293,12 @@ crtEl('cartel_noticia','Noticia / Foco','Marco de acento alrededor de tu imagen 
   {fullIf:c=>!!c.oscurecer, usesPhoto:()=>false});
 crtEl('cartel_palabra','Palabra clave','Pegatina inclinada con una palabra o frase corta («¡OJO!»).',
   [{k:'texto',t:'area',label:'Palabra (*acento*)',rows:2},...crtStyleF()],{texto:'¡OJO!',tam:90,inclina:-6,borde:'offset',bw:8,radio:10,mayus:true,maxW:50});
-crtEl('cartel_paso','Paso / Lista','«PASO 1» con número grande y el texto al lado, o «#3 — texto» en una línea. «Exportar serie numerada» hace Pasos 1–10 de una vez.',
-  [{k:'modo',t:'select',label:'Formato',rerender:true,opts:[['paso','PASO 1 + número grande'],['lista','#3 — texto (lista)']]},{k:'prefijo',t:'text',label:'Palabra antes del número',show:c=>c.modo!=='lista'},
-   {k:'num',t:'number',label:'Número',min:0,max:999},{k:'texto',t:'area',label:'Texto (*acento*)',rows:3},{k:'serie',t:'area',label:'Serie (un texto por línea) para «Exportar serie numerada»',rows:4},...crtStyleF()],
-  {modo:'paso',prefijo:'PASO',num:1,texto:'Abre los *ajustes* del juego',tam:64,serie:'Abre los ajustes\nBaja la calidad de sombras\nReinicia el juego'});
+crtEl('cartel_paso','Paso / Lista','Escribe una línea por paso en Serie. Exportar video los reúne según la composición. Exportar serie numerada crea archivos separados.',
+  [{k:'composition',t:'select',label:'Composición',opts:[['single','Un paso'],['together','Todos juntos'],['reveal','Aparecen uno a uno']]},
+   {k:'stepDelay',t:'range',label:'Intervalo máximo',min:.1,max:3,step:.1,unit:' s',show:c=>c.composition==='reveal',hint:'Se ajusta a la duración para que aparezcan todos.'},
+   {k:'modo',t:'select',label:'Formato',rerender:true,opts:[['paso','PASO 1 + número grande'],['lista','#3 — texto (lista)']]},{k:'prefijo',t:'text',label:'Palabra antes del número',show:c=>c.modo!=='lista'},
+   {k:'num',t:'number',label:'Número inicial',min:0,max:999},{k:'texto',t:'area',label:'Texto (*acento*)',rows:3,show:c=>!c.composition||c.composition==='single'},{k:'serie',t:'area',label:'Serie (un texto por línea) para «Exportar serie numerada»',rows:4},...crtStyleF()],
+  {composition:'single',stepDelay:.6,modo:'paso',prefijo:'PASO',num:1,texto:'Abre los *ajustes* del juego',tam:64,serie:'Abre los ajustes\nBaja la calidad de sombras\nReinicia el juego'});
 crtEl('cartel_antes','Antes / Después','Dos cajas: la de «antes» apagada y la de «después» con el acento, con una flecha entre medias (en vertical, una encima de otra).',
   [{k:'etiqueta1',t:'text',label:'Etiqueta 1'},{k:'texto1',t:'area',label:'Antes (*acento*)',rows:2},{k:'etiqueta2',t:'text',label:'Etiqueta 2'},{k:'texto2',t:'area',label:'Después (*acento*)',rows:2},...crtStyleF()],
   {etiqueta1:'ANTES',texto1:'45 FPS y tirones',etiqueta2:'DESPUÉS',texto2:'*90 FPS* estables',tam:58,maxW:36,borde:'solid',bw:5});

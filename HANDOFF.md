@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## E1 · #115 PENDING MANUAL VALIDATION
+Choky · commit «E1 Componer pasos y listas juntos o con entradas sucesivas» · src/app/tab-carteles.js src/engine/elements/carteles.js tools/steps.test.mjs. Chromium comparó 1, 2 y 3 entradas y la igualdad del final con el modo conjunto en 16:9 y 9:16. Revisión visual de ambos. Series muy largas reducen el tamaño. Siguiente · E2 integrar Legacy #97.
+
 ## BETA 4.13.3 · #113 #99 #114 PENDING MANUAL VALIDATION
 Choky 7c18b801fe1c instalada y [publicada](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-7c18b801fe1c/Instalar-Choky-Studio-BETA.exe). Recuperación beta-7c18b801fe1c. SHA-256, título, acceso directo, foco y monitor en WebView2 aislado 1440×900 y 860×1180 correctos. Siguiente #115 E1 componer Paso / Lista desde Serie.
 

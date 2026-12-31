@@ -8,7 +8,7 @@ function crtSerie(K){ const st=K.state(), c0=K.cfg(), kind=st.kind;
   const tag=kind==='cartel_capitulo'?'Capitulo':kind==='cartel_paso'?(c0.modo==='lista'?'Punto':'Paso'):'Cartel';
   run(`${tag}s_${lines.length}`, async ()=>{ await K.loadAssets();
     for(let i=0;i<lines.length;i++){ if(cancel) return; const num=kind==='cartel_capitulo'?i+1:n0+i;
-      const one=kitResolve(Object.assign({},c0,{kind,num,total:lines.length,texto:lines[i],bg:fmt==='mp4'?st.exp.bg:'alpha',bgc:st.exp.bgc})); await ensureFont([one.font]);
+      const one=kitResolve(Object.assign({},c0,{kind,num,composition:'single',total:lines.length,texto:lines[i],bg:fmt==='mp4'?st.exp.bg:'alpha',bgc:st.exp.bgc})); await ensureFont([one.font]);
       const D=elDur(one), fname=`${String(i+1).padStart(2,'0')}_${tag}_${num}_${plain(crtPlain(lines[i])).slice(0,40)||'texto'}.${ext}`.replace(/__+/g,'_');
       let blob=fmt==='png'?null:await renderVideo(fname,[{job:{cfg:one,ub:{}},t0:0,D}],D,fmt,(f,N)=>{ prog((i+f/N)/lines.length); status(`${tag} ${i+1} de ${lines.length} · fotograma ${f+1} de ${N}…`); },{dims:[W,H],fps});
       if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliverInto(fname,blob); blob=null; await new Promise(r=>setTimeout(r,30)); }

@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- Paso / Lista usa serie en orden de línea y ajusta el intervalo a la duración. La exportación por archivos sigue forzando un paso individual.
+
 - finishBurst es opcional, determinista y se limita a la pausa al final sin cambiar duración, valores, audio o formatos.
 
 - El foco comparte la geometría de focusRadius con la guía DOM y reutiliza los fondos CSS solo de previsualización. En reproducción de bucle se omite la pausa de 0,4 s.
