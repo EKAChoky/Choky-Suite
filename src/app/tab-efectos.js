@@ -56,8 +56,81 @@ function fxPickBg(){ const inp=document.createElement('input'); inp.type='file';
 makeKit({tab:'efectos', kinds:['texto3d','logo3d',...FX_KINDS],
   extra:[{label:'⬇ Presets de Premiere (.prfpset) + archivo de prueba', run:()=>fxPremiere()},
     {label:'⬇ Pack de 24 transiciones para Premiere (carpeta con LEEME)', run:K=>fxPack(K)},
-    {label:'Vista previa sobre una imagen de ejemplo', run:()=>{ fxBg=fxSampleImage(); fxApplyBg(); }},
-    {label:'Vista previa sobre mi imagen o un fotograma de mi video…', run:()=>fxPickBg()},
-    {label:'Vista previa sin fondo (cuadros)', run:()=>{ fxBg=''; fxApplyBg(); }}]});
+    {preview:true,label:'Vista previa sobre una imagen de ejemplo', run:()=>{ fxBg=fxSampleImage(); fxApplyBg(); }},
+    {preview:true,label:'Vista previa sobre mi imagen o un fotograma de mi video…', run:()=>fxPickBg()},
+    {preview:true,label:'Vista previa sin fondo (cuadros)', run:()=>{ fxBg=''; fxApplyBg(); }}]});
 window.__fx={pack:FX_PACK, packCfg:K=>FX_PACK.map(([n,p])=>fxPackCfg(K||KIT.efectos,p)), bg:()=>fxBg, sample:()=>{ fxBg=fxSampleImage(); fxApplyBg(); }};
 window.__t49={KIT, kitResolve, KIT_COMMON, DEF};   /* para las pruebas */
+
+(function focusEditor(){
+  const K=KIT.efectos, canvas=$('cv'), stage=$('stage'), root=document.querySelector('[data-page="efectos"]');
+  const toggle=document.createElement('button'), frame=document.createElement('div');
+  toggle.id='editFocus';
+  toggle.textContent='Editar foco';
+  toggle.hidden=frame.hidden=true;
+  $('replay').after(toggle);
+  frame.className='poster-frame-edit focus-edit';
+  frame.tabIndex=0;
+  frame.setAttribute('aria-label','Mover foco con flechas. Usa + y − para cambiar el tamaño.');
+  frame.innerHTML='<span title="Arrastra para cambiar el tamaño"></span>';
+  stage.append(frame);
+  let active=false,drag;
+  function sync(){
+    toggle.hidden=curTab!=='efectos'||K.state().kind!=='fx_focus'||!!pv;
+    if(toggle.hidden||playing) active=false;
+    toggle.setAttribute('aria-pressed',String(active));
+    frame.hidden=!active;
+    if(!active) return;
+    const c=K.cfg(),r=focusRadius(canvas.width,canvas.height,c);
+    Object.assign(frame.style,{left:c.fxX+'%',top:c.fxY+'%',width:200*r/canvas.width+'%',height:200*r/canvas.height+'%'});
+    frame.firstChild.style.left=c.fxX>50?'0':'100%';
+  }
+  toggle.onclick=()=>{
+    if(!active){
+      $('scrub').value=Math.min(.75,K.cfg().dur*.8);
+      $('scrub').dispatchEvent(new Event('input'));
+    }
+    active=!active;
+    sync();
+    if(active) frame.focus({preventScroll:true});
+  };
+  frame.onpointerdown=e=>{
+    if(busy||drag||e.button!==0) return;
+    const c=K.cfg(),box=canvas.getBoundingClientRect();
+    drag={id:e.pointerId,c,box,x:e.clientX,y:e.clientY,resize:e.target!==frame,scope:projectEditorKey('chokyTab_efectos')};
+    frame.setPointerCapture(e.pointerId);
+  };
+  frame.onpointermove=e=>{
+    if(!active||!drag||drag.id!==e.pointerId||busy) return;
+    const {c,box,resize,x,y}=drag;
+    const dx=e.clientX-x,dy=e.clientY-y;
+    const percent=v=>clamp(Math.round(v),0,100);
+    drag.next=resize?{fxSize2:clamp(5*Math.round((c.fxSize2+(c.fxX>50?-dx:dx)*100*canvas.width/(190*unitOf(canvas.width,canvas.height)*box.width))/5),30,250)}:
+      {fxX:percent(+c.fxX+100*dx/box.width),fxY:percent(+c.fxY+100*dy/box.height)};
+    K.previewFields(drag.next);
+    sync();
+  };
+  function finish(e){
+    if(!drag||drag.id!==e.pointerId) return;
+    const {c,next,scope}=drag;
+    drag=null;
+    if(next&&K.state().kind==='fx_focus'&&scope===projectEditorKey('chokyTab_efectos'))
+      K.setFields(e.type==='pointerup'?next:{fxX:c.fxX,fxY:c.fxY,fxSize2:c.fxSize2});
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture']) frame.addEventListener(name,finish);
+  frame.onkeydown=e=>{
+    const c=K.cfg(), move={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(busy||(!move&&!['+','-'].includes(e.key))) return;
+    e.preventDefault();
+    K.setFields(move?{fxX:clamp(+c.fxX+move[0],0,100),fxY:clamp(+c.fxY+move[1],0,100)}:
+      {fxSize2:clamp(+c.fxSize2+(e.key==='+'?5:-5),30,250)});
+  };
+  const render=K.render;
+  K.render=()=>{render();sync();};
+  for(const id of ['play','replay','peakBtn','scrub']) $(id).addEventListener('click',()=>{active=false;sync();});
+  $('scrub').addEventListener('input',()=>{active=false;sync();});
+  new MutationObserver(()=>{if(active&&playing) sync();}).observe($('play'),{childList:true});
+  root.addEventListener('input',sync);
+  new ResizeObserver(sync).observe(stage);
+  addTabLife('efectos',{onShow:sync,onHide(){active=false;drag=null;toggle.hidden=frame.hidden=true;}});
+})();

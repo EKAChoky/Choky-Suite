@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## D3–D5 · #114 PENDING MANUAL VALIDATION
+Choky · commit «D3–D5 Personalizar REC y editar el foco sobre una referencia» · tab-efectos, tabkit, preview, efectos, three3d, estilos y effects-interaction.test. Seis colores y restablecimiento, arrastre a 65/51, tamaño 135 %, centro alfa sin referencia, cambio de pestaña y reloj de bucle sin pausa. D1–D2 d03390d3286d. Falta comprobar vídeo del usuario. Siguiente · D6 final configurable del contador.
+
 ## D1–D2 · #99 PENDING MANUAL VALIDATION
 Choky · commit «D1–D2 Orientar paredes interiores y conservar el arte del logo 3D» · elements/three3d.js, preview.js y tools/contours.test.mjs. 78 normales invertidas antes, cero después. Huecos OBPA y caras PNG con transparencia, MOV QTRLE 720p 24 FPS de 36 cuadros y caché WebGL 98 876 840 bytes, 0 repintados en repetición. No se halló selector de reverso previo. Textura limitada a 1536 px y silueta con umbral alfa de 50 %. C5 199a04c96415. Siguiente · D3–D5 controles de REC, foco y ejemplos.
 

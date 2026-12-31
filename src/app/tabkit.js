@@ -80,8 +80,8 @@ function makeKit(o){
     if(f.t==='audio') return `<div class="imgf"><span>${lab}</span><em class="hint">${esc(c['n_'+f.k]||'ninguno')}</em><button data-aud="${f.k}">Elegir audio…</button><button data-library-audio="${f.k}">Biblioteca</button></div>`;
     if(f.t==='fontfile') return `<div class="imgf"><span>${lab}</span><em class="hint">${esc(c.fontName||'ninguna')}</em><button data-fontup="1">Subir fuente (.ttf, .otf, .woff, .woff2)…</button><button data-library-font>Biblioteca</button></div>`;
     if(f.t==='check') return `<div class="checks"><label><input type="checkbox" ${da} ${v?'checked':''}>${lab}</label></div>`;
-    if(f.t==='tcol'){ const A=tnColsOf(kitResolve(c)), eff=v||(f.i<0?A.auto.base:A.auto.cols[f.i]);   // v4.6: vacío = el del tema
-      return `<div class="tcol"><label>${lab} <em class="hint" data-tcauto="${f.k}">${v?'(elegido)':'(del tema)'}</em><input type="color" ${da} value="${esc(tnHex(eff))}"></label><button class="mini" data-tcreset="${f.k}" ${v?'':'disabled'} title="Volver al color del tema" aria-label="${lab}: volver al color del tema">↺</button></div>`; }
+    if(f.t==='tcol'){ const A=tnColsOf(kitResolve(c)), eff=v||f.autoColor?.(c)||(f.i<0?A.auto.base:A.auto.cols[f.i]);   // v4.6: vacío = el del tema
+      return `<div class="tcol"><label>${lab} <em class="hint" data-tcauto="${f.k}">${v?'(elegido)':f.autoColor?'(automático)':'(del tema)'}</em><input type="color" ${da} value="${esc(tnHex(eff))}"></label><button class="mini" data-tcreset="${f.k}" ${v?'':'disabled'} title="Restablecer color" aria-label="${lab}: restablecer color">↺</button></div>`; }
     if(f.t==='select') return `<label>${lab}<select ${da}>${f.opts.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
     if(f.t==='area') return `<label>${lab}<textarea ${da} rows="${f.rows||3}">${esc(v)}</textarea></label>`;
     if(f.t==='range') return `<label>${lab}: <span data-rv="${f.k}">${esc(v)}${esc(f.unit||'')}</span><input type="range" ${da} min="${f.min}" max="${f.max}" step="${f.step||1}" value="${esc(v)}"></label>`;

@@ -169,7 +169,7 @@ ELEMENTS.logo3d = Object.assign({label:'Logo 3D', hint:'Tu logo (PNG o SVG con f
 // Intros y Escenas: varias capas (las del tema o tus imágenes) a distinta distancia; la cámara se mueve y las cercanas se desplazan
 // más que las lejanas (proyección en perspectiva de verdad). Bucle sin saltos. Ligero: va en OBS.
 ELEMENTS.parallax = { label:'Fondo con parallax', tab:'intros', full:true, persistable:true,
-  hint:'Fondo en capas a distintas profundidades: al moverse la cámara, lo cercano se desplaza más que lo lejano (sensación de 3D). Con las capas del tema o con tus imágenes (de la más lejana a la más cercana). Bucle sin saltos.',
+  hint:'Fondo en capas a distintas profundidades: al moverse la cámara, lo cercano se desplaza más que lo lejano (sensación de 3D). Prueba con cielo al fondo, montañas en medio y un árbol PNG delante. Bucle sin saltos.',
   obsHint:'Marca «Siempre visible».', defaults:{px_mov:'lado', px_vel:100, img_p1:'', img_p2:'', img_p3:'', img_p4:'', tema:'manada', loopLen:12, dur:12},
   fields:[{k:'px_mov',t:'select',label:'Cámara',opts:[['lado','De lado a lado'],['acerca','Se acerca y se aleja'],['circulo','En círculo']]},{k:'px_vel',t:'range',label:'Cuánto se mueve',min:20,max:250,step:5,unit:' %'},
     {k:'img_p1',t:'image',label:'Capa 1 (la más lejana: cielo, fondo)',maxPx:2560},{k:'img_p2',t:'image',label:'Capa 2',maxPx:2560},{k:'img_p3',t:'image',label:'Capa 3',maxPx:2560},{k:'img_p4',t:'image',label:'Capa 4 (la más cercana)',maxPx:2560},

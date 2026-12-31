@@ -26,7 +26,7 @@ fxDef('fx_flash','Destello blanco','Un fogonazo que llena la pantalla y se apaga
     if(c.forma==='radial'){ const R=Math.hypot(W,H)*0.6*fxS(c), g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,R); g.addColorStop(0,rgba(col,a)); g.addColorStop(1,rgba(col,0)); x.fillStyle=g; } else x.fillStyle=rgba(col,a);
     x.fillRect(0,0,W,H); });
 // 2) fuga de luz
-fxDef('fx_leak','Fuga de luz','Manchas de luz cálida que cruzan la imagen (como una película antigua). En Premiere: modo de fusión «Pantalla» o «Sobreexponer color».',{dur:3,fxCol:'#FF8A3D'},[],
+fxDef('fx_leak','Fuga de luz','Pon una mancha cálida sobre el corte entre dos planos de atardecer. En Premiere: modo de fusión «Pantalla» o «Sobreexponer color».',{dur:3,fxCol:'#FF8A3D'},[],
   (x,W,H,t,c,alpha,D)=>{ const a=fxEnv(t,D,0.5,0.8)*0.75*Math.min(1.4,fxK(c)), cols=[c.fxCol||'#FF8A3D','#FFD27A','#FF3D7F'];
     for(let i=0;i<4;i++){ const p=t/D, cx=W*(-0.2+1.4*((p*0.8+hr(i,11))%1)), cy=H*(0.2+0.6*hr(i,12))+Math.sin(t*0.8+i)*H*0.08, R=Math.max(W,H)*(0.25+0.2*hr(i,13))*fxS(c);
       const g=x.createRadialGradient(cx,cy,0,cx,cy,R); g.addColorStop(0,rgba(cols[i%3],a)); g.addColorStop(0.5,rgba(cols[i%3],a*0.35)); g.addColorStop(1,rgba(cols[i%3],0)); x.fillStyle=g; x.fillRect(0,0,W,H); } });
@@ -63,13 +63,15 @@ fxDef('fx_vignette','Viñeta que late','Bordes oscuros que laten (a tus BPM): pa
   (x,W,H,t,c,alpha,D)=>{ const per=60/(+c.bpm||70), q=(t%per)/per, beat=Math.exp(-q*7)+0.6*Math.exp(-Math.abs(q-0.18)*20), a=fxEnv(t,D,0.4,0.4)*Math.min(1,0.55+0.35*beat)*Math.min(1.5,fxK(c));
     const R=Math.hypot(W,H)/2, r0=R*(0.55-0.12*beat)/fxS(c), g=x.createRadialGradient(W/2,H/2,Math.max(1,r0),W/2,H/2,R); g.addColorStop(0,rgba(c.fxCol||'#000000',0)); g.addColorStop(1,rgba(c.fxCol||'#000000',Math.min(1,a))); x.fillStyle=g; x.fillRect(0,0,W,H); });
 // 7) marco de cámara / REC
-fxDef('fx_rec','Marco de cámara / REC','Esquinas de visor, punto rojo «REC» que parpadea, contador de tiempo y batería: para vlogs o efecto «grabación».',{dur:6,texto:'REC',fxCol:'#FFFFFF'},[{k:'texto',t:'text',label:'Texto'}],
-  (x,W,H,t,c,alpha,D,u)=>{ const m=60*u*fxS(c), L=110*u*fxS(c), lw=Math.max(2,5*u), col=c.fxCol||'#FFFFFF', a=fxEnv(t,D,0.2,0.3); x.globalAlpha=a; x.strokeStyle=col; x.lineWidth=lw; x.lineCap='square';
+const recColors=[['recDot','Indicador REC'],['recLabel','Texto REC'],['recBattery','Batería'],['recFrame','Esquinas'],['recTimer','Tiempo'],['recCross','Mira central']]
+  .map(([k,label])=>({k,label,t:'tcol',autoColor:c=>k==='recDot'?'#FF2D2D':fxCol(c,true)}));
+fxDef('fx_rec','Marco de cámara / REC','Esquinas de visor, punto rojo «REC» que parpadea, contador de tiempo y batería: para vlogs o efecto «grabación».',{dur:6,texto:'REC',fxCol:'#FFFFFF'},[{k:'texto',t:'text',label:'Texto'},...recColors],
+  (x,W,H,t,c,alpha,D,u)=>{ const m=60*u*fxS(c), L=110*u*fxS(c), lw=Math.max(2,5*u), col=fxCol(c,alpha), a=fxEnv(t,D,0.2,0.3); x.globalAlpha=a; x.strokeStyle=c.recFrame||col; x.lineWidth=lw; x.lineCap='square';
     [[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]].forEach(([px,py,sx,sy])=>{ x.beginPath(); x.moveTo(px,py+sy*L); x.lineTo(px,py); x.lineTo(px+sx*L,py); x.stroke(); });
-    const F=`700 ${34*u*fxS(c)}px "Share Tech Mono","Roboto Mono",monospace`; x.font=F; x.textBaseline='middle'; x.textAlign='left'; if(Math.floor(t*2)%2===0){ x.fillStyle='#FF2D2D'; x.beginPath(); x.arc(m+40*u,m+50*u,13*u*fxS(c),0,TAU); x.fill(); }
-    x.fillStyle=col; x.fillText(String(c.texto||'REC').slice(0,10),m+66*u,m+52*u); const s=Math.floor(t), tc=`00:${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}:${String(Math.floor((t%1)*30)).padStart(2,'0')}`;
-    x.textAlign='right'; x.fillText(tc,W-m-30*u,m+52*u); x.strokeRect(W-m-150*u,H-m-70*u,90*u,40*u); x.fillRect(W-m-60*u,H-m-60*u,8*u,20*u); x.fillRect(W-m-145*u,H-m-65*u,60*u,30*u);
-    x.lineWidth=Math.max(1,2*u); x.beginPath(); x.moveTo(W/2-30*u,H/2); x.lineTo(W/2+30*u,H/2); x.moveTo(W/2,H/2-30*u); x.lineTo(W/2,H/2+30*u); x.stroke(); });
+    const F=`700 ${34*u*fxS(c)}px "Share Tech Mono","Roboto Mono",monospace`; x.font=F; x.textBaseline='middle'; x.textAlign='left'; if(Math.floor(t*2)%2===0){ x.fillStyle=c.recDot||'#FF2D2D'; x.beginPath(); x.arc(m+40*u,m+50*u,13*u*fxS(c),0,TAU); x.fill(); }
+    x.fillStyle=c.recLabel||col; x.fillText(String(c.texto||'REC').slice(0,10),m+66*u,m+52*u); const s=Math.floor(t), tc=`00:${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}:${String(Math.floor((t%1)*30)).padStart(2,'0')}`;
+    x.fillStyle=c.recTimer||col; x.textAlign='right'; x.fillText(tc,W-m-30*u,m+52*u); x.fillStyle=x.strokeStyle=c.recBattery||col; x.strokeRect(W-m-150*u,H-m-70*u,90*u,40*u); x.fillRect(W-m-60*u,H-m-60*u,8*u,20*u); x.fillRect(W-m-145*u,H-m-65*u,60*u,30*u);
+    x.strokeStyle=c.recCross||col; x.lineWidth=Math.max(1,2*u); x.beginPath(); x.moveTo(W/2-30*u,H/2); x.lineTo(W/2+30*u,H/2); x.moveTo(W/2,H/2-30*u); x.lineTo(W/2,H/2+30*u); x.stroke(); });
 // 8) lluvia de partículas del tema
 fxDef('fx_particles','Lluvia de partículas del tema','Las partículas del tema (corazones, estrellas, hojas…) caen girando por toda la pantalla.',{dur:5,tema:'manada'},[FX_LOOP],
   (x,W,H,t,c,alpha,D,u)=>{ const sp=fxThemeShape(c,alpha), cols=sp?sp.cols:fxCols(c,alpha), n=Math.round(60*fxK(c)), a=fxEnv(t,D,0.3,0.6);
@@ -105,7 +107,7 @@ fxDef('fx_smoke','Humo','Bocanadas de humo suave que suben y se abren (gris o de
       const px=ox+(hr(i,73)-0.5)*W*0.25*fxS(c)+Math.sin(age*0.9+i)*40*u, py=oy-p*H*0.55*fxS(c), R=(60+260*p)*u*fxS(c), a=Math.sin(Math.PI*p)*0.32*Math.min(1.5,fxK(c));
       const g=x.createRadialGradient(px,py,0,px,py,R); g.addColorStop(0,rgba(col,a)); g.addColorStop(1,rgba(col,0)); x.fillStyle=g; x.fillRect(px-R,py-R,2*R,2*R); } });
 // 11) polvo
-fxDef('fx_dust','Polvo / motas','Motas de polvo y luz que flotan despacio, algunas desenfocadas (bokeh).',{dur:6,fxCol:'#FFF4D6'},[FX_LOOP],
+fxDef('fx_dust','Polvo / motas','Superpón motas sobre un título. En OBS usa el HTML en bucle, en edición un MOV con alfa.',{dur:6,fxCol:'#FFF4D6'},[FX_LOOP],
   (x,W,H,t,c,alpha,D,u)=>{ const col=c.fxCol||'#FFF4D6', n=Math.round(120*fxK(c)), loop=ambientLoop(c), angle=TAU*(t%D)/D, a0=loop?1:fxEnv(t,D,0.5,0.6);
     for(let i=0;i<n;i++){ const px=loop?W*(hr(i,81)+.0016*D*Math.sin(angle+i)):((hr(i,81)+t*0.02*(hr(i,82)-0.5))%1+1)%1*W, py=loop?H*(hr(i,83)+.0024*D*Math.cos(angle+hr(i,84)*TAU)):((hr(i,83)-t*0.015*(0.3+hr(i,84)))%1+1)%1*H, big=hr(i,85)>0.85, R=(big?10+18*hr(i,86):1.2+2.5*hr(i,86))*u*fxS(c);
       const frequency=1+hr(i,87)*2;
@@ -119,10 +121,11 @@ fxDef('fx_sparks','Chispas','Chispas brillantes con estela que saltan desde un p
       x.strokeStyle=rgba('#FFFFFF',a); x.lineWidth=2.5*u; x.beginPath(); x.moveTo(x0,y0); x.lineTo(x1,y1); x.stroke(); x.strokeStyle=rgba(col,a*0.8); x.lineWidth=6*u; x.stroke(); }
     x.globalCompositeOperation='source-over'; });
 // 13) círculo de enfoque
-fxDef('fx_focus','Círculo de enfoque','Oscurece todo menos un círculo que se cierra sobre lo importante (con aro del tema). Mueve el punto con X / Y.',{dur:3,fxX:60,fxY:45,oscuro:65},
+const focusRadius=(W,H,c)=>190*unitOf(W,H)*fxS(c);
+fxDef('fx_focus','Círculo de enfoque','Señala un botón en un tutorial. Pulsa Editar foco y arrastra el centro o el tirador. La referencia no se exporta.',{dur:3,fxX:60,fxY:45,oscuro:65},
   [...FX_POS,{k:'oscuro',t:'range',label:'Oscuridad de fuera',min:0,max:95,step:5,unit:' %'}],
-  (x,W,H,t,c,alpha,D,u)=>{ const cx=W*(+c.fxX||50)/100, cy=H*(+c.fxY||50)/100, e=1-Math.pow(1-clamp(t/0.6),3), r=lerp(Math.hypot(W,H),190*u*fxS(c),e), a=fxEnv(t,D,0.15,0.35);
-    x.fillStyle=`rgba(0,0,0,${(+c.oscuro||65)/100*a})`; x.beginPath(); x.rect(0,0,W,H); x.arc(cx,cy,r,0,TAU,true); x.fill('evenodd');
+  (x,W,H,t,c,alpha,D,u)=>{ const cx=W*(c.fxX??50)/100, cy=H*(c.fxY??50)/100, e=1-Math.pow(1-clamp(t/0.6),3), r=lerp(Math.hypot(W,H),focusRadius(W,H,c),e), a=fxEnv(t,D,0.15,0.35);
+    x.fillStyle=`rgba(0,0,0,${(c.oscuro??65)/100*a})`; x.beginPath(); x.rect(0,0,W,H); x.arc(cx,cy,r,0,TAU,true); x.fill('evenodd');
     x.globalAlpha=a; x.strokeStyle=fxCol(c,alpha); x.lineWidth=7*u; x.shadowColor=fxCol(c,alpha); x.shadowBlur=18*u; x.beginPath(); x.arc(cx,cy,r,0,TAU); x.stroke(); });
 // 14) flechas / señales
 fxDef('fx_arrows','Flechas y señales','Una flecha que apunta (y bota) a un sitio de la pantalla, o un círculo dibujado a mano, o un «¡!».',{dur:3,tipo:'flecha',fxX:65,fxY:50,desde:'izq'},

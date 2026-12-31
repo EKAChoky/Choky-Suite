@@ -1,5 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+- Personalizar REC y editar el foco sobre una referencia (#114).
+
 - Orientar paredes interiores y conservar el arte del logo 3D (#99).
 
 - Añadir bucles periódicos a Partículas y Motas (#113).

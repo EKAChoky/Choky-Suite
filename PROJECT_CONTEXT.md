@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- El foco comparte la geometría de focusRadius con la guía DOM y reutiliza los fondos CSS solo de previsualización. En reproducción de bucle se omite la pausa de 0,4 s.
+
 - Three.js necesita exterior horario e interiores antihorarios. Logo conserva una única textura sRGB liberada con la vista previa y usa materiales originales para laterales. Colores originales y reverso legible se pueden desactivar.
 
 - ambientLoop limita la fase periódica a dos efectos. Ajustar por cuadros enteros en exportación individual y repetir solo el HTML individual. No alterar listas ni programaciones normales.
