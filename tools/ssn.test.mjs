@@ -89,3 +89,12 @@ test('cada diseño de chat produce CSS distinto y conserva la URL de sesión', (
     assert.equal(decodeURIComponent(atob(url.searchParams.get('cssb64'))),css);
   }
 });
+
+test('URL de OBS conserva sesión codificada, opciones repetidas y fragmento sin duplicar estilos',()=>{
+  const base='https://socialstream.ninja/dock.html?session=a%2Bb%3D&compact&opt=1&opt=2&CSS=old&cssb64=old#vista';
+  const out=ssnUrl(base,ssnCss());
+  assert.ok(out.startsWith(base.split('&CSS')[0]+'&cssb64='));
+  assert.equal(ssnUrl(out,ssnCss()),out);
+  assert.ok(out.endsWith('#vista'));
+  assert.throws(()=>ssnUrl('https://socialstream.ninja/admin.html?session=demo',''),/administración/);
+});

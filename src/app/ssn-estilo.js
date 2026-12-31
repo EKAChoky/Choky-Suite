@@ -137,13 +137,15 @@ function ssnUrl(base, css) {
   let url;
   try { url = new URL(input); } catch { throw new TypeError(invalid); }
   if (url.username || url.password) throw new TypeError(invalid);
+  if (/(^|\.)socialstream\.ninja$/i.test(url.hostname) && /^\/(?:admin|settings|dashboard|config)(?:\.html)?\/?$/i.test(url.pathname))
+    throw new TypeError('Usa el enlace de chat o destacados de OBS, no el panel de administración.');
 
   // SSN documenta Base64 sobre texto codificado como URI. Escapar ~ garantiza que la
   // salida sin relleno sea válida tanto para base64url como para atob, que usa SSN.
   const encoded = btoa(encodeURIComponent(css).replaceAll('~', '%7E')).replace(/=+$/, '');
   const aliases = ['cssb64', 'b64css', 'base64css', 'cssbase64', 'css'];
   const params = url.search.slice(1).split('&').filter(part =>
-    part && !aliases.includes(new URLSearchParams(part).keys().next().value));
+    part && !aliases.includes(String(new URLSearchParams(part).keys().next().value).toLowerCase()));
   url.search = [...params, `cssb64=${encoded}`].join('&');
   return url.href;
 }

@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- SSN ya conservaba opciones y fragmentos. Reemplazar solo alias CSS, evitar paneles administrativos conocidos y mantener URL fuera de persistencia y mensajes. La copia incluye sesión privada.
+
 - Stream usa suscripciones nativas y General.Custom. Guía con C# copiable desde las fuentes incluidas. El flujo oficial https://docs.streamer.bot/guide/core/import-export usa exportación desde Streamer.bot, sin generar paquetes externos sin validar. Protocolo https://docs.streamer.bot/api/csharp/methods/core/websocket/websocket-broadcast-json y https://docs.streamer.bot/api/websocket/guide/configuration. Alertas fuera del lote.
 
 - Escenas mantiene el vídeo de referencia en el DOM fuera del render, solo bajo activación explícita.

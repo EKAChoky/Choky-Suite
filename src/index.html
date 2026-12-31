@@ -376,11 +376,11 @@
       </fieldset>
       <fieldset class="ssn-delivery-panel">
         <legend>Conexión y exportación para OBS</legend>
-        <label>URL base de Social Stream Ninja<input id="ssnBase" type="password" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="ssnHint"></label>
-        <details class="context-help" id="ssnHint"><summary aria-label="Qué URL de Social Stream Ninja usar" title="Qué URL usar">?</summary><p>Copia el enlace de la superposición que ya recibe tu chat o tus mensajes destacados. Usa el enlace de la fuente de navegador con el identificador de tu sesión. La URL se mantiene en este campo mientras Choky Studio esté abierto.</p></details>
+        <label>URL de Social Stream Ninja · base o completa de OBS<input id="ssnBase" type="password" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="ssnHint"></label>
+        <details class="context-help" id="ssnHint"><summary aria-label="Qué URL de Social Stream Ninja usar" title="Qué URL usar">?</summary><p>Pega la URL HTTP o HTTPS de tu fuente de navegador (dock.html o featured.html, incluso con opciones). Se mantiene la sesión y se sustituye el CSS. No uses enlaces de administración, archivos locales ni credenciales en el servidor. La URL queda solo en memoria. El enlace copiado contiene tu sesión, mantenlo privado.</p></details>
         <div class="btnrow">
           <button type="button" id="ssnCopyCss">Copiar CSS</button>
-          <button type="button" class="go" id="ssnCopyLink">Copiar enlace</button>
+          <button type="button" class="go" id="ssnCopyLink">Copiar enlace</button><button type="button" id="ssnClear">Vaciar URL</button>
         </div>
         <details class="editor-section"><summary>Cómo configurar OBS</summary>
           <ol><li>En tu sesión de Social Stream Ninja, copia el enlace de la superposición de chat o de mensajes destacados que quieras usar.</li><li>Pégalo en «URL base de Social Stream Ninja», elige un estilo y ajústalo mirando la vista previa.</li><li>Usa «Copiar enlace» como URL de una fuente de navegador de OBS. Si ya tienes una fuente con el enlace original, usa «Copiar CSS» y pégalo en «CSS personalizado».</li><li>Envía un mensaje de prueba al chat. Para una fuente de destacados, selecciona ese mensaje en Social Stream Ninja.</li></ol>

@@ -133,6 +133,10 @@ function initSsnEditor() {
     say('ssnStatus', `Se copió ${label}.`);
   }
   $('ssnCopyCss').addEventListener('click', () => copy(ssnCss(style), 'el CSS'));
+  $('ssnClear').addEventListener('click',()=>{
+    $('ssnBase').value='';
+    say('ssnStatus','Campo vacío. El portapapeles no cambia.');
+  });
   $('ssnCopyLink').addEventListener('click', () => {
     // Se usa bajo demanda y no se guarda ni se vuelca en mensajes de estado.
     let link;

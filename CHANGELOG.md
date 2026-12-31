@@ -1,5 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+- Aclarar enlaces completos de OBS y proteger la sesión de SSN (#12).
+
 - Guiar Stream y controlar comandos, temas y apariciones en OBS (#101).
 
 - Añadir cámara de referencia opcional a las guías (#115).

@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## F8 · #12 PENDING MANUAL VALIDATION
+Choky · commit «F8 Aclarar enlaces completos de OBS y proteger la sesión de SSN» · src/app/ssn-estilo.js src/app/tab-stream.js src/index.html tools/ssn.test.mjs. F1–7 a91fe4212b3c. Siete pruebas de URL y estilos, más Chromium con cuatro combinaciones de transparencia y cinco estilos. Sin conexión real. Siguiente · G comprobar proyectos y formatos antes de 4.13.4.
+
 ## F1–F7 · #101 PENDING MANUAL VALIDATION
 Choky · commit «F1–F7 Guiar Stream y controlar comandos, temas y apariciones en OBS» · build.mjs src/app/obs.js src/app/sb-ui.js src/app/tab-stream.js src/app/tabkit.js src/engine/elements/directo48.js src/engine/elements/stream.js src/engine/elements/stream2.js src/styles.css tools/stream-guide.test.mjs. E4 c28f16e9f563. Chromium verificó 22 guías y cuatro HTML con chat y shoutout simulados, Top continuo y Lista programada. C#, hardware, Streamer.bot y OBS reales pendientes. Siguiente · F8 revisar enlaces completos de SSN #12.
 
