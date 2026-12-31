@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- FX_BACK.mountains comparte el perfil de las laderas con la nieve. Respetar vSpan, máscara y reloj del tema.
+
 - Biblioteca identifica favoritos por key estable y referencias a contenido por asset. Cambiar el catálogo nunca debe reescribir proyectos ni invocar borrado de medios.
 
 - La simulación de Predicción solo se habilita en el trabajo de previsualización de Stream sin ronda. No mutar votos reales ni activar en OBS.

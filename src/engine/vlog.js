@@ -5,15 +5,44 @@ THEME_GROUPS.push(['vlog','Vlog']);
 const vSpan = G=>{ const {x,cardW,cardH}=G; return [x-cardH*0.9, x+cardW+cardH*0.9]; };
 Object.assign(FX_BACK, {
   // dos capas de montañas que suben detrás de la tarjeta (la lejana con nieve en las cumbres)
-  mountains(ctx,T,G,e){ const {y,cardH,op}=G, [x0,x1]=vSpan(G), cols=T.fx.mountains, r=clamp(e); if(r<=0) return; const base=y+cardH*0.6;
-    for(let i=0;i<2;i++){ const n=6+i*3, Hh=cardH*(1.75-i*0.55), up=(1-easeOutBack(clamp(r*1.15-i*0.15)))*cardH*0.9, pk=[];
-      ctx.beginPath(); ctx.moveTo(x0,base+up);
-      for(let j=0;j<=n;j++){ const px=lerp(x0,x1,j/n)+(hr(j,73+i)-0.5)*(x1-x0)/n*0.5, h=j%2===0?Hh*(0.6+0.4*hr(j+i*17,71)):Hh*(0.22+0.15*hr(j,72)), py=base-h+up;
-        ctx.lineTo(px,py); if(j%2===0) pk.push([px,py,h]); }
-      ctx.lineTo(x1,base+up); ctx.closePath();
-      const g=ctx.createLinearGradient(0,base-Hh+up,0,base+up); g.addColorStop(0,rgba(cols[i],1)); g.addColorStop(0.75,rgba(cols[i],0.95)); g.addColorStop(1,rgba(cols[i],0));
-      ctx.globalAlpha=op*r; ctx.fillStyle=g; ctx.fill();
-      if(i===0){ ctx.fillStyle=rgba(cols[2],0.9); pk.forEach(([px,py,h])=>{ const w=h*0.22; ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px+w,py+w*0.9); ctx.lineTo(px+w*0.3,py+w*0.7); ctx.lineTo(px-w*0.2,py+w); ctx.lineTo(px-w,py+w*0.9); ctx.closePath(); ctx.fill(); }); } } },
+  mountains(ctx,T,G,e){
+    const {y,cardH,op}=G, [left,right]=vSpan(G), cols=T.fx.mountains, r=clamp(e);
+    if(r<=0) return;
+    const base=y+cardH*.6;
+    for(let i=0;i<2;i++){
+      const count=i?5:4, height=cardH*(i?1.18:1.75);
+      const progress=clamp((r-i*.12)/(1-i*.12));
+      const up=(1-easeOutBack(progress))*cardH*.85;
+      const points=[];
+      // Ambos extremos nacen en la base. Cada cima tiene dos laderas completas.
+      for(let j=0;j<=2*count;j++){
+        const edge=j===0||j===2*count;
+        const offset=edge?0:(hr(j,73+i)-.5)*.38;
+        const x=lerp(left,right,(j+offset)/(2*count));
+        const h=edge?0:height*(j%2 ? .72+.28*hr(j+i*17,71):.25+.14*hr(j,72));
+        points.push([x,base+up-h]);
+      }
+      ctx.beginPath();
+      for(const point of points) ctx.lineTo(...point);
+      ctx.closePath();
+      const g=ctx.createLinearGradient(0,base-height+up,0,base+up);
+      g.addColorStop(0,cols[i]); g.addColorStop(.75,rgba(cols[i],.95)); g.addColorStop(1,rgba(cols[i],0));
+      ctx.globalAlpha=op*progress;
+      ctx.fillStyle=g;
+      ctx.fill();
+      if(i) continue;
+      ctx.fillStyle=rgba(cols[2],.95);
+      for(let j=1;j<points.length;j+=2){
+        const [x,y]=points[j];
+        const snow=(side,depth)=>points[j+side].map((v,k)=>lerp(points[j][k],v,depth));
+        const a=snow(-1,.3), b=snow(1,.32);
+        ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(...b);
+        ctx.lineTo(lerp(x,b[0],.28),lerp(y,b[1],.74));
+        ctx.lineTo(lerp(x,a[0],.25),lerp(y,a[1],1.12));
+        ctx.lineTo(...a); ctx.closePath(); ctx.fill();
+      }
+    }
+  },
   // fila de pinos que brotan uno tras otro (con nieve en las puntas)
   pines(ctx,T,G,e){ const {y,cardH,op,t,tl}=G, [x0,x1]=vSpan(G), cols=T.fx.pines, n=Math.max(6,Math.round((x1-x0)/(cardH*0.42))), base=y+cardH*0.55; if(e<=0) return;
     for(let j=0;j<n;j++){ const a=easeOutBack(clamp((t-tl.click-0.04*Math.abs(j-n/2))/0.5)); if(a<=0) continue;

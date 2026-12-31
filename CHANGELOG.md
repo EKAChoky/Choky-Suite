@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- Lago y Montaña dibuja cumbres completas, nieve ajustada y entrada escalonada (#111)
+
 - Gestionar permite consultar usos, renombrar, reclasificar imágenes, reemplazar y retirar importaciones sin borrar originales (#111)
 
 - Predicción muestra segundos, votos y porcentajes simulados sin chat y deja paso a la ronda real (#111)
