@@ -32,7 +32,7 @@ function projectDefaults(project){
   if(c.animationOut) style.aOut=c.animationOut;
   if(c.primary) Object.assign(style,{brand:c.primary,accent:c.primary});
   if(c.secondary) style.brand2=c.secondary;
-  if(c.name) style._prof={...profSnap(),name:c.name,colors:[c.secondary||'#6B3FA0',c.primary||'#7B5EF8'],nets:c.links||[],logo:c.logo,avatar:c.avatar};
+  if(c.name) style._prof={...profSnap(),channelId:c.id,name:c.name,colors:[c.secondary||'#6B3FA0',c.primary||'#7B5EF8'],nets:c.links||[],logo:c.logo,avatar:c.avatar};
   const aspect=exp.aspect;
   delete exp.aspect;
   if(exp.profile&&EXPORT_PROFILES[exp.profile]) setVideoProfile(exp,exp.profile);
@@ -42,7 +42,18 @@ function projectSeedKit(K, tab, base, project){
   const {channel,style,exp}=projectDefaults(project);
   const preset=K.presets()[channel.presets?.[tab]];
   const kind=K.o.kinds.includes(preset?.kind)?preset.kind:base.kind;
+  if(tab==='redes'&&channel.name){
+    const links=(channel.links||[]).filter(n=>n.on!==false);
+    style.net=links[0]?.type||'yt';
+    style.seq=links.length?links.map(n=>({type:n.type,text:n.handle,on:true})):[{type:'yt',text:channel.name,on:true}];
+  }
+  if(tab==='rotulos'&&channel.name) style._channelName=channel.name;
   return {kind,defaults:style,cfgs:{[kind]:preset?.kind===kind?cloneJ(preset.cfg):{}},exp:{...base.exp,...exp}};
+}
+function channelSubDefaults(channel,plat){
+  if(!channel?.name) return {};
+  const net=channel.links?.find(n=>n.type===plat&&n.on!==false);
+  return {name:channel.name,sub:net?.handle||channel.name};
 }
 let subProjectId=null;
 function projectLoadSub(reset=false){
@@ -52,7 +63,7 @@ function projectLoadSub(reset=false){
   subProjectId=id;
   const defaults=project?projectDefaults(project):null;
   const preset=defaults&&presets()[defaults.channel.presets?.sub];
-  const seed={...DEF,...platDefaults('yt'),...defaults?.style,...defaults?.exp,...(preset?asSnap(preset).cfg:{})};
+  const seed={...DEF,...platDefaults('yt'),...channelSubDefaults(defaults?.channel,'yt'),...defaults?.style,...defaults?.exp,...(preset?asSnap(preset).cfg:{})};
   cfg=reset?seed:{...seed,...projectRead(projectEditorKey('subBtnCfg'),{})};
   const avatar=preset?assetGet(asSnap(preset).photo):assetGet(defaults?.channel.avatar||defaults?.channel.logo);
   const stored=localStorage.getItem(projectEditorKey('subBtnPhoto'));

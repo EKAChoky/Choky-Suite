@@ -1,5 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+- Distinguir canal y proyecto y personalizar accesos e identidades (#112).
+
 ## 4.13.1 · Correcciones funcionales
 
 - Glitch aplica el tema o el color manual a las franjas y conserva el rojo y cian por defecto (#111)

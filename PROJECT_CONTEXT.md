@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- Los recursos nuevos de canal usan channelId en _prof para evitar identidades globales. Preservar borradores y presets anteriores. chokyQuick.visits solo guarda contadores locales por herramienta.
+
 - Glitch usa primero fxCol, después flash y contorno del tema, con RGB clásico sin selección.
 
 - FX_BACK.mountains comparte el perfil de las laderas con la nieve. Respetar vSpan, máscara y reloj del tema.

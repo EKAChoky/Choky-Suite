@@ -61,7 +61,12 @@ function refresh(){
 ids.forEach(i=>$(i).addEventListener('input',()=>{ const v=$(i).value; cfg[keyOf[i]||i] = (i==='dur'||i==='scale'||i.startsWith('v_')||i.startsWith('obs')||i==='offX'||i==='offY'||i==='fxSize'||i==='fxGlow'||i==='cw'||i==='ch')?+v:v; if(i==='bg'||i==='fmt') cfg.profile=videoProfileKey(cfg); if(i.startsWith('v_')) save(); else refresh(); }));
 checks.forEach(i=>$(i).addEventListener('change',()=>{ cfg[i]=$(i).checked; if(i==='obsDyn') $('lDyn').checked=cfg.obsDyn; if(i==='prevSnd') save(); else refresh(); }));
 $('lDyn').addEventListener('change',()=>{ cfg.obsDyn=$('lDyn').checked; $('obsDyn').checked=cfg.obsDyn; refresh(); });
-$('plats').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; cfg.plat=b.dataset.p; Object.assign(cfg, platDefaults(cfg.plat)); if(THEMES[cfg.tema].font) cfg.font=THEMES[cfg.tema].font; fill(); ensureFont(); });
+$('plats').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; const channel=projects.channels[activeProject()?.channel];
+  const previous=channelSubDefaults(channel,cfg.plat);
+  const manual=channel?.name&&cfg.sub!==previous.sub&&cfg.sub!==PLAT[cfg.plat]?.sub;
+  const sub=cfg.sub;
+  cfg.plat=b.dataset.p; Object.assign(cfg, platDefaults(cfg.plat));
+  if(channel?.name) cfg.sub=manual?sub:channelSubDefaults(channel,cfg.plat).sub; if(THEMES[cfg.tema].font) cfg.font=THEMES[cfg.tema].font; fill(); ensureFont(); });
 $('font').addEventListener('change', ()=>ensureFont());
 
 // ---------- temas ----------

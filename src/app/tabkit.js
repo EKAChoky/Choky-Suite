@@ -57,7 +57,7 @@ function makeKit(o){
     (el.sounds||[]).forEach(([e])=>{ if(d['s_'+e]===undefined) d['s_'+e]='auto'; if(d['v_'+e]===undefined) d['v_'+e]=0.8; });
     if(o.tab!=='contador') d.pos='c';   // v4.1: todo empieza centrado (lo mueves/escalas tú en OBS)
     return d; };
-  K.cfg=(kind=st.kind)=>{ const c=Object.assign(defOf(kind),st.defaults||{},st.cfgs[kind]||{}), E=ELEMENTS[kind]; if(E&&E.upgrade) E.upgrade(c); return c; };   // v4.3.2: upgrade = convierte ajustes viejos
+  K.cfg=(kind=st.kind)=>{ const channelName=st.defaults?._channelName; const c=Object.assign(defOf(kind),channelName&&kind==='inferior'?{name:channelName,title:''}:{},st.defaults||{},st.cfgs[kind]||{}), E=ELEMENTS[kind]; if(E&&E.upgrade) E.upgrade(c); return c; };   // v4.3.2: upgrade = convierte ajustes viejos
   K.setFields=(o2,render=true)=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},o2); save(); if(render) K.render(); };
   const setC=(k,v)=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},{[k]:v}); save(); };
   K.previewFields=fields=>{ st.cfgs[st.kind]=Object.assign(st.cfgs[st.kind]||{},fields); K.dirty=true; };

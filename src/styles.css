@@ -422,7 +422,15 @@ body[data-tab="motion"] #setArea{padding:0 0 8px;scrollbar-gutter:auto;overflow:
 .quick-filters label { flex:0 1 230px; }
 .quick-toolbar .btnrow { flex-wrap:wrap; }
 .quick-toolbar .btnrow>button { flex:none; }
-#quickChannel { margin:6px 0 10px; overflow-wrap:anywhere; }
+.quick-context{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-bottom:12px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.quick-context>div:not(.btnrow){flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+.quick-context small{display:block;color:var(--mute);margin-bottom:4px}
+.quick-context strong{font-size:18px}
+#quickFrequent{flex-wrap:wrap;gap:8px}
+#quickFrequent button{flex:1 1 120px;min-height:48px}
+#quickBrowse summary{cursor:pointer;padding:10px 0}
+#quickRecent .quick-row small{display:none}
+.quick-toolbar{margin-bottom:12px}
 .quick-filters { margin-bottom:8px; }
 #setArea #quickHome { grid-template-columns:repeat(2,minmax(0,1fr)); }
 #quickResults { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr)); column-gap:16px; }

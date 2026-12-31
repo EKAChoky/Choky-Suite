@@ -4,7 +4,7 @@
 // y el icono se va. Crece desde el ancla (izquierda / centro / derecha) para que quede dentro de tu marco.
 // Tipos: una red, secuencia de redes, barra de redes (se iluminan una a una) y rotador (un solo hueco que va cambiando).
 const NET_OPTS = Object.entries(NET_TYPES).map(([k2,v])=>[k2,v.label]);
-function netFor(c,type,text){ const n=((c._prof||{}).nets||[]).find(x=>x.type===type)||((typeof PROFILE_DEFAULT!=='undefined'?PROFILE_DEFAULT.nets:[]).find(x=>x.type===type))||{type,handle:NET_TYPES[type]?NET_TYPES[type].label:type};
+function netFor(c,type,text){ const n=((c._prof||{}).nets||[]).find(x=>x.type===type)||(c._prof?.channelId?{type,handle:c._prof.name}:null)||((typeof PROFILE_DEFAULT!=='undefined'?PROFILE_DEFAULT.nets:[]).find(x=>x.type===type))||{type,handle:NET_TYPES[type]?NET_TYPES[type].label:type};
   return Object.assign({},n,{type,handle:(text&&String(text).trim())||n.handle}); }
 const netsOf = c=>(c.seq&&c.seq.length?c.seq:[]).filter(r=>r.on!==false).map(r=>netFor(c,r.type,r.text));
 const spd = c=>Math.max(0.4,+c.speed||1);

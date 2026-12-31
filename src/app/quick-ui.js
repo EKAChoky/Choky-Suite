@@ -1,6 +1,7 @@
 const quickPage=document.querySelector('[data-page="quick"]');
 const QUICK_KEY='chokyQuick', QUICK_PAGE_SIZE=20;
 const quickStored=projectRead(QUICK_KEY,{});
+const quickVisits={...quickStored.visits};
 let quickFavorites=new Set(Array.isArray(quickStored.favorites)?quickStored.favorites:[]);
 let quickRecent=Array.isArray(quickStored.recent)?quickStored.recent.slice(0,8):[];
 let quickLimit=QUICK_PAGE_SIZE, quickItems=new Map();
@@ -8,11 +9,12 @@ const quickTools=Object.keys(TAB_INFO).filter(tab=>!['quick','projects','library
 const quickKey=(type,...path)=>JSON.stringify([type,...path]);
 const quickNormalize=value=>String(value||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase();
 function saveQuick(favorites,recent){
-  localStorage.setItem(QUICK_KEY,JSON.stringify({favorites:[...favorites],recent}));
+  localStorage.setItem(QUICK_KEY,JSON.stringify({favorites:[...favorites],recent,visits:quickVisits}));
   quickFavorites=favorites; quickRecent=recent;
 }
 function rememberQuickTool(tab){
   if(!quickTools.includes(tab)||quickRecent[0]===tab) return;
+  quickVisits[tab]=(Number(quickVisits[tab])||0)+1;
   try{ saveQuick(quickFavorites,[tab,...quickRecent.filter(t=>t!==tab)].slice(0,8)); }catch(e){}
 }
 function quickCatalog(){
@@ -69,6 +71,7 @@ function renderQuickResults(){
   $('quickHome').hidden=Boolean(search||category);
   $('quickResultCount').hidden=!$('quickHome').hidden;
   if($('quickHome').hidden){
+    $('quickBrowse').open=true;
     const count=results.length;
     say('quickResultCount',count===1?'1 resultado':`${count} resultados`);
   }
@@ -81,13 +84,18 @@ function renderQuickResults(){
 function renderQuick(){
   $('quickDownloads').hidden=!exportShelfOn;
   const p=activeProject(), channel=projects.channels[p?.channel];
-  say('quickChannel',channel?`Canal: ${channel.name}`:'Sin perfil de canal');
+  say('quickProject',p?.name||'Sin proyecto');
+  say('quickChannel',channel?.name||'Sin perfil de canal');
+  $('quickWelcome').hidden=!!(quickRecent.length||quickFavorites.size);
+  const frequent=quickTools.filter(tab=>TAB_READY.has(tab)).sort((a,b)=>(quickVisits[b]||0)-(quickVisits[a]||0));
+  $('quickFrequent').innerHTML=frequent.slice(0,5).map(tab=>'<button data-frequent="'+esc(tab)+'" title="'+esc(TAB_INFO[tab][1])+'">'+esc(TAB_INFO[tab][0])+'</button>').join('');
+  $('quickFrequent').onclick=e=>{ const tab=e.target.closest('[data-frequent]')?.dataset.frequent; if(tab) showQuickTool(tab); };
   quickItems=new Map(quickCatalog().map(entry=>[entry.key,entry]));
   const editor=$('quickThemeEditor');
   editor.innerHTML=projectOptions(Object.keys(KIT).map(tab=>[tab,TAB_INFO[tab][0]]),editor.value||'carteles');
   $('quickFavorites').innerHTML=quickRows([...quickFavorites].map(key=>quickItems.get(key)).filter(Boolean),'Marca con ☆ los accesos que quieras tener a mano.');
   $('quickRecent').innerHTML=quickRows(quickRecent.map(tab=>quickItems.get(quickKey('tool',tab))).filter(Boolean),'Las herramientas que abras aparecerán aquí.');
-  $('quickResources').innerHTML=quickRows([...quickItems.values()].filter(e=>e.type==='resource'&&e.project===p?.id).slice(0,6),
+  $('quickResources').innerHTML=quickRows([...quickItems.values()].filter(e=>e.type==='resource'&&e.project===p?.id&&editableProjectResource(e.resource)).slice(0,6),
     p?'Los recursos que guardes en el proyecto aparecerán aquí.':'Elige un proyecto para ver sus recursos recientes.');
   renderQuickResults();
 }
@@ -104,7 +112,7 @@ $('quickSearch').addEventListener('input',filterQuick);
 $('quickCategory').addEventListener('change',filterQuick);
 document.addEventListener('keydown',e=>{
   if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.key.toLowerCase()!=='k'||
-    busy||!$('modal').hidden||$('creativePicker').open) return;
+    busy||!$('modal').hidden||document.querySelector('dialog[open]')) return;
   e.preventDefault();
   if(curTab!=='quick') showQuickTool('quick');
   $('quickSearch').focus();

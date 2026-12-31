@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## B1–B2 · #112 PENDING MANUAL VALIDATION
+Choky · commit «B1–B2 Distinguir canal y proyecto y personalizar accesos e identidades» · quick-ui, projects, projects-ui, tabkit, ui-sub, redes, HTML, CSS y projects.test. Quick y Projects en Chromium, Ctrl+K, favoritos, seis variantes, dos tamaños, canal con YouTube y X, texto manual y exportaciones sin sobrescritura. Los borradores mantienen su configuración. Para aplicar el perfil actualizado, empezar recurso nuevo. Siguiente · B3 destinos compatibles en Biblioteca y después B4–B5.
+
 ## BETA 4.13.1 · #111 PENDING MANUAL VALIDATION
 Choky bd6e4f0da98b instalada y [publicada](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-bd6e4f0da98b/Instalar-Choky-Studio-BETA.exe), tag beta-bd6e4f0da98b, SHA-256 local y descarga idénticos. Acceso directo y título correctos, WebView2 aislado 1440×900 y 860×1180 con monitor activo. Siguiente #112 B1 simplificar Creación rápida, después B2 revisar redes de canal. Sin pruebas externas nuevas.
 

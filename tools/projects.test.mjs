@@ -18,6 +18,7 @@ try{
   await page();
   await click('#newChannel');
   await set('#channelForm [name=name]','Canal Sur');
+  await set('#channelForm [name=links]','https://youtube.com/@Sur\nhttps://x.com/SurSocial');
   await set('#channelForm [name=primary]','#118866');
   await set('#channelForm [name=font]','Inter');
   await submit('#channelForm');
@@ -37,6 +38,16 @@ try{
   await submit('#projectForm');
   const project=(await read()).active;
   assert(project);
+  await click('[data-tab="redes"]');
+  const social=await pg.evaluate(()=>__kit.KIT.redes.cfg('redes_seq'));
+  assert.deepEqual(social.seq.map(n=>n.text),['@Sur','SurSocial']);
+  assert.equal(social._prof.channelId,channel);
+  await click('[data-tab="sub"]');
+  assert.equal(await pg.$eval('#name',n=>n.value),'Canal Sur');
+  assert.equal(await pg.$eval('#sub',n=>n.value),'@Sur');
+  await pg.$eval('#sub',n=>{n.value='Texto manual';n.dispatchEvent(new Event('input',{bubbles:true}));});
+  await click('#plats [data-p=ig]');
+  assert.equal(await pg.$eval('#sub',n=>n.value),'Texto manual');
   await click('[data-tab="carteles"]');
   const kit=()=>pg.evaluate(()=>({cfg:__kit.KIT.carteles.cfg(), exp:__kit.KIT.carteles.state().exp}));
   assert.equal((await kit()).cfg.brand,'#118866');

@@ -49,13 +49,13 @@ function renderProjects(){
   const p=projects.projects[projectEditing]||null, c=projects.channels[channelEditing]||null, active=activeProject();
   projectFolder=p?.directory||'';
   projectsPage.innerHTML=`<div class="grid project-grid">
-  <fieldset><legend>Proyectos</legend><div class="btnrow"><button class="go" id="newProject">Nuevo proyecto</button>${active?'<button id="exitProject">Trabajar sin proyecto</button>':''}</div>
-    <div class="project-list">${listProjects().filter(row=>!row.archived).map(row=>`<div class="project-row"><button data-open-project="${row.id}" aria-pressed="${row.id===active?.id}">${esc(row.name)}</button><small>${projectTypes[row.type]||'Creativo'}</small><button data-edit-project="${row.id}">Gestionar</button></div>`).join('')||'<p class="hint">Crea un proyecto para reunir sus recursos.</p>'}</div>
+  <fieldset><legend>Proyectos · un video por proyecto</legend><div class="btnrow"><button class="go" id="newProject">Nuevo proyecto</button>${active?'<button id="exitProject">Trabajar sin proyecto</button>':''}</div>
+    <div class="project-list">${listProjects().filter(row=>!row.archived).map(row=>`<div class="project-row"><button data-open-project="${row.id}" aria-pressed="${row.id===active?.id}">${esc(row.name)}</button><small>${esc(projects.channels[row.channel]?.name||'Sin perfil')} · ${projectTypes[row.type]||'Creativo'}</small><button data-edit-project="${row.id}">Gestionar</button></div>`).join('')||'<p class="hint">Crea un proyecto para reunir sus recursos.</p>'}</div>
     ${listProjects().some(row=>row.archived)?`<details><summary>Archivados</summary>${listProjects().filter(row=>row.archived).map(row=>`<div class="project-row"><span>${esc(row.name)}</span><button data-restore-project="${row.id}">Restaurar</button></div>`).join('')}</details>`:''}
     <form id="projectForm" ${projectEditing?'':'hidden'}>
       <label>Nombre<input name="name" required maxlength="100" value="${esc(p?.name||'')}"></label>
       <div class="row"><label>Tipo<select name="type">${projectOptions(Object.entries(projectTypes),p?.type||'video')}</select></label>
-      <label>Canal<select name="channel">${channelsOptions(p?.channel)}</select></label></div>
+      <label>Canal<select name="channel">${channelsOptions(p?p.channel:channelEditing)}</select></label></div>
       <div class="project-path"><span id="projectFolderValue" title="${esc(projectFolder)}">${esc(projectFolder||'Carpeta habitual de exportación')}</span>${NEU?'<button type="button" id="chooseProjectFolder">Elegir carpeta</button>':''}</div>
       ${projectVideoFields(p?.export,true)}
       <div class="btnrow"><button class="go" id="saveProject">Guardar proyecto</button><button type="button" id="closeProjectEdit">Cerrar</button>
@@ -70,7 +70,7 @@ function renderProjects(){
   </fieldset>
   <fieldset class="wide"><legend>Perfiles de canal</legend>
     <div class="row"><label>Canal<select id="channelChoice">${channelsOptions(channelEditing)}</select></label><div class="btnrow"><button id="newChannel">Nuevo perfil</button></div></div>
-    <p class="hint">El perfil aporta valores iniciales a los recursos nuevos. Puedes cambiarlos en cada editor.</p>
+    <p class="hint">Una marca para varios videos. Por ejemplo, Choky Vlogs → Video 01, Video 02. Los recursos nuevos heredan tema, fuente, logo, redes y animaciones compatibles. Los guardados conservan su diseño.</p>
     <form id="channelForm" ${channelEditing?'':'hidden'}>
       <div class="project-fields"><label>Nombre<input name="name" required maxlength="100" value="${esc(c?.name||'')}"></label>
       <label>Tipografía<select name="font">${projectOptions([['','Del editor'],...KIT_FONTS.map(v=>[v,v])],c?.font)}</select></label>
@@ -82,7 +82,7 @@ function renderProjects(){
       <div class="row"><label>Logo<input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
       <label>Avatar<input type="file" name="avatar" accept="image/png,image/jpeg,image/webp"></label></div>
       ${['logo','avatar'].map(k=>c?.[k]&&assetGet(c[k])?`<img class="project-brand" src="${esc(assetGet(c[k]))}" alt="${k==='logo'?'Logo guardado':'Avatar guardado'}">`:'').join('')}
-      <label>Enlaces sociales (uno por línea)<textarea name="links" rows="2">${esc((c?.links||[]).map(n=>n.url).join('\n'))}</textarea></label>
+      <label>Redes del canal · una URL por línea<textarea name="links" placeholder="https://youtube.com/@MiCanal" rows="2">${esc((c?.links||[]).map(n=>n.url).join('\n'))}</textarea></label>
       ${projectVideoFields(c?.export,true)}
       <details><summary>Presets preferidos</summary><div class="project-fields">${['sub',...Object.keys(KIT)].map(tab=>{
         const names=Object.keys(tab==='sub'?presets():KIT[tab].presets());
@@ -217,9 +217,11 @@ projectsPage.addEventListener('submit',onProjectsAction(async e=>{
     channel.links=data.get('links').split(/\r?\n/).map(v=>v.trim()).filter(Boolean).map(value=>{
       const url=new URL(value);
       if(!['http:','https:'].includes(url.protocol)) throw new Error('Usa enlaces HTTP o HTTPS.');
-      const types={youtube:'yt',twitch:'tw',instagram:'ig',tiktok:'tt',twitter:'x',kick:'kick',discord:'discord',linktr:'linktree'};
+      const types={youtube:'yt',twitch:'tw',instagram:'ig',tiktok:'tt',twitter:'x',x:'x',kick:'kick',discord:'discord',linktr:'linktree'};
       const domain=url.hostname.replace(/^www\./,'').split('.')[0], type=types[domain]||'web';
-      return {type,url:url.href,handle:url.pathname.split('/').filter(Boolean)[0]||url.hostname,on:true};
+      const saved=channel.links?.find(link=>link.url===url.href);
+      const path=url.pathname.split('/').filter(Boolean);
+      return saved||{type,url:url.href,handle:(['channel','user','c'].includes(path[0])&&path[1])||path[0]||url.hostname,on:true};
     });
     for(const key of ['logo','avatar']){
       const file=data.get(key);

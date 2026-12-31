@@ -94,22 +94,25 @@
 </div>
 
 <section class="page" data-page="quick" hidden>
-  <div class="quick-toolbar">
-    <label>Buscar herramientas, diseños, temas, presets y recursos<input type="search" id="quickSearch" maxlength="150" placeholder="Ctrl+K" aria-keyshortcuts="Control+K Meta+K"></label>
-    <div class="btnrow"><button id="quickProjects">Gestionar proyectos</button><button id="quickDownloads" hidden>Descargas</button></div>
+  <div class="quick-context">
+    <div><small>Proyecto activo</small><strong id="quickProject"></strong></div>
+    <div><small>Perfil de canal</small><strong id="quickChannel"></strong></div>
+    <div class="btnrow"><button id="quickProjects">Mis proyectos</button><button id="quickDownloads" hidden>Descargas</button></div>
   </div>
-  <p id="quickChannel" class="hint"></p>
-  <div class="quick-filters">
+  <div class="quick-toolbar">
+    <label>Buscar<input type="search" id="quickSearch" maxlength="150" placeholder="Ctrl+K · Herramientas, diseños o recursos" aria-keyshortcuts="Control+K Meta+K"></label>
     <label>Categoría<select id="quickCategory"><option value="">Todas</option><option value="tool">Herramientas</option><option value="variant">Diseños y variantes</option><option value="theme">Temas</option><option value="preset">Presets</option><option value="resource">Recursos de proyectos</option></select></label>
     <label id="quickThemeTarget" hidden>Aplicar tema en<select id="quickThemeEditor"></select></label>
   </div>
   <p class="status" id="quickStatus" role="status"></p>
   <div class="grid project-grid" id="quickHome">
+    <div class="wide"><p class="hint" id="quickWelcome">Abre una herramienta para empezar o pulsa ☆ para guardarla en Favoritos.</p>
+      <div id="quickFrequent" class="btnrow" aria-label="Herramientas frecuentes"></div></div>
     <fieldset><legend>Favoritos</legend><div id="quickFavorites"></div></fieldset>
     <fieldset><legend>Herramientas recientes</legend><div id="quickRecent"></div></fieldset>
-    <fieldset class="wide"><legend>Recursos del proyecto</legend><div id="quickResources"></div></fieldset>
+    <fieldset class="wide"><legend>Ediciones recientes</legend><div id="quickResources"></div></fieldset>
   </div>
-  <fieldset id="quickBrowse"><legend>Catálogo</legend>
+  <details id="quickBrowse"><summary>Explorar catálogo</summary>
     <p class="hint" id="quickResultCount" role="status" hidden></p>
     <div id="quickResults"></div>
     <button id="quickMore" hidden>Mostrar más</button>
