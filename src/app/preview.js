@@ -61,7 +61,7 @@ function preview3dFrame(ctx,W,H,t,c,D,now,playing){
   }
   const theme=themeFor(c,false), palette=palOf(c), bg=c.bg==='custom'?c.bgc:c.bg;
   // Valores consumidos por t3Draw. Estado, volumen, guías y FPS de exportación quedan fuera.
-  const key=JSON.stringify([W,H,D,c.kind,logo?c.img_logo3d:[c.texto,c.font,c.peso],
+  const key=JSON.stringify([W,H,D,c.kind,logo?[c.img_logo3d,c.originalColors,c.readableBack]:[c.texto,c.font,c.peso],
     c.prof,c.bisel,c.mat,c.col3d,c.mov3d,c.mov3d==='giro'||!c.mov3d?c.vueltas:null,c.sombras,c.escala3d,
     bg,theme?.flash,theme?.outline?.[0],palette.acc]);
   const cache=preview3d;

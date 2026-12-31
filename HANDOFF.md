@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## D1–D2 · #99 PENDING MANUAL VALIDATION
+Choky · commit «D1–D2 Orientar paredes interiores y conservar el arte del logo 3D» · elements/three3d.js, preview.js y tools/contours.test.mjs. 78 normales invertidas antes, cero después. Huecos OBPA y caras PNG con transparencia, MOV QTRLE 720p 24 FPS de 36 cuadros y caché WebGL 98 876 840 bytes, 0 repintados en repetición. No se halló selector de reverso previo. Textura limitada a 1536 px y silueta con umbral alfa de 50 %. C5 199a04c96415. Siguiente · D3–D5 controles de REC, foco y ejemplos.
+
 ## C5 · #113 PENDING MANUAL VALIDATION
 Choky · commit «C5 Añadir bucles periódicos a Partículas y Motas» · efectos.js, encode.js, obs.js, tools/ambient-loop.test.mjs. Diferencia de alfa cero en 0 y D. Paso de costura frente al siguiente 1,12/1,13 M y 6464/6967. MOV QTRLE ARGB 1280×720 24 FPS 26 cuadros y HTML en Chromium tras dos ciclos. Sin OBS real. C1–C4 ad66e60a0a01. Siguiente · D1 #99 medir el sentido de las paredes de O, B y P.
 

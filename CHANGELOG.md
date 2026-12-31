@@ -1,5 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+- Orientar paredes interiores y conservar el arte del logo 3D (#99).
+
 - Añadir bucles periódicos a Partículas y Motas (#113).
 
 - Mantener fondos de Redes entre tarjetas y suavizar el cierre (#113).

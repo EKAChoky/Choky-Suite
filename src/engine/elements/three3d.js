@@ -34,9 +34,26 @@ function t3Geometry(c,kind){ const key=kind+'|'+(kind==='texto3d'?[c.texto,c.fon
   else { const im=imgOf(c.img_logo3d); if(!im) return null; const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height, s=Math.min(900/iw,900/ih); w=Math.round(iw*s); h=Math.round(ih*s); paint=(x)=>x.drawImage(im,0,0,w,h); }
   const cs=t3Contours(paint,Math.round(w),Math.round(h)); if(!cs.length) return null;
   const S=1/h, toV=([x,y])=>new THREE.Vector2((x-w/2)*S*1.35,-(y-h/2)*S*1.35);
-  const shapes=cs.map(o=>{ const sh=new THREE.Shape(o.outer.map(toV)); o.holes.forEach(H=>sh.holes.push(new THREE.Path(H.map(toV)))); return sh; });
-  const depth=clamp(+c.prof||30,2,120)/100*0.5, bev=clamp(+c.bisel||40,0,100)/100;
+  // El trazador recorre los bucles en ambos sentidos. Las paredes interiores
+  // necesitan el sentido opuesto al exterior después de invertir el eje Y.
+  const contour=(points,clockwise)=>{
+    const path=points.map(toV);
+    return THREE.ShapeUtils.isClockWise(path)===clockwise?path:path.reverse();
+  };
+  const shapes=cs.map(o=>{
+    const shape=new THREE.Shape(contour(o.outer,true));
+    for(const hole of o.holes) shape.holes.push(new THREE.Path(contour(hole,false)));
+    return shape;
+  });
+  const depth=clamp(+c.prof||30,2,120)/100*0.5, bev=clamp(+(c.bisel??40),0,100)/100;
   const g=new THREE.ExtrudeGeometry(shapes,{depth, bevelEnabled:bev>0, bevelThickness:0.04*bev, bevelSize:0.022*bev, bevelSegments:4, curveSegments:2, steps:1});
+  if(kind==='logo3d'){
+    // Coordenadas de la imagen antes del centrado, incluido su margen transparente.
+    const {position,uv}=g.attributes;
+    for(let i=0;i<position.count;i++){
+      uv.setXY(i,.5+position.getX(i)*h/(1.35*w),.5+position.getY(i)/1.35);
+    }
+  }
   g.computeBoundingBox(); const bb=g.boundingBox; g.translate(-(bb.min.x+bb.max.x)/2,-(bb.min.y+bb.max.y)/2,-(bb.min.z+bb.max.z)/2); g.computeVertexNormals(); g.computeBoundingSphere();
   if(T3.geo.size>12){ const k=T3.geo.keys().next().value; T3.geo.get(k)&&T3.geo.get(k).dispose(); T3.geo.delete(k); } T3.geo.set(key,g); return g; }
 function t3Mats(c,P,T){ const base=new THREE.Color(c.col3d||(T&&T.flash)||P.acc), side=base.clone().multiplyScalar(0.55), m=c.mat||'metal';
@@ -65,7 +82,24 @@ function t3KeyLight(){
   key.shadow.radius=4;
   return key;
 }
+function t3LogoTexture(image){
+  if(T3.logoSource===image&&T3.logoMap) return T3.logoMap;
+  T3.logoMap?.dispose();
+  const w=image.naturalWidth||image.width,h=image.naturalHeight||image.height;
+  const ratio=Math.min(1,1536/Math.max(w,h));
+  let source=image;
+  if(ratio<1){
+    source=new OffscreenCanvas(Math.max(1,Math.round(w*ratio)),Math.max(1,Math.round(h*ratio)));
+    source.getContext('2d').drawImage(image,0,0,source.width,source.height);
+  }
+  T3.logoSource=image;
+  T3.logoMap=new THREE.CanvasTexture(source);
+  T3.logoMap.colorSpace=THREE.SRGBColorSpace;
+  return T3.logoMap;
+}
 function t3ReleasePreview(){
+  T3.logoMap?.dispose();
+  T3.logoSource=T3.logoMap=null;
   for(const geometry of T3.geo.values()) geometry.dispose();
   T3.geo.clear();
   if(T3.key){
@@ -85,7 +119,13 @@ function t3Draw(ctx,W,H,t,c,alpha,kind){ kitClear(ctx,W,H,c,alpha); const D=elDu
   const T=themeFor(c,alpha), P=palOf(c), R=t3Renderer(W,H), g=R&&t3Geometry(c,kind);
   if(!R||!g){ ctx.save(); ctx.fillStyle=P.ink||'#FFFFFF'; ctx.font=`900 ${Math.min(W,H)*0.12}px "${c.font||'Rajdhani'}", sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillText(kind==='logo3d'&&!c.img_logo3d?'Sube tu logo (PNG)':String(c.texto||'CHOKY'),W/2,H/2); if(!R){ ctx.font=`600 ${Math.min(W,H)*0.025}px Inter`; ctx.fillText('3D no disponible: '+T3.err,W/2,H*0.62); } ctx.restore(); return; }
-  const scene=new THREE.Scene(); scene.environment=T3.env; const mats=t3Mats(c,P,T), mesh=new THREE.Mesh(g,mats); mesh.castShadow=true; scene.add(mesh);
+  const scene=new THREE.Scene(); scene.environment=T3.env; const mats=t3Mats(c,P,T);
+  const artwork=kind==='logo3d'&&c.originalColors!==false;
+  if(artwork){
+    mats[0].dispose();
+    mats[0]=new THREE.MeshBasicMaterial({map:t3LogoTexture(imgOf(c.img_logo3d)),toneMapped:false,transparent:true,alphaTest:.01});
+  }
+  const mesh=new THREE.Mesh(g,mats); mesh.castShadow=true; scene.add(mesh);
   const amb=new THREE.HemisphereLight(0xffffff,0x332244,0.5), key=t3KeyLight(), rim=new THREE.DirectionalLight(new THREE.Color((T&&T.outline&&T.outline[0])||P.acc),1.4);
   key.castShadow=c.sombras!==false;
   rim.position.set(-3,1,-2.5); scene.add(amb,key,rim);
@@ -97,6 +137,8 @@ function t3Draw(ctx,W,H,t,c,alpha,kind){ kitClear(ctx,W,H,c,alpha); const D=elDu
   else if(mv==='acerca'){ dist=fit*lerp(1.6,1,easeIO(clamp(q*1.4))); mesh.rotation.y=0.25*Math.sin(t*0.8); }
   else if(mv==='orbita'){ az=0.7*Math.sin(TAU*q); el=0.12+0.18*Math.sin(TAU*q*0.5); }
   else { mesh.rotation.y=0.18*Math.sin(t*0.9); mesh.rotation.x=0.05*Math.sin(t*0.7); mesh.position.y=0.04*Math.sin(t*1.3); }
+  // Invertir el cuerpo completo al pasar de canto mantiene alineados dibujo y huecos.
+  if(artwork&&c.readableBack!==false&&Math.cos(mesh.rotation.y-az)<0) mesh.scale.x*=-1;
   cam.position.set(Math.sin(az)*Math.cos(el)*dist,Math.sin(el)*dist,Math.cos(az)*Math.cos(el)*dist); cam.lookAt(0,0,0);
   try{ R.render(scene,cam); }
   finally{
@@ -119,8 +161,8 @@ ELEMENTS.texto3d = Object.assign({label:'Texto 3D', hint:'Texto en 3D de verdad 
   fields:[{k:'texto',t:'text',label:'Texto'},{k:'peso',t:'select',label:'Grosor de la letra',opts:[[700,'Negrita'],[800,'Extra'],[900,'Máximo']]},...T3_FIELDS],
   draw(ctx,W,H,t,c,alpha){ t3Draw(ctx,W,H,t,c,alpha,'texto3d'); }, name:c=>'Texto3D_'+String(c.texto||'').replace(/[^\w]+/g,'').slice(0,16)}, T3_BASE);
 ELEMENTS.logo3d = Object.assign({label:'Logo 3D', hint:'Tu logo (PNG o SVG con fondo transparente) extruido en 3D, con los mismos materiales, luces y cámara que el Texto 3D.',
-  defaults:{img_logo3d:'', mat:'cromo', col3d:'', prof:24, bisel:50, mov3d:'giro', vueltas:1, sombras:true, escala3d:100, dur:4, tema:'manada'},
-  fields:[{k:'img_logo3d',t:'image',label:'Tu logo (PNG / SVG transparente)',maxPx:1200},...T3_FIELDS],
+  defaults:{img_logo3d:'',originalColors:true,readableBack:true, mat:'cromo', col3d:'', prof:24, bisel:50, mov3d:'giro', vueltas:1, sombras:true, escala3d:100, dur:4, tema:'manada'},
+  fields:[{k:'img_logo3d',t:'image',label:'Tu logo (PNG / SVG transparente)',maxPx:1200},{k:'originalColors',t:'check',label:'Colores originales en las caras',hint:'El material y el color 3D se aplican a los bordes.'},{k:'readableBack',t:'check',label:'Reverso legible',show:c=>c.originalColors!==false},...T3_FIELDS],
   draw(ctx,W,H,t,c,alpha){ t3Draw(ctx,W,H,t,c,alpha,'logo3d'); }, name:c=>'Logo3D'}, T3_BASE);
 
 // ======================= FONDO CON PARALLAX (capas a distintas profundidades) =======================

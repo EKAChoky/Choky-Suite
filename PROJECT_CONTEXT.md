@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- Three.js necesita exterior horario e interiores antihorarios. Logo conserva una única textura sRGB liberada con la vista previa y usa materiales originales para laterales. Colores originales y reverso legible se pueden desactivar.
+
 - ambientLoop limita la fase periódica a dos efectos. Ajustar por cuadros enteros en exportación individual y repetir solo el HTML individual. No alterar listas ni programaciones normales.
 
 - layerAlpha atenúa el resultado completo de themeBack. particleFrame permite animar las partículas por tarjeta con el fondo en tiempo absoluto.
