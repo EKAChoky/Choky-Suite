@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- En el panel de audio, reservar la columna de prueba y una fila propia para Biblioteca. Evitar ancho fijo para botones con texto.
+
 - Mantener UI_GUIDELINES.md como referencia. El control de lanzamiento usa un perfil WebView2 de prueba separado y no requiere capturar cámara ni conectarse a un directo.
 
 - SSN ya conservaba opciones y fragmentos. Reemplazar solo alias CSS, evitar paneles administrativos conocidos y mantener URL fuera de persistencia y mensajes. La copia incluye sesión privada.

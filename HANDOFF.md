@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## G · #101 PENDING MANUAL VALIDATION
+Choky · commit «G Separar Biblioteca de la prueba de sonido y ajustar Copiar C#» · src/styles.css. En el candidato 45140f520f49 apareció una superposición. Aplicado el CSS de prueba a WebView2, los tres botones caben y reciben clics independientes en 1440×900 y 860×1180. Monitor activo. Siguiente · instalar y comprobar la compilación definitiva antes de publicar 4.13.4.
+
 ## G · Choky 4.13.4 IN PROGRESS #115 #101 #12
 F8 e44418a3d492. Versiones en package.json, package-lock.json y app/neutralino.config.json. Pasaron tools/projects.test.mjs y tools/format-adaptation.test.mjs con borradores, canal, conservación del original, carpeta, versiones, recuperación, copias vertical/cuadrada y PNG 800×1000. Siguiente · desplegar desde HEAD limpio, revisar monitor y guía en ambas orientaciones y publicar la prerelease. Alertas sigue pendiente por separado.
 

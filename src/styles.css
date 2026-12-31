@@ -207,6 +207,8 @@ main.wrap.fixedlay{max-width:none;height:100vh;display:flex;flex-direction:colum
 #pvAudio .snd{grid-template-columns:minmax(0,1fr) auto;gap:3px 5px;align-items:end;padding:3px 0}
 #pvAudio .snd+.snd{border-top:1px solid var(--line)}
 #pvAudio .snd .mini{grid-area:1/2;min-width:26px}
+#pvAudio .snd [data-library-sound]{grid-area:auto/1/auto/-1;width:auto}
+.stream-guide .mini{width:auto}
 #pvAudio .snd .fn{margin:0;overflow-wrap:anywhere}
 #pvAudio .snd .fn:empty{display:none}
 .pv-volume{display:flex;align-items:center;gap:4px;grid-column:1/-1}
