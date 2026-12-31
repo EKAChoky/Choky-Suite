@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## BETA 4.13.3 · #113 #99 #114 PENDING MANUAL VALIDATION
+Choky 7c18b801fe1c instalada y [publicada](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-7c18b801fe1c/Instalar-Choky-Studio-BETA.exe). Recuperación beta-7c18b801fe1c. SHA-256, título, acceso directo, foco y monitor en WebView2 aislado 1440×900 y 860×1180 correctos. Siguiente #115 E1 componer Paso / Lista desde Serie.
+
 ## D6 · #114 PENDING MANUAL VALIDATION
 Choky · commit «D6 Celebrar la meta del contador con estelas configurables» · contador.js, tab-contador.js, counter-finish.test y versiones. En tiempo, distancia y número los cuadros antes y después coinciden con el efecto apagado y el cuadro del impacto cambia. Inspección visual del final. D3–D5 en 92bf6cb1fba2. Siguiente · desplegar y publicar BETA 4.13.3 para C–D.
 
