@@ -33,7 +33,7 @@ ELEMENTS.intro = { full:true, label:'Intro', tab:'intros', hint:'Entrada de 3 a 
   defaults:{title:'', sub:'iChokyTV', who:'mascot', dur:4.5, bgMode:'theme', tema:'manada', pos:'c', font:'Rajdhani', capsula:false, quieto:0},
   fields:[{k:'title',t:'text',label:'Texto grande (vacío = tu nombre)'},{k:'sub',t:'text',label:'Texto pequeño'},{k:'who',t:'select',label:'Imagen',opts:[['mascot','Mi mascota'],['photo','Mi foto'],['none','Ninguna']]},
     SCENE_BG,{k:'dur',t:'range',label:'Duración',min:3,max:6,step:0.5,unit:' s'},
-    {k:'capsula',t:'check',label:'Cápsula animada detrás del avatar'},{k:'quieto',t:'range',label:'Final quieto (para cortar): avatar y nombre quietos, el fondo sigue',min:0,max:2,step:0.1,unit:' s'}],
+    {k:'capsula',t:'check',label:'Cápsula animada detrás del avatar',hint:'Añade el fondo animado del tema para separar la foto del paisaje. Elige un tema para verla.'},{k:'quieto',t:'range',label:'Final quieto (para cortar): avatar y nombre quietos, el fondo sigue',min:0,max:2,step:0.1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh'],['hit','Golpe','bell','chime']], dur:c=>Math.min(6,Math.max(3,+c.dur||4.5)), cues:()=>[['in',0.05],['hit',0.85]],
   usesPhoto:c=>c.who==='photo', noLayout:['card'], opaque:c=>c.bgMode!=='none',
   draw(ctx,W,H,t,c,alpha){ const D=elDur(c); sceneBg(ctx,W,H,c,t,D,alpha); if(t>D) return; const u=Math.min(W,H)/1080*(+c.scale||1), T=themeFor(c,alpha), P=palOf(c), cx=W/2, cy=H/2;
@@ -51,7 +51,7 @@ ELEMENTS.intro = { full:true, label:'Intro', tab:'intros', hint:'Entrada de 3 a 
   still:c=>elDur(c)-0.1, name:c=>'Intro' };
 
 // ---------- STINGER / TRANSICIÓN (0,8–1,5 s): barrido que tapa toda la pantalla en el medio ----------
-ELEMENTS.stinger = { full:true, label:'Transición (stinger)', tab:'intros', hint:'Barrido con el tema que tapa la pantalla entera justo en el medio. El nombre del archivo lleva el fotograma de corte (para OBS y Premiere).',
+ELEMENTS.stinger = { full:true, label:'Stinger · Legacy', tab:'intros', hint:'Barrido con el tema que tapa la pantalla entera justo en el medio. El nombre del archivo lleva el fotograma de corte (para OBS y Premiere).',
   defaults:{dur:1.2, dir:'l', logo:'mascot', bgMode:'theme', tema:'vice', pos:'c'},
   fields:[{k:'dur',t:'range',label:'Duración',min:0.8,max:1.5,step:0.1,unit:' s'},{k:'dir',t:'select',label:'Dirección',opts:[['l','De izquierda a derecha'],['r','De derecha a izquierda']]},
     {k:'logo',t:'select',label:'En el medio',opts:[['mascot','Mi mascota'],['name','Mi nombre'],['none','Nada']]}],
@@ -80,7 +80,7 @@ function sceneFrame(ctx,W,H,t,c,alpha,title,sub){ const L=Math.max(4,+c.loopLen|
   const pulse=0.5+0.5*TAUL(tt,L,3); ctx.fillStyle=rgba(P.acc,0.7+0.3*pulse); const lw=Math.min(W*0.45,480*u); ctx.fillRect(tx-lw/2,ty+28*u,lw,6*u);
   if(sub) bigText(ctx,sub,tx,ty+100*u,48*u,c,'#FFFFFF',vert?W*0.88:W*0.62,700);
   return {u,P,tx,ty,tt,L,vert,sz}; }
-ELEMENTS.empezando = { full:true, label:'Empezando pronto', tab:'intros', persistable:true, hint:'Pantalla de espera en bucle. En OBS cuenta hasta la hora que elijas (con el reloj del PC).',
+ELEMENTS.empezando = { full:true, label:'Empezando pronto', tab:'intros', persistable:true, hint:'El HTML de OBS usa el reloj del PC para contar hasta la hora elegida. El video muestra la hora escrita y se puede repetir.',
   obsHint:'Marca "Siempre visible": en OBS cuenta hasta la hora real.',
   defaults:{title:'EMPEZAMOS PRONTO', sub:'Ve por algo de beber y vuelve 🙂'.replace('🙂',''), at:'20:00', showClock:true, mascot:true, loopLen:12, bgMode:'theme', tema:'manada'},
   fields:[{k:'title',t:'text',label:'Título'},{k:'sub',t:'text',label:'Texto'},{k:'at',t:'text',label:'Empezamos a las (hora, ej. 20:00)'},{k:'showClock',t:'check',label:'Cuenta atrás hasta esa hora (en OBS)'},{k:'mascot',t:'check',label:'Mascota'},SCENE_BG,LOOP_DUR],
@@ -102,7 +102,7 @@ ELEMENTS.findirecto = { full:true, label:'Fin del directo', tab:'intros', persis
   draw(ctx,W,H,t,c,alpha){ const f=sceneFrame(ctx,W,H,t,c,alpha,c.title,c.sub); socialsRow(ctx,c,f.tx,f.ty+190*f.u,f.vert?W*0.9:W*0.62,f.u,1); },
   still:c=>2, name:c=>'FinDelDirecto', opaque:c=>c.bgMode!=='none' };
 // ---------- CUENTA REGRESIVA (mm:ss) con el tema ----------
-ELEMENTS.cuenta = { idle:()=>[0,0], label:'Cuenta regresiva', tab:'intros', hint:'mm:ss con el tema y "¡YA!" al final. Para más opciones usa la pestaña Contador.',
+ELEMENTS.cuenta = { idle:()=>[0,0], label:'Cuenta regresiva', tab:'intros', hint:'Cuenta una duración fija desde que arranca el clip, por ejemplo 00:30. Para una hora del reloj usa Empezando pronto.',
   defaults:{from:'05:00', title:'EMPEZAMOS EN', fin:'¡YA!', pos:'c', tema:'manada', card:'dark'},
   fields:[{k:'from',t:'text',label:'Desde (mm:ss, ej. 05:00 o 30)'},{k:'title',t:'text',label:'Título'},{k:'fin',t:'text',label:'Texto al final'}],
   sounds:[['tick','Cada segundo','click','tick'],['end','Final','bell','chime']], dur:c=>cntParseTime(c.from)+1.5,

@@ -29,6 +29,7 @@ const savePack=()=>{ try{ localStorage.setItem(PKC,JSON.stringify(pack)); }catch
 const kindLabel = k=>k==='sub'?'Suscripción':(ELEMENTS[k]||{label:k}).label;
 document.querySelector('[data-page="packs"]').innerHTML=`<div class="grid">
   <fieldset class="wide"><legend>Pack</legend>
+    <p class="hint">Ejemplo de kit de canal: añade una intro, un botón de suscripción y tus redes. Elige un tema, marca los elementos que quieras y expórtalos juntos.</p>
     <p class="hint">Un pack es un tema + una lista de elementos de cualquier pestaña con sus textos. "Exportar pack" crea la carpeta Packs/&lt;nombre&gt; - &lt;fecha&gt; con todo numerado (01_Intro.mov, 02_Suscribete_YouTube.mov…) y un README.txt.</p>
     <div class="row3"><label>Packs<select id="pkSel"></select></label><button id="pkOpen">Abrir</button><button id="pkDel">Borrar pack guardado</button></div>
     <div class="row3"><label>Nombre del pack<input type="text" id="pkName"></label><button id="pkSave">Guardar pack</button><button id="pkNew">Pack vacío</button></div>

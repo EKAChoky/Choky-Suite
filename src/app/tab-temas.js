@@ -53,7 +53,7 @@ function tmLoop(){ if(!TM.id) return; const cvs=document.querySelectorAll('#tmPr
 { const root=document.querySelector('[data-page="temas"]');
   root.innerHTML=`<div class="grid">
     <fieldset class="wide"><legend>Mis temas</legend>
-      <p class="hint">Crea tus propios temas (colores, borde, fuente, partículas —también con tus PNG—, brillo, fondo animado, sonidos y entrada). Salen en todos los selectores de tema, en el calendario de Temas dinámicos, en Packs y en Escenas, y viajan dentro de los .html de OBS. Se guardan solos.</p>
+      <p class="hint">Duplica un tema y cambia los colores y la fuente de la copia. Se guarda automáticamente y podrás elegirla en tus editores, Packs y calendario. Vuelve a exportar los HTML de OBS para actualizar el estilo.</p>
       <div class="row3"><label>Tu tema<select id="tmList"></select></label><button id="tmNew">Nuevo tema</button><button id="tmDel">Borrar</button></div>
       <div class="row3"><label>Duplicar desde<select id="tmSrc"></select></label><button id="tmDup">Duplicar este</button><span></span></div>
       <div class="btnrow"><button id="tmExp">Exportar mis temas (.json)</button><button id="tmImp">Importar temas…</button><input type="file" id="tmFile" accept=".json,application/json" hidden><input type="file" id="tmPngFile" accept="image/png,image/webp,image/*" hidden></div>

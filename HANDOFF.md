@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## E2–E3 y E5 · #115 PENDING MANUAL VALIDATION
+Choky · commit «E2–E3 y E5 Integrar Legacy en Stingers y aclarar Intros, Temas y Packs» · src/app/packs.js src/app/tab-escenas.js src/app/tab-stingers.js src/app/tab-temas.js src/engine/elements/escenas.js tools/legacy-nav.test.mjs. Chromium cargó un preset anterior, exportó MOV ARGB con corte 18 a 30 FPS y volvió a Stingers sin alterar su estado. Temas y Packs abrieron sin errores. E1 31e38b63049f. Siguiente · E4 evaluar cámara de referencia solo en el editor de Escenas.
+
 ## E1 · #115 PENDING MANUAL VALIDATION
 Choky · commit «E1 Componer pasos y listas juntos o con entradas sucesivas» · src/app/tab-carteles.js src/engine/elements/carteles.js tools/steps.test.mjs. Chromium comparó 1, 2 y 3 entradas y la igualdad del final con el modo conjunto en 16:9 y 9:16. Revisión visual de ambos. Series muy largas reducen el tamaño. Siguiente · E2 integrar Legacy #97.
 

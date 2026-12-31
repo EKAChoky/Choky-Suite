@@ -44,11 +44,45 @@ function stgTlDraw(K){ const L=K._tl; if(!L||!L.cv.isConnected) return; const x=
     extra:[{label:'Track Matte para OBS (lado a lado)', run:K=>stgTrackMatte(K)},{label:'Clip para Premiere (+ máscara)', run:K=>stgPremiere(K)}]});
   const legacy=document.createElement('button');
   legacy.type='button';
-  legacy.textContent='Abrir transición clásica';
-  legacy.addEventListener('click',()=>{
-    $('side').querySelector('[data-tab=intros]').click();
-    document.querySelector('[data-page=intros] [data-kind=stinger]').click();
-  });
+  legacy.textContent='Legacy · Transición clásica';
+  legacy.id='stingerLegacy';
+  legacy.title='Usa los presets de Transición de Intros y escenas';
   $('stingers_form').before(legacy);
+
+  // Mantener el kit y las claves de Intros para los presets históricos.
+  const original=KIT.intros, kinds=$('intros_kinds');
+  const modes=document.createElement('div');
+  modes.className='chips';
+  modes.innerHTML='<button class="chip" type="button">Stingers profesionales</button><button class="chip" aria-pressed="true" type="button">Legacy · Transición clásica</button>';
+  modes.hidden=true;
+  kinds.before(modes);
+  modes.firstChild.onclick=()=>showQuickTool('stingers');
+  let previous='intro';
+  function displayLegacy(){
+    if(curTab!=='intros') return;
+    const active=original.state().kind==='stinger';
+    if(!active) previous=original.state().kind;
+    modes.hidden=!active;
+    kinds.hidden=active;
+    const nav=active?'stingers':'intros';
+    for(const tab of ['stingers','intros']){
+      const button=document.querySelector('#side [data-tab="'+tab+'"]');
+      if(tab===nav) button.setAttribute('aria-current','page');
+      else button.removeAttribute('aria-current');
+    }
+    say('tabTitle',TAB_INFO[nav][0]);
+    say('tabSub',active?'Legacy · Presets de Transición de Intros y escenas':TAB_INFO.intros[1]);
+  }
+  const renderIntro=original.render;
+  original.render=()=>{renderIntro();displayLegacy();};
+  const introHook=TAB_HOOKS.intros;
+  TAB_HOOKS.intros=()=>{displayLegacy();return introHook();};
+  legacy.onclick=()=>{
+    showQuickTool('intros');
+    original.openKind('stinger');
+  };
+  document.querySelector('#side [data-tab=intros]').addEventListener('click',()=>{
+    if(original.state().kind==='stinger') original.openKind(previous);
+  });
   const r0=K.render; K.render=()=>{ r0(); let tl=document.getElementById('stingers_tl'); if(!tl){ tl=document.createElement('div'); tl.id='stingers_tl'; tl.className='stgtl'; const inf=document.getElementById('stingers_info'); inf.parentNode.insertBefore(tl,inf); } stgTimeline(K); };
   K.render(); addTabLife('stingers', lifeFrame(()=>stgTlDraw(K))); }

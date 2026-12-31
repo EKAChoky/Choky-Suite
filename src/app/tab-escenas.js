@@ -5,6 +5,7 @@ makeKit({tab:'intros', kinds:['intro','stinger','empezando','vuelvo','findirecto
   info:c=>c.kind==='tunel'?'«Exportar» = MOV, ProRes o WebM (elige el formato abajo). «Exportar MP4 (bucle del túnel)» = MP4 normal. Para OBS: «Descargar para OBS» con «Siempre visible».':
     c.kind==='tunelv'?'Exporta con transparencia (MOV, ProRes o WebM) y pon tu clip DEBAJO en Premiere u OBS. Con pantalla verde, el hueco sale verde.':
     c.kind==='stinger'?`Fotograma de corte: ${(elDur(c)/2).toFixed(2)} s (el número va en el nombre del archivo). En OBS: Transición "Stinger", punto de transición = ese tiempo en milisegundos (${Math.round(elDur(c)/2*1000)} ms).`:
+    c.kind==='parallax'?'Capa 1 · cielo al fondo → Capa 2 · montañas → Capa 3 · árbol con transparencia. Prueba De lado a lado.':
     ['empezando','vuelvo','findirecto'].includes(c.kind)?'Bucle sin cortes: el último fotograma enlaza con el primero. En OBS marca "Siempre visible"; para Premiere exporta un bucle y repítelo.':''});
 makeKit({tab:'finales', kinds:['endscreen','gracias'],
   info:c=>c.kind==='endscreen'?'En YouTube Studio → Pantalla final → plantilla "2 videos y 1 suscribirse": coloca los elementos sobre los huecos (las guías azules de la vista previa no salen en el video).':''});

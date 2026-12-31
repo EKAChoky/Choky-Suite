@@ -1,5 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+- Integrar Legacy en Stingers y aclarar Intros, Temas y Packs (#115).
+
 - Componer pasos y listas juntos o con entradas sucesivas (#115).
 
 ## 4.13.3 · Redes, efectos y 3D
