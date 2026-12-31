@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## G · Choky 4.13.4 IN PROGRESS #115 #101 #12
+F8 e44418a3d492. Versiones en package.json, package-lock.json y app/neutralino.config.json. Pasaron tools/projects.test.mjs y tools/format-adaptation.test.mjs con borradores, canal, conservación del original, carpeta, versiones, recuperación, copias vertical/cuadrada y PNG 800×1000. Siguiente · desplegar desde HEAD limpio, revisar monitor y guía en ambas orientaciones y publicar la prerelease. Alertas sigue pendiente por separado.
+
 ## F8 · #12 PENDING MANUAL VALIDATION
 Choky · commit «F8 Aclarar enlaces completos de OBS y proteger la sesión de SSN» · src/app/ssn-estilo.js src/app/tab-stream.js src/index.html tools/ssn.test.mjs. F1–7 a91fe4212b3c. Siete pruebas de URL y estilos, más Chromium con cuatro combinaciones de transparencia y cinco estilos. Sin conexión real. Siguiente · G comprobar proyectos y formatos antes de 4.13.4.
 
