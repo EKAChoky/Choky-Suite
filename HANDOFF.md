@@ -1,12 +1,14 @@
 # Relevo · Choky Studio
 
-## #81 · Fondos y Biblioteca en Gráficos · In Progress
+## #81 · Fondos y Biblioteca en Gráficos · Ready for Beta Testing
 
 Base BETA 4.13.9 `d378acb7eb3f`. Inicio en `Choky` y `origin/Choky` sincronizados en `58761da`. El responsable observó que «Aplicar» abría Motion Scene Studio y que el selector excluía los fondos sin archivo. La corrección reutiliza el fondo de Escenas, Intros y finales y Motion Scene con un tema independiente de los colores del gráfico. La BETA instalada estaba abierta al empezar. La puerta de regresión conserva la reapertura desde Explorer de la base protegida.
 
 `tools/charts-background.test.mjs` pasó las cuatro comprobaciones de Windows en WebView2 aislado. Incluyó tema Vice City con fondo Ocarina y colores del túnel, destino de Biblioteca con rechazo explícito de incompatibles, PNG y receta favoritos, y restauración de preset y proyecto con MOV animado, opacidad y MOV transparente. Se reutilizaron los motores existentes de fondos y las muestras de tema. La BETA habitual ya está cerrada.
 
-Siguiente · registrar el candidato limpio en `Choky`, superar la puerta Windows, verificar la instalación abierta desde Explorer y publicar la BETA 4.13.10. [#81](https://github.com/EKAChoky/Choky-Suite/issues/81)
+BETA 4.13.10 instalada y publicada desde `3cee48579770` en `Choky`. Pasó la regresión obligatoria de Windows con Descargas nativas MOV/ProRes, proyectos, presets y actualizador. La segunda apertura aislada desde Explorer dio CPU 2,5 %, RAM 459 MiB y GPU 3 %. El refresco dio 2,1 %/476 MiB/3 %. El acceso directo habitual abrió el editor receptivo con la revisión correcta y lecturas 3,4 %/471 MiB/1 %. Se verificaron tamaño y digest de instalador y manifiesto, y la descarga pública respondió HTTP 200. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-3cee48579770/Instalar-Choky-Studio-BETA.exe) [Manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-3cee48579770/choky-update.json)
+
+Siguiente · el responsable combina Vice City y Ocarina, aplica un fondo favorito a Gráficos desde Biblioteca y restaura el fondo desde un preset. Esperar aprobación. La incidencia está actualizada. GitHub Projects sigue sin el alcance requerido en la credencial. [#81](https://github.com/EKAChoky/Choky-Suite/issues/81)
 
 ## #81 y #80 · Gráficos y estadísticas · Ready for Beta Testing
 
