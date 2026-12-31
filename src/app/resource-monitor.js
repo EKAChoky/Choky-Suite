@@ -1,8 +1,7 @@
-
 (function initResourceMonitor(){
-  const button=$('resourceStats'), pid=Number(window.NL_PID);
+  const button=document.getElementById('resourceStats'), pid=Number(window.NL_PID);
   const unavailable='CPU — · RAM — · GPU —';
-  if(!NEU||window.NL_OS!=='Windows'||!Number.isSafeInteger(pid)||pid<=0){
+  if(!window.Neutralino||!window.NL_PORT||window.NL_OS!=='Windows'||!Number.isSafeInteger(pid)||pid<=0){
     button.title='Medición disponible en la aplicación de Windows.'; button.disabled=true;
     return;
   }
@@ -14,57 +13,71 @@
     $prev=@{}
     $clock=[Diagnostics.Stopwatch]::StartNew()
     $last=0
+    $ids=@($root)
+    $partial=$false
     while ($null -ne [Console]::ReadLine()) {
       if (!(Get-Process -Id $root -ErrorAction SilentlyContinue)) { break }
       try {
         if ($step % 5 -eq 0) {
-          $ids=@($root)
-          $tree=Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId
-          do {
-            $new=@($tree | Where-Object {$ids -contains $_.ParentProcessId -and $ids -notcontains $_.ProcessId -and $_.ProcessId -ne $PID})
-            $ids+=@($new.ProcessId)
-          } while ($new.Count)
+          try {
+            $tree=Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId -OperationTimeoutSec 3
+            $ids=@($root)
+            do {
+              $new=@($tree | Where-Object {$ids -contains $_.ParentProcessId -and $ids -notcontains $_.ProcessId -and $_.ProcessId -ne $PID})
+              $ids+=@($new.ProcessId)
+            } while ($new.Count)
+            $partial=$false
+          } catch { $ids=@($root); $partial=$true }
         }
         if ($step % 5 -eq 1) {
           $gpu=$null
-          try { $engines=@(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -ErrorAction SilentlyContinue | Where-Object {
+          try { $engines=@(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -OperationTimeoutSec 3 | Where-Object {
             $_.Name -match '^pid_([0-9]+)_' -and $ids -contains [int]$Matches[1]
           })
           $gpu=($engines | Measure-Object UtilizationPercentage -Maximum).Maximum } catch { $gpu=$null }
         }
         $time=$clock.Elapsed.TotalSeconds
         $delta=0
+        $matched=$false
         $ram=0
         $current=@{}
         foreach ($p in Get-Process -Id $ids -ErrorAction SilentlyContinue) {
           $current[$p.Id]=$p.CPU
-          if ($prev.ContainsKey($p.Id)) { $delta+=[math]::Max(0.0,$p.CPU-$prev[$p.Id]) }
+          if ($prev.ContainsKey($p.Id)) { $matched=$true; $delta+=[math]::Max(0.0,$p.CPU-$prev[$p.Id]) }
           $ram+=$p.PrivateMemorySize64
         }
         $cpu=$null
-        if ($last -gt 0 -and $time -gt $last) { $cpu=[math]::Round(100*$delta/($time-$last)/[Environment]::ProcessorCount,1) }
+        if ($matched -and $time -gt $last) { $cpu=[math]::Round(100*$delta/($time-$last)/[Environment]::ProcessorCount,1) }
         $prev=$current
         $last=$time
         $step++
-        @{cpu=$cpu;ram=[math]::Round($ram/1MB);gpu=$gpu} | ConvertTo-Json -Compress
+        $memory=if ($current.Count) { [math]::Round($ram/1MB) } else { $null }
+        @{cpu=$cpu;ram=$memory;gpu=$gpu;partial=$partial} | ConvertTo-Json -Compress
       } catch { $step=0; $prev=@{}; $last=0; '{}' }
     }`;
   const encoded=btoa(query.replace(/[\s\S]/g, '$&\0'));
 
   const hint=button.title+' — indica que no hay medición disponible.';
-  let processId, timer, watchdog, pending=false, closed=false, buffer='';
+  let processId, timer, request, closed=false, refreshQueued=false, buffer='';
   function schedule(ms){
     clearTimeout(timer);
     if(!closed && !document.hidden) timer=setTimeout(sample,ms);
   }
+  function terminate(id){
+    if(id!==undefined) Neutralino.os.updateSpawnedProcess(id,'exit').catch(()=>{});
+  }
+  function finish(){
+    clearTimeout(request?.deadline);
+    request=undefined;
+  }
   function stop(){
     clearTimeout(timer);
-    clearTimeout(watchdog);
+    finish();
     const id=processId;
     processId=undefined;
     buffer='';
-    pending=false;
-    if(id!==undefined) Neutralino.os.updateSpawnedProcess(id,'exit').catch(()=>{});
+    refreshQueued=false;
+    terminate(id);
   }
   function retry(){
     stop();
@@ -73,22 +86,22 @@
     schedule(30000);
   }
   async function sample(){
-    if(closed||pending||document.hidden) return;
+    if(closed||request||document.hidden) return;
     clearTimeout(timer);
-    pending=true;
+    // La llamada nativa de arranque también puede dejar una promesa pendiente.
+    const active={since:performance.now(),deadline:setTimeout(retry,processId===undefined?10000:20000)};
+    request=active;
     try{
       if(processId===undefined){
         button.title='Iniciando medición… '+hint;
         const child=await Neutralino.os.spawnProcess('powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand '+encoded);
+        if(request!==active){ terminate(child.id); return; }
         processId=child.id;
-        if(closed){ stop(); return; }
+        clearTimeout(active.deadline);
+        active.deadline=setTimeout(retry,20000);
       }
-      watchdog=setTimeout(retry,20000);
-      const id=processId;
-      await Neutralino.os.updateSpawnedProcess(id,'stdIn','sample\n').catch(err=>{
-        if(id===processId) throw err;
-      });
-    }catch{ retry(); }
+      await Neutralino.os.updateSpawnedProcess(processId,'stdIn','sample\n');
+    }catch{ if(request===active) retry(); }
   }
   window.addEventListener('spawnedProcess',({detail})=>{
     if(processId===undefined||detail.id!==processId) return;
@@ -98,19 +111,23 @@
     const lines=buffer.split('\n');
     buffer=lines.pop();
     for(const line of lines){
-      if(!line.trim()) continue;
-      clearTimeout(watchdog);
-      pending=false;
+      if(!line.trim()||!request) continue;
+      finish();
       try{
-        const {cpu,ram,gpu}=JSON.parse(line);
+        const {cpu,ram,gpu,partial}=JSON.parse(line);
         const metric=(n,unit)=>Number.isFinite(n)?n+' '+unit:'—';
         button.textContent='CPU '+metric(cpu,'%')+' · RAM '+metric(ram,'MiB')+' · GPU '+metric(gpu,'%');
-      } catch { button.textContent=unavailable; }
-      button.title=hint;
-      schedule(button.textContent===unavailable?15000:2000);
+        button.title=partial?'Solo se pudo medir el proceso principal. '+hint:hint;
+      } catch { button.textContent=unavailable; button.title=hint; }
+      schedule(refreshQueued?0:button.textContent===unavailable?15000:2000);
+      refreshQueued=false;
     }
   });
-  button.addEventListener('click',sample);
+  button.addEventListener('click',()=>{
+    if(request&&processId===undefined&&performance.now()-request.since>=1500) stop();
+    if(request) refreshQueued=true;
+    else sample();
+  });
   document.addEventListener('visibilitychange',()=>document.hidden?clearTimeout(timer):sample());
   window.addEventListener('pagehide',()=>{ closed=true; stop(); });
   window.addEventListener('pageshow',()=>{ if(closed){ closed=false; sample(); } });

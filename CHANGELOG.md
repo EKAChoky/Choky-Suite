@@ -1,5 +1,10 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.13.7 · Monitor de recursos en Windows
+
+- Recuperar el auxiliar cuando su arranque se queda pendiente, restablecer el refresco manual e iniciar el monitor al margen de los editores. [#111](https://github.com/EKAChoky/Choky-Suite/issues/111)
+- Validar los componentes críticos del binario Windows antes de instalar y publicar una BETA.
+
 ## 4.13.6 · Meme Studio · beta-fc879e6dc0c4
 
 - Componer overlays con imágenes transparentes, texto editable y hasta cuatro pistas de audio independientes. Incluye transformaciones directas, orden, visibilidad, duplicado y deshacer/rehacer. [#116](https://github.com/EKAChoky/Choky-Suite/issues/116)

@@ -1,4 +1,4 @@
-param([string]$GitHubCli = 'gh', [switch]$PrepareOnly)
+param([string]$GitHubCli = 'gh', [switch]$PrepareOnly, [switch]$ValidateOnly)
 $ErrorActionPreference = 'Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
@@ -16,8 +16,8 @@ try {
     $resource = $assembly.GetManifestResourceStream('beta')
     try { $payload = (Get-FileHash -InputStream $resource).Hash }
     finally { $resource.Dispose() }
-    $installed = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\Choky Studio BETA\ChokyStudioBeta.exe'
-    if ($payload -ne (Get-FileHash -LiteralPath $installed).Hash) { throw 'El instalador no coincide con la beta desplegada.' }
+    $candidate = 'dist/ChokyStudioBeta.exe'
+    if ($payload -ne (Get-FileHash -LiteralPath $candidate).Hash) { throw 'El instalador no contiene el binario candidato.' }
     $tag = "beta-$revision"
     $version = (Get-Content -Raw package.json | ConvertFrom-Json).appVersion
     $identity = (Get-Item -LiteralPath $installer).VersionInfo
@@ -40,6 +40,26 @@ try {
         sha256 = (Get-FileHash -LiteralPath $installer).Hash.ToLowerInvariant()
     }
     $info | ConvertTo-Json | Set-Content -LiteralPath $manifest -Encoding ascii
+    $gate = 'dist/beta-regression.json'
+    $proof = [ordered]@{
+        revision = $revision
+        installer = $info.sha256
+        payload = $payload
+        manifest = (Get-FileHash -LiteralPath $manifest).Hash
+    }
+    $proofJson = $proof | ConvertTo-Json -Compress
+    if ($ValidateOnly) {
+        if (Test-Path -LiteralPath $gate) { Remove-Item -LiteralPath $gate }
+        & (Join-Path $PSScriptRoot 'test-beta-regressions.ps1') -Revision $revision
+        $proofJson | Set-Content -LiteralPath $gate -Encoding ascii
+        Write-Output "BETA $revision validada."
+        return
+    }
+    if (!(Test-Path -LiteralPath $gate) -or (Get-Content -Raw -LiteralPath $gate).Trim() -cne $proofJson) {
+        throw 'Publicación bloqueada. Ejecuta la validación BETA para este instalador y manifiesto.'
+    }
+    $installed = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\Choky Studio BETA\ChokyStudioBeta.exe'
+    if ($payload -ne (Get-FileHash -LiteralPath $installed).Hash) { throw 'El instalador no coincide con la beta desplegada.' }
     $notes = "Windows x64. Revisión $revision. Consulta los cambios de esta versión en CHANGELOG.md. Si tu instalación aún no tiene actualizador, guarda tu trabajo, cierra Choky Studio y abre el instalador de esta publicación."
     if ($PrepareOnly) {
         Write-Output "$tag · $version · $manifest"

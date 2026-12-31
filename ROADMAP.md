@@ -1,5 +1,9 @@
 # Choky Studio Development
 
+## Corrección prioritaria · Monitor Windows
+
+[#111](https://github.com/EKAChoky/Choky-Suite/issues/111) · **In Progress**. Restaurar la recuperación del monitor común y exigir pruebas críticas sobre el binario antes de publicar una BETA. La demora leve de primera entrada en Contador y Temas queda pendiente para un lote separado.
+
 ## BETA 4.13.6 · Meme Studio
 
 [#116](https://github.com/EKAChoky/Choky-Suite/issues/116) · **Ready for Beta Testing**. Editor ligero con capas, pistas de audio, animaciones, salida MOV alfa, MP4, PNG y WAV. Incluye proyectos, Biblioteca, Creación rápida y Descargas nativas. [BETA 4.13.6](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-fc879e6dc0c4) publicada e instalada. Pendiente de aprobación y comprobación con Premiere por el responsable. Base `2cae52f92c99` respaldada por la etiqueta `recovery/pre-meme-studio-2cae52f92c99`.

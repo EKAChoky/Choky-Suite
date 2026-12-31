@@ -54,6 +54,8 @@ try{
   assert.equal((await kit()).cfg.aspect,'9:16');
   assert.equal((await kit()).exp.fps,'24');
   await pg.evaluate(()=>__kit.KIT.carteles.setFields({texto:'Cartel del viaje'}));
+  await set('#carteles_pname','Preset del viaje');
+  await click('#carteles_psave');
   await set('#activeProject','');
   assert.equal((await kit()).cfg.texto,'Fuera de proyecto');
   await set('#activeProject',project);
@@ -61,6 +63,7 @@ try{
   await pg.reload();
   await pg.waitForFunction(()=>document.body.dataset.tab==='carteles');
   assert.equal((await kit()).cfg.texto,'Cartel del viaje');
+  assert.equal(await pg.evaluate(()=>__kit.KIT.carteles.presets()['Preset del viaje']?.cfg.texto),'Cartel del viaje');
   console.log('1. Persistencia y borradores aislados');
 
   await page();

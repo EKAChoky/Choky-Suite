@@ -1,5 +1,13 @@
 # Relevo · Choky Studio
 
+## #111 · Monitor Windows · In Progress
+
+Base instalada 4.13.6 `fc879e6dc0c4`, rama `Choky`. El monitor fallaba en todas las pestañas del usuario. El mismo binario midió CPU/RAM/GPU con un arranque normal en perfil aislado. Al dejar pendiente la primera llamada nativa de arranque del auxiliar se reprodujeron los tres guiones y el botón inerte. `src/app/resource-monitor.js` iniciaba el temporizador solo después de resolver esa llamada y el botón ignoraba el estado pendiente. Se aisló el arranque de las pestañas y se añadió recuperación del arranque pendiente. El desencadenante original de la espera en el perfil del usuario no se observó directamente. La demora de primera entrada en Contador/Temas se conserva en ROADMAP.
+
+Cambios de empaquetado y validación en `build.mjs`, `tools/deploy-beta.ps1` y `tools/publish-beta.ps1`. La prueba de Windows reutiliza formatos y Descargas, proyectos y actualizador. Añade recuperación de arranque, lectura y refresco del monitor. Guía y protección en AGENTS y PROJECT_CONTEXT.
+
+Siguiente · compilar 4.13.7 desde un commit limpio y ejecutar `tools/deploy-beta.ps1` con Node, FFmpeg y FFprobe en PATH. Si las cuatro comprobaciones pasan, verificar también la ventana instalada y publicar esa misma revisión.
+
 ## #116 · Meme Studio · Ready for Beta Testing
 
 `Choky` y `origin/Choky` verificados en la base `2cae52f92c99`, con la BETA 4.13.5 incluida. [Punto de recuperación](https://github.com/EKAChoky/Choky-Suite/tree/recovery/pre-meme-studio-2cae52f92c99) verificado antes de editar. [Incidencia #116](https://github.com/EKAChoky/Choky-Suite/issues/116).

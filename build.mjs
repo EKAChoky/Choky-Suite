@@ -85,6 +85,11 @@ function applyCsp(out) {
 
 function writeNative(directory, html, version, { target, share = false, beta } = {}) {
   const config = JSON.parse(fs.readFileSync('app/neutralino.config.json', 'utf8'));
+  if ((!target || target === 'windows') && (!html.includes('<script id="resource-monitor">') ||
+      !html.includes('function initResourceMonitor()') ||
+      !['os.spawnProcess', 'os.updateSpawnedProcess'].every(api => config.nativeAllowList.includes(api)))) {
+    throw new Error('build: falta el monitor de recursos de Windows o sus permisos nativos');
+  }
   config.version = version.split('.').length === 2 ? version + '.0' : version;
   config.modes.window.title = share ? `Choky Studio v${version} (edición para compartir)` : `Choky Studio — Botones y plantillas v${version}`;
   if (share) Object.assign(config, { applicationId: 'com.chokystudio.compartir', port: 52734 });

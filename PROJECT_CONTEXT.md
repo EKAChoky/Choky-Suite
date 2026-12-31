@@ -50,7 +50,9 @@
 
 - La simulación de Predicción solo se habilita en el trabajo de previsualización de Stream sin ronda. No mutar votos reales ni activar en OBS.
 
-- Monitor Windows #111. Usar Max(0.0, delta) para evitar que PowerShell redondee a segundos enteros. Una consulta pendiente, pausa oculta, recuperación a los 20 s de silencio y reintento a los 30 s.
+- Monitor Windows #111. `#resourceStats` permanece en el encabezado. Su bloque propio de `src/index.html` carga `src/app/resource-monitor.js` tras `native-startup`, antes de los editores. Usa `NL_PID`, Windows PowerShell y las APIs de procesos de Neutralino autorizadas en `app/neutralino.config.json`. El muestreador está embebido en cada artefacto Windows. Usa un auxiliar, un muestreo pendiente y pausa en ventana oculta. Hay plazos independientes para iniciar el auxiliar y recibir la muestra. El botón puede recuperar un arranque pendiente y las respuestas antiguas se descartan. CPU requiere dos muestras e indica capacidad del equipo. RAM es memoria privada. GPU indica el motor más ocupado cuando el proveedor ofrece datos. Si CIM no devuelve el árbol, se indica medición del proceso principal.
+
+- `tools/deploy-beta.ps1` verifica una BETA limpia antes de instalarla. `tools/publish-beta.ps1` vincula la validación a la revisión y huellas del binario, instalador y manifiesto. El conjunto reutiliza Descargas MOV/ProRes, proyectos y persistencia de presets, y la prueba Windows del actualizador. Añade una prueba nativa del monitor con recuperación de arranque, refresco y cambio de pestaña.
 
 En la revisión de 4.13.0, el responsable confirmó el arrastre de Descargas WebView2 a Premiere. Conservar la integración. El orden autónomo A–G de ROADMAP tiene prioridad, con recuperación antes de cambios y betas agrupadas por hitos.
 
