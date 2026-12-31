@@ -6,7 +6,8 @@ try {
         if (!(Get-Command $tool -ErrorAction SilentlyContinue)) { throw "La validación BETA requiere $tool en PATH." }
     }
     $candidate = (Resolve-Path -LiteralPath 'dist/ChokyStudioBeta.exe').Path
-    $testDir = Join-Path $PWD ('test-out/beta-regression-' + [guid]::NewGuid().ToString('N'))
+    $runId = [guid]::NewGuid().ToString('N')
+    $testDir = Join-Path $PWD ('test-out/beta-regression-' + $runId)
     New-Item -ItemType Directory -Path $testDir | Out-Null
     $testExe = Join-Path $testDir 'ChokyBetaRegression.exe'
     Copy-Item -LiteralPath $candidate -Destination $testExe
@@ -50,8 +51,11 @@ try {
         $app.Dispose()
     }
     $testShortcut = Join-Path $testDir 'Choky Monitor QA.lnk'
+    # WebView2 usa el nombre del ejecutable para su perfil predeterminado.
+    $explorerExe = Join-Path $testDir ("ChokyMonitor-" + $runId.Substring(0,12) + ".exe")
+    Copy-Item -LiteralPath $candidate -Destination $explorerExe
     $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($testShortcut)
-    $shortcut.TargetPath = $testExe
+    $shortcut.TargetPath = $explorerExe
     $shortcut.WorkingDirectory = $testDir
     $shortcut.Arguments = "--port=$appPort --data-location=app --storage-location=app"
     $shortcut.Save()
