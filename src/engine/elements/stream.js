@@ -24,9 +24,10 @@ const PLAT_NAME = {tw:'Twitch', yt:'YouTube', kick:'Kick', tt:'TikTok', ig:'Inst
 const platUrl = (p,u)=>{ const n=String(u||'').replace(/^@/,''); return p==='tw'?'twitch.tv/'+n.toLowerCase():p==='kick'?'kick.com/'+n.toLowerCase():p==='yt'?'youtube.com/@'+n:p==='tt'?'tiktok.com/@'+n.toLowerCase():n; };
 
 // 1) Comandos del chat
-ELEMENTS.comandos = { label:'Comandos', tab:'stream', hint:'Tarjeta con los comandos del chat (!discord, !redes…). Ideal para que salga cada 10–15 minutos.',
-  defaults:{title:'Comandos del chat', rows:[{cmd:'!discord',desc:'Únete al Discord'},{cmd:'!redes',desc:'Todas mis redes'},{cmd:'!horario',desc:'Cuándo hay directo'}], dur:10, pos:'mr'},
-  fields:[{k:'title',t:'text',label:'Título'},{k:'rows',t:'rows',label:'Comandos (máx. 6)',max:6,cols:[{k:'cmd',label:'Comando'},{k:'desc',label:'Qué hace'}]},{k:'dur',t:'range',label:'Tiempo en pantalla',min:4,max:30,step:1,unit:' s'}],
+ELEMENTS.comandos = { chat:true,
+  trigger:(c,e)=>!!c.chatCommand && e.kind==='chat' && !!String(c.command||'').trim() && String(e.message||'').trim().toLowerCase()===c.command.trim().toLowerCase(), label:'Comandos', tab:'stream', hint:'Tarjeta con los comandos del chat (!discord, !redes…). Ideal para que salga cada 10–15 minutos.',
+  defaults:{chatCommand:false,command:'!comandos',title:'Comandos del chat', rows:[{cmd:'!discord',desc:'Únete al Discord'},{cmd:'!redes',desc:'Todas mis redes'},{cmd:'!horario',desc:'Cuándo hay directo'}], dur:10, pos:'mr'},
+  fields:[{k:'chatCommand',t:'check',label:'OBS · Mostrar al recibir un comando de chat'},{k:'command',t:'text',label:'Comando exacto (ej. !comandos)',show:c=>c.chatCommand},{k:'title',t:'text',label:'Título'},{k:'rows',t:'rows',label:'Comandos (máx. 6)',max:6,cols:[{k:'cmd',label:'Comando'},{k:'desc',label:'Qué hace'}]},{k:'dur',t:'range',label:'Tiempo en pantalla',min:4,max:30,step:1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh'],['row','Cada comando','click','tick']],
   dur:c=>Math.max(4,+c.dur||10), cues(c){ return [['in',0.02],...(c.rows||[]).slice(0,6).map((r,i)=>['row',0.45+i*0.14])]; },
   draw(ctx,W,H,t,c,alpha){ const rows=(c.rows||[]).slice(0,6), f=streamFrame(ctx,W,H,t,c,alpha,440,74+Math.max(1,rows.length)*50,[0.35]); if(!f) return;
@@ -197,7 +198,7 @@ ELEMENTS.shoutout = { label:'Shoutout', tab:'stream', live:true, hint:'Tarjeta p
   sample:{kind:'shoutout', user:'StreamerAmigo', platform:'tw'},
   defaults:{title:'¡SHOUTOUT!', text:'¡Vayan a seguirle!', user:'StreamerAmigo', platform:'tw', onRaid:true, dur:8, pos:'c'},
   fields:[{k:'title',t:'text',label:'Título'},{k:'text',t:'text',label:'Texto'},{k:'user',t:'text',label:'Nombre (para la vista previa y los videos)'},
-    {k:'platform',t:'select',label:'Plataforma',opts:[['tw','Twitch'],['kick','Kick'],['yt','YouTube'],['tt','TikTok']]},{k:'onRaid',t:'check',label:'En OBS, salir también al recibir un raid'},
+    {k:'platform',t:'select',label:'Plataforma',opts:[['tw','Twitch'],['kick','Kick'],['yt','YouTube'],['tt','TikTok']]},{k:'randomTheme',t:'check',label:'OBS · Sortear tema en cada aparición'},{k:'onRaid',t:'check',label:'En OBS, salir también al recibir un raid'},
     {k:'dur',t:'range',label:'Tiempo en pantalla',min:4,max:20,step:1,unit:' s'}],
   sounds:[['in','Entrada','in','whoosh'],['hit','Golpe','bell','chime']],
   dur:c=>Math.max(4,+c.dur||8), cues:()=>[['in',0.02],['hit',0.4]],

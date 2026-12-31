@@ -1,5 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+- Guiar Stream y controlar comandos, temas y apariciones en OBS (#101).
+
 - Añadir cámara de referencia opcional a las guías (#115).
 
 - Integrar Legacy en Stingers y aclarar Intros, Temas y Packs (#115).

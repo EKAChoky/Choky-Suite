@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- Stream usa suscripciones nativas y General.Custom. Guía con C# copiable desde las fuentes incluidas. El flujo oficial https://docs.streamer.bot/guide/core/import-export usa exportación desde Streamer.bot, sin generar paquetes externos sin validar. Protocolo https://docs.streamer.bot/api/csharp/methods/core/websocket/websocket-broadcast-json y https://docs.streamer.bot/api/websocket/guide/configuration. Alertas fuera del lote.
+
 - Escenas mantiene el vídeo de referencia en el DOM fuera del render, solo bajo activación explícita.
 
 - Legacy (#97) comparte el kit intros y sus claves para presets y exportación. Mantener la navegación de Stingers sin duplicar el editor.

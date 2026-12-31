@@ -395,10 +395,10 @@ const TOP_DEMO = {chat:{pato_lucas:84,'Mariana G':41,kenzo_mx:37,ManadaFiel_88:2
 function topAdd(L,cat,user,n){ const day=streamDay(); if(!L.top||L.top.day!==day) L.top={day,chat:{},subs:{},apoyos:{},raids:{}}; const t=L.top[cat]; if(!t||!user) return; t[user]=(t[user]||0)+n; L.top.at=streamNow(); }
 ELEMENTS.top = { label:'Top del directo', tab:'stream', live:true, chat:true, persistable:true,
   hint:'Mini clasificación que se actualiza sola: quién escribe más en el chat, quién regala más subs, quién apoya más (bits, Kicks, Super Chats) y los raids. Empieza de cero en cada directo.',
-  obsHint:'Marca «Siempre visible». Se reinicia solo cada día a las 6:00 (o con la acción que mande {"choky":"top-reset"}).',
+  obsHint:'En modo programado configura Primera vez y Repetir cada en OBS. Mantén la fuente cargada para acumular datos.',
   defaults:{title:'TOP DEL DIRECTO', cats:'chat,subs,apoyos', n:3, page:6, pos:'tr', dur:12},
-  fields:[{k:'title',t:'text',label:'Título'},{k:'cats',t:'select',label:'Qué mostrar',opts:[['chat,subs,apoyos','Mensajes, subs y apoyos (van cambiando)'],['chat,subs,apoyos,raids','Todo (va cambiando)'],['chat','Solo mensajes'],['subs','Solo subs'],['apoyos','Solo apoyos'],['raids','Solo raids']]},
-    {k:'n',t:'range',label:'Cuántos por lista',min:1,max:5,step:1},{k:'page',t:'range',label:'Segundos por lista',min:3,max:20,step:1,unit:' s'},{k:'dur',t:'range',label:'Duración (videos)',min:4,max:60,step:1,unit:' s'}],
+  fields:[{k:'displayMode',t:'select',label:'Visibilidad en OBS',opts:[['','Original'],['always','Continua'],['timed','Programada por intervalos']]},{k:'title',t:'text',label:'Título'},{k:'cats',t:'select',label:'Qué mostrar',opts:[['chat,subs,apoyos','Mensajes, subs y apoyos (van cambiando)'],['chat,subs,apoyos,raids','Todo (va cambiando)'],['chat','Solo mensajes'],['subs','Solo subs'],['apoyos','Solo apoyos'],['raids','Solo raids']]},
+    {k:'n',t:'range',label:'Cuántos por lista',min:1,max:5,step:1},{k:'page',t:'range',label:'Segundos por lista',min:3,max:20,step:1,unit:' s'},{k:'dur',t:'range',label:'Duración del video o aparición',min:4,max:60,step:1,unit:' s'}],
   sounds:[['in','Aparece','in','whoosh']], dur:c=>c._persist?Infinity:Math.max(4,+c.dur||12), cues:()=>[['in',0.02]],
   onLive(c,ev,L){ const n=s2Num(ev.amount), u=ev.user;
     if(ev.kind==='top-reset'){ L.top={day:streamDay(),chat:{},subs:{},apoyos:{},raids:{}}; return; }

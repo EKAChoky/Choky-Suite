@@ -187,10 +187,10 @@ function makeKit(o){
     root.querySelector('[data-x=profile]').disabled=!!opaque;
     say(id('profileHint'),EXPORT_PROFILES[profile].hint);
     root.querySelector('[data-xs=bgc]').hidden=st.exp.bg!=='custom'; root.querySelector('[data-xs=custom]').hidden=st.exp.res!=='custom'; root.querySelector('[data-xs=fmt]').hidden=st.exp.bg!=='alpha';
-    root.querySelector('[data-xs=persist]').hidden=!E.persistable; root.querySelector('[data-xs=crop]').hidden=!!(E.full||o.tab==='contador'||st.exp.bg!=='alpha');
+    root.querySelector('[data-xs=persist]').hidden=!E.persistable||!!(o.tab==='stream'&&(E.alwaysOn||c.displayMode)); root.querySelector('[data-xs=crop]').hidden=!!(E.full||o.tab==='contador'||st.exp.bg!=='alpha');
     $(id('exp')).textContent=(E.opaque&&E.opaque(kitResolve(c)))?'Exportar video MP4 (con su fondo)':st.exp.bg==='tunnel'?'Exportar MP4 con fondo túnel':st.exp.bg!=='alpha'?'Exportar MP4 con fondo de color':FMT_BTN[st.exp.fmt]||'Exportar MOV transparente';
     qualPanel(root.querySelector('[data-qual]')); imgWarn(id('warn'),kitResolve(c),dimsK(c));
-    say(id('xhint'),(E.obsHint?E.obsHint+' ':'')+'OBS: Fuente de navegador → Archivo local → ancho y alto de tu lienzo → "Controlar audio mediante OBS". Al final de la ruta, #test lo saca al instante.');
+    say(id('xhint'),(E.obsHint?E.obsHint+' ':'')+'OBS: Fuente de navegador → Archivo local → ancho y alto de tu lienzo → "Controlar audio mediante OBS". '+(o.tab==='stream'?'Prueba con la guía de cada herramienta.':'Al final de la ruta, #test lo saca al instante.'));
     K.listPresets(); K.dirty=true; if(curTab===o.tab){ K.prevAspect(); } };
   K.prevAspect=()=>{ const c=K.cfg(); if(st.exp.res==='custom'||/^v/.test(st.exp.res)){ const [w,h]=canvasDims(st.exp.res,c.aspect,st.exp.cw,st.exp.ch); setPreviewAspect(c.aspect,w,h,o.previewLimit); } else setPreviewAspect(c.aspect,0,0,o.previewLimit); };
   // ---------- trabajo para la vista previa y las exportaciones ----------

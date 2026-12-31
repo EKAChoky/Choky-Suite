@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## F1–F7 · #101 PENDING MANUAL VALIDATION
+Choky · commit «F1–F7 Guiar Stream y controlar comandos, temas y apariciones en OBS» · build.mjs src/app/obs.js src/app/sb-ui.js src/app/tab-stream.js src/app/tabkit.js src/engine/elements/directo48.js src/engine/elements/stream.js src/engine/elements/stream2.js src/styles.css tools/stream-guide.test.mjs. E4 c28f16e9f563. Chromium verificó 22 guías y cuatro HTML con chat y shoutout simulados, Top continuo y Lista programada. C#, hardware, Streamer.bot y OBS reales pendientes. Siguiente · F8 revisar enlaces completos de SSN #12.
+
 ## E4 · #115 PENDING MANUAL VALIDATION
 Choky · commit «E4 Añadir cámara de referencia opcional a las guías» · src/index.html src/app/escenas-ed.js src/styles.css tools/camera-reference.test.mjs. Chromium sintético verificó sin audio, cierre y cancelación tardía. Hardware pendiente. E2–3/E5 d7dc1f321a99. Siguiente · F1–2 revisar protocolos y asistentes.
 

@@ -34,7 +34,10 @@ function obsPlayer(){
     else { i=((st.pos%n)+n)%n; if(OBS.once){ let g=0; while(played.has(i)&&g++<n) i=(i+1)%n; } st.pos=(i+1)%n; }
     st.last=i; played.add(i); saveSt(); return i; }
   async function playRow(i, ev){ if(busy){ waiting.push([i,ev]); return; } busy=true; const r=ROWS[i]; let c=Object.assign({},r.cfg);
-    if(OBS.dyn){ const h=holidayFor(CAL, simDate||new Date()); if(h) c=applyHoliday(c,h); }
+    if(c.kind==='shoutout'&&c.randomTheme){
+      const pool=Object.keys(THEMES).filter(id=>id!=='none'&&THEMES[id].grad);
+      if(pool.length) c.tema=pool[Math.floor(Math.random()*pool.length)];
+    } else if(OBS.dyn){ const h=holidayFor(CAL, simDate||new Date()); if(h) c=applyHoliday(c,h); }
     c._photo=imgs[i]||null; c._live=true; if(ev) c._ev=ev; if(OBS.persist) c._persist=true;
     window.__ultimo={fila:i,tema:c.tema,plat:c.plat,kind:c.kind||'sub',user:ev&&ev.user}; (window.__plays=window.__plays||[]).push(window.__ultimo);
     const a=getAC(); if(a&&a.state!=='running'){ try{ await a.resume(); }catch(e){} }
@@ -61,7 +64,7 @@ function obsPlayer(){
   if (OBS.persist) setTimeout(()=>playRow(0),300);
   else if (ROWS.length && elOf(ROWS[0].cfg).autoplay) setTimeout(()=>playRow(0),900);   // v4.3: Créditos: empiezan al cargar la fuente
   // Streamer.bot: actualiza los datos en vivo y dispara los elementos que reaccionan a eventos (shoutout…)
-  function live(ev){ ROWS.forEach((r,i)=>{ const el=elOf(r.cfg); if(el.onLive) el.onLive(r.cfg,ev,LIVE); if(el.trigger&&el.trigger(r.cfg,ev)) playRow(i,ev); }); saveLive(); }
+  function live(ev){ ROWS.forEach((r,i)=>{ const el=elOf(r.cfg); if(el.onLive) el.onLive(r.cfg,ev,LIVE); if(el.trigger&&el.trigger(r.cfg,ev)&&!(busy&&r.cfg.kind==='comandos')) playRow(i,ev); }); saveLive(); }
   window.__sb='off';
   // v4.8: Mascota reactiva → nivel del micro desde OBS (obs-websocket v5); sin OBS se queda en reposo
   if (OBS.obsws){ const want=ROWS.map(r=>r.cfg).find(c=>elOf(c).obsAudio)||{}; window.__obsws='off';
@@ -81,10 +84,15 @@ function obsHTML(rows, o){
   keys.forEach(k=>{ const u=assetGet(k); if(u&&/^data:image/.test(u)) extra.imgs[k]=u; });
   extra.mascotShape=mascotShapeNow(); extra.fonts={}; rows.forEach(r=>{ if(r.cfg.fontFile&&r.cfg.fontName){ const u=assetGet(r.cfg.fontFile); if(u) extra.fonts[r.cfg.fontName]=u; } });
   if(rows.some(r=>r.cfg.kind&&r.cfg.kind!=='sub')) Object.assign(extra,mascotExport());
-  const live=!!o.live || rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).live);
+  const byChat=c=>c.kind==='comandos'&&c.chatCommand;
+  if(rows.length===1 && o.id?.startsWith('kit_')){
+    const c=rows[0].cfg;
+    if(['top','eventos'].includes(c.kind)&&c.displayMode) o={...o,persist:c.displayMode==='always'};
+  }
+  const live=rows.some(r=>byChat(r.cfg)) || !!o.live || rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).live);
   const embed=embedPasswords();
   const obsws=rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).obsAudio)?Object.assign({},obsCfg,{password:embed?obsCfg.password:''}):undefined;
-  const O=Object.assign({},o,{live, obsws, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:embed?sbCfg.password:'',src:sbCfg.src||'auto',chat:rows.some(r=>(ELEMENTS[r.cfg.kind]||{}).chat)}:undefined});
+  const O=Object.assign({},o,{live, obsws, sb:live?{host:sbCfg.host,port:+sbCfg.port||8080,endpoint:sbCfg.endpoint||'/',password:embed?sbCfg.password:'',src:sbCfg.src||'auto',chat:rows.some(r=>r.cfg.kind==='comandos'?byChat(r.cfg):(ELEMENTS[r.cfg.kind]||{}).chat)}:undefined});
   const extraHead=[...new Set(rows.map(r=>{ const E=ELEMENTS[r.cfg.kind]; try{ return E&&E.obsHead?E.obsHead(r.cfg):''; }catch(e){ return ''; } }))].join('');
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Choky Studio · OBS</title>'+head+extraHead+
     '<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}</style></head><body><canvas id="c"></canvas>'+

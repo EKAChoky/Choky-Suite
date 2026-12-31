@@ -58,7 +58,7 @@ $('sbTest').addEventListener('click',()=>{ if(sbLive) sbLive.stop(); say('sbLast
       if(s==='disconnected') m=m.replace('8080',sbCfg.port);
       if(s==='connected'){ const src=Object.entries(i.subs||{}).filter(([k2])=>k2!=='General').map(([k2,v])=>`${k2} (${v.length})`).join(', ');
         m=`Conectado a Streamer.bot ${i.version||''} (${i.name||'tu PC'}). Escuchando: ${src||'ningún evento'}.`+(i.old?' Ojo: es una versión antigua; usa Streamer.bot 1.0 o superior (Kick lo necesita).':''); }
-      say('sbStatus',m); },
+      say('sbStatus',m); const info=document.querySelector('.stream-guide[open] [role=status]'); if(info) info.textContent='Editor · '+m; },
     onEvent:ev=>{
       if(ev.kind==='musica'){
         const title=ev.title ? ' · '+ev.title : '';

@@ -18,7 +18,10 @@ export function appVersion() {
 }
 
 function compile(version, sanitize) {
-  const src = assemble().replaceAll('__VERSION__', version);
+  const src = assemble().replaceAll('__VERSION__', version).replace('/*@streamActions*/{}', () =>
+    JSON.stringify(Object.fromEntries(['shoutout','retos','subathon'].map(name=>[name,
+      fs.readFileSync('streamerbot/choky_'+name+'.cs','utf8').replace(/^ *\/\/.*$/gm,'').trim()
+    ]))).replaceAll('<','\\u003c'));
   const fonts = fs.readFileSync('vendor/fonts.css', 'utf8');
   const muxer = fs.readFileSync('vendor/mp4-muxer.js', 'utf8').replace(/<\/script/g, '<\\/script');
   let out = src.replace(/<link rel="preconnect"[^>]*>\n<link href="https:\/\/fonts\.googleapis\.com[^>]*>/, () => '<style id="fonts">\n' + fonts + '</style>');
