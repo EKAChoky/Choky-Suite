@@ -1,5 +1,11 @@
 # Relevo · Choky Studio
 
+## #111 · Reapertura desde Explorer · In Progress
+
+Base BETA 4.13.7 `54dfafecc0b4`. Arrancar desde PowerShell medía incluso tras cerrar y reabrir. La vista de escritorio de Explorer reprodujo los tres guiones. Neutralino devolvió PID 0 antes de iniciar el auxiliar. En el mismo proceso, el comando corto funcionó y un argumento codificado largo falló con un script trivial. El mismo muestreador por entrada estándar devolvió CPU 2,4 %, RAM 605 MiB y GPU 3 %. El cambio se limita al arranque y al contrato de disponibilidad. La validación incorpora cierre total y reapertura desde Explorer sin depuración.
+
+Siguiente · desplegar el candidato limpio 4.13.8 con la puerta BETA y probar tres arranques del binario instalado desde el acceso directo real con el perfil habitual. Publicar solo tras superar ambos.
+
 ## #111 · Monitor Windows · Ready for Beta Testing
 
 Base instalada 4.13.6 `fc879e6dc0c4`, rama `Choky`. El monitor fallaba en todas las pestañas del usuario. El mismo binario midió CPU/RAM/GPU con un arranque normal en perfil aislado. Al dejar pendiente la primera llamada nativa de arranque del auxiliar se reprodujeron los tres guiones y el botón inerte. `src/app/resource-monitor.js` iniciaba el temporizador solo después de resolver esa llamada y el botón ignoraba el estado pendiente. Se aisló el arranque de las pestañas y se añadió recuperación del arranque pendiente. El desencadenante original de la espera en el perfil del usuario no se observó directamente. La demora de primera entrada en Contador/Temas se conserva en ROADMAP.

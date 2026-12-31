@@ -15,6 +15,7 @@
     $last=0
     $ids=@($root)
     $partial=$false
+    Write-Output '{"ready":true}'
     while ($null -ne [Console]::ReadLine()) {
       if (!(Get-Process -Id $root -ErrorAction SilentlyContinue)) { break }
       try {
@@ -55,7 +56,9 @@
         @{cpu=$cpu;ram=$memory;gpu=$gpu;partial=$partial} | ConvertTo-Json -Compress
       } catch { $step=0; $prev=@{}; $last=0; '{}' }
     }`;
-  const encoded=btoa(query.replace(/[\s\S]/g, '$&\0'));
+  // Un comando de arranque corto también funciona con el entorno de Explorer.
+  // El script completo se entrega en claro por stdin y confirma que está listo.
+  const command='powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command -';
 
   const hint=button.title+' — indica que no hay medición disponible.';
   let processId, timer, request, closed=false, refreshQueued=false, buffer='';
@@ -85,6 +88,10 @@
     button.title='Sin lectura. Pulsa para reintentar. '+hint;
     schedule(30000);
   }
+  async function sendSample(active){
+    try{ await Neutralino.os.updateSpawnedProcess(processId,'stdIn','sample\n'); }
+    catch{ if(request===active) retry(); }
+  }
   async function sample(){
     if(closed||request||document.hidden) return;
     clearTimeout(timer);
@@ -94,13 +101,16 @@
     try{
       if(processId===undefined){
         button.title='Iniciando medición… '+hint;
-        const child=await Neutralino.os.spawnProcess('powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand '+encoded);
+        const child=await Neutralino.os.spawnProcess(command);
         if(request!==active){ terminate(child.id); return; }
+        if(!child.pid) throw new Error('No se inició el auxiliar del monitor.');
         processId=child.id;
         clearTimeout(active.deadline);
         active.deadline=setTimeout(retry,20000);
+        await Neutralino.os.updateSpawnedProcess(processId,'stdIn','& {\n'+query+'\n}\n\n');
+        return;
       }
-      await Neutralino.os.updateSpawnedProcess(processId,'stdIn','sample\n');
+      await sendSample(active);
     }catch{ if(request===active) retry(); }
   }
   window.addEventListener('spawnedProcess',({detail})=>{
@@ -112,13 +122,15 @@
     buffer=lines.pop();
     for(const line of lines){
       if(!line.trim()||!request) continue;
+      let sampleData;
+      try{ sampleData=JSON.parse(line); }catch{ continue; }
+      if(sampleData?.ready===true){ sendSample(request); continue; }
+      if(!sampleData||typeof sampleData!=='object') continue;
       finish();
-      try{
-        const {cpu,ram,gpu,partial}=JSON.parse(line);
-        const metric=(n,unit)=>Number.isFinite(n)?n+' '+unit:'—';
-        button.textContent='CPU '+metric(cpu,'%')+' · RAM '+metric(ram,'MiB')+' · GPU '+metric(gpu,'%');
-        button.title=partial?'Solo se pudo medir el proceso principal. '+hint:hint;
-      } catch { button.textContent=unavailable; button.title=hint; }
+      const {cpu,ram,gpu,partial}=sampleData;
+      const metric=(n,unit)=>Number.isFinite(n)?n+' '+unit:'—';
+      button.textContent='CPU '+metric(cpu,'%')+' · RAM '+metric(ram,'MiB')+' · GPU '+metric(gpu,'%');
+      button.title=partial?'Solo se pudo medir el proceso principal. '+hint:hint;
       schedule(refreshQueued?0:button.textContent===unavailable?15000:2000);
       refreshQueued=false;
     }

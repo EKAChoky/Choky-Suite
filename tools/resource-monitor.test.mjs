@@ -18,7 +18,7 @@ try{
         client=value;
         const spawn=value.os.spawnProcess, update=value.os.updateSpawnedProcess;
         value.os.spawnProcess=(command,...args)=>{
-          if(command.includes('-EncodedCommand ')){
+          if(command.startsWith('powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command -')){
             if(++monitorProbe.starts===1){
               monitorProbe.first=performance.now();
               return new Promise(()=>{});

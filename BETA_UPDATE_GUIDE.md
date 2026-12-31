@@ -31,6 +31,8 @@ La instalación de una compilación limpia exige cuatro comprobaciones de regres
 
 Para validar artefactos ya compilados, ejecuta `tools/publish-beta.ps1 -ValidateOnly`. La prueba deja `dist/beta-regression.json`. Los modos de preparación y publicación comprueban las huellas del mismo instalador, binario y manifiesto, además de la coincidencia del binario instalado.
 
+La validación del monitor también abre un acceso directo desde el escritorio de Explorer, cierra el proceso y lo reabre con el mismo perfil de prueba. Lee el monitor con accesibilidad de Windows y comprueba el botón de refresco.
+
 Publica juntos `Instalar-Choky-Studio-BETA.exe` y `choky-update.json`. Para publicar por la web, prepara y valida ambos activos mediante `tools/publish-beta.ps1 -PrepareOnly`. La secuencia del manifiesto es la fecha Unix del commit de compilación. Si publicas otra revisión de la misma versión, la secuencia debe aumentar.
 
 El canal Estable acepta publicaciones normales etiquetadas `stable-<revisión>` con canal `stable` en el manifiesto y el mismo contrato de instalación Windows x64. Las publicaciones beta usan `beta-<revisión>` y el canal `beta`. La selección BETA admite releases compatibles de ambos tipos. El catálogo consulta las 50 publicaciones más recientes. Los paquetes sin manifiesto siguen disponibles para instalación manual.

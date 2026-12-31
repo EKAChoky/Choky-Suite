@@ -49,6 +49,13 @@ try {
         }
         $app.Dispose()
     }
+    $testShortcut = Join-Path $testDir 'Choky Monitor QA.lnk'
+    $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($testShortcut)
+    $shortcut.TargetPath = $testExe
+    $shortcut.WorkingDirectory = $testDir
+    $shortcut.Arguments = "--port=$appPort --data-location=app --storage-location=app"
+    $shortcut.Save()
+    & (Join-Path $PSScriptRoot 'test-monitor-reopen.ps1') -Shortcut $testShortcut -Revision $Revision
     node tools/run.mjs tools/projects.test.mjs
     if ($LASTEXITCODE) { throw 'Falló la persistencia de proyectos o presets.' }
     & (Join-Path $PSScriptRoot 'test-windows-updater.ps1') -Revision $Revision
