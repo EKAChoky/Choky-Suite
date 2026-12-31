@@ -25,15 +25,20 @@ function Get-MonitorReading($App, [string]$Previous = '') {
         if ($App) {
             $App.Refresh()
             if ($App.HasExited) { throw 'Choky Studio se cerró durante la medición.' }
-            if ($App.MainWindowHandle) {
-                $window = [Windows.Automation.AutomationElement]::FromHandle($App.MainWindowHandle)
-                $button = $window.FindFirst([Windows.Automation.TreeScope]::Descendants, $byId)
-                if ($button) {
-                    $reading = $button.Current.Name
-                    $gpu = $env:CHOKY_REQUIRE_GPU_MONITOR -ne '1' -or $reading -match 'GPU \d+(?:\.\d+)? %$'
-                    if ($gpu -and $reading -match '^CPU \d+(?:\.\d+)? % \u00b7 RAM [1-9]\d* MiB \u00b7 GPU ' -and $reading -ne $Previous) {
-                        return @{App=$App; Button=$button; Reading=$reading}
+            $handle = $App.MainWindowHandle
+            if ($handle -ne [IntPtr]::Zero) {
+                try {
+                    $window = [Windows.Automation.AutomationElement]::FromHandle($handle)
+                    $button = $window.FindFirst([Windows.Automation.TreeScope]::Descendants, $byId)
+                    if ($button) {
+                        $reading = $button.Current.Name
+                        $gpu = $env:CHOKY_REQUIRE_GPU_MONITOR -ne '1' -or $reading -match 'GPU \d+(?:\.\d+)? %$'
+                        if ($gpu -and $reading -match '^CPU \d+(?:\.\d+)? % \u00b7 RAM [1-9]\d* MiB \u00b7 GPU ' -and $reading -ne $Previous) {
+                            return @{App=$App; Button=$button; Reading=$reading}
+                        }
                     }
+                } catch [Windows.Automation.ElementNotAvailableException] {
+                    # La ventana inicial puede cambiar mientras se monta WebView2.
                 }
             }
         }
