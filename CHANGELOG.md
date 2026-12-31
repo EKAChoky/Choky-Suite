@@ -1,5 +1,9 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## En desarrollo
+
+- El responsable confirmó el arrastre nativo a Premiere en 4.13.0 (#105, #106).
+
 ## 4.13.0 · Biblioteca, plantillas y formatos
 
 - **Biblioteca creativa (#95, #103).** Busca temas, paletas, fuentes, sonidos, transiciones y materiales. Importa recursos locales, fíjalos como favoritos y reutiliza el mismo archivo en campos compatibles.

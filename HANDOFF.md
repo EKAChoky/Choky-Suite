@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## Revisión integral · #111 IN PROGRESS
+Choky limpia y sincronizada en 0a837c428673, etiqueta remota recovery/pre-review-4.13.0-0a837c428673. BETA instalada d607e0277964. Confirmación del responsable en #105/#106 del arrastre a Premiere, ruta interna sin comprobar. Projects no accesible (unknown owner type), usar Issues y ROADMAP. Siguiente paso A1, verificar recuperación en WebView2 y después A2. El orden vigente de ROADMAP sustituye las acciones históricas siguientes.
+
 ## Hito 4.13.0 · Biblioteca, plantillas, formatos y pulido (#68)
 
 - Fases 1–6 verificadas por lote y sincronizadas en `Choky`. La fase 7 agrega Ctrl+K, recuento de resultados, disposición adaptable e indicación durante la importación. La búsqueda tarda 9 ms frente a 175 ms de mediana para 24 consultas sobre 2400 recursos en una prueba de Chromium. La medición cubre el filtrado y la actualización del DOM.
