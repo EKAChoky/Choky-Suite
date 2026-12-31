@@ -1,6 +1,8 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
-## En desarrollo
+## 4.13.1 · Correcciones funcionales
+
+- Glitch aplica el tema o el color manual a las franjas y conserva el rojo y cian por defecto (#111)
 
 - Lago y Montaña dibuja cumbres completas, nieve ajustada y entrada escalonada (#111)
 

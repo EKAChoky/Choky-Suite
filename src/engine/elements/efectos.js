@@ -27,10 +27,14 @@ fxDef('fx_leak','Fuga de luz','Manchas de luz cálida que cruzan la imagen (como
     for(let i=0;i<4;i++){ const p=t/D, cx=W*(-0.2+1.4*((p*0.8+hr(i,11))%1)), cy=H*(0.2+0.6*hr(i,12))+Math.sin(t*0.8+i)*H*0.08, R=Math.max(W,H)*(0.25+0.2*hr(i,13))*fxS(c);
       const g=x.createRadialGradient(cx,cy,0,cx,cy,R); g.addColorStop(0,rgba(cols[i%3],a)); g.addColorStop(0.5,rgba(cols[i%3],a*0.35)); g.addColorStop(1,rgba(cols[i%3],0)); x.fillStyle=g; x.fillRect(0,0,W,H); } });
 // 3) glitch
-fxDef('fx_glitch','Glitch (RGB y bloques)','Cortes digitales: franjas que se desplazan en rojo y cian, bloques y líneas de escaneo. Mejor en golpes cortos (0,3–1 s).',{dur:0.8},[{k:'fps',t:'range',label:'Cambios por segundo',min:6,max:30,step:1}],
+fxDef('fx_glitch','Glitch (RGB y bloques)','Cortes digitales: franjas del tema o de tu color (rojo y cian por defecto), bloques y líneas de escaneo. Mejor en golpes cortos (0,3–1 s).',{dur:0.8},[{k:'fps',t:'range',label:'Cambios por segundo',min:6,max:30,step:1}],
   (x,W,H,t,c,alpha,D,u)=>{ const k=fxK(c), f=Math.floor(t*(+c.fps||15)), a=fxEnv(t,D,0.03,0.12);
+    const theme=themeFor(c,alpha);
+    const primary=c.fxCol||theme?.flash||'#FF2D55';
+    const secondary=c.fxCol?(c.fxCol.toUpperCase()==='#FFFFFF'?'#00E5FF':'#FFFFFF'):
+      (theme?.outline?.find(color=>color!==primary)||theme?.card0||'#00E5FF');
     for(let i=0;i<Math.round(10*k);i++){ const y=hr(f*13+i,21)*H, h=(0.01+0.06*hr(f*7+i,22))*H*fxS(c), dx=(hr(f*5+i,23)-0.5)*W*0.08*k;
-      x.globalAlpha=a*0.55; x.fillStyle='#FF2D55'; x.fillRect(dx,y,W,h*0.5); x.fillStyle='#00E5FF'; x.fillRect(-dx,y+h*0.5,W,h*0.5);
+      x.globalAlpha=a*0.55; x.fillStyle=primary; x.fillRect(dx,y,W,h*0.5); x.fillStyle=secondary; x.fillRect(-dx,y+h*0.5,W,h*0.5);
       if(hr(f+i,24)>0.6){ x.globalAlpha=a*0.85; x.fillStyle=hr(f+i,25)>0.5?'#FFFFFF':fxCol(c,alpha); x.fillRect(hr(f+i,26)*W,y,(0.04+0.12*hr(f+i,27))*W*fxS(c),h); } }
     x.globalAlpha=a*0.12*k; x.fillStyle='#000000'; for(let y=0;y<H;y+=Math.max(2,3*u)) x.fillRect(0,y,W,Math.max(1,u)); });
 // 4) líneas de velocidad (anime)

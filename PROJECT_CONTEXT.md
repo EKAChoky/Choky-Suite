@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- Glitch usa primero fxCol, después flash y contorno del tema, con RGB clásico sin selección.
+
 - FX_BACK.mountains comparte el perfil de las laderas con la nieve. Respetar vSpan, máscara y reloj del tema.
 
 - Biblioteca identifica favoritos por key estable y referencias a contenido por asset. Cambiar el catálogo nunca debe reescribir proyectos ni invocar borrado de medios.

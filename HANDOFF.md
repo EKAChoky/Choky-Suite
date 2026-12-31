@@ -2,6 +2,8 @@
 
 ## Revisión integral · #111 IN PROGRESS
 
+- A5 PENDING MANUAL VALIDATION · commit Choky identificado por «A5» (#111). src/engine/elements/efectos.js, tools/glitch.test.mjs, versiones package y Neutralino. Antes fallaron tema y color, después 3/3 correctas. A4 en a6e16de632a6. Falta validación en el instalador. Siguiente tarea vigente al entregar este cambio · desplegar 4.13.1 desde HEAD limpio, validar título y publicar antes de B1.
+
 - A4 PENDING MANUAL VALIDATION · commit Choky identificado por «A4» (#111). src/engine/vlog.js y tools/mountains.test.mjs. Comparación visual antes/después en Ubicación, Noticia e Inferior. Dos tiempos y dos proporciones sin tocar bordes. Pendiente revisión estética. A3 en f0162c60882e. Siguiente tarea vigente al entregar este cambio · A5 medir la respuesta de Glitch a color y tema.
 
 - A3 PENDING MANUAL VALIDATION · commit Choky identificado por «A3» (#111). src/app/creative-library.js, src/index.html, src/styles.css y tools/creative-library.test.mjs. Chromium a 860 y 1440 px, catálogo, dos editores y retirada tras cambio de imagen con referencia Motion intacta. Usos limitados a datos locales reconocidos. A2 en ffdc2d64eb53. Siguiente tarea vigente al entregar este cambio · A4 revisar geometría y animación de montañas en Rótulos.
