@@ -1,12 +1,14 @@
 # Relevo · Choky Studio
 
-## Actualizador integrado · BETA 4.13.5 · In Progress
+## Actualizador integrado · BETA 4.13.5 · Ready for Beta Testing
 
-Rama `Choky`, base remota `709bf60f1b6d`. [Recuperación previa](https://github.com/EKAChoky/Choky-Suite/tree/recovery/pre-updater-4.13.4-709bf60f1b6d) publicada y verificada. Incidencia nueva pendiente de autorización de publicación. Antecedentes #60 y #84.
+Rama `Choky`, binario `cee1a658ed09`. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-cee1a658ed09/Instalar-Choky-Studio-BETA.exe) y [manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-cee1a658ed09/choky-update.json) publicados y descargados. SHA-256 del instalador `d2c8a26bcf1ac21764d58d155bfb66baf104e9f8247bda8d34007d194c5133e1`. [Recuperación previa](https://github.com/EKAChoky/Choky-Suite/tree/recovery/pre-updater-4.13.4-709bf60f1b6d) en `709bf60f1b6d`. Antecedentes #60 y #84. La revisión automática rechazó crear la incidencia nueva. Pendiente de autorización explícita.
 
 Implementados el puente Windows/WebView2, Ajustes y diálogo de actualización, identidad y firma, modo de reinstalación del instalador y manifiesto de publicación. Pasaron compilación de HTML/host y la prueba nativa del contrato de canales, revisiones, identidad, archivo alterado y fallo de red en sandbox. WebView2 aislado verificó ambos canales y persistencia de las preferencias. La suite dist tiene tres fallos de fixture por ausencia de `streamerbot/choky_shoutout.cs` en sus directorios temporales. La prueba local del instalador está en `tools/test-windows-updater.ps1`.
 
-Siguiente · desplegar desde el commit limpio, verificar la actualización de 4.13.4 con copia previa del ejecutable, acceso directo y perfil, comprobar título y publicar el instalador y el manifiesto juntos. La BETA 4.13.4 usa la instalación manual para llegar a 4.13.5.
+Actualización real de la BETA 4.13.4 instalada a 4.13.5 mediante el instalador. Respaldo privado local del binario, acceso directo y perfil. Antes de abrir 4.13.5 se comprobaron hashes iguales de los nueve archivos de almacenamiento de WebView2 y del acceso directo. `.previous` coincide con el binario 4.13.4. Arranque desde el escritorio con el título y revisión esperados, ventana receptiva. La copia aislada detectó la nueva revisión de la misma versión, descargó el instalador publicado, verificó SHA-256 y permitió cancelar el paso de instalación.
+
+Siguiente · responsable valida proyectos, presets y ajustes en la BETA instalada. Con la próxima publicación compatible, confirmar una instalación desde el diálogo y comprobar el reinicio completo. El instalador de esta beta carece de firma de editor. Esperar aprobación antes de otro lote.
 
 ## Entrega A–G · BETA 4.13.4 · Choky
 Publicación e instalación COMPLETED · [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-037c143e20a7/Instalar-Choky-Studio-BETA.exe) · recuperación beta-037c143e20a7. SHA-256 descargado y local 865C99A8AC1E7FC1583FCB39DF59B31FFDD305DE93D0E3B9826702280200CB05. Acceso directo y título 037c143e20a7 verificados, monitor activo, Shoutout y botones independientes en WebView2 aislado 1440×900 y 860×1180.

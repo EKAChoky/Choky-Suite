@@ -1,6 +1,6 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
-## 4.13.5 · Actualizaciones de software
+## 4.13.5 · Actualizaciones de software · beta-cee1a658ed09
 
 - Buscar actualizaciones de Windows al abrir o desde Ajustes, con canales Estable y BETA configurable.
 - Consultar notas y progreso, verificar el instalador y continuar solo tras guardar el trabajo y confirmar.
