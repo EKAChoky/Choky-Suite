@@ -1,7 +1,9 @@
 # Relevo · Choky Studio
 
 ## Revisión integral · #111 IN PROGRESS
-Choky limpia y sincronizada en 0a837c428673, etiqueta remota recovery/pre-review-4.13.0-0a837c428673. BETA instalada d607e0277964. Confirmación del responsable en #105/#106 del arrastre a Premiere, ruta interna sin comprobar. Projects no accesible (unknown owner type), usar Issues y ROADMAP. Siguiente paso A1, verificar recuperación en WebView2 y después A2. El orden vigente de ROADMAP sustituye las acciones históricas siguientes.
+
+- A1 PENDING MANUAL VALIDATION · commit Choky identificado por «A1» (#111). src/app/resource-monitor.js. WebView2 instalado con script local en perfil de prueba, 3,6 % / 548 MiB / 3 % y tras interrumpir el auxiliar y diez clics un solo reinicio, 3,4 % / 479 MiB / 3 %. Pendiente empaquetado. Siguiente tarea vigente al entregar este cambio · A2 corregir cues y simulación de Predicción.
+Choky limpia y sincronizada en 0a837c428673, etiqueta remota recovery/pre-review-4.13.0-0a837c428673. BETA instalada d607e0277964. Confirmación del responsable en #105/#106 del arrastre a Premiere, ruta interna sin comprobar. Projects no accesible (unknown owner type), usar Issues y ROADMAP.  El orden vigente de ROADMAP sustituye las acciones históricas siguientes.
 
 ## Hito 4.13.0 · Biblioteca, plantillas, formatos y pulido (#68)
 

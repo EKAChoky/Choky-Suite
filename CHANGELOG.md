@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- El monitor de Windows conserva fracciones de CPU, muestra RAM antes de GPU y permite reintentar si el auxiliar falla (#111)
+
 - El responsable confirmó el arrastre nativo a Premiere en 4.13.0 (#105, #106).
 
 ## 4.13.0 · Biblioteca, plantillas y formatos

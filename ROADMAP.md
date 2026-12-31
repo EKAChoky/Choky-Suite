@@ -4,7 +4,7 @@
 
 Orden autónomo autorizado en Choky. Un lote cada vez, documentación y push por tarea verificada, beta por hito estable. Meme Studio y módulos nuevos aplazados. PENDING MANUAL VALIDATION equivale a Ready for Beta Testing. COMPLETED requiere aprobación.
 
-- #111 A1 IN PROGRESS · monitor permanente CPU total, RAM privada del árbol, GPU disponible, refresco y recuperación sin duplicar procesos.
+- #111 A1 PENDING MANUAL VALIDATION · monitor Windows. A2 IN PROGRESS · Predicción.
 - A2–A5 PENDING · simular Predicción desde Pregunta y Emotes sin chat, revisar herramientas de eventos. Biblioteca (#95/103) retirar solo referencias, renombrar, mover, reemplazar y mostrar usos sin romper presets. Lago y montaña en Ubicación, Última hora y compatibles. Verificar paleta de Glitch.
 - B1–B5 PENDING · simplificar Inicio (#108, Ctrl+K, proyecto, canal, frecuentes, favoritos, recientes, búsqueda y primera ayuda). Diferenciar canal reutilizable y videos (#106), investigar iChokyTV, aplicar redes, tema, fuente, logo y animaciones sin pisar cambios. Biblioteca visual con categorías, miniaturas, búsqueda, favoritos, importación, gestión y destinos. Bajar exportación de sonido en Suscripción conservando audio de vista previa. Ayuda contextual y aviso Escape.
 - C1–C5 PENDING · Redes individual y secuencia con fondo continuo y fundido final adaptable sin alargar, mantener palmeras. Barra con acento local, respiración opcional y fundido. Rotador aprobado intacto. Bucle temporal determinista opcional para Partículas y Motas en alfa y HTML OBS, conservar modo normal.

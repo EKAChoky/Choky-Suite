@@ -3,7 +3,7 @@
   const button=$('resourceStats'), pid=Number(window.NL_PID);
   const unavailable='CPU — · RAM — · GPU —';
   if(!NEU||window.NL_OS!=='Windows'||!Number.isSafeInteger(pid)||pid<=0){
-    button.disabled=true;
+    button.title='Medición disponible en la aplicación de Windows.'; button.disabled=true;
     return;
   }
 
@@ -24,10 +24,13 @@
             $new=@($tree | Where-Object {$ids -contains $_.ParentProcessId -and $ids -notcontains $_.ProcessId -and $_.ProcessId -ne $PID})
             $ids+=@($new.ProcessId)
           } while ($new.Count)
-          $gpu=@(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -ErrorAction SilentlyContinue | Where-Object {
+        }
+        if ($step % 5 -eq 1) {
+          $gpu=$null
+          try { $engines=@(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -ErrorAction SilentlyContinue | Where-Object {
             $_.Name -match '^pid_([0-9]+)_' -and $ids -contains [int]$Matches[1]
           })
-          $gpu=($gpu | Measure-Object UtilizationPercentage -Maximum).Maximum
+          $gpu=($engines | Measure-Object UtilizationPercentage -Maximum).Maximum } catch { $gpu=$null }
         }
         $time=$clock.Elapsed.TotalSeconds
         $delta=0
@@ -35,7 +38,7 @@
         $current=@{}
         foreach ($p in Get-Process -Id $ids -ErrorAction SilentlyContinue) {
           $current[$p.Id]=$p.CPU
-          if ($prev.ContainsKey($p.Id)) { $delta+=[math]::Max(0,$p.CPU-$prev[$p.Id]) }
+          if ($prev.ContainsKey($p.Id)) { $delta+=[math]::Max(0.0,$p.CPU-$prev[$p.Id]) }
           $ram+=$p.PrivateMemorySize64
         }
         $cpu=$null
@@ -44,50 +47,72 @@
         $last=$time
         $step++
         @{cpu=$cpu;ram=[math]::Round($ram/1MB);gpu=$gpu} | ConvertTo-Json -Compress
-      } catch { '{}'}
+      } catch { $step=0; $prev=@{}; $last=0; '{}' }
     }`;
   const encoded=btoa(query.replace(/[\s\S]/g, '$&\0'));
-  let processId, timer, pending=false, buffer='';
-  const reset=()=>{
-    clearInterval(timer);
-    button.textContent=unavailable;
-    button.disabled=true;
-  };
-  async function sample(){
-    if(pending||document.hidden) return;
-    pending=true;
-    try { await Neutralino.os.updateSpawnedProcess(processId,'stdIn','sample\n'); }
-    catch { reset(); }
-  }
 
+  const hint=button.title+' — indica que no hay medición disponible.';
+  let processId, timer, watchdog, pending=false, closed=false, buffer='';
+  function schedule(ms){
+    clearTimeout(timer);
+    if(!closed && !document.hidden) timer=setTimeout(sample,ms);
+  }
+  function stop(){
+    clearTimeout(timer);
+    clearTimeout(watchdog);
+    const id=processId;
+    processId=undefined;
+    buffer='';
+    pending=false;
+    if(id!==undefined) Neutralino.os.updateSpawnedProcess(id,'exit').catch(()=>{});
+  }
+  function retry(){
+    stop();
+    button.textContent=unavailable;
+    button.title='Sin lectura. Pulsa para reintentar. '+hint;
+    schedule(30000);
+  }
+  async function sample(){
+    if(closed||pending||document.hidden) return;
+    clearTimeout(timer);
+    pending=true;
+    try{
+      if(processId===undefined){
+        button.title='Iniciando medición… '+hint;
+        const child=await Neutralino.os.spawnProcess('powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand '+encoded);
+        processId=child.id;
+        if(closed){ stop(); return; }
+      }
+      watchdog=setTimeout(retry,20000);
+      const id=processId;
+      await Neutralino.os.updateSpawnedProcess(id,'stdIn','sample\n').catch(err=>{
+        if(id===processId) throw err;
+      });
+    }catch{ retry(); }
+  }
   window.addEventListener('spawnedProcess',({detail})=>{
-    if(detail.id!==processId) return;
-    if(detail.action==='exit'){ reset(); return; }
+    if(processId===undefined||detail.id!==processId) return;
+    if(detail.action==='exit'){ processId=undefined; retry(); return; }
     if(detail.action!=='stdOut') return;
     buffer+=detail.data;
     const lines=buffer.split('\n');
     buffer=lines.pop();
     for(const line of lines){
+      if(!line.trim()) continue;
+      clearTimeout(watchdog);
+      pending=false;
       try{
         const {cpu,ram,gpu}=JSON.parse(line);
-        button.textContent=`CPU ${cpu==null?'—':cpu+' %'} · RAM ${ram==null?'—':ram+' MiB'} · GPU ${gpu==null?'—':gpu+' %'}`;
+        const metric=(n,unit)=>Number.isFinite(n)?n+' '+unit:'—';
+        button.textContent='CPU '+metric(cpu,'%')+' · RAM '+metric(ram,'MiB')+' · GPU '+metric(gpu,'%');
       } catch { button.textContent=unavailable; }
+      button.title=hint;
+      schedule(button.textContent===unavailable?15000:2000);
     }
-    if(lines.length) pending=false;
   });
-  async function start(){
-    try{
-      const child=await Neutralino.os.spawnProcess('powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand '+encoded);
-      processId=child.id;
-      button.addEventListener('click',sample);
-      timer=setInterval(sample,2000);
-      sample();
-    } catch { reset(); }
-  }
-  start();
-  window.addEventListener('pagehide',()=>{
-    clearInterval(timer);
-    if(processId!==undefined) Neutralino.os.updateSpawnedProcess(processId,'exit').catch(()=>{});
-  });
+  button.addEventListener('click',sample);
+  document.addEventListener('visibilitychange',()=>document.hidden?clearTimeout(timer):sample());
+  window.addEventListener('pagehide',()=>{ closed=true; stop(); });
+  window.addEventListener('pageshow',()=>{ if(closed){ closed=false; sample(); } });
+  sample();
 })();
-

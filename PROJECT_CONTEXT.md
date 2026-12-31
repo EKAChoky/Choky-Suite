@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- Monitor Windows #111. Usar Max(0.0, delta) para evitar que PowerShell redondee a segundos enteros. Una consulta pendiente, pausa oculta, recuperación a los 20 s de silencio y reintento a los 30 s.
+
 En la revisión de 4.13.0, el responsable confirmó el arrastre de Descargas WebView2 a Premiere. Conservar la integración. El orden autónomo A–G de ROADMAP tiene prioridad, con recuperación antes de cambios y betas agrupadas por hitos.
 
 Editor audiovisual de escritorio en español latinoamericano para creadores, streaming y edición. Neutralino en Windows 10/11 (WebView2), Arch Linux y Fedora. [CONTEXT.md](CONTEXT.md) conserva convenciones de idioma y detalles técnicos. Consulta [PENDIENTES.md](PENDIENTES.md) y [QA_v4.10.md](QA_v4.10.md) para verificaciones históricas, sin dar por cerradas pruebas de OBS o Premiere.
