@@ -1,10 +1,14 @@
 # Relevo · Choky Studio
 
-## #76 · Mapas y rutas, fase 2 · In Progress
+## #76 · Mapas y rutas, fase 2 · Ready for Beta Testing
 
 Base `8008277` de `Choky`, sincronizada con `origin/Choky` tras fetch. Incluye BETA 4.13.11 `4552fac5dc28` y base protegida `ff0683a27d72`. El responsable encontró Vancouver y reportó que faltaba Whistler. Fase 2 autorizada y registrada en [#76](https://github.com/EKAChoky/Choky-Suite/issues/76). La fase 3 queda pendiente.
 
-Natural Earth 1:10m 5.1.2 complementa la capa anterior. Whistler usa la ficha canadiense JCJHI verificada contra el catálogo federal. Archivos del lote en `src/data/route-places.js`, `src/app/tab-maps.js`, `src/engine/elements/maps.js`, HTML, transporte y documentación. Pasaron las cuatro comprobaciones de `tools/maps.test.mjs` sin conexión, con Vancouver y Whistler, coordenadas, aportes de ambas fases, cámara y pausa final. La interfaz, arranque, archivos nativos y puerta del monitor coinciden con la base protegida. Siguiente · preparar la revisión limpia, ejecutar la regresión Windows, instalar y publicar la BETA si pasa.
+Natural Earth 1:10m 5.1.2 complementa la capa anterior. Whistler usa la ficha canadiense JCJHI verificada contra el catálogo federal. Archivos del lote en `src/data/route-places.js`, `src/app/tab-maps.js`, `src/engine/elements/maps.js`, HTML, transporte y documentación. Pasaron las cuatro comprobaciones de `tools/maps.test.mjs` en Chromium, con Vancouver y Whistler sin conexión, coordenadas, flujos de la fase 1, vehículos, estilos, cámara y pausa final. La interfaz, arranque, archivos nativos y puerta del monitor coinciden con la base protegida.
+
+BETA 4.13.12 instalada y publicada desde `e928ab55d4bd` de `Choky`. Pasó la regresión Windows con Descargas MOV y ProRes, proyectos, presets y actualizador. Segunda reapertura aislada desde Explorer, CPU 2,5 %, RAM 472 MiB y GPU 3 %. Refresco 2,3 %/482 MiB/3 %. El acceso habitual abrió la revisión correcta y mostró los controles nuevos, con 1,6 %/489 MiB/0 %. Instalador y manifiesto descargados y contrastados por tamaño y SHA-256. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-e928ab55d4bd/Instalar-Choky-Studio-BETA.exe) [Manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-e928ab55d4bd/choky-update.json)
+
+Siguiente · el responsable valida Vancouver–Whistler sin conexión, añade una parada con coordenadas y nombre y reproduce con cámara de seguimiento y pausa final. Esperar aprobación antes de la fase 3. #76 y ROADMAP quedan listos para pruebas. GitHub Projects sigue fuera del alcance de la credencial.
 
 ## #76 · Mapas y rutas, fase 1 · Ready for Beta Testing
 

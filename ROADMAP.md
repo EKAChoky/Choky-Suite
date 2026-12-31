@@ -2,7 +2,7 @@
 
 ## BETA 4.13.12 · Mapas y rutas, fase 2
 
-[#76](https://github.com/EKAChoky/Choky-Suite/issues/76) · **In Progress**. Más localidades y Whistler, puntos por coordenadas y nombre, vehículos originales, estilos de línea, cámara opcional y tiempos del recorrido. Fase 3 pendiente.
+[#76](https://github.com/EKAChoky/Choky-Suite/issues/76) · **Ready for Beta Testing**. Más localidades y Whistler, puntos por coordenadas y nombre, vehículos originales, estilos de línea, cámara opcional y tiempos del recorrido. Pasaron las pruebas del editor y la regresión Windows en `e928ab55d4bd`. Fase 3 pendiente. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-e928ab55d4bd/Instalar-Choky-Studio-BETA.exe)
 
 ## BETA 4.13.11 · Mapas y rutas, fase 1
 
@@ -116,7 +116,7 @@ Pendientes en [GitHub](https://github.com/EKAChoky/Choky-Suite/issues): #95 bibl
 | Incidencia | Objetivo | Estado |
 |---|---|---|
 | [#75](https://github.com/EKAChoky/Choky-Suite/issues/75) | Travel Graphics Studio · gráficos de viaje | Backlog |
-| [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) | Mapas y rutas animadas · fase 2 | In Progress |
+| [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) | Mapas y rutas animadas · fase 2 | Ready for Beta Testing |
 | [#77](https://github.com/EKAChoky/Choky-Suite/issues/77) | Gaming Studio · marcadores y estadísticas | Backlog |
 | [#78](https://github.com/EKAChoky/Choky-Suite/issues/78) | Cinematic Titles Studio · títulos y créditos | Backlog |
 | [#79](https://github.com/EKAChoky/Choky-Suite/issues/79) | Social Media Studio · consolidación de gráficos sociales | Backlog |
