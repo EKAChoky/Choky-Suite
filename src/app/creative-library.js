@@ -163,6 +163,57 @@ function creativeManage(item,render){
   };
   dialog.showModal();
 }
+async function creativeSetField(K,field,item){
+  const key=field.k;
+  if(field.t==='image') K.setFields({[key]:item.asset});
+  if(field.t==='sound') K.setFields(item.asset?
+    {['s_'+key]:'file',['f_'+key]:item.asset,['n_'+key]:item.label}:{['s_'+key]:item.id});
+  if(field.t==='audio') K.setFields({[key]:item.asset,['n_'+key]:item.label,...(field.sets?{[field.sets]:'custom'}:{})});
+  if(field.t==='fontfile'){
+    const name=item.label.replace(/["\\]/g,'')||'Fuente propia';
+    await registerFont(name,assetGet(item.asset));
+    K.setFields({fontFile:item.asset,fontName:name,fuente:name});
+  }
+}
+function creativeDestination(item){
+  const dialog=$('creativeDestination'), form=dialog.querySelector('form'), targets=[];
+  const type=item.kind==='font'?'fontfile':item.kind==='sound'?'audio':'image';
+  for(const [tab,K] of Object.entries(KIT)){
+    for(const kind of K.o.kinds){
+      const el=ELEMENTS[kind];
+      const fields=(el.fields||[]).filter(f=>f.t===type&&item.asset&&(!f.show||f.sets));
+      if(type==='audio'&&!el.noSoundPanel)
+        for(const [k,label] of el.sounds||[]) fields.push({t:'sound',k,label});
+      for(const field of fields) targets.push({tab,kind,field,label:[TAB_INFO[tab][0],el.label,field.label].join(' · ')});
+    }
+  }
+  if(!targets.length) throw new Error('Elige Biblioteca en el campo del editor que quieras usar.');
+  const select=form.elements.namedItem('target');
+  select.innerHTML=projectOptions(targets.map((t,i)=>[String(i),t.label]),'0');
+  say('creativeDestinationTitle','Usar «'+item.label+'»');
+  say('creativeDestinationStatus','');
+  form.querySelector('button').onclick=()=>dialog.close();
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(busy) return;
+    const {tab,kind,field}=targets[select.selectedIndex], K=KIT[tab];
+    const submit=form.querySelector('.go');
+    submit.disabled=true;
+    dialog.oncancel=e=>e.preventDefault();
+    form.querySelector('button').disabled=true;
+    try{
+      if(item.asset&&!assetGet(item.asset)) throw new Error('El archivo guardado no está disponible.');
+      showQuickTool(tab);
+      await K.openKind(kind);
+      await creativeSetField(K,field,item);
+      await K.loadAssets();
+      dialog.close();
+      replay();
+    }catch(error){ say('creativeDestinationStatus',errTxt(error)); }
+    finally{ submit.disabled=false; form.querySelector('button').disabled=false; dialog.oncancel=null; }
+  };
+  dialog.showModal();
+}
 function creativeFilters(host,kinds){
   host.innerHTML=`<div class="quick-filters">
     <label>Buscar<input type="search" maxlength="150" data-creative-search></label>
@@ -189,6 +240,7 @@ function creativeView(filters,results,status,picker=false){
         <div class="creative-label">${preview}<div><strong>${esc(item.label)}</strong><small>${esc(CREATIVE_KINDS[item.kind])} · ${esc(item.source||'Incluido')}</small></div></div>
         <div class="btnrow">
           ${!picker&&creativeLocal.includes(item)?'<button data-creative-action="manage">Gestionar</button>':''}
+          ${!picker&&(item.asset||item.kind==='sound')?'<button data-creative-action="destination" title="Elegir editor y campo del borrador">Usar en…</button>':''}
           ${item.kind==='sound'?'<button data-creative-action="listen">Escuchar</button>':''}
           ${picker||canOpen?`<button data-creative-action="use">${picker?'Elegir':'Aplicar'}</button>`:''}
           <button data-creative-action="favorite" aria-label="${esc('Favorito: '+item.label)}" aria-pressed="${favorite}">${favorite?'★':'☆'}</button>
@@ -209,6 +261,7 @@ function creativeView(filters,results,status,picker=false){
         results.children[firstNew]?.querySelector('button')?.focus();
       }else if(!item) return;
       else if(action==='manage') creativeManage(item,render);
+      else if(action==='destination') creativeDestination(item);
       else if(action==='favorite'){
         const next=new Set(creativeFavorites);
         if(next.has(item.key)) next.delete(item.key); else next.add(item.key);

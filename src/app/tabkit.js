@@ -257,23 +257,13 @@ function makeKit(o){
       setC(rk,rows); K.render(); return; }
     if(b.dataset.tcreset){ setC(b.dataset.tcreset,''); K.render(); return; }   // v4.6: volver al color del tema
     if(b.dataset.tool!==undefined){ o.tools[+b.dataset.tool].run(K); return; }
-    if(b.dataset.libraryImage){
-      selectCreative('Elegir imagen',CREATIVE_IMAGES,item=>K.setFields({[b.dataset.libraryImage]:item.asset})); return;
-    }
-    if(b.dataset.librarySound){
-      const e=b.dataset.librarySound;
-      selectCreative('Elegir sonido',['sound'],item=>K.setFields({['s_'+e]:'file',['f_'+e]:item.asset,['n_'+e]:item.label})); return;
-    }
-    if(b.dataset.libraryAudio){
-      const key=b.dataset.libraryAudio, field=fOf(key);
-      selectCreative('Elegir audio',['sound'],item=>K.setFields({[key]:item.asset,['n_'+key]:item.label,...(field?.sets?{[field.sets]:'custom'}:{})})); return;
-    }
-    if(b.hasAttribute('data-library-font')){
-      selectCreative('Elegir fuente',['font'],async item=>{
-        const name=item.label.replace(/["\\]/g,'')||'Fuente propia';
-        await registerFont(name,assetGet(item.asset));
-        K.setFields({fontFile:item.asset,fontName:name,fuente:name});
-      }); return;
+    if(b.dataset.libraryImage||b.dataset.librarySound||b.dataset.libraryAudio||b.hasAttribute('data-library-font')){
+      const field=b.dataset.libraryImage?{t:'image',k:b.dataset.libraryImage}:
+        b.dataset.librarySound?{t:'sound',k:b.dataset.librarySound}:
+        b.dataset.libraryAudio?fOf(b.dataset.libraryAudio):{t:'fontfile'};
+      const kinds=field.t==='image'?CREATIVE_IMAGES:[field.t==='fontfile'?'font':'sound'];
+      selectCreative('Elegir recurso',kinds,item=>creativeSetField(K,field,item));
+      return;
     }
     if(b.dataset.aud){ K.audFor=b.dataset.aud; afile.click(); return; }
     if(b.dataset.fontup){ ffile.click(); return; }

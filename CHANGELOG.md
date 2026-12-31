@@ -1,5 +1,7 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+- Aplicar recursos de Biblioteca a un campo de destino (#112).
+
 - Distinguir canal y proyecto y personalizar accesos e identidades (#112).
 
 ## 4.13.1 · Correcciones funcionales

@@ -1,5 +1,8 @@
 # Relevo · Choky Studio
 
+## B3 · #112 PENDING MANUAL VALIDATION
+Choky · commit «B3 Aplicar recursos de Biblioteca a un campo de destino» · creative-library.js, tabkit.js, HTML, CSS, creative-library.test.mjs. Chromium verificó Usar en → Carteles, selector compartido en Motion Scene, categorías, favoritos y gestión. Los campos condicionales de imagen se seleccionan en su editor. B1–B2 en 1c41c82f330d. Siguiente · B4 exportación WAV y B5 aviso Escape.
+
 ## B1–B2 · #112 PENDING MANUAL VALIDATION
 Choky · commit «B1–B2 Distinguir canal y proyecto y personalizar accesos e identidades» · quick-ui, projects, projects-ui, tabkit, ui-sub, redes, HTML, CSS y projects.test. Quick y Projects en Chromium, Ctrl+K, favoritos, seis variantes, dos tamaños, canal con YouTube y X, texto manual y exportaciones sin sobrescritura. Los borradores mantienen su configuración. Para aplicar el perfil actualizado, empezar recurso nuevo. Siguiente · B3 destinos compatibles en Biblioteca y después B4–B5.
 

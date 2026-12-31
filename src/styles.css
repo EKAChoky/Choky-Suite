@@ -460,8 +460,10 @@ body[data-tab="motion"] #setArea{padding:0 0 8px;scrollbar-gutter:auto;overflow:
 #creativeManage form,#creativeManage label{display:grid;gap:8px;min-width:0}
 #creativeManage input{max-width:100%;min-width:0}
 #creativeUses{margin:0;overflow-wrap:anywhere;max-height:18vh;overflow:auto}
-#creativeManage,#creativePicker{width:min(620px,calc(100% - 24px));max-height:85vh;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
-#creativeManage::backdrop,#creativePicker::backdrop{background:#080610b8}
+#creativeDestination form{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
+#creativeDestination label{min-width:0}
+#creativeDestination,#creativeManage,#creativePicker{width:min(620px,calc(100% - 24px));max-height:85vh;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+#creativeDestination::backdrop,#creativeManage::backdrop,#creativePicker::backdrop{background:#080610b8}
 .creative-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .creative-picker-head h2{margin:0}
 #exportDownloadsTip { flex-basis:100%; margin:0; font-size:12px; }

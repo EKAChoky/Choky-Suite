@@ -646,6 +646,15 @@
 </main>
 </div>
 
+<dialog id="creativeDestination" aria-labelledby="creativeDestinationTitle">
+  <form>
+    <h2 id="creativeDestinationTitle">Usar en…</h2>
+    <label>Editor y campo<select name="target" required></select></label>
+    <p class="hint">Se abrirá el editor y se cambiará ese campo del borrador. Los presets guardados se conservan.</p>
+    <p class="status" role="status" id="creativeDestinationStatus"></p>
+    <div class="btnrow"><button type="button">Cancelar</button><button class="go">Aplicar</button></div>
+  </form>
+</dialog>
 <dialog id="creativeManage" aria-labelledby="creativeManageTitle">
   <form>
     <h2 id="creativeManageTitle">Gestionar recurso</h2>

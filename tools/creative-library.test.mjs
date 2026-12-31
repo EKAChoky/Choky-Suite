@@ -75,6 +75,15 @@ try{
     assert(await page.$eval('[data-page=library]',node=>node.scrollWidth<=node.clientWidth+2));
     await page.screenshot({path:path.join(out,`library-${width}.png`)});
   }
+  await action('#creativeResults','marca local','destination');
+  await page.$eval('#creativeDestination select',n=>{
+    n.selectedIndex=[...n.options].findIndex(o=>o.textContent.includes('Carteles')&&o.textContent.includes('Noticia'));
+    if(n.selectedIndex<0) throw new Error('Falta destino Carteles');
+  });
+  await page.click('#creativeDestination .go');
+  await page.waitForSelector('#creativeDestination:not([open])');
+  assert.equal(await page.evaluate(()=>__kit.KIT.carteles.cfg().img_foto),asset);
+  await go('library');
   await action('#creativeResults','marca local','manage');
   await page.waitForSelector('#creativeManage[open]');
   assert.match(await page.$eval('#creativeUses',n=>n.textContent),/Motion/);
