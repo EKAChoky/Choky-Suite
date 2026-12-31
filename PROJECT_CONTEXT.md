@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- El aviso de pantalla completa es DOM temporal de stage y nunca se dibuja en el lienzo. El botón WAV conserva el manejador original.
+
 - Biblioteca usa creativeSetField para el selector del editor y Usar en. Ofrecer campos directos compatibles y conservar los selectores especializados en cada editor.
 
 - Los recursos nuevos de canal usan channelId en _prof para evitar identidades globales. Preservar borradores y presets anteriores. chokyQuick.visits solo guarda contadores locales por herramienta.

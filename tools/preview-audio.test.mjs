@@ -46,7 +46,12 @@ try {
   await page.click(`[data-kind="${silent}"]`);
   assert.equal(await page.$eval(panel, el => el.hidden), true);
 
+  assert.equal(await page.$$eval('#subExportPanel details #wav',buttons=>buttons.length),1);
   await tab('contador');
+  await page.evaluate(()=>document.getElementById('stage').requestFullscreen());
+  await page.waitForSelector('#escapeHint:not([hidden])',{timeout:3000});
+  await page.waitForSelector('#escapeHint[hidden]',{timeout:4500});
+  await page.evaluate(()=>document.exitFullscreen());
   assert.equal(await page.$$eval('[data-f="vol"]', els => els.length), 1);
   await setRange('[data-f="vol"]', 31);
   assert.equal(await page.evaluate(() => window.__kit.KIT.contador.job().cfg.v_end), 0.31);

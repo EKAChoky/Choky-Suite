@@ -1,5 +1,9 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.13.2 · Inicio, perfiles y ayuda contextual
+
+- Agrupar WAV en Exportar y mostrar la salida de pantalla completa (#112).
+
 - Aplicar recursos de Biblioteca a un campo de destino (#112).
 
 - Distinguir canal y proyecto y personalizar accesos e identidades (#112).

@@ -69,3 +69,11 @@ function layTab(id){ const top=$('pvTop'), sp=$('pvSplit'), sc=$('scTop'); if(!t
   const _st=showTab; showTab=function(id){ const r=_st.apply(this,arguments); layTab(curTab); return r; };
 }
 window.__lay={layFit,laySet,layFrac};
+
+let escapeHintTimer;
+document.addEventListener('fullscreenchange',()=>{
+  clearTimeout(escapeHintTimer);
+  const hint=$('escapeHint');
+  hint.hidden=document.fullscreenElement!==$('stage');
+  if(!hint.hidden) escapeHintTimer=setTimeout(()=>{hint.hidden=true;},2500);
+});

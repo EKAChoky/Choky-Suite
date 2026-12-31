@@ -118,6 +118,7 @@ header:has(.editor-actions:not([hidden])) .editor-actions{margin-inline-start:au
 .editor-grid .tnform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px 12px;align-items:start}
 .editor-grid .tnform :is(.kith,.hint){grid-column:1/-1}
 @media(max-width:650px){header .editor-actions{order:2;width:100%;margin-inline-start:0}}
+#escapeHint{position:absolute;z-index:10;top:7%;left:50%;transform:translateX(-50%);background:#131220ed;color:white;padding:9px 16px;border-radius:10px;pointer-events:none;text-align:center}
 .stage:fullscreen{display:flex;align-items:center;justify-content:center;border:0;border-radius:0;background:#000}.stage:fullscreen canvas{position:static;width:100%;height:100%;object-fit:contain}
 .kith{margin:10px 0 -2px;color:var(--acc)}
 .warn{margin:0;font-size:14px;color:#FFB020;min-height:0}.warn:empty{display:none}
