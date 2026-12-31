@@ -1,8 +1,8 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
-- Separar Biblioteca de la prueba de sonido y ajustar Copiar C# (#101).
+## 4.13.4 · Editores y Stream · beta-037c143e20a7
 
-## 4.13.4 · Editores y Stream
+- Separar Biblioteca de la prueba de sonido y ajustar Copiar C# (#101).
 
 - Aclarar enlaces completos de OBS y proteger la sesión de SSN (#12).
 

@@ -1,5 +1,12 @@
 # Relevo · Choky Studio
 
+## Entrega A–G · BETA 4.13.4 · Choky
+Publicación e instalación COMPLETED · [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-037c143e20a7/Instalar-Choky-Studio-BETA.exe) · recuperación beta-037c143e20a7. SHA-256 descargado y local 865C99A8AC1E7FC1583FCB39DF59B31FFDD305DE93D0E3B9826702280200CB05. Acceso directo y título 037c143e20a7 verificados, monitor activo, Shoutout y botones independientes en WebView2 aislado 1440×900 y 860×1180.
+
+PENDING MANUAL VALIDATION · siguiente acción del responsable en la beta instalada · comprobar monitor y Predicción, ensayar !comandos y Shoutout en OBS con Streamer.bot, revisar cámara y logo de dos caras con medios propios. No se probaron servicios reales, Stream Deck ni cámara física. Arrastre desde Descargas a Premiere confirmado por el responsable en 4.13.0. F9 Alertas PENDING para revisión independiente. Si hay incidencias, reabrir la original en Choky. Projects BLOCKED por permisos, usar Issues y ROADMAP. Los pasos bajo este apartado son históricos.
+
+Commits de implementación · A 08dbeb0 ffdc2d6 f0162c6 a6e16de bd6e4f0 · B 1c41c82 d60c574 b447f8f · C ad66e60 199a04c · D d03390d 92bf6cb 7c18b80 · E 31e38b6 d7dc1f3 c28f16e · F a91fe42 e44418a · G 45140f5 037c143. Recuperación inicial recovery/pre-review-4.13.0-0a837c428673.
+
 ## G · #101 PENDING MANUAL VALIDATION
 Choky · commit «G Separar Biblioteca de la prueba de sonido y ajustar Copiar C#» · src/styles.css. En el candidato 45140f520f49 apareció una superposición. Aplicado el CSS de prueba a WebView2, los tres botones caben y reciben clics independientes en 1440×900 y 860×1180. Monitor activo. Siguiente · instalar y comprobar la compilación definitiva antes de publicar 4.13.4.
 

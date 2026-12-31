@@ -1,5 +1,7 @@
 # Choky Studio · contexto operativo
 
+- 4.13.4 (037c143e20a7) conserva ID, puerto y almacenamiento. La revisión del título corresponde al binario, los commits documentales posteriores no requieren reinstalar.
+
 - En el panel de audio, reservar la columna de prueba y una fila propia para Biblioteca. Evitar ancho fijo para botones con texto.
 
 - Mantener UI_GUIDELINES.md como referencia. El control de lanzamiento usa un perfil WebView2 de prueba separado y no requiere capturar cámara ni conectarse a un directo.
