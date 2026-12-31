@@ -288,6 +288,25 @@ body[data-tab="motion"] #peakBtn,body[data-tab="motion"] #lTest{display:none}
 .ms-row>button[aria-pressed=true]+.ms-lane .ms-clip{background:#ac8aff}
 .ms-clip i{position:absolute;right:0;top:0;height:100%;width:8px;cursor:ew-resize;border-right:3px solid #ffffffab}
 
+/* Meme Studio usa la geometría de pista y el inspector de Motion Scene. */
+[data-page="meme"] fieldset:has(.meme-workspace){grid-column:1/-1}
+.meme-workspace>.motion-tools{margin-bottom:8px}
+.meme-workspace .motion-inspector details{margin:6px 0}
+.meme-timeline{--head:var(--meme-playhead,0%);min-width:0;margin-bottom:9px;padding:5px 8px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.meme-track-list{max-height:150px;overflow:auto}
+.meme-ruler{font-size:12px}
+.meme-ruler .ms-lane{display:flex;align-items:center;margin:0}
+.meme-ruler .ms-lane:after{display:none}
+.meme-ruler input{margin:0;width:100%;cursor:ew-resize}
+.meme-track-list .ms-clip[data-type="audio"]{background:#286c65;border-color:#a9eadd}
+.meme-track-list .ms-clip[data-type="text"]{background:#754999;border-color:#edd2ff}
+.meme-track-list .ms-clip[data-muted]{opacity:.46}
+.meme-track-list .ms-clip [data-meme-edge="start"]{left:0;right:auto;border-right:0}
+.meme-track-list .ms-clip [data-meme-edge="end"]{right:0}
+.meme-track-list .ms-clip:focus-visible{outline:2px solid white;outline-offset:0}
+body[data-tab="meme"] #stage{touch-action:none;cursor:grab}
+.meme-selection [data-meme-handle="angle"]{top:-23px;right:calc(50% - 9px);bottom:auto;width:19px;height:19px;cursor:grab;color:#251640;line-height:1}
+
 /* Estación de edición de Motion Scene. El monitor vuelve a su sitio al cambiar de pestaña. */
 body[data-tab="motion"] #pvSplit{display:none}
 body[data-tab="motion"] #setArea{padding:0 0 8px;scrollbar-gutter:auto;overflow:hidden}

@@ -1,10 +1,14 @@
 # Choky Studio Development
 
+## Lote activo · Meme Studio
+
+[#116](https://github.com/EKAChoky/Choky-Suite/issues/116) · **In Progress**. Editor ligero con capas, pistas de audio, animaciones, salida MOV alfa, MP4, PNG y WAV. Incluye proyectos, Biblioteca, Creación rápida y Descargas nativas. Base `2cae52f92c99` respaldada por la etiqueta `recovery/pre-meme-studio-2cae52f92c99`.
+
 ## Prioridad vigente · revisión de las 23 pestañas de 4.13.0
 
 **Entrega A–G en 4.13.4 · 037c143e20a7**. Publicación e instalación COMPLETED. Pruebas reales y aprobación PENDING MANUAL VALIDATION. F9 PENDING fuera de alcance.
 
-Orden autónomo autorizado en Choky. Un lote cada vez, documentación y push por tarea verificada, beta por hito estable. Meme Studio y módulos nuevos aplazados. PENDING MANUAL VALIDATION equivale a Ready for Beta Testing. COMPLETED requiere aprobación.
+Orden histórico de la revisión A–G. Los módulos nuevos ajenos a #116 siguen aplazados. PENDING MANUAL VALIDATION equivale a Ready for Beta Testing. COMPLETED requiere aprobación.
 
 - #111 BETA 4.13.1 bd6e4f0da98b · A1–A2 PENDING MANUAL VALIDATION · monitor Windows y Predicción.
 - A3 PENDING MANUAL VALIDATION · Biblioteca (#95/103) retirar solo referencias, renombrar, mover, reemplazar y mostrar usos sin romper presets. A4 PENDING MANUAL VALIDATION · Lago y montaña en Ubicación, Última hora y compatibles. A5 PENDING MANUAL VALIDATION · Verificar paleta de Glitch.

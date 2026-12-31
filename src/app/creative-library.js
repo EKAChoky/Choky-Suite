@@ -178,6 +178,8 @@ async function creativeSetField(K,field,item){
 function creativeDestination(item){
   const dialog=$('creativeDestination'), form=dialog.querySelector('form'), targets=[];
   const type=item.kind==='font'?'fontfile':item.kind==='sound'?'audio':'image';
+  if((type==='image'&&item.asset)||type==='audio')
+    targets.push({tab:'meme',kind:'memeStudio',label:'Meme Studio · Añadir pista'});
   for(const [tab,K] of Object.entries(KIT)){
     for(const kind of K.o.kinds){
       const el=ELEMENTS[kind];
@@ -205,7 +207,8 @@ function creativeDestination(item){
       if(item.asset&&!assetGet(item.asset)) throw new Error('El archivo guardado no está disponible.');
       showQuickTool(tab);
       await K.openKind(kind);
-      await creativeSetField(K,field,item);
+      if(tab==='meme') await memeAddLibrary(item);
+      else await creativeSetField(K,field,item);
       await K.loadAssets();
       dialog.close();
       replay();

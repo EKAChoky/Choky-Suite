@@ -11,6 +11,7 @@ const TAB_INFO = {
   ssn:['Social Stream Ninja','Personaliza el chat destacado y prepara su fuente de navegador para OBS'],
   calendario:['Calendario de festividades','Administra las fechas y temas de tus exportaciones para OBS'],
   motion:['Motion Scene Studio','Compón escenas informativas con texto, imágenes y cifras'],
+  meme:['Meme Studio','Crea overlays breves con imágenes, texto y sonido'],
   stingers:['Stingers','Transiciones a medida con formas (también tu PNG): stinger de OBS, Track Matte y clip para Premiere'],
   efectos:['Efectos','Efectos en un clic para Premiere: presets (.prfpset), efectos con transparencia, pack de transiciones y 3D de verdad'],
   finales:['Pantallas finales','Pantalla final de YouTube y despedidas'], contador:['Contador','Contadores animados de tiempo, distancia o números'],

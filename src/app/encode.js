@@ -104,6 +104,18 @@ async function run(name,job,opt={}){
 // Renderiza uno o varios botones seguidos (segs) en MOV / ZIP / MP4.
 // segs = [{job:{cfg,ub}, t0, D}]; los huecos entre botones quedan transparentes (o del color de croma en MP4).
 async function renderVideo(name, segs, total, fmt, onProg, o){
+  if(fmt==='mov'&&NEU&&o?.streamMOV&&!o.writeMOV){
+    const tempDir=await ffTempDir(), path=join(tempDir,'output.mov');
+    let append=false, result;
+    try{
+      const done=await renderVideo(name,segs,total,fmt,onProg,{...o,writeMOV:async blob=>{
+        await writeTo(path,blob,false,append);
+        append=true;
+      }});
+      if(done&&!cancel) result={__file:path,tempDir,size:(await Neutralino.filesystem.getStats(path)).size};
+      return result;
+    }finally{ if(!result) await ffRemoveTemp(tempDir); }
+  }
   if(fmt==='prores'||fmt==='webm'){
     return ffConvert(writeMOV=>renderVideo(name,segs,total,'mov',onProg,{...o,writeMOV}),fmt);
   }

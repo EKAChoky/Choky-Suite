@@ -25,7 +25,7 @@ function kitResolve(c0){ const c=Object.assign({},c0), el=elOf(c), T=THEMES[c.te
   if(!c.brand) c.brand=(profile.colors&&profile.colors[1])||'#7B5EF8'; if(!c.brand2) c.brand2=(profile.colors&&profile.colors[0])||'#6B3FA0';
   if(!c._prof) c._prof=profSnap(); if(!c._photoShape&&typeof photoShapeNow==='function') c._photoShape=photoShapeNow(); if(el.resolve) el.resolve(c,c0); return c; }
 // claves de archivos usadas por una cfg (imágenes img_*, sonidos propios f_*, iconos de redes del perfil)
-function cfgRefs(c,set){ Object.entries(c||{}).forEach(([k,v])=>{ if((/^img_/.test(k)||/^f_/.test(k)||k==='fontFile')&&v&&typeof v==='string') set.add(v); }); }
+function cfgRefs(c,set){ Object.entries(c||{}).forEach(([k,v])=>{ if((/^img_/.test(k)||/^f_/.test(k)||k==='fontFile')&&v&&typeof v==='string') set.add(v); }); ELEMENTS[c?.kind]?.assetRefs?.(c,set); }
 const fontsDone={};
 async function registerFont(name,url){ if(!name||!url||fontsDone[name]) return; const ff=new FontFace(name,`url(${url})`); await ff.load(); document.fonts.add(ff); fontsDone[name]=1; }
 // v4.9.1: imagen subida → asset. Si es un GIF / APNG / WebP ANIMADO se guarda el original (todos sus fotogramas); si no, PNG reducido
@@ -103,7 +103,7 @@ function makeKit(o){
     ${o.kinds.length>1?`<fieldset class="wide"><legend>Tipo</legend>${o.groups?`<label>Categoría<select id="${id('category')}">${o.groups.map(([label],i)=>`<option value="${i}">${esc(label)}</option>`).join('')}</select></label>`:''}<div class="chips" id="${id('kinds')}">${o.kinds.map(k2=>`<button class="chip" data-kind="${k2}">${esc(ELEMENTS[k2].label)}</button>`).join('')}</div><p class="hint" id="${id('khint')}"></p></fieldset>`:''}
     <fieldset><legend>Contenido</legend>${(o.tools||[]).length?`<div class="btnrow">${o.tools.map((x,i)=>`<button data-tool="${i}">${esc(x.label)}</button>`).join('')}</div>`:''}<div class="kitform" id="${id('form')}"></div>${previewActions?`<div class="btnrow">${previewActions}</div>`:''}<p class="hint" id="${id('info')}"></p><p class="warn" id="${id('warn')}" role="status"></p></fieldset>
     <fieldset class="wide" id="${id('tnset')}" hidden><legend>Fondo túnel</legend><div class="kitform tnform" id="${id('tn')}"></div><p class="hint" id="${id('tninfo')}"></p></fieldset>
-    <fieldset><legend>Tema</legend>${o.compactThemes?'<details><summary>Elegir tema</summary>':''}<div id="${id('temas')}"></div>${o.compactThemes?'</details>':''}
+    <fieldset${o.overlayEditor?' class="wide"':''}><legend>${o.overlayEditor?'Presets':'Tema'}</legend>${o.compactThemes?'<details><summary>Elegir tema</summary>':''}<div id="${id('temas')}"${o.overlayEditor?' hidden':''}></div>${o.compactThemes?'</details>':''}
       ${o.tab==='motion'?`<h3>Presets de ${esc(TAB_INFO[o.tab][0])}</h3>`:'<details class="editor-section"><summary>Presets</summary>'}<label>Mis presets<select id="${id('psel')}"></select></label>
       <div class="btnrow"><button id="${id('pload')}">Cargar</button><button id="${id('pdel')}">Borrar</button></div>
       <div class="row"><label>Nombre<input type="text" id="${id('pname')}" placeholder="Ej.: Directo Halloween"></label><button id="${id('psave')}" style="align-self:end">Guardar preset</button></div>${o.tab==='motion'?'':'</details>'}</fieldset>
@@ -118,15 +118,15 @@ function makeKit(o){
       <div class="row3" data-xs="custom"><label>Ancho (px)<input type="number" data-x="cw" min="64" max="7680" step="2"></label><label>Alto (px)<input type="number" data-x="ch" min="64" max="7680" step="2"></label><p class="hint">Personalizado: este tamaño manda sobre el formato 16:9 / 9:16 / 1:1.</p></div>
       <div class="row3"><label data-xs="bgc">Color de fondo<input type="color" data-x="bgc"></label>
         <label data-xs="fmt">Formato transparente<select data-x="fmt">${FMT_OPTS}</select></label></div>
-      <details class="context-help"><summary aria-label="Ayuda sobre formatos de salida" title="Qué formato elegir">?</summary><p>MOV o ProRes con alfa conservan la transparencia. MP4 usa el fondo seleccionado. El HTML de OBS se abre como fuente de navegador y, si activas el calendario, incluye una copia de las fechas.</p></details>
+      <details class="context-help"><summary aria-label="Ayuda sobre formatos de salida" title="Qué formato elegir">?</summary><p>${o.overlayEditor?'Usa MOV con alfa y un lienzo transparente para superponer el clip. Para MP4, elige un fondo de salida. PNG guarda el fotograma actual. En Windows puedes arrastrar el archivo desde Descargas de WebView2 a tu editor.':'MOV o ProRes con alfa conservan la transparencia. MP4 usa el fondo seleccionado. El HTML de OBS se abre como fuente de navegador y, si activas el calendario, incluye una copia de las fechas.'}</p></details>
       <details class="editor-section"><summary>Ajustes avanzados de video</summary><div class="qrow" data-qual="1"></div></details>
       ${o.adaptFormat?formatCopyHTML():''}
-      <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button>${exportShelfOn?`<button type="button" id="${id('expQuick')}" title="Usar la última carpeta de video y elegir un nombre disponible">Exportar rápido</button>`:''}<button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}">Añadir a la Lista</button>${extraButtons(false)}</div>
-      <h3>OBS</h3>
+      <div class="btnrow"><button class="go" id="${id('exp')}">Exportar video</button>${exportShelfOn?`<button type="button" id="${id('expQuick')}" title="Usar la última carpeta de video y elegir un nombre disponible">Exportar rápido</button>`:''}<button id="${id('png')}">PNG fijo</button><button id="${id('wav')}">Solo el audio (.wav)</button><button id="${id('list')}"${o.overlayEditor?' hidden':''}>Añadir a la Lista</button>${extraButtons(false)}</div>
+      ${o.overlayEditor?'<div hidden>':''}<h3>OBS</h3>
       <div class="row3"><label>Repetir cada (min)<input type="number" data-x="obsEvery" min="0" max="180"></label><label>Primera vez a los (min)<input type="number" data-x="obsFirst" min="0" max="180" step="0.5"></label>
         <div class="checks"><label data-xs="crop"><input type="checkbox" data-x="crop">Recortar al contenido (MOV / PNG): solo la caja del elemento, sin lienzo vacío</label><label><input type="checkbox" data-x="obsShow">Salir al hacer visible la fuente</label><label><input type="checkbox" data-x="obsDyn">Activar calendario de festividades</label><button type="button" class="mini calendar-help" aria-label="Abrir el calendario de festividades" title="Administra las festividades activas en el calendario">?</button><label data-xs="persist"><input type="checkbox" data-x="persist">Siempre visible</label></div></div>
       <button class="go" id="${id('obs')}">Descargar para OBS (.html)</button><button data-kitlink="${o.tab}" title="Programa de PC: un enlace fijo para OBS que se actualiza solo al cambiar los ajustes">🔗 Enlace en vivo para OBS</button>
-      <p class="hint" id="${id('xhint')}"></p><p class="status" id="${id('st')}" role="status"></p></fieldset>${o.tab==='motion'?'':'</details>'}</div>`;
+      <p class="hint" id="${id('xhint')}"></p>${o.overlayEditor?'</div>':''}<p class="status" id="${id('st')}" role="status"></p></fieldset>${o.tab==='motion'?'':'</details>'}</div>`;
   $(id('temas')).innerHTML=themeChipsHTML();
   if(o.groups){
     const category=$(id('category')), kinds=$(id('kinds'));
@@ -166,7 +166,8 @@ function makeKit(o){
     const layoutHTML=fields=>fields.map(f=>fieldHTML({...f,k:'L_'+f.k},layValues)).join('');
     const anim=$(id('anim'));
     if(anim) anim.innerHTML=layoutHTML(lay.filter(f=>f.k!=='h_anim'&&animHas(f)));
-    $(id('lay')).innerHTML=layoutHTML(anim?lay.filter(f=>!animHas(f)):lay)+'<p class="hint">X/Y en píxeles de 1080p (se escalan solos a 1440p y 4K). Tamaño 100 % = el normal.</p>';
+    $(id('lay')).innerHTML=layoutHTML(anim?lay.filter(f=>!animHas(f)):lay)+(o.overlayEditor?'':'<p class="hint">X/Y en píxeles de 1080p (se escalan solos a 1440p y 4K). Tamaño 100 % = el normal.</p>');
+    if(o.overlayEditor&&anim) anim.parentElement.hidden=true;
     const tnc=Object.assign({},c,{bg:st.exp.bg}), tnOn=tnActive(tnc); $(id('tnset')).hidden=!tnOn;   // v4.6: panel del túnel solo cuando se usa
     if(tnOn){ $(id('tn')).innerHTML=TN_FIELDS.filter(f=>!(f.k==='tn_loop'&&(c.loopLen&&c.bgMode==='tunnel'))&&(!f.show||f.show(c))).map(f=>fieldHTML(f,c)).join(''); say(id('tninfo'),tnInfo(c,c.bgMode==='tunnel'&&c.loopLen?c.loopLen:tnLoopOf(c))); }
     root.querySelectorAll('[data-extra]').forEach(b=>{ const x=o.extra[+b.dataset.extra]; b.hidden=!!(x.show&&!x.show(c)); });
@@ -196,9 +197,10 @@ function makeKit(o){
   // ---------- trabajo para la vista previa y las exportaciones ----------
   K.job=(bg)=>{ if(!K.dirty && K._job && bg===undefined) return K._job; const c=kitResolve(K.cfg()); c.bg=bg!==undefined?bg:st.exp.bg; c.bgc=st.exp.bgc; c._photo=Object.hasOwn(c,'img_projectPhoto')?ASSET_IMGS[c.img_projectPhoto]||null:photo; if(bg===undefined){ c._live=true; if(o.tab==='stream'&&c.kind==='prediccion') c._predictionPreview=true; }
     const ub={}; (el().sounds||[]).forEach(([e])=>{ if(c['s_'+e]==='file'&&c['f_'+e]&&audCache[c['f_'+e]]) ub[e]=audCache[c['f_'+e]]; });
+    o.attachMedia?.(c);
     const j={cfg:c,ub}; if(bg===undefined){ K._job=j; K.dirty=false; } return j; };
   K.loadAssets=async()=>{ const c=K.cfg(); await kitLoadImgs(c);
-    for(const [e] of el().sounds||[]){ const k2=c['f_'+e]; if(c['s_'+e]==='file'&&k2&&!audCache[k2]){ try{ audCache[k2]=await getAC().decodeAudioData(await (await fetch(assetGet(k2))).arrayBuffer()); }catch(err){} } } K.dirty=true; };
+    for(const [e] of el().sounds||[]){ const k2=c['f_'+e]; if(c['s_'+e]==='file'&&k2&&!audCache[k2]){ try{ audCache[k2]=await getAC().decodeAudioData(await (await fetch(assetGet(k2))).arrayBuffer()); }catch(err){} } } await o.loadMedia?.(c); K.dirty=true; };
   // ---------- eventos ----------
   const num=(f,v)=>f&&['number','range'].includes(f.t)?(+v||0):v;
   const fOf=k2=>(el().fields||[]).concat(TN_FIELDS).find(f=>f.k===k2);
@@ -335,17 +337,21 @@ function makeKit(o){
     const cutTag=elOf(c0).cutName?elOf(c0).cutName(kitResolve(c0),fps):elOf(c0).cut?`_cut${Math.round(elOf(c0).cut(kitResolve(c0))*fps)}`:'';   // fotograma de corte del stinger (OBS / Premiere)
     const cropTag=(st.exp.crop&&!opq&&st.exp.bg==='alpha'&&o.tab!=='contador')?'_recorte':'';
     run(`${K.fname(c0)}${cutTag}${cropTag}_${W}x${H}_${fps}fps_${opq?'fondo.mp4':fmt==='mp4'?(st.exp.bg==='tunnel'?'tunel.mp4':'croma.mp4'):fmtTail(fmt)}`, async name=>{
-      await K.loadAssets(); const j=K.job(fmt==='mp4'&&!opq?st.exp.bg:'alpha'); await ensureFont([j.cfg.font]); const D=elDur(j.cfg);
+      await K.loadAssets(); const j=K.job(fmt==='mp4'&&!opq?st.exp.bg:'alpha'); o.checkMedia?.(j.cfg); await ensureFont([j.cfg.font]); const D=elDur(j.cfg);
       const crop=(st.exp.crop&&fmt!=='mp4'&&o.tab!=='contador')?cropRect(j.cfg,W,H):null;
-      const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps,crop});
+      const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps,crop,streamMOV:o.overlayEditor});
       if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliver(name,blob); },{quick}); };
-  $(id('png')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0);
-    run(`${K.fname(c0)}${(st.exp.crop&&st.exp.bg==='alpha'&&o.tab!=='contador'&&!elOf(c0).full)?'_recorte':''}_${W}x${H}.png`, async name=>{ await K.loadAssets(); const j=K.job(); await ensureFont([j.cfg.font]); const oc=new OffscreenCanvas(W,H);
-      elDraw(oc.getContext('2d'),W,H,elOf(j.cfg).still(j.cfg),j.cfg,j.cfg.bg==='alpha'); const cr=(st.exp.crop&&j.cfg.bg==='alpha'&&o.tab!=='contador')?cropRect(j.cfg,W,H):null;
+  $(id('png')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0), frameTime=o.stillTime?.();
+    run(`${K.fname(c0)}${(st.exp.crop&&st.exp.bg==='alpha'&&o.tab!=='contador'&&!elOf(c0).full)?'_recorte':''}_${W}x${H}.png`, async name=>{ await K.loadAssets(); const j=K.job(); o.checkMedia?.(j.cfg); await ensureFont([j.cfg.font]); const oc=new OffscreenCanvas(W,H);
+      elDraw(oc.getContext('2d'),W,H,frameTime??elOf(j.cfg).still(j.cfg),j.cfg,j.cfg.bg==='alpha'); const cr=(st.exp.crop&&j.cfg.bg==='alpha'&&o.tab!=='contador')?cropRect(j.cfg,W,H):null;
       let out=oc; if(cr){ out=new OffscreenCanvas(cr.w,cr.h); out.getContext('2d').drawImage(oc,cr.x,cr.y,cr.w,cr.h,0,0,cr.w,cr.h); }
       await deliver(name, await out.convertToBlob({type:'image/png'})); }); });
-  $(id('wav')).addEventListener('click',()=>{ const j=K.job(); if(!events(j).length){ say(id('st'),'Este elemento no tiene sonidos activados.'); return; }
-    run(`${K.fname(j.cfg)}_audio.wav`, async n=>{ await deliver(n, toWav(await mixAudio([{job:j,t0:0}],elDur(j.cfg)))); }); });
+  $(id('wav')).addEventListener('click',()=>{ const j=K.job(); if(!o.loadMedia&&!events(j).length){ say(id('st'),'Este elemento no tiene sonidos activados.'); return; }
+    run(`${K.fname(j.cfg)}_audio.wav`, async n=>{ if(o.loadMedia) await K.loadAssets(); const job=o.loadMedia?K.job():j;
+      o.checkMedia?.(job.cfg);
+      const mixed=await mixAudio([{job,t0:0}],elDur(job.cfg));
+      if(!mixed) throw new Error('Añade una pista de audio audible dentro de la composición.');
+      await deliver(n,toWav(mixed)); }); });
   K.snapshot=(kind=st.kind)=>{ const full=cloneJ(K.cfg(kind)), E=ELEMENTS[kind], snd={};
     const rs=kitResolve(Object.assign({},full)); (E.sounds||[]).forEach(([e])=>{ if(rs['s_'+e]==='file'&&rs['f_'+e]) snd[e]={k:rs['f_'+e],n:rs['n_'+e]||'propio'}; });
     const savedPhoto=E.usesPhoto?.(full)?full.img_projectPhoto??assetPut(photoURL):null;

@@ -1,5 +1,13 @@
 # Relevo · Choky Studio
 
+## #116 · Meme Studio · In Progress
+
+`Choky` y `origin/Choky` verificados en la base `2cae52f92c99`, con la BETA 4.13.5 incluida. [Punto de recuperación](https://github.com/EKAChoky/Choky-Suite/tree/recovery/pre-meme-studio-2cae52f92c99) verificado antes de editar. [Incidencia #116](https://github.com/EKAChoky/Choky-Suite/issues/116).
+
+Compositor y pistas en `src/app/tab-meme-studio.js` y `src/engine/elements/meme-studio.js`. Integraciones en el kit, activos, Biblioteca, transporte, mezcla y codificación. `tools/meme-studio.test.mjs` verificó cuatro flujos en WebView2 aislado de Windows. Composición de PNG, texto, audio, animaciones y edición directa. Cabezal sincronizado al recortar y mover una pista. MOV ARGB/PCM, PNG con píxeles transparentes, WAV recortado y MP4 cuadrado. Restauración desde Mis proyectos, Descargas nativas y nombre distinto para la segunda exportación. Premiere queda pendiente de prueba manual.
+
+Siguiente · confirmar revisión limpia, desplegar 4.13.6, verificar título, acceso directo y contrato del actualizador, y publicar la BETA con su manifiesto.
+
 ## Política permanente de licencias · lote documental
 
 Rama `Choky`, base `b8765ff6e472`. Política previa a cada incorporación en [AGENTS.md](AGENTS.md#propiedad-intelectual-y-licencias), registrada también en [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md). [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) conserva el inventario existente y define los campos de registro. [ROADMAP.md](ROADMAP.md#hito-obligatorio-antes-del-lanzamiento-público-formal) registra el hito obligatorio de auditoría independiente. La BETA vigente es [4.13.5](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-cee1a658ed09), revisión `cee1a658ed09`.

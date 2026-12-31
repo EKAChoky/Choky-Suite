@@ -31,7 +31,8 @@ document.addEventListener('pointerdown', e=>{ if (!e.target.closest?.('#side .ta
 function synthBuf(name){ if(!synthCache[name]){ const d=synth(name), b=getAC().createBuffer(1,d.length,SR); b.copyToChannel(d,0); synthCache[name]=b; } return synthCache[name]; }
 function bufFor(c,ub,e){ const name=c['s_'+e]; if(!name||name==='none') return null; if(name==='file') return ub[e]||null; return synthBuf(name); }
 const curJob = ()=> curTab==='alertas' ? alertJob() : (typeof KIT!=='undefined'&&KIT[curTab]) ? KIT[curTab].job() : ({cfg:Object.assign({},cfg,{_photoShape:photoShapeNow()}), ub:userBuf});
-function events(job){ const c=job.cfg, ev=elCues(c).map(([e,t,rate])=>({e,t,rate:rate||1})); return ev.map(o=>({...o,buf:bufFor(c,job.ub,o.e),vol:+c['v_'+o.e]})).filter(o=>o.buf&&o.vol>0); }
+function events(job){ const c=job.cfg, E=elOf(c); if(E.audioEvents) return E.audioEvents(job);
+  const ev=elCues(c).map(([e,t,rate])=>({e,t,rate:rate||1})); return ev.map(o=>({...o,buf:bufFor(c,job.ub,o.e),vol:+c['v_'+o.e]})).filter(o=>o.buf&&o.vol>0); }
 // Conserva el volumen persistido como única fuente de verdad. Solo se recuerda el valor para reactivar el canal.
 const previewUnmute = new Map();
 function previewSoundKey(channel){
@@ -53,7 +54,7 @@ function syncPreviewAudio(){
     editor.hidden=editor.dataset.audioTab!==curTab||!editor.querySelector('[data-audio-volume]');
     if(!editor.hidden) visible=editor;
   }
-  const panel=$('pvAudio'), hidden=!visible;
+  const panel=$('pvAudio'), hidden=!visible&&curTab!=='meme';
   if(visible) for(const input of visible.querySelectorAll('[data-audio-volume]')){
     if(!input.parentElement.classList.contains('pv-volume')){
       const row=document.createElement('div');
@@ -94,7 +95,10 @@ function playNow(buf,vol,rate,key){
 async function mixAudio(segs,total,extra){ // segs = [{job, t0}] → AudioBuffer estéreo 48 kHz (o null si no hay sonidos); extra = un audio entero desde 0 s (v4.8: «Exportar con mi audio»)
   const all=[]; segs.forEach(s=>events(s.job).forEach(x=>all.push({...x,t:x.t+s.t0}))); if(extra) all.push({buf:extra,vol:1,t:0,rate:1}); if(!all.length) return null;
   const o=new OfflineAudioContext(2,Math.ceil(total*SR),SR);
-  all.forEach(x=>{ const s=o.createBufferSource(), g=o.createGain(); s.buffer=x.buf; if(x.rate&&x.rate!==1) s.playbackRate.value=x.rate; g.gain.value=x.vol; s.connect(g).connect(o.destination); s.start(x.t); });
+  all.forEach(x=>{ const s=o.createBufferSource(), g=o.createGain(); s.buffer=x.buf; if(x.rate&&x.rate!==1) s.playbackRate.value=x.rate; g.gain.value=x.vol; s.connect(g).connect(o.destination);
+    if(x.length===undefined) s.start(x.t);
+    else s.start(x.t,x.offset,x.length);
+  });
   return o.startRendering(); }
 function toWav(ab){ const L=ab.getChannelData(0), R=ab.numberOfChannels>1?ab.getChannelData(1):L, n=L.length, b=new DataView(new ArrayBuffer(44+n*4));
   const w=(o,s)=>[...s].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));

@@ -168,9 +168,9 @@ function loop(now){
   let job = pv ? pv.jobs[pv.i] : curJob(), D=elDur(job.cfg);
   if (playing){
     if (pv){ tt=Math.max(0,(now-t0)/1000); if(tt>D+(pv.i<pv.jobs.length-1?pv.gap:0.4)){ pv.i++; if(pv.i>=pv.jobs.length){ endPv(); job=curJob(); D=elDur(cfg); } else { t0=now; tt=0; lastT=0; job=pv.jobs[pv.i]; D=elDur(job.cfg); pvLabel(); } } }
-    else tt=Math.max(0,((now-t0)/1000)%(curTab==='motion'||ambientLoop(job.cfg)?D:D+0.4));   // el reloj del fotograma puede ir un poco por detrás de t0 justo tras reiniciar
+    else tt=Math.max(0,((now-t0)/1000)%(['motion','meme'].includes(curTab)||ambientLoop(job.cfg)?D:D+0.4));   // el reloj del fotograma puede ir un poco por detrás de t0 justo tras reiniciar
     $('scrub').max=D; $('scrub').value=Math.min(tt,D);
-    if (cfg.prevSnd && ac && ac.state==='running' && !busy){ const a=tt>=lastT?lastT:-1; events(job).forEach(x=>{ if(x.t>a && x.t<=tt) playNow(x.buf,x.vol,x.rate,pv?undefined:previewSoundKey(x.e)); }); }
+    if (curTab!=='meme'&&cfg.prevSnd && ac && ac.state==='running' && !busy){ const a=tt>=lastT?lastT:-1; events(job).forEach(x=>{ if(x.t>a && x.t<=tt) playNow(x.buf,x.vol,x.rate,pv?undefined:previewSoundKey(x.e)); }); }
     lastT=tt; }
   const editing3d=curTab==='efectos'&&['texto3d','logo3d'].includes((pv?curJob():job).cfg.kind);
   if(!editing3d) showPreviewCacheStatus();
@@ -178,13 +178,15 @@ function loop(now){
   else if(busy&&(!previewCacheBadge.isConnected||previewCacheBadge.hidden))
     showPreviewCacheStatus('unavailable','vista previa ocupada');
   if(curTab==='motion'&&!pv) motionSyncClock(D);
-  const motionTime=curTab==='motion'&&!pv?motionPreviewTime(job.cfg,Math.min(tt,D),playing):null;
+  if(curTab==='meme') memeSyncTransport(job,D);
+  const motionTime=curTab==='motion'&&!pv?motionPreviewTime(job.cfg,Math.min(tt,D),playing):curTab==='meme'&&!playing?Math.min(tt,D):null;
   const staticMotion=motionTime!==null;
   const paintKey=motionPreviewPaint;
   const paintMatches=staticMotion&&paintKey?.job===job&&paintKey.w===cv.width&&paintKey.h===cv.height&&paintKey.guides===QUAL.guides&&paintKey.motionTime===motionTime;
   if(!staticMotion) motionPreviewPaint=null;
   if(!busy&&!paintMatches){ try{ if(pv||curTab!=='efectos'||!preview3dFrame(ctx,cv.width,cv.height,Math.min(tt,D),job.cfg,D,now,playing)) elDraw(ctx,cv.width,cv.height,Math.min(tt,D),job.cfg,false); if(QUAL.guides) drawSafeGuides(ctx,cv.width,cv.height);
       if(curTab==='motion') motionUpdateSelection();
+      if(curTab==='meme') memeUpdateSelection();
       if(staticMotion) motionPreviewPaint={job,w:cv.width,h:cv.height,guides:QUAL.guides,motionTime}; }
     catch(e){ if(editing3d) showPreviewCacheStatus('unavailable','error en vista previa'); try{ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.fillStyle='rgba(20,16,30,.85)'; ctx.fillRect(0,cv.height-44,cv.width,44);
       ctx.fillStyle='#ffb4b4'; ctx.font='600 16px Inter, sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('No se pudo dibujar la vista previa: '+String(e&&e.message||e).slice(0,120),14,cv.height-22); }catch(_){}
@@ -193,16 +195,16 @@ function loop(now){
 const previewFrames = lifeFrame(loop), previewStates = new Map();
 function hidePreview(id){
   previewFrames.onHide();
-  if(id==='motion') motionPreviewPaint=null;
+  if(id==='motion'||id==='meme') motionPreviewPaint=null;
   if(id==='efectos'){ clearPreview3d(); t3ReleasePreview(); showPreviewCacheStatus(); }
   previewStates.set(id, { playing, tt, lastT, pv });
 }
 function showPreview(id){
   const state = previewStates.get(id);
-  ({ playing, tt, lastT, pv } = state || { playing:true, tt:0, lastT:0, pv:null });
+  ({ playing, tt, lastT, pv } = state || { playing:id!=='meme', tt:0, lastT:0, pv:null });
   t0 = performance.now() - tt * 1000;
   $('play').textContent = playing ? '❚❚' : '▶';
-  $('replay').textContent = id==='motion' ? 'Reiniciar' : 'Probar';
+  $('replay').textContent = id==='motion'||id==='meme' ? 'Reiniciar' : 'Probar';
   $('play').setAttribute('aria-label', playing ? 'Pausar' : 'Reproducir');
   const duration = elDur((pv ? pv.jobs[pv.i] : curJob()).cfg);
   $('scrub').max = duration;

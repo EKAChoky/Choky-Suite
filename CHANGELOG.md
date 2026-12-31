@@ -1,5 +1,11 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.13.6 · Meme Studio
+
+- Componer overlays con imágenes transparentes, texto editable y hasta cuatro pistas de audio independientes. Incluye transformaciones directas, orden, visibilidad, duplicado y deshacer/rehacer. [#116](https://github.com/EKAChoky/Choky-Suite/issues/116)
+- Recortar y desplazar pistas, ajustar la duración, oír el audio desde el cabezal y aplicar entradas, salidas y animaciones continuas.
+- Exportar MOV con alfa, MP4, PNG del cabezal o WAV. Usar formatos horizontal, vertical y cuadrado, restaurar las capas desde Mis proyectos y acceder a los archivos mediante Descargas de Windows.
+
 ## 4.13.5 · Actualizaciones de software · beta-cee1a658ed09
 
 - Buscar actualizaciones de Windows al abrir o desde Ajustes, con canales Estable y BETA configurable.
