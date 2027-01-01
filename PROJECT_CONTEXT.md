@@ -78,7 +78,8 @@ La credencial usada para GitHub Issues carece del acceso adicional al [proyecto 
 
 - Three.js necesita exterior horario e interiores antihorarios. Logo conserva una única textura sRGB liberada con la vista previa y usa materiales originales para laterales. Colores originales y reverso legible se pueden desactivar.
 
-- ambientLoop limita la fase periódica a dos efectos. Ajustar por cuadros enteros en exportación individual y repetir solo el HTML individual. No alterar listas ni programaciones normales.
+- `ambientLoop` admite Polvo, Partículas y los efectos cinematográficos marcados como periódicos. La exportación individual distribuye el ciclo entre cuadros enteros y el HTML individual puede repetirlo. Las listas y programaciones conservan su flujo.
+- Efectos cinematográficos (#117) reutiliza `fxDef`, `animComposite` y los perfiles del kit. `cinematic-effects.js` dibuja sin leer píxeles de la vista previa. El grano usa ocho teselas procedurales fijas de 112 × 112; los MOV nativos de los seis efectos se escriben por bloques. VHS/CRT con imagen fija usa bandas de un recurso local guardado con el proyecto. Su modo de superposición omite ese recurso en el render y en el HTML exportado.
 
 - layerAlpha atenúa el resultado completo de themeBack. particleFrame permite animar las partículas por tarjeta con el fondo en tiempo absoluto.
 

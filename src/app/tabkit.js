@@ -344,7 +344,7 @@ function makeKit(o){
     run(`${K.fname(c0)}${cutTag}${cropTag}_${W}x${H}_${fps}fps_${opq?'fondo.mp4':fmt==='mp4'?(st.exp.bg==='tunnel'?'tunel.mp4':'croma.mp4'):fmtTail(fmt)}`, async name=>{
       await K.loadAssets(); const j=K.job(fmt==='mp4'&&!opq?st.exp.bg:'alpha'); o.checkMedia?.(j.cfg); await ensureFont([j.cfg.font]); const D=elDur(j.cfg);
       const crop=(st.exp.crop&&fmt!=='mp4'&&o.tab!=='contador')?cropRect(j.cfg,W,H):null;
-      const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps,crop,streamMOV:videoOnly});
+      const blob=await renderVideo(name,[{job:j,t0:0,D}],D,fmt,frameProg(fmt==='zip'?'Renderizando ':'Codificando '),{dims:[W,H],fps,crop,streamMOV:videoOnly||elOf(c0).streamMOV});
       if(cancel||!blob){ if(blob?.__file) await ffRemoveTemp(blob.tempDir); return; } await deliver(name,blob); },{quick}); };
   $(id('png')).addEventListener('click',()=>{ const c0=K.cfg(), [W,H]=dimsK(c0), frameTime=o.stillTime?.();
     run(`${K.fname(c0)}${(st.exp.crop&&st.exp.bg==='alpha'&&o.tab!=='contador'&&!elOf(c0).full)?'_recorte':''}_${W}x${H}.png`, async name=>{ await K.loadAssets(); const j=K.job(); o.checkMedia?.(j.cfg); await ensureFont([j.cfg.font]); const oc=new OffscreenCanvas(W,H);

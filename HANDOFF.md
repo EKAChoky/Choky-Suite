@@ -1,5 +1,11 @@
 # Relevo · Choky Studio
 
+## Lote activo · #117 Efectos cinematográficos · In Progress
+
+`Choky` y `origin/Choky` sincronizados en `fa1a02f`. Se verificaron la BETA 4.13.14 `0d0521a75397` y la base protegida `ff0683a27d72`. El lote añade seis efectos procedurales al editor existente. Timeline Studio #82 conserva su aprobación manual pendiente.
+
+Candidata 4.13.15. Motor en `cinematic-effects.js`, alta de variantes en `tab-efectos.js` y escritura MOV por bloques reutilizada del kit. Sin nuevos recursos ni dependencias de terceros. Pasaron cuatro comprobaciones en WebView2 aislado con `tools/cinematic-effects.test.mjs`: alfa, bucles, controles, preset y proyecto, MOV, ProRes y MP4 en Descargas. El grano usa 401.408 bytes de teselas. Siguiente acción: comprobar el binario limpio, superar la puerta Windows e inspeccionar el acceso instalado antes de publicar.
+
 ## Entrega vigente · #82 Timeline Studio · Ready for Beta Testing
 
 `Choky` y `origin/Choky` sincronizados en `33cac0a` al comenzar. Incluyen la etiqueta de la BETA 4.13.13 `a6cbfc430709` y la base protegida del monitor `ff0683a27d72`. El piloto autorizado incluye edición de eventos, cámara, animación, fondos, proyectos y exportación. El resto de recursos documentales sigue en el backlog.

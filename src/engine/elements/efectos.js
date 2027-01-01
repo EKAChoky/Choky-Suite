@@ -11,7 +11,7 @@ const fxEnv = (t,D,a,r)=>clamp(Math.min(t/Math.max(0.001,a),(D-t)/Math.max(0.001
 function fxThemeShape(c,alpha){ const T=themeFor(c,alpha), sp=T&&(T.particles||[]).find(p=>p.shape&&SHAPES[p.shape]); return sp?{f:SHAPES[sp.shape],cols:sp.colors}:null; }
 const FX_LOOP={k:'seamless',t:'check',label:'Bucle continuo',hint:'Sin entrada ni salida. Repite el video en tu editor o usa el HTML individual en OBS.'};
 function ambientLoop(c){
-  return !!c?.seamless && (c.kind==='fx_particles'||c.kind==='fx_dust');
+  return !!c?.seamless && (c.kind==='fx_particles'||c.kind==='fx_dust'||ELEMENTS[c.kind]?.ambientLoop===true);
 }
 function fxDef(key,label,hint,defaults,fields,draw,extra){ ELEMENTS[key]=Object.assign({label, tab:'efectos', full:true, hint, defaults:Object.assign({fxCol:'', fxSize2:100, fxInt:100, fxX:50, fxY:50, tema:'none'},defaults),
   fields:(fields||[]).concat(FX_COMMON), sounds:[], noSoundPanel:true, cues:()=>[], dur:c=>Math.max(0.4,+c.dur||2), idle:()=>[0,0], still:c=>Math.max(0.4,+c.dur||2)*0.35,

@@ -1,5 +1,10 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.13.15 · Efectos cinematográficos
+
+- Añade destello anamórfico, onda expansiva, VHS/CRT, grano de cine y rayas, haces de luz y arcos eléctricos al editor Efectos. Controles de color, opacidad, intensidad, tamaño, duración, velocidad, posición, dirección y brillo según el efecto. [#117](https://github.com/EKAChoky/Choky-Suite/issues/117)
+- Cinco efectos admiten bucle continuo. La entrada y la salida usan la biblioteca de animaciones. VHS/CRT tiene una superposición con alfa y un modo que incorpora y procesa una imagen fija elegida en Choky.
+
 ## 4.13.14 · Timeline Studio · beta-0d0521a75397
 
 - Crea cronologías de hasta 20 eventos con año, fecha o etiqueta, texto, imagen e icono. Añade, duplica, reordena, mueve y redimensiona tarjetas. Distribución horizontal, vertical o alternada y separación uniforme, por fecha o ajustada por evento. [#82](https://github.com/EKAChoky/Choky-Suite/issues/82)

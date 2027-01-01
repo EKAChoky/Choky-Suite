@@ -53,7 +53,20 @@ function fxPickBg(){ const inp=document.createElement('input'); inp.type='file';
       else { const im=await readImage(f); const c=document.createElement('canvas'), s=Math.min(1,1920/im.width); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); fxBg=c.toDataURL('image/jpeg',0.88); }
       fxApplyBg(); say('efectos_st','Vista previa sobre tu material. (El fondo solo se ve aquí: los videos salen con transparencia.)'); }
     catch(e){ say('efectos_st','No pude usar ese archivo: '+errTxt(e)); } }; inp.click(); }
-makeKit({tab:'efectos', kinds:['texto3d','logo3d',...FX_KINDS],
+function fxCinematicInfo(c){
+  if(!ELEMENTS[c.kind]?.cinematic) return '';
+  if(c.kind==='fx_vhs_crt'&&c.cineMode==='source'){
+    return c.img_cineSource?
+      'La imagen fija seleccionada se procesa y queda incluida en el archivo. La referencia de vista previa es independiente.':
+      'Elige una imagen fija para aplicar la distorsión y exportar la composición.';
+  }
+  return 'Con un perfil alfa, coloca la superposición encima de tu video. El archivo no deforma las pistas inferiores en Premiere.';
+}
+makeKit({tab:'efectos', kinds:['texto3d','logo3d',...FX_KINDS,...CINE_KINDS],info:fxCinematicInfo,
+  checkMedia(c){
+    if(c.kind==='fx_vhs_crt'&&c.cineMode==='source'&&!cineInput(c))
+      throw new Error('Elige una imagen fija disponible para exportar la composición VHS / CRT.');
+  },
   extra:[{label:'⬇ Presets de Premiere (.prfpset) + archivo de prueba', run:()=>fxPremiere()},
     {label:'⬇ Pack de 24 transiciones para Premiere (carpeta con LEEME)', run:K=>fxPack(K)},
     {preview:true,label:'Vista previa sobre una imagen de ejemplo', run:()=>{ fxBg=fxSampleImage(); fxApplyBg(); }},

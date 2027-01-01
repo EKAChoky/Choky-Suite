@@ -1,5 +1,9 @@
 # Choky Studio Development
 
+## Efectos cinematográficos · In Progress
+
+[#117](https://github.com/EKAChoky/Choky-Suite/issues/117) · Seis efectos procedurales con controles, bucles aplicables, entrada y salida, superposición transparente y composición VHS/CRT con imagen fija. Se conserva la validación manual pendiente de #82.
+
 ## BETA 4.13.14 · Timeline Studio
 
 [#82](https://github.com/EKAChoky/Choky-Suite/issues/82) · **Ready for Beta Testing**. Piloto de cronologías animadas con edición directa, fondos compartidos, proyectos y exportación. Publicada e instalada desde `0d0521a75397`. Otros recursos de Documentary Studio quedan pendientes. [Evidencia y descarga](HANDOFF.md#entrega-vigente--82-timeline-studio--ready-for-beta-testing).

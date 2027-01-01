@@ -67,6 +67,14 @@ Para hacer **zoom o sacudida a varios clips a la vez**: selecciónalos → clic 
 
   El fondo solo se ve en la vista previa: el archivo sale con transparencia.
 
+### Efectos cinematográficos
+
+En **Efectos**, elige destello anamórfico, onda expansiva, interferencia VHS/CRT, grano de cine y rayas, haces de luz o arcos eléctricos. Los controles se adaptan a cada efecto. Elige **Bucle continuo** donde esté disponible o ajusta la entrada, la salida y sus tiempos. La onda expansiva es un pulso individual.
+
+Con un perfil **MOV con transparencia** o **ProRes 4444 con alfa**, exporta el efecto y colócalo sobre tu clip en Premiere. VHS/CRT en **Superposición transparente** añade escaneo y estática. La onda expansiva añade anillos luminosos. Un clip alfa encima de una pista no puede deformar por sí solo el video de la pista inferior.
+
+En **VHS/CRT → Composición con mi imagen fija**, selecciona la imagen que se incluirá en la salida. Choky desplaza bandas de sus propios píxeles antes de exportar. Usa MP4 para un clip opaco o un perfil alfa si necesitas conservar transparencia del material. Los botones de imagen de ejemplo o fotograma de referencia siguen siendo solo para la vista previa.
+
 ## 3. Pack de transiciones
 - **Exportar:** **«⬇ Pack de 24 transiciones»** hace una carpeta con, de cada transición:
   - el **clip con alfa** (MOV, ProRes o WebM, según Exportar);
