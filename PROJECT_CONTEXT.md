@@ -4,6 +4,8 @@ Choky Studio es un editor audiovisual de escritorio en español latinoamericano 
 
 ## Arquitectura y fuentes
 
+La barra lateral mantiene los botones y destinos de `src/index.html`. `src/app/sidebar.js` guarda ancho, visibilidad, grupos, pie y orden en `chokySidebar`, fuera de proyectos y presets. El modo adaptativo guarda por herramienta el tiempo de uso local en foco, acotado a 60 segundos desde la última interacción. La sesión se cierra al cambiar de herramienta, perder foco, ocultar o cerrar la ventana. El orden solo se aplica al abrir, seleccionar el modo o pedir actualizar o restablecer. El original conserva el orden del HTML.
+
 | Área | Ubicación y contrato |
 |---|---|
 | Arranque e interfaz | `src/index.html` ordena los includes, `src/styles.css` define la interfaz y `src/app/` reúne editores, pestañas, estado local, puentes nativos y exportación. Los scripts de aplicación comparten su ámbito. [Estándar de interfaz](UI_GUIDELINES.md). |

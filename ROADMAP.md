@@ -4,6 +4,8 @@
 
 [#56](https://github.com/EKAChoky/Choky-Suite/issues/56) · **Ready** para revisión documental. La [política canónica](AGENTS.md#dirección-vigente--cierre-funcional) fija la dirección de producto. El [inventario y plan de cierre](docs/FUNCTIONAL_COMPLETION.md) ordena los lotes y sus dependencias desde la BETA 4.13.16. Las fases anteriores conservan su evidencia y alcance.
 
+[#68 · Barra lateral y ayuda de Timeline Studio](https://github.com/EKAChoky/Choky-Suite/issues/68) · **In Progress** por prioridad explícita del responsable. El recorte de Meme Studio sigue en Backlog.
+
 ## BETA 4.13.17 · Instalación y reapertura
 
 [#60](https://github.com/EKAChoky/Choky-Suite/issues/60) · **Ready for Beta Testing**. Revisión `d22e69583446` instalada y publicada. El instalador conserva respaldos con nombres únicos. Verificados la puerta Windows, dos arranques desde el acceso habitual de Explorer y la reapertura mediante «Instalar ahora» desde una BETA anterior con perfil de prueba. Pendiente aceptación del responsable. [Evidencia y descarga](HANDOFF.md#60-instalación-y-reapertura-windows--ready-for-beta-testing).

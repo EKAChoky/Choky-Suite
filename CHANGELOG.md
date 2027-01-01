@@ -1,5 +1,11 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.13.18 · Barra lateral y ayuda de Timeline Studio
+
+- La navegación tiene categorías plegables, ancho ajustable y modo compacto. El pie conserva la versión y agrupa feedback y apoyo voluntario.
+- Ajustes permite conservar el orden original, personalizar cada categoría u ordenar por tiempo de uso local tras abrir la aplicación o actualizar el orden.
+- Timeline Studio incluye ayuda breve y plegable junto a Eventos.
+
 ## 4.13.17 · Instalación y reapertura Windows · beta-d22e69583446
 
 - El instalador conserva el ejecutable anterior en un respaldo nuevo con fecha UTC. Los respaldos previos permanecen disponibles y dejan de bloquear una actualización si están abiertos o son de solo lectura.

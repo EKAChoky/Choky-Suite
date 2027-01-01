@@ -13,6 +13,7 @@
     "test:ci": "node tools/suite.mjs test",
     "test:unit": "node build.mjs && node tools/dist.test.mjs && node --test --test-timeout=120000 tools/calendar.test.mjs tools/jarra.test.mjs tools/chat.test.mjs tools/pared.test.mjs tools/musica.test.mjs tools/destacado.test.mjs tools/prediccion.test.mjs tools/ssn.test.mjs && node tools/run.mjs tools/enlaces-sec.test.mjs --unit && node tools/run.mjs tools/secretos.test.mjs --unit && node tools/run.mjs tools/restaurar.test.mjs --unit && node tools/run.mjs tools/csp.test.mjs --unit && node tools/run.mjs tools/xss.test.mjs --unit",
     "test:identity": "node build.mjs && node tools/run.mjs tools/identity.test.mjs",
+    "test:sidebar": "node tools/run.mjs tools/sidebar.test.mjs",
     "test:alerts": "node build.mjs && node tools/run.mjs tools/alerts.test.mjs",
     "fake-sb": "node tools/run.mjs tools/fake-sb.mjs",
     "test:full": "node build.mjs && node tools/dist.test.mjs && node tools/run.mjs tools/csp.test.mjs && node tools/run.mjs tools/xss.test.mjs && node tools/run.mjs tools/pestanas.test.mjs && node --test --test-timeout=120000 tools/calendar.test.mjs && node tools/run.mjs tools/restaurar.test.mjs && node tools/run.mjs tools/identity.test.mjs && node tools/run.mjs tools/alerts.test.mjs && node tools/run.mjs tools/stream.test.mjs && node tools/run.mjs tools/qr.test.mjs && node tools/run.mjs tools/redes.test.mjs && node tools/run.mjs tools/rotulos.test.mjs && node tools/run.mjs tools/contador.test.mjs && node tools/run.mjs tools/escenas.test.mjs && node tools/run.mjs tools/packs.test.mjs && node tools/run.mjs tools/shapes.test.mjs && node tools/run.mjs tools/scenes.test.mjs && node tools/run.mjs tools/scene-live.test.mjs && node tools/run.mjs tools/redes-switch.test.mjs && node tools/run.mjs tools/layout.test.mjs && node tools/run.mjs tools/saveas.test.mjs && node tools/run.mjs tools/plataforma.test.mjs && node tools/run.mjs tools/redes-len.test.mjs && node tools/run.mjs tools/scene-screens.test.mjs && node tools/run.mjs tools/alertx.test.mjs && node tools/run.mjs tools/ciri.test.mjs && node tools/run.mjs tools/mrbeast.test.mjs && node tools/run.mjs tools/stream2.test.mjs && node tools/run.mjs tools/temas432.test.mjs && node tools/run.mjs tools/comentarios.test.mjs && node tools/run.mjs tools/edges.test.mjs && node tools/run.mjs tools/nocut.test.mjs rapido && node tools/run.mjs tools/fuzz.test.mjs && node tools/run.mjs tools/v44.test.mjs && node tools/run.mjs tools/mogrt.test.mjs && node tools/run.mjs tools/v46.test.mjs && node tools/run.mjs tools/v47.test.mjs && node tools/run.mjs tools/test.mjs --4k && node tools/run.mjs tools/sheets.mjs test-out/sheets && node tools/run.mjs tools/ui-shots.mjs test-out/ui sub qr redes alertas stream rotulos comentarios escenas comentarios carteles intros finales contador temas packs ajustes",
@@ -31,6 +32,6 @@
     "puppeteer": "^25.19.0",
     "resedit": "2.0.3"
   },
-  "version": "4.13.17",
-  "appVersion": "4.13.17"
+  "version": "4.13.18",
+  "appVersion": "4.13.18"
 }

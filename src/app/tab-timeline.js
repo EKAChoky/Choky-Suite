@@ -91,6 +91,14 @@ const timelineKit=makeKit({
   }
 });
 timelinePage.append(timelineFile);
+timelinePage.querySelector('fieldset > legend').insertAdjacentHTML('afterend',`
+  <details class="context-help" id="timelineHelp">
+    <summary aria-label="Ayuda para crear una línea de tiempo" title="Ayuda de Timeline Studio">?</summary>
+    <p><strong>Eventos.</strong> Pulsa Añadir y escribe «2019-06-15», «Inauguración» y una descripción breve. Usa Cargar imagen para añadir una foto y repite para el siguiente hito.</p>
+    <p><strong>Distribución.</strong> Prueba Alternada y Proporcional a la fecha para que los años más separados dejen más espacio. Elige Uniforme para dar el mismo espacio a cada hito.</p>
+    <p><strong>Movimiento.</strong> Elige Aparición secuencial y Cámara → Seguir cada evento. Prueba una entrada de 0,8 s y una pausa final de 2 s para leer la última tarjeta.</p>
+    <p><strong>Premiere.</strong> Elige Exportar y ProRes con alfa para superponer la cronología, con fondo de lienzo y de salida transparentes. Usa MP4 para una composición con fondo. En Windows, arrastra el archivo de Descargas al panel Proyecto.</p>
+  </details>`);
 
 function timelineEditor(host,c,_,fieldHTML){
   const rows=timelineEvents(c);

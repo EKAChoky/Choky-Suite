@@ -16,39 +16,85 @@
 <body>
 <div class="app">
 <nav class="side" id="side" aria-label="Secciones">
-  <p class="brand">Choky Studio<small>Botones y plantillas</small></p>
-  <button class="tab" data-tab="quick"><span class="ti" aria-hidden="true">✦</span>Creación rápida</button>
-  <button class="tab" data-tab="projects"><span class="ti" aria-hidden="true">▣</span>Mis proyectos</button>
-  <button class="tab" data-tab="library"><span class="ti" aria-hidden="true">▤</span>Biblioteca creativa</button>
-  <button class="tab" data-tab="sub"><span class="ti" aria-hidden="true">▶</span>Suscripción</button>
-  <button class="tab" data-tab="qr"><span class="ti" aria-hidden="true">▦</span>QR</button>
-  <button class="tab" data-tab="redes"><span class="ti" aria-hidden="true">◎</span>Redes</button>
-  <button class="tab" data-tab="alertas"><span class="ti" aria-hidden="true">✦</span>Alertas</button>
-  <button class="tab" data-tab="stream"><span class="ti" aria-hidden="true">◉</span>Stream</button>
-  <button class="tab" data-tab="ssn"><span class="ti" aria-hidden="true">❝</span>Social Stream Ninja</button>
-  <button class="tab" data-tab="rotulos"><span class="ti" aria-hidden="true">▭</span>Rótulos</button>
-  <button class="tab" data-tab="carteles"><span class="ti" aria-hidden="true">✎</span>Carteles</button>
-  <button class="tab" data-tab="comentarios"><span class="ti" aria-hidden="true">❝</span>Comentarios</button>
-  <button class="tab" data-tab="intros"><span class="ti" aria-hidden="true">✸</span>Intros y escenas</button>
-  <button class="tab" data-tab="stingers"><span class="ti" aria-hidden="true">◑</span>Stingers</button>
-  <button class="tab" data-tab="efectos"><span class="ti" aria-hidden="true">✺</span>Efectos</button>
-  <button class="tab" data-tab="motion"><span class="ti" aria-hidden="true">▤</span>Motion Scene Studio</button>
-  <button class="tab" data-tab="meme"><span class="ti" aria-hidden="true">▧</span>Meme Studio</button>
-  <button class="tab" data-tab="charts"><span class="ti" aria-hidden="true">▥</span>Gráficos y estadísticas</button>
-  <button class="tab" data-tab="maps"><span class="ti" aria-hidden="true">⌖</span>Mapas y rutas</button>
-  <button class="tab" data-tab="timeline"><span class="ti" aria-hidden="true">↦</span>Timeline Studio</button>
-  <button class="tab" data-tab="escenas"><span class="ti" aria-hidden="true">⧉</span>Escenas</button>
-  <button class="tab" data-tab="finales"><span class="ti" aria-hidden="true">▣</span>Pantallas finales</button>
-  <button class="tab" data-tab="contador"><span class="ti" aria-hidden="true">⏱</span>Contador</button>
-  <button class="tab" data-tab="temas"><span class="ti" aria-hidden="true">◐</span>Temas</button>
-  <button class="tab" data-tab="packs"><span class="ti" aria-hidden="true">▤</span>Packs</button>
-  <button class="tab" data-tab="calendario"><span class="ti" aria-hidden="true">▦</span>Calendario de festividades</button>
-  <button class="tab" data-tab="ajustes"><span class="ti" aria-hidden="true">⚙</span>Ajustes</button>
-  <div class="community-actions">
-    <button type="button" popovertarget="feedbackMenu" title="Abre las opciones para enviar comentarios, informar de errores o proponer mejoras.">Enviar feedback</button>
-    <button type="button" id="communityCoffee" title="Apoyo voluntario al desarrollo de Choky Studio."><span aria-hidden="true">☕</span> Buy me a coffee</button>
+  <div class="side-head">
+    <p class="brand">Choky Studio<small>Botones y plantillas</small></p>
+    <button type="button" id="sideToggle" aria-label="Contraer barra lateral" aria-expanded="true" aria-controls="sideList" title="Contraer barra lateral">‹</button>
   </div>
-  <p class="sidever">v__VERSION__</p>
+  <div id="sideList" class="side-list">
+    <details class="side-group" data-group="workspace" open>
+      <summary title="Espacio de trabajo" aria-label="Espacio de trabajo"><span class="side-group-icon" aria-hidden="true">▣</span><span class="side-label">Espacio de trabajo</span></summary>
+      <div class="side-tools">
+        <button class="tab" data-tab="quick" aria-label="Creación rápida" title="Creación rápida"><span class="ti" aria-hidden="true">✦</span><span class="side-label">Creación rápida</span></button>
+        <button class="tab" data-tab="projects" aria-label="Mis proyectos" title="Mis proyectos"><span class="ti" aria-hidden="true">▣</span><span class="side-label">Mis proyectos</span></button>
+        <button class="tab" data-tab="library" aria-label="Biblioteca creativa" title="Biblioteca creativa"><span class="ti" aria-hidden="true">▤</span><span class="side-label">Biblioteca creativa</span></button>
+      </div>
+    </details>
+    <details class="side-group" data-group="channel" open>
+      <summary title="Canal" aria-label="Canal"><span class="side-group-icon" aria-hidden="true">◎</span><span class="side-label">Canal</span></summary>
+      <div class="side-tools">
+        <button class="tab" data-tab="sub" aria-label="Suscripción" title="Suscripción"><span class="ti" aria-hidden="true">▶</span><span class="side-label">Suscripción</span></button>
+        <button class="tab" data-tab="qr" aria-label="QR" title="QR"><span class="ti" aria-hidden="true">▦</span><span class="side-label">QR</span></button>
+        <button class="tab" data-tab="redes" aria-label="Redes" title="Redes"><span class="ti" aria-hidden="true">◎</span><span class="side-label">Redes</span></button>
+      </div>
+    </details>
+    <details class="side-group" data-group="live" open>
+      <summary title="Directo" aria-label="Directo"><span class="side-group-icon" aria-hidden="true">◉</span><span class="side-label">Directo</span></summary>
+      <div class="side-tools">
+        <button class="tab" data-tab="alertas" aria-label="Alertas" title="Alertas"><span class="ti" aria-hidden="true">✦</span><span class="side-label">Alertas</span></button>
+        <button class="tab" data-tab="stream" aria-label="Stream" title="Stream"><span class="ti" aria-hidden="true">◉</span><span class="side-label">Stream</span></button>
+        <button class="tab" data-tab="ssn" aria-label="Social Stream Ninja" title="Social Stream Ninja"><span class="ti" aria-hidden="true">❝</span><span class="side-label">Social Stream Ninja</span></button>
+      </div>
+    </details>
+    <details class="side-group" data-group="video" open>
+      <summary title="Video y efectos" aria-label="Video y efectos"><span class="side-group-icon" aria-hidden="true">✸</span><span class="side-label">Video y efectos</span></summary>
+      <div class="side-tools">
+        <button class="tab" data-tab="rotulos" aria-label="Rótulos" title="Rótulos"><span class="ti" aria-hidden="true">▭</span><span class="side-label">Rótulos</span></button>
+        <button class="tab" data-tab="carteles" aria-label="Carteles" title="Carteles"><span class="ti" aria-hidden="true">✎</span><span class="side-label">Carteles</span></button>
+        <button class="tab" data-tab="comentarios" aria-label="Comentarios" title="Comentarios"><span class="ti" aria-hidden="true">❝</span><span class="side-label">Comentarios</span></button>
+        <button class="tab" data-tab="intros" aria-label="Intros y escenas" title="Intros y escenas"><span class="ti" aria-hidden="true">✸</span><span class="side-label">Intros y escenas</span></button>
+        <button class="tab" data-tab="stingers" aria-label="Stingers" title="Stingers"><span class="ti" aria-hidden="true">◑</span><span class="side-label">Stingers</span></button>
+        <button class="tab" data-tab="efectos" aria-label="Efectos" title="Efectos"><span class="ti" aria-hidden="true">✺</span><span class="side-label">Efectos</span></button>
+      </div>
+    </details>
+    <details class="side-group" data-group="studios" open>
+      <summary title="Estudios" aria-label="Estudios"><span class="side-group-icon" aria-hidden="true">↦</span><span class="side-label">Estudios</span></summary>
+      <div class="side-tools">
+        <button class="tab" data-tab="motion" aria-label="Motion Scene Studio" title="Motion Scene Studio"><span class="ti" aria-hidden="true">▤</span><span class="side-label">Motion Scene Studio</span></button>
+        <button class="tab" data-tab="meme" aria-label="Meme Studio" title="Meme Studio"><span class="ti" aria-hidden="true">▧</span><span class="side-label">Meme Studio</span></button>
+        <button class="tab" data-tab="charts" aria-label="Gráficos y estadísticas" title="Gráficos y estadísticas"><span class="ti" aria-hidden="true">▥</span><span class="side-label">Gráficos y estadísticas</span></button>
+        <button class="tab" data-tab="maps" aria-label="Mapas y rutas" title="Mapas y rutas"><span class="ti" aria-hidden="true">⌖</span><span class="side-label">Mapas y rutas</span></button>
+        <button class="tab" data-tab="timeline" aria-label="Timeline Studio" title="Timeline Studio"><span class="ti" aria-hidden="true">↦</span><span class="side-label">Timeline Studio</span></button>
+      </div>
+    </details>
+    <details class="side-group" data-group="production" open>
+      <summary title="Producción" aria-label="Producción"><span class="side-group-icon" aria-hidden="true">⧉</span><span class="side-label">Producción</span></summary>
+      <div class="side-tools">
+        <button class="tab" data-tab="escenas" aria-label="Escenas" title="Escenas"><span class="ti" aria-hidden="true">⧉</span><span class="side-label">Escenas</span></button>
+        <button class="tab" data-tab="finales" aria-label="Pantallas finales" title="Pantallas finales"><span class="ti" aria-hidden="true">▣</span><span class="side-label">Pantallas finales</span></button>
+        <button class="tab" data-tab="contador" aria-label="Contador" title="Contador"><span class="ti" aria-hidden="true">⏱</span><span class="side-label">Contador</span></button>
+      </div>
+    </details>
+    <details class="side-group" data-group="settings" open>
+      <summary title="Personalización" aria-label="Personalización"><span class="side-group-icon" aria-hidden="true">⚙</span><span class="side-label">Personalización</span></summary>
+      <div class="side-tools">
+        <button class="tab" data-tab="temas" aria-label="Temas" title="Temas"><span class="ti" aria-hidden="true">◐</span><span class="side-label">Temas</span></button>
+        <button class="tab" data-tab="packs" aria-label="Packs" title="Packs"><span class="ti" aria-hidden="true">▤</span><span class="side-label">Packs</span></button>
+        <button class="tab" data-tab="calendario" aria-label="Calendario de festividades" title="Calendario de festividades"><span class="ti" aria-hidden="true">▦</span><span class="side-label">Calendario de festividades</span></button>
+        <button class="tab" data-tab="ajustes" aria-label="Ajustes" title="Ajustes"><span class="ti" aria-hidden="true">⚙</span><span class="side-label">Ajustes</span></button>
+      </div>
+    </details>
+  </div>
+  <footer class="side-footer">
+    <details id="sideCommunity" open>
+      <summary>Comunidad</summary>
+      <div class="community-actions">
+        <button type="button" popovertarget="feedbackMenu" title="Abre las opciones para enviar comentarios, informar de errores o proponer mejoras.">Enviar feedback</button>
+        <button type="button" id="communityCoffee" title="Apoyo voluntario al desarrollo de Choky Studio."><span aria-hidden="true">☕</span> Buy me a coffee</button>
+      </div>
+    </details>
+    <p class="sidever" id="sideVersion">v__VERSION__</p>
+  </footer>
+  <div id="sideResize" role="separator" aria-label="Ancho de la barra lateral" aria-orientation="vertical" aria-controls="side" tabindex="0"></div>
 </nav>
 <section popover id="feedbackMenu" aria-label="Enviar feedback">
   <button type="button" id="feedbackGeneral">Comentarios y sugerencias</button>
@@ -585,6 +631,19 @@
 <section class="page" data-page="temas" hidden></section>
 <section class="page" data-page="ajustes" hidden>
 <div class="grid">
+  <fieldset id="sidebarSettings">
+    <legend>Navegación</legend>
+    <label>Orden de las herramientas<select id="sidebarMode"><option value="original">Original</option><option value="custom">Personalizado</option><option value="adaptive">Adaptativo</option></select></label>
+    <div id="sidebarCustom" class="side-order-settings" hidden>
+      <label>Categoría<select id="sidebarGroup"></select></label>
+      <label>Herramienta<select id="sidebarTool"></select></label>
+      <div class="btnrow"><button type="button" id="sidebarUp">Subir</button><button type="button" id="sidebarDown">Bajar</button></div>
+    </div>
+    <div id="sidebarAdaptive" class="side-order-settings" hidden>
+      <p class="hint">Guarda el tiempo de uso en este equipo mientras el modo está activo. El orden se actualiza al abrir la aplicación o al pulsar Actualizar orden.</p>
+      <div class="btnrow"><button type="button" id="sidebarRefresh">Actualizar orden</button><button type="button" id="sidebarReset">Restablecer uso</button></div>
+    </div>
+  </fieldset>
   <fieldset class="wide" id="softwareUpdates" hidden>
     <legend>Actualizaciones de software</legend>
     <p>Versión instalada <strong id="updateInstalled"></strong></p>
@@ -946,6 +1005,7 @@ if(NEU){
 //@include app/tab-temas.js
 //@include app/setup-backup.js
 //@include app/layout-ui.js
+//@include app/sidebar.js
 //@include app/software-updates.js
 //@include app/projects-ui.js
 //@include app/quick-ui.js
