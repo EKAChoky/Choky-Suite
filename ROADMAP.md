@@ -1,10 +1,13 @@
 # Choky Studio Development
 
+## Mapas y rutas, fase 3 · In Progress
+
+[#76](https://github.com/EKAChoky/Choky-Suite/issues/76) · Exportación MOV con alfa, ProRes con alfa y MP4, proyectos editables, fondos compartidos y estilo de ruta neón. Base aprobada 4.13.12. Los puntos de interés ampliados y el pulido visual global siguen en **Backlog**.
+
 ## BETA 4.13.12 · Mapas y rutas, fase 2
 
-[#76](https://github.com/EKAChoky/Choky-Suite/issues/76) · **Completed para la fase 2 en el flujo probado**. El responsable aprobó la BETA 4.13.12 `e928ab55d4bd` para el recorrido offline Vancouver–Whistler, la parada por coordenadas y nombre y la reproducción con seguimiento y pausa final. [Evidencia y descarga](HANDOFF.md#estado-vigente).
+[#76](https://github.com/EKAChoky/Choky-Suite/issues/76) · **Completed para la fase 2 en el flujo probado**. El responsable aprobó la BETA 4.13.12 `e928ab55d4bd` para el recorrido offline Vancouver–Whistler, la parada por coordenadas y nombre y la reproducción con seguimiento y pausa final. [Evidencia y descarga](HANDOFF.md#base-aprobada).
 
-**Backlog de #76** · fase 3 y exportación completa de rutas, estilo de ruta neón, catálogo ampliado de puntos de interés y pulido visual final. Mantener el flujo aprobado. Antes de implementar, esperar autorización y acordar el alcance y las pruebas del siguiente lote. El pulido global queda para la etapa final.
 
 ## BETA 4.13.11 · Mapas y rutas, fase 1
 
@@ -118,7 +121,7 @@ Pendientes en [GitHub](https://github.com/EKAChoky/Choky-Suite/issues): #95 bibl
 | Incidencia | Objetivo | Estado |
 |---|---|---|
 | [#75](https://github.com/EKAChoky/Choky-Suite/issues/75) | Travel Graphics Studio · gráficos de viaje | Backlog |
-| [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) | Mapas y rutas animadas · fases 2 y 3 | Fase 2 Completed para el flujo probado. Fase 3 Backlog |
+| [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) | Mapas y rutas animadas · fases 2 y 3 | Fase 2 Completed para el flujo probado. Fase 3 In Progress |
 | [#77](https://github.com/EKAChoky/Choky-Suite/issues/77) | Gaming Studio · marcadores y estadísticas | Backlog |
 | [#78](https://github.com/EKAChoky/Choky-Suite/issues/78) | Cinematic Titles Studio · títulos y créditos | Backlog |
 | [#79](https://github.com/EKAChoky/Choky-Suite/issues/79) | Social Media Studio · consolidación de gráficos sociales | Backlog |
@@ -166,7 +169,7 @@ El hito [BETA 4.13.0](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-
 ### Desarrollo futuro
 
 - Meme Studio ligero con PNG, texto, audio y animaciones simples.
-- Mapas y rutas de viaje animados con datos cartográficos con licencia adecuada (#76).
+- Ampliación de puntos de interés con procedencia y licencias verificadas, y pulido visual final de Mapas y rutas (#76).
 - Gráficos estadísticos animados (#81) y líneas de tiempo históricas (#82).
 - Materiales 3D avanzados, vidrio, metal, holografía y neón, iluminación y reflejos cinematográficos, y biseles de texto y logo (#99).
 - Stingers animados profesionales (#71), más herramientas de streaming y mejoras de Streamer.bot (#101).

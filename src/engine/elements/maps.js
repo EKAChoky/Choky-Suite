@@ -114,7 +114,8 @@ function routeCopies(v,w,minLon,maxLon){
 function routeStroke(ctx,w,v,plan,distance,c){
   if(!plan||distance<=0) return;
   const {scale,x,y}=v;
-  const margin=c.width*4/scale;
+  const neon=c.style==='neon', radius=neon?clamp(c.neonRadius??16,2,48):0;
+  const margin=(c.width*4+radius*3)/scale;
   ctx.save();
   ctx.beginPath();
   ctx.rect(v.wrap?0:x-180*scale,y-90*scale,v.wrap?w:360*scale,180*scale);
@@ -145,6 +146,24 @@ function routeStroke(ctx,w,v,plan,distance,c){
     ctx.stroke();
     ctx.globalAlpha=1;
     ctx.lineWidth=c.width;
+  }
+  if(neon){
+    const intensity=clamp(c.neonIntensity??75,0,100)/100;
+    if(intensity){
+      ctx.strokeStyle=c.neonColor||'#ff53d8';
+      ctx.filter=`blur(${radius*ctx.getTransform().a*.45}px)`;
+      ctx.globalAlpha=intensity;
+      ctx.lineWidth=c.width+radius*.65;
+      ctx.stroke();
+      ctx.filter='none';
+    }
+    ctx.globalAlpha=1;
+    ctx.strokeStyle=c.color;
+    ctx.lineWidth=c.width;
+    ctx.stroke();
+    ctx.globalAlpha=.85;
+    ctx.strokeStyle='#ffffff';
+    ctx.lineWidth=c.width*.35;
   }
   ctx.stroke();
   ctx.restore();
@@ -238,20 +257,36 @@ function routeDrawPoints(ctx,w,h,t,c,v,plan){
   ctx.globalAlpha=1;
 }
 
-function routeDraw(ctx,w,h,t,c){
+const routeBackdrops=new WeakMap();
+function routeDraw(ctx,w,h,t,c,alpha){
+  kitClear(ctx,w,h,c,alpha);
+  const mode=c.bgMode??'solid';
+  if(mode!=='none'){
+    let background=routeBackdrops.get(c);
+    if(!background){
+      background={...c,bgMode:mode,motionBg1:c.motionBg1??'#0e1e31',tema:c.backgroundTheme||'manada',backgroundMatte:false};
+      routeBackdrops.set(c,background);
+    }
+    studioBackgroundLayer(ctx,w,h,t,background,clamp(c.backgroundOpacity??100,0,100)/100);
+  }
+  // Las dimensiones del mapa y sus marcas escalan juntas con la misma proporción.
+  const designScale=Math.min(w,h)/720;
+  w/=designScale;
+  h/=designScale;
   const frame=routeFrame(w,h,t,c), v=frame.view;
   ctx.save();
-  ctx.fillStyle='#0e1e31';
-  ctx.fillRect(0,0,w,h);
+  ctx.scale(designScale,designScale);
   const offsets=v.wrap?routeCopies(v,w,-180,180):[0];
   for(const offset of offsets){
     ctx.save();
     ctx.translate(v.x+offset*v.scale,v.y);
     ctx.scale(v.scale,v.scale);
-    ctx.fillStyle='#344e58';
-    ctx.strokeStyle='#759197';
+    ctx.fillStyle=c.landColor??'#344e58';
+    ctx.strokeStyle=c.borderColor??'#759197';
     ctx.lineWidth=1/v.scale;
+    ctx.globalAlpha=clamp(c.landOpacity??100,0,100)/100;
     ctx.fill(routeLandPath(),'evenodd');
+    ctx.globalAlpha=1;
     ctx.stroke(routeLandPath());
     ctx.restore();
   }
@@ -261,4 +296,8 @@ function routeDraw(ctx,w,h,t,c){
   ctx.restore();
 }
 
-ELEMENTS.mapsRoute={full:true,dur:routeDuration,draw:routeDraw,cues:()=>[]};
+ELEMENTS.mapsRoute={
+  label:'Recorrido animado',full:true,noSoundPanel:true,sounds:[],dur:routeDuration,still:routeDuration,
+  name:()=> 'Mapa_Ruta',draw:routeDraw,cues:()=>[],
+  noLayout:['posV','posH','offX','offY','scale','fxSize','fxGlow','card','font','d3','d3Int','h_anim','aIn','aOut','aEase','aDir','aInt','aLen']
+};

@@ -1,8 +1,14 @@
 # Relevo · Choky Studio
 
-## Estado vigente
+## Lote activo · #76 fase 3
 
-- Desarrollo en `Choky` con upstream `origin/Choky`. El lote documental [#56](https://github.com/EKAChoky/Choky-Suite/issues/56) parte de `94c8066` y queda **Ready** para revisión del responsable. Identifica el commit documental con `git log -1 --oneline`. La revisión de aplicación publicada e instalada es **BETA 4.13.12 · `e928ab55d4bd`**.
+Autorizado en `Choky` desde `ca1d1c5`, sincronizado con `origin/Choky` y con las bases `e928ab55d4bd` y `ff0683a27d72` comprobadas. **In Progress**. Candidata **4.13.13**. Cambios en `tab-maps.js`, `maps.js`, los componentes compartidos del kit y de fondos, y las pruebas `maps.test.mjs` y `maps-phase3.test.mjs`. Sin dependencias ni recursos de terceros nuevos.
+
+Pasaron la regresión offline de las fases aprobadas y cuatro comprobaciones del candidato aislado de Windows. Cubren resoluciones, halo neón, Biblioteca, presets, borrador y proyecto editable, MOV transparente, ProRes y MP4 con fondo animado y nombres de descarga independientes. La puerta obligatoria y el arranque instalado deben verificarse para la revisión limpia que se publique.
+
+## Base aprobada
+
+- El relevo universal [#56](https://github.com/EKAChoky/Choky-Suite/issues/56) quedó **Ready** para revisión documental en `ca1d1c5`. La base del lote de Mapas y rutas es **BETA 4.13.12 · `e928ab55d4bd`**.
 - [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-e928ab55d4bd/Instalar-Choky-Studio-BETA.exe) · [Manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-e928ab55d4bd/choky-update.json) · [Cómo actualizar o recuperar](BETA_UPDATE_GUIDE.md).
 - [#76 · Mapas y rutas](https://github.com/EKAChoky/Choky-Suite/issues/76). La aprobación del responsable para la fase 2 cubre Vancouver–Whistler sin conexión, una parada por coordenadas y nombre, y la reproducción con seguimiento de cámara y pausa final. El [tablero](ROADMAP.md) registra los estados de las fases y el alcance de las demás aprobaciones.
 
@@ -15,6 +21,6 @@
 
 ## Siguiente acción
 
-Esperar autorización del responsable. Cuando autorice retomar #76, consultar sus comentarios, verificar la base y revisar `tab-maps.js`, `maps.js` y `maps.test.mjs` junto con la exportación de `tabkit.js`. Si se selecciona la exportación para el siguiente lote, acordar primero formato y criterios de aceptación para inicio, paradas, destino y duración. Usar el recorrido offline aprobado como caso de regresión. [Pendientes de fase 3 y pulido posterior](ROADMAP.md#beta-41312--mapas-y-rutas-fase-2).
+Verificar la puerta Windows y la aplicación instalada antes de publicar la 4.13.13. Tras la entrega, esperar validación del responsable de #76. Los puntos de interés ampliados y el pulido visual final siguen pendientes.
 
 [Restricción de GitHub Projects](PROJECT_CONTEXT.md#github-projects) · [Historial de relevos y evidencia anterior](docs/HANDOFF_HISTORY.md).

@@ -102,7 +102,7 @@ function makeKit(o){
   const previewActions=extraButtons(true);
   root.innerHTML=`<div class="grid${o.tab==='motion'?'':' editor-grid'}">
     ${o.kinds.length>1?`<fieldset class="wide"><legend>Tipo</legend>${o.groups?`<label>Categoría<select id="${id('category')}">${o.groups.map(([label],i)=>`<option value="${i}">${esc(label)}</option>`).join('')}</select></label>`:''}<div class="chips" id="${id('kinds')}">${o.kinds.map(k2=>`<button class="chip" data-kind="${k2}">${esc(ELEMENTS[k2].label)}</button>`).join('')}</div><p class="hint" id="${id('khint')}"></p></fieldset>`:''}
-    <fieldset><legend>Contenido</legend>${(o.tools||[]).length?`<div class="btnrow">${o.tools.map((x,i)=>`<button data-tool="${i}">${esc(x.label)}</button>`).join('')}</div>`:''}<div class="kitform" id="${id('form')}"></div>${previewActions?`<div class="btnrow">${previewActions}</div>`:''}<p class="hint" id="${id('info')}"></p><p class="warn" id="${id('warn')}" role="status"></p></fieldset>
+    <fieldset><legend>${esc(o.contentLabel||'Contenido')}</legend>${(o.tools||[]).length?`<div class="btnrow">${o.tools.map((x,i)=>`<button data-tool="${i}">${esc(x.label)}</button>`).join('')}</div>`:''}<div class="kitform" id="${id('form')}"></div>${previewActions?`<div class="btnrow">${previewActions}</div>`:''}<p class="hint" id="${id('info')}"></p><p class="warn" id="${id('warn')}" role="status"></p></fieldset>
     <fieldset class="wide" id="${id('tnset')}" hidden><legend>Fondo túnel</legend><div class="kitform tnform" id="${id('tn')}"></div><p class="hint" id="${id('tninfo')}"></p></fieldset>
     <fieldset${o.overlayEditor?' class="wide"':''}><legend>${o.overlayEditor?'Presets':'Tema'}</legend>${o.compactThemes?'<details><summary>Elegir tema</summary>':''}<div id="${id('temas')}"${o.overlayEditor?' hidden':''}></div>${o.compactThemes?'</details>':''}
       ${o.tab==='motion'?`<h3>Presets de ${esc(TAB_INFO[o.tab][0])}</h3>`:'<details class="editor-section"><summary>Presets</summary>'}<label>Mis presets<select id="${id('psel')}"></select></label>
@@ -194,7 +194,11 @@ function makeKit(o){
     qualPanel(root.querySelector('[data-qual]')); imgWarn(id('warn'),kitResolve(c),dimsK(c));
     say(id('xhint'),(E.obsHint?E.obsHint+' ':'')+'OBS: Fuente de navegador → Archivo local → ancho y alto de tu lienzo → "Controlar audio mediante OBS". '+(o.tab==='stream'?'Prueba con la guía de cada herramienta.':'Al final de la ruta, #test lo saca al instante.'));
     K.listPresets(); K.dirty=true; if(curTab===o.tab){ K.prevAspect(); } };
-  K.prevAspect=()=>{ const c=K.cfg(); if(st.exp.res==='custom'||/^v/.test(st.exp.res)){ const [w,h]=canvasDims(st.exp.res,c.aspect,st.exp.cw,st.exp.ch); setPreviewAspect(c.aspect,w,h,o.previewLimit); } else setPreviewAspect(c.aspect,0,0,o.previewLimit); };
+  K.prevAspect=()=>{
+    const c=K.cfg(), scale=o.previewScale?.(c);
+    const [w,h]=st.exp.res==='custom'||/^v/.test(st.exp.res)?dimsK(c):[0,0];
+    setPreviewAspect(c.aspect,w,h,o.previewLimit,scale);
+  };
   // ---------- trabajo para la vista previa y las exportaciones ----------
   K.job=(bg)=>{ if(!K.dirty && K._job && bg===undefined) return K._job; const c=kitResolve(K.cfg()); c.bg=bg!==undefined?bg:st.exp.bg; c.bgc=st.exp.bgc; c._photo=Object.hasOwn(c,'img_projectPhoto')?ASSET_IMGS[c.img_projectPhoto]||null:photo; if(bg===undefined){ c._live=true; if(o.tab==='stream'&&c.kind==='prediccion') c._predictionPreview=true; }
     const ub={}; (el().sounds||[]).forEach(([e])=>{ if(c['s_'+e]==='file'&&c['f_'+e]&&audCache[c['f_'+e]]) ub[e]=audCache[c['f_'+e]]; });
@@ -312,13 +316,13 @@ function makeKit(o){
     exportPanel.after(status);
   }
   $(id('psave')).addEventListener('click',()=>{ const n=$(id('pname')).value.trim(); if(!n){ say(id('st'),'Escribe un nombre para el preset.'); return; }
-    const p=presetsK(), exp=p[n]?.exp&&o.adaptFormat?cloneJ(st.exp):null;
+    const p=presetsK(), exp=o.presetExport||(p[n]?.exp&&o.adaptFormat)?cloneJ(st.exp):null;
     p[n]={kind:st.kind,cfg:cloneJ(st.cfgs[st.kind]||{}),...(exp?{exp}:{})}; try{ localStorage.setItem(PKEY,JSON.stringify(p)); say(id('st'),`Preset "${n}" guardado.`); }catch(e){ say(id('st'),'No se pudo guardar: '+e.message); } K.listPresets(); });
   K.loadPreset=async n=>{
     const p=presetsK()[n];
     if(!p||!o.kinds.includes(p.kind)) return;
     st.cfgs[p.kind]=cloneJ(p.cfg);
-    if(p.exp&&o.adaptFormat){
+    if(p.exp&&(o.adaptFormat||o.presetExport)){
       for(const key of [...Object.keys(KIT_EXP),'profile','crop']) if(Object.hasOwn(p.exp,key)) st.exp[key]=p.exp[key];
       $(id('pname')).value=n;
     }

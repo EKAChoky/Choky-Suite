@@ -440,7 +440,7 @@
         </select></label>
         <label>Estilo de línea<select id="routeStyle">
           <option value="solid">Continua</option><option value="dashed">Discontinua</option>
-          <option value="glow">Brillante</option>
+          <option value="glow">Brillante</option><option value="neon">Neón</option>
         </select></label>
         <label>Color<input id="routeColor" type="color" value="#ffad52"></label>
         <label>Grosor (px)<input id="routeWidth" type="number" min="1" max="24" step="1" value="5"></label>
@@ -453,6 +453,11 @@
           <option value="smooth">Salida suave</option>
         </select></label>
       </div>
+      <div class="row3" id="routeNeonControls" hidden>
+        <label>Color del halo<input id="routeNeonColor" type="color" value="#ff53d8"></label>
+        <label>Intensidad del halo (%)<input id="routeNeonIntensity" type="number" min="0" max="100" step="5" value="75"></label>
+        <label>Radio del halo (px a 720p)<input id="routeNeonRadius" type="number" min="2" max="48" step="1" value="16"></label>
+      </div>
       <div class="checks">
         <label><input id="routeMarkers" type="checkbox" checked>Marcadores</label>
         <label><input id="routeNames" type="checkbox" checked>Nombres de ciudades</label>
@@ -461,6 +466,9 @@
     </fieldset>
     <fieldset>
       <legend>Vista del mapa</legend>
+      <label>Resolución de vista previa<select id="routePreviewScale">
+        <option value="1">Completa</option><option value="0.75">75 %</option><option value="0.5">50 %</option>
+      </select></label>
       <label>Cámara<select id="routeCamera">
         <option value="manual">Manual</option><option value="overview">Vista general del recorrido</option>
         <option value="follow">Seguir el recorrido</option><option value="zoom">Acercamiento suave</option>

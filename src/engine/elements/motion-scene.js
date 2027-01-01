@@ -335,6 +335,26 @@ function studioBackgroundPaint(ctx,W,H,t,c,alpha){
     ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
   }
 }
+const studioBackgroundLayers=new WeakMap();
+function studioBackgroundLayer(ctx,W,H,t,c,opacity){
+  if(!opacity) return;
+  if(opacity===1){
+    studioBackgroundPaint(ctx,W,H,t,c,true);
+    return;
+  }
+  let buffer=studioBackgroundLayers.get(ctx.canvas);
+  if(!buffer||buffer.width!==W||buffer.height!==H){
+    buffer=new OffscreenCanvas(W,H);
+    studioBackgroundLayers.set(ctx.canvas,buffer);
+  }
+  const layer=buffer.getContext('2d');
+  kitClear(layer,W,H,c,true);
+  studioBackgroundPaint(layer,W,H,t,c,true);
+  ctx.save();
+  ctx.globalAlpha*=opacity;
+  ctx.drawImage(buffer,0,0);
+  ctx.restore();
+}
 const STUDIO_THEME_BACKGROUNDS=['scene','theme','credits','tunnel'];
 const STUDIO_BACKGROUNDS=[['custom','Degradado personalizado'],['gradient','Degradado en movimiento'],['solid','Color sólido'],['image','Mi imagen'],['scene','Escenas · efectos del tema'],['credits','Créditos · luces'],['theme','Intros y finales · tema'],['brand','Intros y finales · marca'],['tunnel','Túnel animado'],['none','Transparente']];
 const STUDIO_BACKGROUND_DEFAULTS={motionLoop:12,motionGradient:'linear',motionMove:true,motionSpeed:1,motionIntensity:1,

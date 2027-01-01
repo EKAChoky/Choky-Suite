@@ -258,7 +258,7 @@ function chartCards(ctx,s,b){
   });
 }
 const chartBackgroundMode=c=>c.bgMode||(c.img_chartBackground?'image':'none');
-const chartBackdropConfigs=new WeakMap(),chartBackdropLayers=new WeakMap();
+const chartBackdropConfigs=new WeakMap();
 function chartDrawBackground(ctx,W,H,t,c){
   const mode=chartBackgroundMode(c);
   if(mode==='none'||(mode==='image'&&!c.img_chartBackground)) return;
@@ -271,22 +271,7 @@ function chartDrawBackground(ctx,W,H,t,c){
     chartBackdropConfigs.set(c,background);
   }
   const time=c.chartBackgroundAnimate===false?0:['theme','brand','credits'].includes(mode)?t*background.motionSpeed:t;
-  if(opacity===1){
-    studioBackgroundPaint(ctx,W,H,time,background,true);
-    return;
-  }
-  let buffer=chartBackdropLayers.get(ctx.canvas);
-  if(!buffer||buffer.width!==W||buffer.height!==H){
-    buffer=new OffscreenCanvas(W,H);
-    chartBackdropLayers.set(ctx.canvas,buffer);
-  }
-  const layer=buffer.getContext('2d');
-  kitClear(layer,W,H,background,true);
-  studioBackgroundPaint(layer,W,H,time,background,true);
-  ctx.save();
-  ctx.globalAlpha*=opacity;
-  ctx.drawImage(buffer,0,0);
-  ctx.restore();
+  studioBackgroundLayer(ctx,W,H,time,background,opacity);
 }
 function chartDraw(ctx,W,H,t,c,alpha){
   kitClear(ctx,W,H,c,alpha);

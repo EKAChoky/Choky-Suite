@@ -90,9 +90,9 @@ async function ensureFont(fonts){ const fs=Array.isArray(fonts)?fonts:[cfg.font]
 ['posV','posH'].forEach(i=>$(i).addEventListener('input',()=>{ cfg.pos=posOf($('posV').value,$('posH').value); $('pos').value=cfg.pos; refresh(); }));
 // vista previa con la forma del lienzo elegido (16:9, 9:16, 1:1)
 let previewBaseWidth=1280, previewBaseHeight=720;
-function setPreviewAspect(a,cw,ch,limit720){ let [w,h]=canvasDims('1280',a); if(cw&&ch){ const r=Math.min(1280/cw,1280/ch); w=Math.round(cw*r); h=Math.round(ch*r); a='custom'; }
+function setPreviewAspect(a,cw,ch,limit720,previewScale=1){ let [w,h]=canvasDims('1280',a); if(cw&&ch){ const r=Math.min(1280/cw,1280/ch); w=Math.round(cw*r); h=Math.round(ch*r); a='custom'; }
   if(limit720){ const scale=Math.min(1,(h>w?720:1280)/w,(h>w?1280:720)/h); w=Math.max(1,Math.floor(w*scale)); h=Math.max(1,Math.floor(h*scale)); }
-  previewBaseWidth=w; previewBaseHeight=h;
+  previewBaseWidth=Math.max(1,Math.round(w*previewScale)); previewBaseHeight=Math.max(1,Math.round(h*previewScale));
   const cv=$('cv'), st=$('stage');
-  if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; }
+  if(cv.width!==previewBaseWidth||cv.height!==previewBaseHeight){ cv.width=previewBaseWidth; cv.height=previewBaseHeight; }
   st.style.aspectRatio=`${w}/${h}`; st.dataset.aspect=a||'16:9'; }

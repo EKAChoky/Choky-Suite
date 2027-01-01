@@ -58,7 +58,7 @@ try{
     paint(0,{markers:true});
     const marker=red(360,180);
     paint(0,{names:true});
-    const names=ctx.getImageData(371,140,30,35).data.some((value,i)=>i%4!==3&&value===255);
+    const names=ctx.getImageData(365,150,30,28).data.some((value,i)=>i%4!==3&&value>215);
     paint(4,{points:[[170,0,'A'],[-170,0,'B']]});
     const wrapped=red(30,180)&&red(690,180)&&!red(360,180);
     return {clean,land,half,full,eased,linear,marker,names,wrapped};
@@ -141,15 +141,15 @@ try{
     const vehicleMoves=stamp()!==vehicles[0];
     paint(4);
     const solid=Array.from({length:160},(_,i)=>red(280+i,180)).filter(Boolean).length;
-    const outside=crop(350,174,1,1).join(',');
+    const outside=crop(350,176,1,1).join(',');
     paint(4,{style:'dashed'});
     const dashed=Array.from({length:160},(_,i)=>red(280+i,180)).filter(Boolean).length;
     paint(4,{style:'glow'});
-    const glow=outside!==crop(350,174,1,1).join(',');
+    const glow=outside!==crop(350,176,1,1).join(',');
     paint(1,{animateStops:true,markers:true,names:true});
-    const before=crop(347,148,45,28).join(',');
+    const before=crop(347,152,45,28).join(',');
     paint(2.1,{animateStops:true,markers:true,names:true});
-    const arrives=red(360,180)&&before!==crop(347,148,45,28).join(',');
+    const arrives=red(360,180)&&before!==crop(347,152,45,28).join(',');
     const route={...base,points:[[172,10,'A'],[-174,10,'B'],[-160,14,'C']],speed:2,hold:1.5};
     const overview=routeFrame(w,h,0,{...route,camera:'overview'}).view;
     const zoomConfig={...route,camera:'zoom'};

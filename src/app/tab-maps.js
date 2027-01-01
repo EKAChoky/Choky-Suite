@@ -1,9 +1,30 @@
 const ROUTE_STOP_LIMIT=12;
-const routeJob={cfg:{
-  kind:'mapsRoute',points:[null,null],color:'#ffad52',width:5,duration:5,aEase:'linear',
+const routeDefaults={
+  ...STUDIO_BACKGROUND_DEFAULTS,
+  points:[null,null],color:'#ffad52',width:5,duration:5,aEase:'linear',font:'Inter',
   names:true,markers:true,zoom:1,lon:0,lat:0,speed:1,hold:0,
-  camera:'manual',animateStops:false,style:'solid',vehicle:'none',wrap:false
-},ub:{}};
+  camera:'manual',animateStops:false,style:'solid',vehicle:'none',wrap:false,
+  landColor:'#344e58',borderColor:'#759197',landOpacity:100,
+  bgMode:'solid',motionBg1:'#0e1e31',backgroundTheme:'manada',backgroundOpacity:100,
+  neonColor:'#ff53d8',neonIntensity:75,neonRadius:16,previewScale:'1'
+};
+const routeInputs=[['Color','color'],['Width','width'],['Duration','duration'],['Speed','speed'],['Hold','hold'],
+  ['Ease','aEase'],['Names','names'],['Markers','markers'],['AnimateStops','animateStops'],
+  ['Style','style'],['Vehicle','vehicle'],['Camera','camera'],['NeonColor','neonColor'],
+  ['NeonIntensity','neonIntensity'],['NeonRadius','neonRadius'],['PreviewScale','previewScale']];
+const routeMapFields=[
+  {k:'landColor',t:'color',label:'Color de tierra'},
+  {k:'borderColor',t:'color',label:'Color de fronteras'},
+  {k:'landOpacity',t:'range',label:'Opacidad de tierra',min:0,max:100,unit:' %'}
+];
+const routeBackgroundFields=[
+  ...STUDIO_BACKGROUND_FIELDS.map(field=>field.k==='img_motionBg'?{...field,library:false}:field),
+  {k:'backgroundTheme',t:'select',label:'Tema del fondo',show:c=>STUDIO_THEME_BACKGROUNDS.includes(c.bgMode),
+    opts:Object.entries(THEMES).filter(([id])=>id!=='none').map(([id,theme])=>[id,theme.label||id])},
+  {k:'backgroundOpacity',t:'range',label:'Opacidad del fondo',min:0,max:100,unit:' %',show:c=>c.bgMode!=='none'}
+];
+Object.assign(ELEMENTS.mapsRoute,{defaults:routeDefaults,fields:[...routeMapFields,...routeBackgroundFields]});
+
 let routePointIndex=0,routeDrag=null,routeSearchFrame=0;
 const routeCitySources=[...ROUTE_CITIES,...ROUTE_CANADA_CITIES,...ROUTE_EXTRA_CITIES];
 const routeCityIndex=[];
@@ -12,15 +33,12 @@ const routeSpanishNames={'Mexico City':'Ciudad de México','Bogota':'Bogotá','N
   'London':'Londres','Rome':'Roma','Beijing':'Pekín','Tokyo':'Tokio','Lisbon':'Lisboa','Moscow':'Moscú'};
 const routeCountriesEs=new Intl.DisplayNames(['es'],{type:'region'});
 const routeCountriesEn=new Intl.DisplayNames(['en'],{type:'region'});
-const routeConfig=()=>routeJob.cfg;
-const routePointLabel=i=>i===0?'Origen':i===routeConfig().points.length-1?'Destino':`Parada ${i}`;
+const routeConfig=()=>routeKit.job().cfg;
 const routeNormalize=s=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase()
   .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 
 function routeUpdate(patch){
-  routeJob.cfg={...routeConfig(),...patch};
-  // El transporte comparte el lienzo. Invalida el último cuadro pausado.
-  motionPreviewPaint=null;
+  routeKit.setFields(patch,false);
 }
 
 function routeSetPlacement(active){
@@ -29,11 +47,13 @@ function routeSetPlacement(active){
   cv.classList.toggle('route-placing',active);
 }
 
-function routeRefreshPoints(){
-  const {points}=routeConfig(), last=points.length-1;
+function routeRefreshPoints({points}=routeConfig()){
+  const last=points.length-1;
+  routePointIndex=clamp(routePointIndex,0,last);
   $('routePoint').replaceChildren(...points.map((point,i)=>{
+    const label=i===0?'Origen':i===last?'Destino':`Parada ${i}`;
     const detail=point?(point[2]||`${point[1].toFixed(3)}°, ${point[0].toFixed(3)}°`):'Sin asignar';
-    return new Option(`${routePointLabel(i)} · ${detail}`,i,false,i===routePointIndex);
+    return new Option(`${label} · ${detail}`,i,false,i===routePointIndex);
   }));
   $('routeAddStop').disabled=points.length>=ROUTE_STOP_LIMIT+2;
   $('routeRemovePoint').disabled=!points[routePointIndex]&&(routePointIndex===0||routePointIndex===last);
@@ -46,13 +66,62 @@ function routeRefreshPoints(){
   $('routePointName').value=point?.[2]??'';
 }
 
-function routeSyncDuration(showEnd=false){
-  const duration=routeDuration(routeConfig());
+function routeSyncDuration(showEnd=false,c=routeConfig()){
+  const duration=routeDuration(c);
   $('scrub').max=duration;
   tt=showEnd&&!playing?duration:Math.min(tt,duration);
   $('scrub').value=tt;
   if(playing) t0=performance.now()-tt*1000;
 }
+
+function routeSyncEditor(c){
+  for(const [id,key] of routeInputs){
+    const input=$('route'+id);
+    if(input.type==='checkbox') input.checked=c[key];
+    else input.value=c[key];
+  }
+  $('routeNeonControls').hidden=c.style!=='neon';
+  routeRefreshPoints(c);
+  say('routeNotice',c.points.every(Boolean)?'Ruta lista. Pulsa Probar para iniciar la animación.':
+    'Asigna el origen, el destino y cada parada añadida.');
+  if(curTab==='maps') routeSyncDuration(false,c);
+  routeZoomButtons(routeFrame(cv.width,cv.height,tt,c).view.zoom);
+}
+
+const routePage=document.querySelector('[data-page="maps"]');
+const routePanels=[...routePage.firstElementChild.children];
+const routeKit=makeKit({
+  tab:'maps',kinds:['mapsRoute'],overlayEditor:true,videoOnly:true,contentLabel:'Mapa y fondo',
+  previewLimit:true,previewScale:c=>Number(c.previewScale)||1,presetExport:true,exp:{res:'1920',fps:'30'},
+  renderContent(host,c,_,fieldHTML){
+    const form=fields=>fields.filter(f=>!f.show||f.show(c)).map(f=>fieldHTML(f,c)).join('');
+    host.innerHTML=`<div class="chart-fields">${form(routeMapFields)}</div>
+      <details class="editor-section" id="routeBackground"><summary>Fondo del lienzo</summary>
+        <div class="chart-fields">${form(routeBackgroundFields)}</div>
+        <button type="button" id="routeBackgroundLibrary">Elegir fondo de Biblioteca</button>
+      </details>`;
+    if($('routePoint')){
+      $('routeBackground').open=routeBackgroundOpen;
+      routeSyncEditor(c);
+    }
+    $('routeBackground').addEventListener('toggle',e=>{ routeBackgroundOpen=e.currentTarget.open; });
+    $('routeBackgroundLibrary').addEventListener('click',()=>{
+      const scope=projectEditorKey('chokyTab_maps');
+      openCreativePicker('Fondo del mapa',CREATIVE_IMAGES,async item=>{
+        if(busy||curTab!=='maps'||scope!==projectEditorKey('chokyTab_maps')) throw new Error('El editor cambió. Vuelve a elegir el fondo.');
+        routeKit.setFields(creativeBackgroundPatch(routeKit,item));
+        await routeKit.loadAssets();
+      },item=>!!(item.asset||item.backdrop));
+    });
+  },
+  checkMedia(c){
+    if(!c.points.every(Boolean)) throw new Error('Asigna todos los puntos de la ruta antes de exportar.');
+    if(c.bgMode==='image'&&!ASSET_IMGS[c.img_motionBg]) throw new Error('Elige una imagen de fondo disponible antes de exportar.');
+  }
+});
+let routeBackgroundOpen=false;
+$('maps_form').parentElement.before(...routePanels);
+$('maps_wav').hidden=true;
 
 function routeSetPoints(points){
   routeUpdate({points});
@@ -169,9 +238,7 @@ for(const [id,delta] of [['routeEarlier',-1],['routeLater',1]]){
   });
 }
 
-for(const [id,key] of [['Color','color'],['Width','width'],['Duration','duration'],['Speed','speed'],['Hold','hold'],
-  ['Ease','aEase'],['Names','names'],['Markers','markers'],['AnimateStops','animateStops'],
-  ['Style','style'],['Vehicle','vehicle'],['Camera','camera']]){
+for(const [id,key] of routeInputs){
   const input=$('route'+id);
   input.addEventListener('input',()=>{
     if(!input.validity.valid||(input.type==='number'&&!Number.isFinite(input.valueAsNumber))) return;
@@ -179,6 +246,8 @@ for(const [id,key] of [['Color','color'],['Width','width'],['Duration','duration
     routeUpdate({[key]:value});
     if(['duration','speed','hold'].includes(key)) routeSyncDuration(true);
     if(key==='camera') routeZoomButtons(routeCurrentView().zoom);
+    if(key==='style') $('routeNeonControls').hidden=value!=='neon';
+    if(key==='previewScale') routeKit.prevAspect();
   });
   if(input.type==='number') input.addEventListener('blur',()=>{ input.value=routeConfig()[key]; });
 }
@@ -258,9 +327,6 @@ cv.addEventListener('keydown',e=>{
   }
 });
 
-TAB_READY.add('maps');
-TAB_PREVIEW.add('maps');
-TAB_HOOKS.maps=()=>setPreviewAspect('16:9');
 addTabLife('maps',{
   onShow(){
     routeFindCities();
@@ -278,6 +344,4 @@ addTabLife('maps',{
     cv.removeAttribute('aria-describedby');
   }
 });
-routeRefreshPoints();
-routeFindCities();
-routeSetCamera({});
+routeSyncEditor(routeConfig());
