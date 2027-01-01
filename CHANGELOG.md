@@ -1,6 +1,6 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
-## 4.13.17 · Instalación y reapertura Windows
+## 4.13.17 · Instalación y reapertura Windows · beta-d22e69583446
 
 - El instalador conserva el ejecutable anterior en un respaldo nuevo con fecha UTC. Los respaldos previos permanecen disponibles y dejan de bloquear una actualización si están abiertos o son de solo lectura.
 

@@ -1,18 +1,23 @@
 # Relevo · Choky Studio
 
-## #60 Instalación y reapertura Windows · In Progress
+## #60 Instalación y reapertura Windows · Ready for Beta Testing
 
 Base limpia `59537d57884d` en Choky y origin/Choky, con BETA 4.13.16 `6c117152c2b0` y monitor protegido `ff0683a27d72`. Antes de editar, la misma llamada `File.Replace` reprodujo `0x80070497` en archivos aislados al usar un respaldo de solo lectura o abierto sin compartir borrado. Un respaldo normal permitió el reemplazo y un ejecutable bloqueado devolvió `0x80070020`. El instalador reutiliza un respaldo fijo. El estado exacto del respaldo durante la entrega anterior no quedó registrado.
 
-El instalador reserva un respaldo distinto para cada reemplazo. Pasaron instalación nueva, actualización con respaldo bloqueado y de solo lectura, y actualización sucesiva conservando respaldo, datos de prueba y acceso directo en un destino aislado.
+**BETA 4.13.17 · `d22e69583446`**, publicada e instalada desde Choky. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-d22e69583446/Instalar-Choky-Studio-BETA.exe) · [Manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-d22e69583446/choky-update.json) · [Cómo actualizar](BETA_UPDATE_GUIDE.md).
 
-Siguiente acción: compilar 4.13.17 desde el commit del lote, ejecutar la puerta obligatoria y verificar instalación, reapertura y actualizador. La instalación habitual se conserva hasta que pase la puerta.
+- El instalador reserva un respaldo distinto para cada reemplazo. Las tres comprobaciones sobre el instalador final cubrieron instalación nueva, actualización con respaldo bloqueado y de solo lectura, y actualización sucesiva conservando respaldo, datos de prueba y acceso directo.
+- La primera puerta agotó la espera del monitor. Una comparación aislada dio lecturas de CPU/RAM/GPU tanto en 4.13.16 como en el candidato. La puerta aprobó al repetir sobre los mismos artefactos con GPU exigida, incluido cambio de pestaña, Descargas MOV y ProRes, proyectos, presets y contrato del actualizador. La instalación habitual abrió dos veces desde Explorer. Segunda apertura 5,6 % CPU, 526 MiB RAM y 6 % GPU. Refresco 5,1 % / 542 MiB / 6 %.
+- El actualizador de 4.13.16 con perfil de prueba ofreció 4.13.17, descargó y verificó el instalador, cerró la instancia anterior tras «Instalar ahora» y reabrió el binario 4.13.17 ya desplegado. El acceso directo conservó su huella. Las dos operaciones dejaron sendos respaldos con las huellas esperadas y conservaron los anteriores. Lectura tras reapertura 4,7 % / 444 MiB / 2 %.
+- Instalador y manifiesto oficiales descargados y cotejados. SHA-256 del instalador `4a019308fcd195230ca94ddc73b02217f8b2f5693ee39a6c67eeb2f44b587816`. El instalador BETA carece de firma de editor. Se conservaron las comprobaciones del actualizador y las protecciones de Windows. Se verificó la entrega nativa de archivos. Premiere no se volvió a abrir en este lote.
+
+Siguiente acción del responsable: abrir la BETA desde el acceso directo habitual y confirmar revisión, lecturas y acceso a sus proyectos y presets. Registrar el resultado en [#60](https://github.com/EKAChoky/Choky-Suite/issues/60) y esperar autorización. #82, #117 y #118 siguen pendientes de aprobación manual.
 
 ## Auditoría de cierre funcional · #56 · Ready
 
 Revisión documental en `Choky` sobre la BETA 4.13.16, `6c117152c2b0`. Se cotejaron tablero, incidencias, entrega publicada y fuentes puntuales del instalador y del exportador de Premiere. [AGENTS.md](AGENTS.md#dirección-vigente--cierre-funcional) fija la dirección y el [plan numerado](docs/FUNCTIONAL_COMPLETION.md) registra el inventario y las dependencias. La instalación no cambió. #82, #117 y #118 siguen pendientes de aprobación manual.
 
-Siguiente acción cuando se autorice: reproducir el fallo de sustitución de Windows con respaldo previo en un perfil aislado y completar la prueba de actualización y reapertura de #60. Las validaciones de la entrega actual pueden realizarse mientras tanto.
+El resultado de la prioridad 1 se registra en la entrada #60. Las prioridades 2 y 3 siguen pendientes de autorización.
 
 ## Entrega vigente · #118 Stingers profesionales · Ready for Beta Testing
 

@@ -4,6 +4,10 @@
 
 [#56](https://github.com/EKAChoky/Choky-Suite/issues/56) · **Ready** para revisión documental. La [política canónica](AGENTS.md#dirección-vigente--cierre-funcional) fija la dirección de producto. El [inventario y plan de cierre](docs/FUNCTIONAL_COMPLETION.md) ordena los lotes y sus dependencias desde la BETA 4.13.16. Las fases anteriores conservan su evidencia y alcance.
 
+## BETA 4.13.17 · Instalación y reapertura
+
+[#60](https://github.com/EKAChoky/Choky-Suite/issues/60) · **Ready for Beta Testing**. Revisión `d22e69583446` instalada y publicada. El instalador conserva respaldos con nombres únicos. Verificados la puerta Windows, dos arranques desde el acceso habitual de Explorer y la reapertura mediante «Instalar ahora» desde una BETA anterior con perfil de prueba. Pendiente aceptación del responsable. [Evidencia y descarga](HANDOFF.md#60-instalación-y-reapertura-windows--ready-for-beta-testing).
+
 ## BETA 4.13.16 · Stingers profesionales
 
 [#118](https://github.com/EKAChoky/Choky-Suite/issues/118) · **Ready for Beta Testing**. Seis estilos, pausa y corte configurables, cobertura validada en las tres proporciones y exportación clásica, Track Matte y Premiere. Revisión `6c117152c2b0` publicada e instalada. #82 y #117 conservan su aprobación manual pendiente. [Evidencia y descarga](HANDOFF.md#entrega-vigente--118-stingers-profesionales--ready-for-beta-testing).
@@ -76,9 +80,7 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 
 ## Incidencia prioritaria
 
-[#60 · Instalación y reapertura Windows](https://github.com/EKAChoky/Choky-Suite/issues/60) · **In Progress**. Reproducción de `0x80070497` al reutilizar un respaldo ocupado o de solo lectura. La corrección usa un respaldo nuevo por instalación. Pasaron tres comprobaciones de instalación aislada. La puerta del candidato, la reapertura y la validación del actualizador se registran en el relevo.
-
-**Actualizador Windows integrado** · **Ready for Beta Testing** · [BETA 4.13.5](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-cee1a658ed09). Búsqueda asíncrona por canal y descarga verificada. Instalación real de 4.13.4 a 4.13.5 con perfil y acceso directo conservados. Pendiente probar el reinicio desde el actualizador con una publicación posterior. Antecedentes [#60](https://github.com/EKAChoky/Choky-Suite/issues/60) y [#84](https://github.com/EKAChoky/Choky-Suite/issues/84). Ficha nueva pendiente de autorización de publicación.
+**Actualizador Windows integrado** · **Ready for Beta Testing**. La [BETA 4.13.5](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-cee1a658ed09) añadió búsqueda por canal y descarga verificada. La instalación de 4.13.4 a 4.13.5 conservó perfil y acceso directo. La reapertura desde el actualizador se comprobó posteriormente en #60 con 4.13.17. [Distribución inicial (#84)](https://github.com/EKAChoky/Choky-Suite/issues/84).
 
 [#108 · Creación rápida](https://github.com/EKAChoky/Choky-Suite/issues/108) · **Ready for Beta Testing**. Búsqueda y accesos personales a herramientas, variantes, temas, presets y recursos. [Instalador BETA 4.12.0](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-0c3998b7381b/Instalar-Choky-Studio-BETA.exe).
 
