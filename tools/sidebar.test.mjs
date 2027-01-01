@@ -56,11 +56,13 @@ try{
     assert(await page.$eval('#timelineHelp',element=>element.open&&element.textContent.includes('ProRes')));
     await click('#timelineHelp summary');
     await click('#replay');
+    await page.waitForFunction(()=>Number(document.querySelector('#scrub').value)>.15);
     const preview=await page.evaluate(()=>{
       window.sidebarFixtureCanvas=document.querySelector('#cv');
-      return {tab:document.body.dataset.tab,start:t0,play:playing};
+      return {tab:document.body.dataset.tab,time:Number(document.querySelector('#scrub').value),
+        play:document.querySelector('#play').getAttribute('aria-label')};
     });
-    assert(preview.play);
+    assert.equal(preview.play,'Pausar');
     await click('#sideToggle');
     assert.equal(await page.$eval('#side',element=>element.getBoundingClientRect().width),60);
     await click('#sideToggle');
@@ -73,9 +75,9 @@ try{
     await page.focus('#sideResize');
     await page.keyboard.press('ArrowRight');
     assert.equal((await prefs()).width,248);
-    assert.deepEqual(await page.evaluate(()=>({
-      tab:document.body.dataset.tab,start:t0,play:playing,same:document.querySelector('#cv')===sidebarFixtureCanvas
-    })),{...preview,same:true});
+    assert(await page.evaluate(previous=>document.body.dataset.tab===previous.tab&&
+      document.querySelector('#play').getAttribute('aria-label')===previous.play&&
+      document.querySelector('#cv')===sidebarFixtureCanvas&&Number(document.querySelector('#scrub').value)>=previous.time,preview));
     await click('#editTimeline');
     assert(await page.$eval('.timeline-frame',element=>!element.hidden));
     console.log('2. Ayuda opcional, tirador por puntero y teclado, edición y vista previa sin reinicio.');
