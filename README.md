@@ -50,6 +50,8 @@ Necesitas `rpm-build`, `ImageMagick` y `desktop-file-utils`. El RPM aún está p
 
 ## Desarrollo
 
+Para contribuir, empieza con [AGENTS.md](AGENTS.md). Consulta [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) para ubicar las fuentes y [HANDOFF.md](HANDOFF.md) para retomar el lote vigente.
+
 ```sh
 npm run build
 npm test

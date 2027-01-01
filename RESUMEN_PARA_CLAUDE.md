@@ -1,4 +1,6 @@
-# Choky Studio v4.10 y cambios posteriores
+# Referencia histórica de Choky Studio v4.10 y cambios posteriores
+
+Para retomar el desarrollo, usa [AGENTS.md](AGENTS.md). Esta referencia conserva el inventario histórico de funciones e integraciones.
 
 Resumen para ayudar a configurar OBS y Streamer.bot. La interfaz y las indicaciones para el directo están en español.
 

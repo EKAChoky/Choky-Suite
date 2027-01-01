@@ -1,5 +1,45 @@
 # Choky Studio · contexto operativo
 
+Choky Studio es un editor audiovisual de escritorio en español latinoamericano para creadores, streaming y edición. Usa Neutralino en Windows 10/11 con WebView2, Arch Linux y Fedora. [AGENTS.md](AGENTS.md) rige el desarrollo, [HANDOFF.md](HANDOFF.md) identifica la entrega y siguiente acción vigentes y [ROADMAP.md](ROADMAP.md) registra prioridades, aprobaciones y pendientes.
+
+## Arquitectura y fuentes
+
+| Área | Ubicación y contrato |
+|---|---|
+| Arranque e interfaz | `src/index.html` ordena los includes, `src/styles.css` define la interfaz y `src/app/` reúne editores, pestañas, estado local, puentes nativos y exportación. Los scripts de aplicación comparten su ámbito. [Estándar de interfaz](UI_GUIDELINES.md). |
+| Motor reutilizable | `src/engine/` contiene el registro `ELEMENTS`, dibujo, tiempos, audio y disposición de lienzo. El motor se incrusta en los HTML de OBS y debe funcionar sin DOM ni estado de la aplicación. [Registro y cómo añadir un elemento](CONTEXT.md#v4-architecture-read-this-first). |
+| Edición y exportación | `src/app/tabkit.js` comparte controles, presets y exportación. `preview.js` gestiona vista previa y caché 3D de 192 MiB, con renderizado en vivo cuando se supera el presupuesto. `sound-ui.js` comparte audio. `encode.js`, `quality.js`, `save.js` y `export-downloads.js` cubren codificación y entrega. |
+| Plataforma y recursos | `app/neutralino.config.json` define el runtime y los permisos. `app/resources/icons/` contiene los SVG fuente. `tools/icons.mjs` genera PNG e ICO. `tools/` contiene compilación, host Windows, pruebas y empaquetado. `src/data/` contiene datos del editor. `vendor/` y `assets/` contienen dependencias y recursos distribuidos. [Licencias y atribuciones](THIRD_PARTY_NOTICES.md). |
+
+## Compilar, probar y empaquetar
+
+Desde la raíz, usa Node.js 22.2 o posterior y `npm ci`. `npm run build` ejecuta `build.mjs`, ensambla los includes con `tools/assemble.mjs` y genera `dist/BotonesSuscripcion.html` y los recursos para cada plataforma. Abre el HTML para validar el editor web. Las fuentes se editan en `src/`, `app/` y `tools/`.
+
+- Prueba de área tras ensamblar: `node tools/run.mjs tools/maps.test.mjs`. Sustituye el archivo por la prueba pertinente. `CHOKY_CHROME` acepta la ruta del ejecutable Chromium o Chrome. `node tools/dist.test.mjs` cubre el empaquetado. [Suites, smoke y límites de CI](README.md#desarrollo).
+- `npm run exe` genera el ejecutable de escritorio de desarrollo. `npm run dist -- <arch|fedora|windows>` usa la preparación de [packaging/README.md](packaging/README.md). La edición portátil para compartir usa [npm run share](README.md#edición-para-compartir). Stingers conserva las salidas clásicas, Track Matte y Premiere.
+- La BETA Windows x64 usa `tools/build-beta.mjs` y `tools/package-exe.mjs`. Desde una revisión limpia, ejecuta `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/deploy-beta.ps1`. Valida los mismos artefactos con `tools/test-beta-regressions.ps1` y publica con `tools/publish-beta.ps1` según la [guía de publicación y recuperación](BETA_UPDATE_GUIDE.md).
+- La BETA se instala en `%LOCALAPPDATA%\Programs\Choky Studio BETA\ChokyStudioBeta.exe`, con ID `com.chokystudio.beta` y puerto `52735`. El título muestra la revisión del binario, que puede ser anterior al HEAD documental.
+
+## Rama y recuperación
+
+Trabaja en el checkout compartido y en `Choky` según [AGENTS.md](AGENTS.md#git-local-github-desktop-vs-code-y-codex). Verifica la raíz y el remoto, ejecuta `git status -sb`, `git branch -vv` y `git fetch origin`, y compara con `git rev-list --left-right --count 'HEAD...@{u}'`. Verifica la ascendencia de la BETA vigente y las bases aprobadas con `git merge-base --is-ancestor <revisión> HEAD`.
+
+- Ante divergencia, detén el trabajo y registra ambas revisiones y el estado local. Para identificar los commits de cada lado usa `git log --left-right --oneline 'HEAD...@{u}'`. Reconcilia únicamente con la autorización y el método contemplados en la política canónica.
+- Antes de un lote riesgoso, registra en HANDOFF la base limpia y el punto de recuperación autorizado. Las etiquetas de BETA permiten identificar el código publicado. Inspecciona referencias existentes con `git show <referencia>` y `git diff <referencia>..HEAD`. Un cambio ya publicado se revierte mediante un commit revisado y autorizado en `Choky`, preservando el historial y el trabajo local.
+- Para recuperar la aplicación instalada, usa su [instalador anterior o el respaldo `.previous`](BETA_UPDATE_GUIDE.md#volver-a-una-beta-que-funcionaba). El checkout original de D: y el árbol hermano de auditoría se mantienen separados del desarrollo. [Auditoría histórica](https://github.com/EKAChoky/Choky-Suite/blob/1c267f2a06f6c25b7e89357798529a3c4589eb79/docs/KNOWN_ISSUES.md).
+
+## GitHub Projects
+
+La credencial usada para GitHub Issues carece del acceso adicional al [proyecto del responsable](https://github.com/users/EKAChoky/projects/1). Se observó `unknown owner type`. Mantén los estados en Issues y ROADMAP y registra el bloqueo en HANDOFF. Cuando el responsable conceda acceso al proyecto, sincroniza sus estados con esas fuentes.
+
+## Protecciones y limitaciones
+
+- El [monitor Windows](AGENTS.md#validación-y-beta) tiene base protegida `ff0683a27d72`. El control `#resourceStats`, el bloque de carga, el muestreador, los permisos de procesos, el empaquetado y las pruebas de reapertura se rigen por la política canónica. Preserva también el perfil, el contrato del actualizador y la entrega de Descargas de WebView2.
+- Las pruebas aisladas no acreditan OBS, Streamer.bot, Stream Deck, cámara, GPU real ni Premiere para todos los flujos. Consulta las comprobaciones pendientes en [ROADMAP.md](ROADMAP.md), [PENDIENTES.md](PENDIENTES.md) y [QA_v4.10.md](QA_v4.10.md). El estado de las integraciones de directo está en [ESTADO_OBS.md](ESTADO_OBS.md).
+- El [hito de lanzamiento formal](ROADMAP.md#hito-obligatorio-antes-del-lanzamiento-público-formal) exige auditoría independiente de seguridad, dependencias y propiedad intelectual. La [política permanente](AGENTS.md#propiedad-intelectual-y-licencias) aplica a cada incorporación.
+
+## Contratos de los editores y del runtime
+
 - Mapas y rutas (#76) registra `mapsRoute` como elemento Canvas 2D de lienzo completo. Usa la vista previa, el transporte, el divisor y el ciclo de pestañas compartidos. La edición se conserva entre pestañas durante la sesión. El lienzo admite arrastre, flechas e Intro para colocar. La fase 2 permite editar puntos por coordenadas y nombre. La exportación queda para una fase posterior.
 - El catálogo integrado reúne 7.342 registros de Natural Earth y la ficha canadiense de Whistler. Busca nombre, alias, región y país sin distinguir tildes. Construye su índice al buscar en tandas de hasta aproximadamente 4 ms por cuadro y cancela consultas desplazadas por una nueva entrada. Las fuentes, versiones y permisos figuran en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - El mapa usa proyección equirectangular y tramos rectos con longitudes continuas para el antimeridiano. La distancia proyectada gobierna el avance, el marcador direccional, la cámara y la llegada a cada punto en el mismo reloj de la vista previa. El transporte dura el tiempo base dividido por la velocidad, más la pausa final. La cámara ofrece modo manual, encuadre general, seguimiento y acercamiento gradual.
@@ -7,9 +47,6 @@
 - Meme Studio (#116) usa el kit de pestañas para persistencia, formatos, perfiles, exportaciones e historial de proyectos. La composición guarda referencias a medios y geometría relativa al lienzo. Imagen y audio se decodifican para el editor activo y se liberan al salir. El MOV nativo se escribe por bloques a un archivo temporal y pasa por la misma entrega de Descargas WebView2 que ProRes. La mezcla usa la misma posición, recorte y volumen que el transporte. El inspector compacto prescinde de controles de OBS y Lista para centrar el flujo en medios de edición. No incorpora dependencias ni medios de terceros.
 
 - `tools/test-windows-updater.ps1` valida el instalador y su manifiesto generado por `tools/publish-beta.ps1`. Para una revisión de binario distinta del HEAD documental, pasa su revisión de 12 caracteres a `-Revision`.
-
-- La [política permanente de propiedad intelectual y licencias](AGENTS.md#propiedad-intelectual-y-licencias) se aplica antes de incorporar o actualizar dependencias y recursos en cualquier función. Comprueba procedencia y permiso para uso, modificación y redistribución comercial. Registra versiones, fuentes, licencias y atribuciones en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Ese inventario distingue las incorporaciones del proyecto del contenido importado por el usuario.
-- El [hito obligatorio de lanzamiento](ROADMAP.md#hito-obligatorio-antes-del-lanzamiento-público-formal) exige una auditoría independiente de seguridad, dependencias y propiedad intelectual de la revisión candidata y sus artefactos. La publicación pública formal queda bloqueada hasta resolver y verificar los hallazgos bloqueantes.
 
 - El actualizador Windows de 4.13.5 (`cee1a658ed09`) vive en `tools/choky-updates.h`, junto al adaptador WebView2, con su propio protocolo y una sola operación en segundo plano. El renderizador solicita un canal y confirma los pasos. WinHTTP consulta la API pública del repositorio y descarga únicamente activos oficiales. El host verifica el contrato del manifiesto, bytes, metadatos PE y firma válida si el archivo lleva firma. La identidad del editor exige una firma de confianza. Los binarios BETA de este flujo pueden publicarse sin firma.
 - El instalador conserva destino, acceso directo, ID, puerto y perfil. Tras el cierre normal reemplaza el ejecutable en el mismo volumen, conserva `.previous` y solicita la reapertura. La disponibilidad Estable requiere una publicación compatible explícita. El volcado portátil o estable existente conserva su flujo de distribución.
@@ -60,24 +97,9 @@
 
 - `tools/deploy-beta.ps1` verifica una BETA limpia antes de instalarla. `tools/publish-beta.ps1` vincula la validación a la revisión y huellas del binario, instalador y manifiesto. El conjunto reutiliza Descargas MOV/ProRes, proyectos y persistencia de presets, y la prueba Windows del actualizador. Añade una prueba nativa del monitor con recuperación de arranque, refresco y cambio de pestaña.
 
-En la revisión de 4.13.0, el responsable confirmó el arrastre de Descargas WebView2 a Premiere. Conservar la integración. El orden autónomo A–G de ROADMAP tiene prioridad, con recuperación antes de cambios y betas agrupadas por hitos.
-
-Editor audiovisual de escritorio en español latinoamericano para creadores, streaming y edición. Neutralino en Windows 10/11 (WebView2), Arch Linux y Fedora. [CONTEXT.md](CONTEXT.md) conserva convenciones de idioma y detalles técnicos. Consulta [PENDIENTES.md](PENDIENTES.md) y [QA_v4.10.md](QA_v4.10.md) para verificaciones históricas, sin dar por cerradas pruebas de OBS o Premiere.
-
-- Checkout de desarrollo en `%USERPROFILE%\Documents\Codex\ChokyStudio-dev`. Rama permanente `Choky` con upstream `origin/Choky` en [Choky-Suite](https://github.com/EKAChoky/Choky-Suite/tree/Choky). GitHub Desktop, VS Code y Codex comparten esta raíz. `master` queda estable. El árbol hermano ChokyStudio-docs conserva la [auditoría](https://github.com/EKAChoky/Choky-Suite/blob/1c267f2a06f6c25b7e89357798529a3c4589eb79/docs/KNOWN_ISSUES.md). Mantener separado el checkout original de D: y sus cambios. La auditoría de 0247349 es histórica. Para instrucciones vigentes usar AGENTS.md.
-- Node según package.json, dependencias bloqueadas con npm ci. `node build.mjs` ensambla HTML autónomo y recursos nativos. Fuentes en src/index.html, src/styles.css, src/app y src/engine. No desarrollar sobre dist ni releases.
-- tabkit.js comparte controles y exportación. preview.js gestiona la caché 3D de 192 MiB con renderizado en vivo al superar el presupuesto. sound-ui.js comparte audio. encode.js, quality.js y save.js intervienen en codificación y entrega. Stingers ya incluye salidas clásicas, Track Matte y Premiere.
-- `node tools/run.mjs tools/<nombre>.test.mjs` para pruebas de navegador, por ejemplo preview3d o preview-audio. tools/dist.test.mjs cubre empaquetado. tools/icons.mjs genera PNG e ICO a partir de los SVG de app/resources/icons.
-- [Despliegue](tools/deploy-beta.ps1) mediante tools/build-beta.mjs y tools/package-exe.mjs. Beta en `%LOCALAPPDATA%\Programs\Choky Studio BETA\ChokyStudioBeta.exe`, ID com.chokystudio.beta, puerto 52735. Acceso directo en el escritorio del usuario. El título identifica la compilación. No confundir el HEAD documental con la revisión instalada.
-- [AGENTS.md](AGENTS.md) rige el flujo. [ROADMAP.md](ROADMAP.md) ordena las incidencias y [HANDOFF.md](HANDOFF.md) indica dónde continuar.
-
-- Distribución Windows x64 en [publicaciones preliminares](BETA_UPDATE_GUIDE.md). El instalador gráfico incrusta el ejecutable y conserva el perfil. tools/publish-beta.ps1 comprueba que coincide con la beta instalada.
-
 - Motion Scene Studio registra el elemento motionScene en src/engine/elements/motion-scene.js y monta su editor con makeKit en src/app/tab-motion-scene.js. El modelo versionado usa IDs, orden de capas y referencias de imagen img_motion_. El lienzo compartido se limita a 720p para esta pestaña, omite repintados estáticos y excluye el marco de selección de la exportación. Las imágenes PNG, JPEG y WebP conservan su fuente, con tope de 12 MB y 16 megapíxeles.
 
 - La entrada y el contador usan tiempo absoluto de la escena. El compositor existente admite dibujo directo de capas para evitar un lienzo por elemento. Las capas estables se repintan solo si cambia el trabajo, el tamaño o el tiempo pausado.
-
-- El acceso «Choky Studio - VS Code» abre la raíz del checkout aunque se cambie de rama. .vscode/settings.json configura la consulta periódica de Git y las diferencias. Revisión y sincronización manual según AGENTS.md.
 
 - Fase 3. motionPlan calcula el reloj común de pistas, vista previa y exportación. Duración automática = última entrada o conteo + pausa. El total manual respeta ese mínimo. Los fondos usan sceneBg, scBackdrop, tnDraw y drawCreditBackground con su reloj propio. Los vídeos externos de Escenas dependen de SC_VIDEOS y no son fuentes del kit. Windows mide bajo demanda el grupo nativo y WebView2.
 

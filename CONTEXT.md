@@ -2,6 +2,8 @@
 
 Aplicación de escritorio en **español** para crear elementos animados, alertas, rótulos, intros, contadores y escenas. Exporta video con alfa para edición y HTML autónomo para OBS. Usa Neutralino en Windows 10/11, Arch Linux y Fedora. La edición portable de Windows conserva el nombre `BotonesSuscripcion.exe` y usa WebView2. El plan histórico está en `PLAN.md`.
 
+El flujo vigente está en [AGENTS.md](AGENTS.md) y [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md). Este archivo amplía la arquitectura y conserva procedimientos históricos.
+
 ## Language rule (user, 2026-12-02, v4.5.2)
 The user's audience is Latin American. Every UI string, on-screen text and user guide uses **Latin American Spanish** spelling and vocabulary:
 - «video», never «vídeo»;
@@ -13,7 +15,9 @@ The user's audience is Latin American. Every UI string, on-screen text and user 
 
 Do not "correct" these into Spain Spanish. The v4.5 QA pass did that and had to be reverted.
 
-## Release modes (user rule — follow it)
+## Modos históricos de publicación
+
+Estos modos describen el flujo de las versiones anteriores. La BETA actual de Windows sigue [BETA_UPDATE_GUIDE.md](BETA_UPDATE_GUIDE.md) y la política de [AGENTS.md](AGENTS.md).
 **QUICK FIX MODE** — when the user says "quick fix":
 - No full copy into `versions/`. Just a git commit + tag (e.g. `v4.1.1`) so we can go back anytime.
 - Run only the tests related to the change plus a short smoke test: `npm run smoke` (app opens, every tab preview renders, one export works). Skip the full screenshot/export suite.
@@ -45,7 +49,7 @@ OBS player, Lista and Temas dinámicos all go through `elDur/elDraw/elCues`. Sou
 1080p pixels** and scale to 1440p/4K. `cfg.pos` = 2 letters (t|m|b + l|c|r; `'c'` = centre; v3 values still valid).
 `place(W,H,c,w,h)` positions a box. Landscape output is bit-identical to v3.0 (guarded by `tools/identity.test.mjs`).
 
-**Tabs** (`app/tabs.js`): `TAB_INFO`, `TAB_READY`, `TAB_PREVIEW` (monitor visible), `TAB_LISTA`/`TAB_CAL`
+**Tabs** (`app/tabs.js`): `TAB_INFO`, `TAB_READY`, `TAB_PREVIEW`, `TAB_LISTA`/`TAB_CAL`
 (shared panels), `TAB_HOOKS[id]()` runs on entering a tab. `curJob()` (sound-ui.js) returns the preview job of the
 active tab.
 

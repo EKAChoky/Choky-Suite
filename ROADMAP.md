@@ -2,11 +2,13 @@
 
 ## BETA 4.13.12 · Mapas y rutas, fase 2
 
-[#76](https://github.com/EKAChoky/Choky-Suite/issues/76) · **Ready for Beta Testing**. Más localidades y Whistler, puntos por coordenadas y nombre, vehículos originales, estilos de línea, cámara opcional y tiempos del recorrido. Pasaron las pruebas del editor y la regresión Windows en `e928ab55d4bd`. Fase 3 pendiente. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-e928ab55d4bd/Instalar-Choky-Studio-BETA.exe)
+[#76](https://github.com/EKAChoky/Choky-Suite/issues/76) · **Completed para la fase 2 en el flujo probado**. El responsable aprobó la BETA 4.13.12 `e928ab55d4bd` para el recorrido offline Vancouver–Whistler, la parada por coordenadas y nombre y la reproducción con seguimiento y pausa final. [Evidencia y descarga](HANDOFF.md#estado-vigente).
+
+**Backlog de #76** · fase 3 y exportación completa de rutas, estilo de ruta neón, catálogo ampliado de puntos de interés y pulido visual final. Mantener el flujo aprobado. Antes de implementar, esperar autorización y acordar el alcance y las pruebas del siguiente lote. El pulido global queda para la etapa final.
 
 ## BETA 4.13.11 · Mapas y rutas, fase 1
 
-[#76](https://github.com/EKAChoky/Choky-Suite/issues/76) · **Ready for Beta Testing**. Mapa mundial y búsqueda offline, origen, destino, paradas, colocación manual y ruta animada con zoom y desplazamiento. Pasaron las pruebas del editor y la puerta Windows en `4552fac5dc28`. Cámara avanzada, vehículos, estilos decorativos y exportación completa quedan para fases posteriores. El pulido visual global pasa a la etapa final de desarrollo. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-4552fac5dc28/Instalar-Choky-Studio-BETA.exe)
+[#76](https://github.com/EKAChoky/Choky-Suite/issues/76) · **Entrega anterior incluida en la fase 2**. Mapa mundial y búsqueda offline, origen, destino, paradas, colocación manual y ruta animada con zoom y desplazamiento. Pasaron las pruebas del editor y la puerta Windows en `4552fac5dc28`. Cámara avanzada, vehículos, estilos decorativos y exportación completa quedan para fases posteriores. El pulido visual global pasa a la etapa final de desarrollo. [Instalador Windows](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-4552fac5dc28/Instalar-Choky-Studio-BETA.exe)
 
 ## BETA 4.13.10 · Fondos y Biblioteca en Gráficos
 
@@ -42,7 +44,7 @@ Orden histórico de la revisión A–G. PENDING MANUAL VALIDATION equivale a Rea
 - F3–F7 PENDING MANUAL VALIDATION · F8 PENDING MANUAL VALIDATION · F9 PENDING · !comandos configurable y programación vs publicar en chat, shoutout manual/raid y tema fijo/aleatorio, retos +/−/reset con Stream Deck, Top y Lista temporizados opcionales, duración video vs chat vivo, URL completa SSN (#12) con sesión privada, parámetros y estilos compatibles. Alertas queda fuera, revisión independiente pendiente.
 - G PENDING MANUAL VALIDATION · 4.13.4 037c143e20a7 E/F y ajuste de botones verificados · regresión horizontal y vertical instalada, monitor, alfa, resolución, carpetas, historial, copias y no sobrescritura. Preservar QR, Suscripción, Rotador, Stingers profesionales, Comentarios, Carteles aprobados, Motion Scene, Escenas, finales YouTube, Temas, Packs, comunidad y Descargas. Publicar, instalar, comprobar acceso, título, hash y registrar límites de pruebas externas.
 
-El [tablero de GitHub Projects](https://github.com/users/EKAChoky/projects/1) contiene las incidencias y sus estados. Este documento conserva el orden y la evidencia. Orden de prioridad dentro de cada fase de arriba abajo, sujeto a aprobación. La tarea de continuidad [#56](https://github.com/EKAChoky/Choky-Suite/issues/56) está en **Ready** para revisión documental. La prioridad 0 es la [#84](https://github.com/EKAChoky/Choky-Suite/issues/84), distribución beta, **Completed** con aprobación del responsable. La #57 verifica la base acumulada.
+El [tablero de GitHub Projects](https://github.com/users/EKAChoky/projects/1) requiere [permisos adicionales](PROJECT_CONTEXT.md#github-projects). Este documento conserva el orden y la evidencia. Orden de prioridad dentro de cada fase de arriba abajo, sujeto a aprobación. La tarea de continuidad [#56](https://github.com/EKAChoky/Choky-Suite/issues/56) está en **Ready** para revisión del relevo documental. La prioridad 0 es la [#84](https://github.com/EKAChoky/Choky-Suite/issues/84), distribución beta, **Completed** con aprobación del responsable. La #57 verifica la base acumulada.
 
 ## Estados y registro
 
@@ -116,7 +118,7 @@ Pendientes en [GitHub](https://github.com/EKAChoky/Choky-Suite/issues): #95 bibl
 | Incidencia | Objetivo | Estado |
 |---|---|---|
 | [#75](https://github.com/EKAChoky/Choky-Suite/issues/75) | Travel Graphics Studio · gráficos de viaje | Backlog |
-| [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) | Mapas y rutas animadas · fase 2 | Ready for Beta Testing |
+| [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) | Mapas y rutas animadas · fases 2 y 3 | Fase 2 Completed para el flujo probado. Fase 3 Backlog |
 | [#77](https://github.com/EKAChoky/Choky-Suite/issues/77) | Gaming Studio · marcadores y estadísticas | Backlog |
 | [#78](https://github.com/EKAChoky/Choky-Suite/issues/78) | Cinematic Titles Studio · títulos y créditos | Backlog |
 | [#79](https://github.com/EKAChoky/Choky-Suite/issues/79) | Social Media Studio · consolidación de gráficos sociales | Backlog |
