@@ -76,6 +76,8 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 
 ## Incidencia prioritaria
 
+[#60 · Instalación y reapertura Windows](https://github.com/EKAChoky/Choky-Suite/issues/60) · **In Progress**. Reproducción de `0x80070497` al reutilizar un respaldo ocupado o de solo lectura. La corrección usa un respaldo nuevo por instalación. Pasaron tres comprobaciones de instalación aislada. La puerta del candidato, la reapertura y la validación del actualizador se registran en el relevo.
+
 **Actualizador Windows integrado** · **Ready for Beta Testing** · [BETA 4.13.5](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-cee1a658ed09). Búsqueda asíncrona por canal y descarga verificada. Instalación real de 4.13.4 a 4.13.5 con perfil y acceso directo conservados. Pendiente probar el reinicio desde el actualizador con una publicación posterior. Antecedentes [#60](https://github.com/EKAChoky/Choky-Suite/issues/60) y [#84](https://github.com/EKAChoky/Choky-Suite/issues/84). Ficha nueva pendiente de autorización de publicación.
 
 [#108 · Creación rápida](https://github.com/EKAChoky/Choky-Suite/issues/108) · **Ready for Beta Testing**. Búsqueda y accesos personales a herramientas, variantes, temas, presets y recursos. [Instalador BETA 4.12.0](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-0c3998b7381b/Instalar-Choky-Studio-BETA.exe).

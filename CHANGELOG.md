@@ -1,5 +1,9 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.13.17 · Instalación y reapertura Windows
+
+- El instalador conserva el ejecutable anterior en un respaldo nuevo con fecha UTC. Los respaldos previos permanecen disponibles y dejan de bloquear una actualización si están abiertos o son de solo lectura.
+
 ## 4.13.16 · Stingers profesionales · beta-6c117152c2b0
 
 - Agrega tinta orgánica, quemado fílmico, máscaras geométricas, disgregación digital, olas líquidas y obturador iris. Se ajustan por separado el color, la intensidad, la escala, la velocidad, la dirección, el brillo y los detalles de cada estilo. [#118](https://github.com/EKAChoky/Choky-Suite/issues/118)

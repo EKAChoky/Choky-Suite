@@ -31,7 +31,10 @@ internal static class BetaInstaller
                 try { locked = mutex.WaitOne(0); }
                 catch (AbandonedMutexException) { locked = true; }
                 if (!locked) throw new IOException("Ya hay una actualización en curso.");
-                try { Install(); }
+                try {
+                    Install(InstallDirectory, Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Choky Studio BETA.lnk"));
+                }
                 finally { mutex.ReleaseMutex(); }
             }
 
@@ -81,12 +84,9 @@ internal static class BetaInstaller
         }
     }
 
-    private static void Install()
+    private static void Install(string dir, string link)
     {
-        string dir = InstallDirectory;
         string exe = Path.Combine(dir, "ChokyStudioBeta.exe");
-        string link = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-            "Choky Studio BETA.lnk");
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
         dynamic shortcut = shell.CreateShortcut(link);
         bool existingShortcut = File.Exists(link);
@@ -115,8 +115,10 @@ internal static class BetaInstaller
             RequireClosed();
             if (File.Exists(exe))
             {
-                // Keep the prior program as a recovery copy. Never move the profile.
-                File.Replace(staging, exe, exe + ".previous", true);
+                // Leave existing recovery copies intact, even when another process has one open.
+                string backup = exe + ".previous-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff",
+                    System.Globalization.CultureInfo.InvariantCulture) + "-" + Guid.NewGuid().ToString("N");
+                File.Replace(staging, exe, backup, true);
             }
             else File.Move(staging, exe);
 

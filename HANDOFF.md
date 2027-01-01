@@ -1,5 +1,13 @@
 # Relevo · Choky Studio
 
+## #60 Instalación y reapertura Windows · In Progress
+
+Base limpia `59537d57884d` en Choky y origin/Choky, con BETA 4.13.16 `6c117152c2b0` y monitor protegido `ff0683a27d72`. Antes de editar, la misma llamada `File.Replace` reprodujo `0x80070497` en archivos aislados al usar un respaldo de solo lectura o abierto sin compartir borrado. Un respaldo normal permitió el reemplazo y un ejecutable bloqueado devolvió `0x80070020`. El instalador reutiliza un respaldo fijo. El estado exacto del respaldo durante la entrega anterior no quedó registrado.
+
+El instalador reserva un respaldo distinto para cada reemplazo. Pasaron instalación nueva, actualización con respaldo bloqueado y de solo lectura, y actualización sucesiva conservando respaldo, datos de prueba y acceso directo en un destino aislado.
+
+Siguiente acción: compilar 4.13.17 desde el commit del lote, ejecutar la puerta obligatoria y verificar instalación, reapertura y actualizador. La instalación habitual se conserva hasta que pase la puerta.
+
 ## Auditoría de cierre funcional · #56 · Ready
 
 Revisión documental en `Choky` sobre la BETA 4.13.16, `6c117152c2b0`. Se cotejaron tablero, incidencias, entrega publicada y fuentes puntuales del instalador y del exportador de Premiere. [AGENTS.md](AGENTS.md#dirección-vigente--cierre-funcional) fija la dirección y el [plan numerado](docs/FUNCTIONAL_COMPLETION.md) registra el inventario y las dependencias. La instalación no cambió. #82, #117 y #118 siguen pendientes de aprobación manual.
