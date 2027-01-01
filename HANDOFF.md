@@ -1,12 +1,18 @@
 # Relevo · Choky Studio
 
-## Lote activo · #117 Efectos cinematográficos · In Progress
+## Entrega vigente · #117 Efectos cinematográficos · Ready for Beta Testing
 
 `Choky` y `origin/Choky` sincronizados en `fa1a02f`. Se verificaron la BETA 4.13.14 `0d0521a75397` y la base protegida `ff0683a27d72`. El lote añade seis efectos procedurales al editor existente. Timeline Studio #82 conserva su aprobación manual pendiente.
 
-Candidata 4.13.15. Motor en `cinematic-effects.js`, alta de variantes en `tab-efectos.js` y escritura MOV por bloques reutilizada del kit. Sin nuevos recursos ni dependencias de terceros. Pasaron cuatro comprobaciones en WebView2 aislado con `tools/cinematic-effects.test.mjs`: alfa, bucles, controles, preset y proyecto, MOV, ProRes y MP4 en Descargas. El grano usa 401.408 bytes de teselas. Siguiente acción: comprobar el binario limpio, superar la puerta Windows e inspeccionar el acceso instalado antes de publicar.
+**BETA 4.13.15 · `f91766f7229a`** instalada y publicada desde `Choky`. Motor en `cinematic-effects.js`, variantes en `tab-efectos.js` y escritura MOV por bloques reutilizada del kit. Sin nuevos recursos ni dependencias de terceros. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-f91766f7229a/Instalar-Choky-Studio-BETA.exe) · [Manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-f91766f7229a/choky-update.json) · [Cómo actualizar](BETA_UPDATE_GUIDE.md).
 
-## Entrega vigente · #82 Timeline Studio · Ready for Beta Testing
+- Pasaron cuatro comprobaciones del binario limpio con `tools/cinematic-effects.test.mjs`. Visibilidad y alfa de los seis efectos, cinco bucles, controles, composición VHS/CRT, preset y proyecto, MOV, ProRes y MP4 en Descargas. A 720p se midieron 11 ms de p90 para grano y 5,1 ms para CRT. El grano usa 401.408 bytes de teselas.
+- La puerta Windows aprobó monitor, cambio de pestaña, Descargas MOV y ProRes, proyectos, presets y actualizador. Segunda reapertura desde Explorer con 2,3 % de CPU, 471 MiB de RAM y 1 % de GPU. Tras refrescar, 3,7 % / 482 MiB / 1 %. El acceso habitual abrió la ventana gráfica receptiva y el panel de Efectos, con 2,5 % / 510 MiB / 2 %.
+- Instalador y manifiesto descargados y comprobados por tamaño y SHA-256. Huella del instalador `ab8822201dbeac75c56b27a94438668cde73dd42c77391bd36d36f166c3c0ed2`.
+
+Siguiente acción del responsable: revisar el empalme del grano, comparar VHS/CRT transparente con la composición de una imagen fija e importar un ProRes con alfa desde Descargas a Premiere. Registrar el resultado en [#117](https://github.com/EKAChoky/Choky-Suite/issues/117). Esperar aprobación antes de otro lote.
+
+## #82 Timeline Studio · Ready for Beta Testing
 
 `Choky` y `origin/Choky` sincronizados en `33cac0a` al comenzar. Incluyen la etiqueta de la BETA 4.13.13 `a6cbfc430709` y la base protegida del monitor `ff0683a27d72`. El piloto autorizado incluye edición de eventos, cámara, animación, fondos, proyectos y exportación. El resto de recursos documentales sigue en el backlog.
 

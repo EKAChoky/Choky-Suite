@@ -1,6 +1,6 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
-## 4.13.15 · Efectos cinematográficos
+## 4.13.15 · Efectos cinematográficos · beta-f91766f7229a
 
 - Añade destello anamórfico, onda expansiva, VHS/CRT, grano de cine y rayas, haces de luz y arcos eléctricos al editor Efectos. Controles de color, opacidad, intensidad, tamaño, duración, velocidad, posición, dirección y brillo según el efecto. [#117](https://github.com/EKAChoky/Choky-Suite/issues/117)
 - Cinco efectos admiten bucle continuo. La entrada y la salida usan la biblioteca de animaciones. VHS/CRT tiene una superposición con alfa y un modo que incorpora y procesa una imagen fija elegida en Choky.

@@ -1,8 +1,8 @@
 # Choky Studio Development
 
-## Efectos cinematográficos · In Progress
+## BETA 4.13.15 · Efectos cinematográficos
 
-[#117](https://github.com/EKAChoky/Choky-Suite/issues/117) · Seis efectos procedurales con controles, bucles aplicables, entrada y salida, superposición transparente y composición VHS/CRT con imagen fija. Se conserva la validación manual pendiente de #82.
+[#117](https://github.com/EKAChoky/Choky-Suite/issues/117) · **Ready for Beta Testing**. Seis efectos procedurales con controles, bucles aplicables, entrada y salida, superposición transparente y composición VHS/CRT con imagen fija. Publicada e instalada desde `f91766f7229a`. Se conserva la validación manual pendiente de #82. [Evidencia y descarga](HANDOFF.md#entrega-vigente--117-efectos-cinematográficos--ready-for-beta-testing).
 
 ## BETA 4.13.14 · Timeline Studio
 
