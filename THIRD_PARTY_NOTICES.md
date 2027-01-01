@@ -90,7 +90,7 @@ Las tres familias indican Apache-2.0 en los WOFF2 concretos. El texto íntegro f
 
 ## Comprobación del árbol actual (Adobe)
 
-La lista de archivos versionados y la búsqueda de firmas de presets completos, incluida la inspección del contenido de `reference/generador-comentarios/resources.neu`, no encontraron archivos de fábrica de Adobe en `reference/` ni archivos `.prfpset` en el árbol actual. La verificación del contenido sí encontró un bloque literal `PremiereFilterPrivateData` en [`src/app/premiere.js`](src/app/premiere.js). Coincide byte a byte con el bloque de ambos presets de fábrica y aparece en el HTML generado por `npm run build`. El generador también conserva identificadores y estructura del formato. La procedencia de esos datos queda pendiente de resolver antes de publicar. [Pendientes de publicación](PENDIENTES.md#antes-de-hacer-público-el-repositorio)
+La auditoría histórica revisó también la copia de referencia y encontró un bloque de datos de fábrica en el exportador. [#51](https://github.com/EKAChoky/Choky-Suite/issues/51) lo retiró de la fuente. La comprobación puntual sobre la base 4.13.16 no encontró el literal `PremiereFilterPrivateData` en [`src/app/premiere.js`](src/app/premiere.js) ni archivos `.prfpset` versionados. El exportador conserva la estructura y los identificadores del formato. El historial y la prueba de importación en Premiere requieren revisión separada. Los artefactos candidatos siguen sujetos a la auditoría independiente. [Pendientes de publicación](PENDIENTES.md#antes-de-hacer-público-el-repositorio)
 
 ## SIL Open Font License 1.1
 

@@ -1,5 +1,11 @@
 # Relevo · Choky Studio
 
+## Auditoría de cierre funcional · #56 · Ready
+
+Revisión documental en `Choky` sobre la BETA 4.13.16, `6c117152c2b0`. Se cotejaron tablero, incidencias, entrega publicada y fuentes puntuales del instalador y del exportador de Premiere. [AGENTS.md](AGENTS.md#dirección-vigente--cierre-funcional) fija la dirección y el [plan numerado](docs/FUNCTIONAL_COMPLETION.md) registra el inventario y las dependencias. La instalación no cambió. #82, #117 y #118 siguen pendientes de aprobación manual.
+
+Siguiente acción cuando se autorice: reproducir el fallo de sustitución de Windows con respaldo previo en un perfil aislado y completar la prueba de actualización y reapertura de #60. Las validaciones de la entrega actual pueden realizarse mientras tanto.
+
 ## Entrega vigente · #118 Stingers profesionales · Ready for Beta Testing
 
 `Choky` y `origin/Choky` sincronizados en `adf5c31` al comenzar. Se verificaron la BETA 4.13.15 `f91766f7229a` y la base protegida del monitor `ff0683a27d72`. El alcance autorizado añade seis estilos al editor profesional. #82 y #117 siguen pendientes de aprobación manual.
@@ -57,7 +63,7 @@ Siguiente acción del responsable: editar una cronología con fechas y separaci�
 - En la segunda apertura aislada desde Explorer se registró 2,5 % de CPU, 472 MiB de RAM y 3 % de GPU. Tras refrescar, 2,3 % / 482 MiB / 3 %. El acceso habitual abrió la revisión correcta y mostró los controles nuevos, con 1,6 % / 489 MiB / 0 %. Instalador y manifiesto descargados y verificados por tamaño y SHA-256.
 - #56 consolida AGENTS, CLAUDE, README, PROJECT_CONTEXT, HANDOFF y ROADMAP. CONTEXT y el resumen antiguo identifican su alcance histórico, y el registro previo se conserva en `docs/HANDOFF_HISTORY.md`. Validación documental mediante comprobación de enlaces y anclas locales, revisión del diff y búsqueda de datos privados en lo preparado. Se conserva la BETA existente.
 
-## Siguiente acción
+## Cierre de Mapas y rutas
 
 El responsable dio su aprobación general a Mapas y rutas. Las comprobaciones manuales sugeridas, incluido el arrastre en Premiere, conservan su alcance sin nueva evidencia. Los puntos de interés ampliados y el pulido visual final siguen pendientes.
 

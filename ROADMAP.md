@@ -1,5 +1,9 @@
 # Choky Studio Development
 
+## Plan de cierre funcional
+
+[#56](https://github.com/EKAChoky/Choky-Suite/issues/56) · **Ready** para revisión documental. La [política canónica](AGENTS.md#dirección-vigente--cierre-funcional) fija la dirección de producto. El [inventario y plan de cierre](docs/FUNCTIONAL_COMPLETION.md) ordena los lotes y sus dependencias desde la BETA 4.13.16. Las fases anteriores conservan su evidencia y alcance.
+
 ## BETA 4.13.16 · Stingers profesionales
 
 [#118](https://github.com/EKAChoky/Choky-Suite/issues/118) · **Ready for Beta Testing**. Seis estilos, pausa y corte configurables, cobertura validada en las tres proporciones y exportación clásica, Track Matte y Premiere. Revisión `6c117152c2b0` publicada e instalada. #82 y #117 conservan su aprobación manual pendiente. [Evidencia y descarga](HANDOFF.md#entrega-vigente--118-stingers-profesionales--ready-for-beta-testing).
@@ -43,13 +47,13 @@
 
 Recorte de imágenes en Meme Studio · **Backlog**.
 
-## Prioridad vigente · revisión de las 23 pestañas de 4.13.0
+## Revisión histórica de las 23 pestañas de 4.13.0
 
 **Entrega A–G en 4.13.4 · 037c143e20a7**. Publicación e instalación COMPLETED. Pruebas reales y aprobación PENDING MANUAL VALIDATION. F9 PENDING fuera de alcance.
 
 Orden histórico de la revisión A–G. PENDING MANUAL VALIDATION equivale a Ready for Beta Testing. COMPLETED requiere aprobación.
 
-- #111 BETA 4.13.1 bd6e4f0da98b · A1–A2 PENDING MANUAL VALIDATION · monitor Windows y Predicción.
+- #111 BETA 4.13.1 bd6e4f0da98b · A1 COMPLETED para el monitor Windows según la entrega posterior 4.13.8. A2 PENDING MANUAL VALIDATION para Predicción.
 - A3 PENDING MANUAL VALIDATION · Biblioteca (#95/103) retirar solo referencias, renombrar, mover, reemplazar y mostrar usos sin romper presets. A4 PENDING MANUAL VALIDATION · Lago y montaña en Ubicación, Última hora y compatibles. A5 PENDING MANUAL VALIDATION · Verificar paleta de Glitch.
 - [#112](https://github.com/EKAChoky/Choky-Suite/issues/112) B1–B2 PENDING MANUAL VALIDATION, B3 PENDING MANUAL VALIDATION, B4–B5 PENDING MANUAL VALIDATION · simplificar Inicio (#108, Ctrl+K, proyecto, canal, frecuentes, favoritos, recientes, búsqueda y primera ayuda). Diferenciar canal reutilizable y videos (#106), investigar iChokyTV, aplicar redes, tema, fuente, logo y animaciones sin pisar cambios. Biblioteca visual con categorías, miniaturas, búsqueda, favoritos, importación, gestión y destinos. Bajar exportación de sonido en Suscripción conservando audio de vista previa. Ayuda contextual y aviso Escape.
 - BETA 4.13.2 b447f8f96ee7 publicada para #112. #113 C1–C3 PENDING MANUAL VALIDATION, C4 COMPLETED (conservar), C5 PENDING MANUAL VALIDATION · Redes individual y secuencia con fondo continuo y fundido final adaptable sin alargar, mantener palmeras. Barra con acento local, respiración opcional y fundido. Rotador aprobado intacto. Bucle temporal determinista opcional para Partículas y Motas en alfa y HTML OBS, conservar modo normal.
@@ -92,7 +96,7 @@ Cada número enlaza la ficha con objetivo, comportamiento actual, mejora esperad
 | [#89](https://github.com/EKAChoky/Choky-Suite/issues/89) | Línea de tiempo individual y fondos compartidos | Completed |
 | [#90](https://github.com/EKAChoky/Choky-Suite/issues/90) | Duración automática, manual y pausa final | Completed |
 | [#91](https://github.com/EKAChoky/Choky-Suite/issues/91) | Movimiento ambiental | Completed |
-| [#92](https://github.com/EKAChoky/Choky-Suite/issues/92) | Biblioteca visual propia | Backlog |
+| [#92](https://github.com/EKAChoky/Choky-Suite/issues/92) | Biblioteca visual propia | Ready for Beta Testing |
 | [#93](https://github.com/EKAChoky/Choky-Suite/issues/93) | Barra de progreso exportable | Backlog |
 | [#94](https://github.com/EKAChoky/Choky-Suite/issues/94) | Fase 4. Stingers, tarjetas, temas y editor | Ready for Beta Testing |
 
@@ -180,14 +184,16 @@ El hito [BETA 4.13.0](https://github.com/EKAChoky/Choky-Suite/releases/tag/beta-
 
 ### Desarrollo futuro
 
-- Meme Studio ligero con PNG, texto, audio y animaciones simples.
+Meme Studio, Gráficos, Timeline y los nuevos stingers cuentan con las entregas registradas arriba. El trabajo aplazado se ordena en el plan de cierre.
+
 - Ampliación de puntos de interés con procedencia y licencias verificadas, y pulido visual final de Mapas y rutas (#76).
-- Gráficos estadísticos animados (#81) y líneas de tiempo históricas (#82).
 - Materiales 3D avanzados, vidrio, metal, holografía y neón, iluminación y reflejos cinematográficos, y biseles de texto y logo (#99).
-- Stingers animados profesionales (#71), más herramientas de streaming y mejoras de Streamer.bot (#101).
+- Propuestas de consolidación de transiciones (#71) y mejoras pendientes en streaming y Streamer.bot (#101).
 - Guías de contribución, firma del instalador y documentación pública.
 
 ## Evidencia y límites
+
+- En GitHub, #107 figura como **In Progress**. El tablero registra la entrega 4.11.1 y su validación manual pendiente. Esta auditoría documental no reactiva ese lote.
 
 - #57 verificó la base histórica. El desarrollo continúa directamente en [Choky](https://github.com/EKAChoky/Choky-Suite/tree/Choky), con seguimiento de origin/Choky. El checkout original conserva cambios locales. Esta revisión no autoriza modificarlos.
 - #58 y #59 cuentan con pruebas automatizadas previas. #60–62 tienen evidencia de despliegue, recursos y arranque. Falta aprobación manual. La #58 incluye un indicador de estado para facilitar la validación manual. No repetir estas implementaciones.

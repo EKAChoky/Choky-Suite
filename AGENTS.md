@@ -13,6 +13,10 @@ Trabaja en un solo lote a la vez. Agrupa mejoras estrechamente relacionadas cuan
 
 Al completar cada lote de desarrollo probado, publica una BETA descargable de Windows como versión preliminar en GitHub. Sigue [la guía de publicación](BETA_UPDATE_GUIDE.md) y comparte en cada informe el enlace directo y cómo actualizar. El responsable prueba la beta. Espera autorización antes del siguiente lote. Al recibir «continúa», recupera el relevo y toma el siguiente lote listo si no hay validaciones bloqueantes.
 
+## Dirección vigente · cierre funcional
+
+Conserva todas las funciones, efectos, plantillas, módulos y flujos existentes. Prioriza las capacidades prácticas que faltan, los fallos reproducidos y la validación de los flujos entregados. Pausa la expansión de efectos cinematográficos, stingers, plantillas y efectos 3D. Reutiliza los motores existentes y aplaza las mejoras avanzadas de calidad visual y render hasta completar las funciones. El [plan de cierre](docs/FUNCTIONAL_COMPLETION.md) ordena los lotes sujetos a autorización.
+
 ## Inicio y alcance
 1. Lee [contexto](PROJECT_CONTEXT.md), [relevo](HANDOFF.md) y [tablero](ROADMAP.md). Consulta la incidencia, comentarios y aprobaciones en GitHub. Reconstruye la situación sin depender del chat.
 2. Ejecuta `git status -sb`, `git branch -vv`, `git fetch origin` y compara HEAD, upstream y base aprobada. Conserva todo cambio previo. Si hay divergencias, documenta antes de actuar.

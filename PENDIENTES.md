@@ -2,6 +2,8 @@
 
 Los cambios del tag v4.10 y los posteriores están en [CHANGELOG.md](CHANGELOG.md). Las pruebas realizadas y las que quedan están en [QA_v4.10.md](QA_v4.10.md).
 
+Este registro conserva el contexto de v4.10. El [plan de cierre funcional](docs/FUNCTIONAL_COMPLETION.md) recoge el estado actual y el orden propuesto.
+
 ## Sin terminar o sin probar del todo
 - [ ] **Premiere.** Probar la importación de los tres `.prfpset` exportados en Premiere Pro. Los destellos de Núcleo de convolución se retiraron al quitar el bloque binario de fábrica. Para recuperarlos hace falta verificar cómo generar sus datos y su checksum a partir de nuestros parámetros.
 - [ ] **Estilos para Social Stream Ninja (#12, P6).** Versión de SSN probada: ninguna aún. El usuario debe probar los selectores y el enlace con su versión de SSN y sus fuentes de navegador en OBS, incluidos el chat, las reacciones y el mensaje destacado.
@@ -45,7 +47,7 @@ Los cambios del tag v4.10 y los posteriores están en [CHANGELOG.md](CHANGELOG.m
 
 - [ ] **Pedir a GitHub Support que retire las referencias de los PR 18 a 22** (`refs/pull/18` a `refs/pull/22`), que contienen enlaces de sesión. [Procedimiento de GitHub para retirar datos sensibles](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)
 - [ ] **Decidir si se reescribe el historial** por `reference/premiere/Factory_*.prfpset`. En esta rama, dos commits registran la incorporación y la retirada de los archivos de fábrica. Los archivos completos ya se retiraron del árbol versionado.
-- [ ] **Decidir cómo resolver el bloque de Adobe en el exportador antes de publicar.** Se confirmó una coincidencia literal de `PremiereFilterPrivateData` entre ambos presets de fábrica y [`src/app/premiere.js`](src/app/premiere.js). El HTML compilado lo incrusta. El exportador también conserva identificadores del formato de Premiere. [Comprobación del árbol actual](THIRD_PARTY_NOTICES.md#comprobación-del-árbol-actual-adobe)
+- [x] **Retirar el bloque de fábrica de Adobe del exportador.** Se retiró en [#51](https://github.com/EKAChoky/Choky-Suite/issues/51). Siguen pendientes la prueba manual de importación y la decisión sobre el historial identificadas arriba. [Comprobación y alcance](THIRD_PARTY_NOTICES.md#comprobación-del-árbol-actual-adobe)
 
 ## Reglas nuevas
 Ver la memoria `choky-test-timeouts`:
