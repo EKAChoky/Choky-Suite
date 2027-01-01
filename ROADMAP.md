@@ -1,8 +1,8 @@
 # Choky Studio Development
 
-## Timeline Studio · In Progress
+## BETA 4.13.14 · Timeline Studio
 
-[#82](https://github.com/EKAChoky/Choky-Suite/issues/82) · Piloto autorizado de cronologías animadas con edición directa, fondos compartidos, proyectos y exportación. Otros recursos de Documentary Studio quedan pendientes.
+[#82](https://github.com/EKAChoky/Choky-Suite/issues/82) · **Ready for Beta Testing**. Piloto de cronologías animadas con edición directa, fondos compartidos, proyectos y exportación. Publicada e instalada desde `0d0521a75397`. Otros recursos de Documentary Studio quedan pendientes. [Evidencia y descarga](HANDOFF.md#entrega-vigente--82-timeline-studio--ready-for-beta-testing).
 
 ## BETA 4.13.13 · Mapas y rutas, fase 3
 
@@ -131,7 +131,7 @@ Pendientes en [GitHub](https://github.com/EKAChoky/Choky-Suite/issues): #95 bibl
 | [#79](https://github.com/EKAChoky/Choky-Suite/issues/79) | Social Media Studio · consolidación de gráficos sociales | Backlog |
 | [#80](https://github.com/EKAChoky/Choky-Suite/issues/80) | Comparativas visuales dentro de Gráficos y estadísticas | Completed |
 | [#81](https://github.com/EKAChoky/Choky-Suite/issues/81) | Gráficos y estadísticas · visualización animada de datos | Completed |
-| [#82](https://github.com/EKAChoky/Choky-Suite/issues/82) | Timeline Studio · piloto de Documentary Studio | In Progress |
+| [#82](https://github.com/EKAChoky/Choky-Suite/issues/82) | Timeline Studio · piloto de Documentary Studio | Ready for Beta Testing |
 
 ## Publicación pública futura · Backlog
 

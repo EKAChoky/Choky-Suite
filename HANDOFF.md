@@ -1,10 +1,16 @@
 # Relevo · Choky Studio
 
-## Lote activo · #82 Timeline Studio · In Progress
+## Entrega vigente · #82 Timeline Studio · Ready for Beta Testing
 
 `Choky` y `origin/Choky` sincronizados en `33cac0a` al comenzar. Incluyen la etiqueta de la BETA 4.13.13 `a6cbfc430709` y la base protegida del monitor `ff0683a27d72`. El piloto autorizado incluye edición de eventos, cámara, animación, fondos, proyectos y exportación. El resto de recursos documentales sigue en el backlog.
 
-Candidata **4.13.14**, con motor y editor nuevos en `timeline.js` y `tab-timeline.js`. Se reutilizan transporte, transiciones, audio, fondos y entregas del kit. Ejemplo ficticio con ilustraciones originales, sin nuevas dependencias. Pasaron las cuatro comprobaciones aisladas de `tools/timeline-studio.test.mjs`, con edición visual y ventana estrecha, reloj, Biblioteca, persistencia, MOV, ProRes, MP4 y Descargas nativas. Siguiente acción: verificar el mismo binario limpio, superar la puerta Windows e inspeccionar la instalación antes de publicar.
+**BETA 4.13.14 · `0d0521a75397`**, instalada y publicada desde `Choky`. Motor y editor nuevos en `timeline.js` y `tab-timeline.js`. Reutiliza transporte, transiciones, audio, fondos y entregas del kit. Ejemplo ficticio con ilustraciones originales, sin nuevas dependencias. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-0d0521a75397/Instalar-Choky-Studio-BETA.exe) · [Manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-0d0521a75397/choky-update.json) · [Cómo actualizar](BETA_UPDATE_GUIDE.md).
+
+- Pasaron las cuatro comprobaciones de `tools/timeline-studio.test.mjs` sobre el binario final, incluida la ventana estrecha, edición directa, reloj, Biblioteca, persistencia y entrega nativa MOV, ProRes y MP4. La regresión offline de Mapas también pasó.
+- La puerta Windows aprobó monitor y cambio de pestaña, Descargas MOV/ProRes, proyectos, presets y actualizador. Segunda reapertura de Explorer con 4,6 % de CPU, 484 MiB de RAM y 2 % de GPU. Tras refrescar, 5,4 % / 490 MiB / 2 %. El acceso habitual abrió el ejecutable gráfico receptivo, Timeline Studio y su panel Exportar, con 3,4 % / 459 MiB / 0 %.
+- Instalador y manifiesto descargados y comprobados por tamaño y SHA-256. Huella del instalador `9ca90106a9ab5da6c359a9c8890175b12fe0b76eab1b6db1f04b6b60ce642a49`.
+
+Siguiente acción del responsable: editar una cronología con fechas y separación personalizada, restaurar un proyecto con fondo favorito y arrastrar un ProRes desde Descargas a Premiere. Esa comprobación externa queda pendiente. Registrar el resultado en [#82](https://github.com/EKAChoky/Choky-Suite/issues/82) y esperar autorización para otro lote.
 
 ## BETA aprobada · #76 fase 3 · Completed
 
@@ -29,6 +35,6 @@ Candidata **4.13.14**, con motor y editor nuevos en `timeline.js` y `tab-timelin
 
 ## Siguiente acción
 
-El responsable dio su aprobación general a Mapas y rutas. Las comprobaciones manuales sugeridas, incluido el arrastre en Premiere, conservan su alcance sin nueva evidencia. Los puntos de interés ampliados y el pulido visual final siguen pendientes. Completar las pruebas y la puerta de Windows del lote #82 antes de publicar.
+El responsable dio su aprobación general a Mapas y rutas. Las comprobaciones manuales sugeridas, incluido el arrastre en Premiere, conservan su alcance sin nueva evidencia. Los puntos de interés ampliados y el pulido visual final siguen pendientes.
 
 [Restricción de GitHub Projects](PROJECT_CONTEXT.md#github-projects) · [Historial de relevos y evidencia anterior](docs/HANDOFF_HISTORY.md).
