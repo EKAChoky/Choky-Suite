@@ -12,6 +12,7 @@
 const STG_FORMAS = [['circle','Círculo'],['star','Estrella'],['hex','Hexágono'],['heart','Corazón'],['diag','Barrido diagonal'],['bars','Barras'],
   ['zigzag','Zigzag'],['blob','Mancha líquida'],['burst','Explosión de partículas'],['png','Mi PNG (silueta)'],
   ['tinta','Mancha de tinta'],['rect','Cuadrado (zoom)'],['pixeles','Píxeles'],['glitch','Glitch (cortes)'],['desliz','Deslizamiento con desenfoque'],['reloj','Giro (barrido de reloj)'],['cortinas','Cortinas'],['persiana','Persianas']];   /* v4.9: las 8 últimas */
+for(const [id,style] of Object.entries(STG_PRO_STYLES)) STG_FORMAS.push([id,style.label]);
 const STG_CENTER = {circle:1, star:1, hex:1, heart:1, blob:1, png:1, tinta:1, rect:1};
 const STG_EASE = {io:easeIO, out:x=>1-Math.pow(1-x,3), in:x=>x*x*x, back:x=>x<=0?0:easeOutBack(Math.min(1,x)), lin:x=>x};
 const STG_VISTAS = {clasico:'classic', matte:'tmColor', mascara:'matte', lado:'sbs'};
@@ -54,7 +55,7 @@ function stgGeo(c){ const im=stgImg(c), key=im?'png:'+c.img_forma:(STG_CENTER[c.
   return STG_GEO[key]={ax:(mx+0.5-N/2)/S, ay:(my+0.5-N/2)/S, rho:Math.max(0.5,ex-1)/S, rout:(ro+1.5)/S, solid, n:ins, pts}; }
 // cuánto sobresale la forma (girada th) desde su centro en la dirección (vx, vy), en unidades
 const stgExt = (G,th,vx,vy)=>{ const co=Math.cos(th), si=Math.sin(th); let m=0; for(const [x,y] of G.pts){ const d=(co*x-si*y)*vx+(si*x+co*y)*vy; if(d>m) m=d; } return m+3/128; };
-const stgCut = c=>elDur(c)*clamp((+c.corte||50)/100,0.2,0.8);
+const stgCut = c=>stgProStyle(c)?stgProTime(c).cut:elDur(c)*clamp((+c.corte||50)/100,0.2,0.8);
 const stgE = (c,x)=>(STG_EASE[c.curva]||STG_EASE.io)(clamp(x));
 const stgN = c=>Math.round(clamp(+c.copias||1,1,12));
 // escalonado: cada copia empieza un poco después y TODAS llegan a 1 a la vez (k ≥ 1 se respeta: rebote)
@@ -126,9 +127,17 @@ function stgTint(dst,mask,fill,W,H,a){ const tc=stgCv('t',W,H), tx=tc.getContext
 // contorno: la máscara engordada bw píxeles (24 copias desplazadas)
 function stgDilate(mask,W,H,bw){ const dc=stgCv('d',W,H), dx=dc.getContext('2d'); for(const r of [bw,bw*0.5]) for(let i=0;i<12;i++){ const a=TAU*i/12; dx.drawImage(mask,Math.cos(a)*r,Math.sin(a)*r); } return dc; }
 function stgFrame(ctx,W,H,t,c,alpha,out){ const D=elDur(c); if(t>D+1e-6||t<0) { if(out==='matte'){ ctx.fillStyle=t>D?'#FFFFFF':'#000000'; ctx.fillRect(0,0,W,H); } return; }
-  const cut=stgCut(c), u=Math.min(W,H)/1080, tm=out!=='classic', M=stgMask(stgCv('m',W,H),W,H,c,t,tm?'tm':'classic');
+  const cut=stgCut(c), u=Math.min(W,H)/1080, tm=out!=='classic', edge=stgEdge(c,alpha);
+  if(stgProStyle(c)){
+    stgProFrame(ctx,W,H,t,c,alpha,out);
+    if(out==='matte') return;
+  }else stgClassicLayer(ctx,W,H,t,c,alpha,out,D,cut,u,tm,edge);
+  stgDecoration(ctx,W,H,t,c,alpha,D,cut,u,tm,edge);
+}
+function stgClassicLayer(ctx,W,H,t,c,alpha,out,D,cut,u,tm,edge){
+  const M=stgMask(stgCv('m',W,H),W,H,c,t,tm?'tm':'classic');
   if(out==='matte'){ ctx.save(); ctx.fillStyle='#000000'; ctx.fillRect(0,0,W,H); stgTint(ctx,M,'#FFFFFF',W,H,1); ctx.restore(); return; }
-  const L=stgCv('L',W,H), lx=L.getContext('2d'), fill=stgFill(lx,W,H,c,alpha,t), edge=stgEdge(c,alpha), bw=clamp(+c.borde||0,0,60)*u, ne=Math.round(clamp(+c.estela||0,0,5));
+  const L=stgCv('L',W,H), lx=L.getContext('2d'), fill=stgFill(lx,W,H,c,alpha,t), bw=clamp(+c.borde||0,0,60)*u, ne=Math.round(clamp(+c.estela||0,0,5));
   // estela: ecos de la forma un poco por delante (al tapar) o por detrás (al destapar), más claros y transparentes
   for(let j=ne;j>=1;j--){ const s=(tm||t<cut)?1:-1, te=clamp(t+s*j*0.035*Math.max(0.6,D/1.2),0,D), E=stgMask(stgCv('e',W,H),W,H,c,te,tm?'tm':'classic');
     stgTint(lx,E,j===1&&bw>0?edge:fill,W,H,(j===1&&bw>0?0.55:0.45)*(1-(j-1)/(ne+1))); }
@@ -139,13 +148,20 @@ function stgFrame(ctx,W,H,t,c,alpha,out){ const D=elDur(c); if(t>D+1e-6||t<0) { 
     const tc=stgCv('g',W,H), gx=tc.getContext('2d'); gx.drawImage(M,0,0); gx.globalCompositeOperation='source-in'; const rg=gx.createRadialGradient(W*0.35,H*0.3,0,W*0.35,H*0.3,Math.max(W,H)*0.8);
     rg.addColorStop(0,'rgba(255,255,255,.18)'); rg.addColorStop(1,'rgba(0,0,0,.18)'); gx.fillStyle=rg; gx.fillRect(0,0,W,H); lx.drawImage(tc,0,0); }
   ctx.save(); if(c.sombra!==false){ ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=34*u; ctx.shadowOffsetY=12*u; } ctx.drawImage(L,0,0); ctx.restore();
+}
+function stgDecoration(ctx,W,H,t,c,alpha,D,cut,u,tm,edge){
   // partículas del tema que salen disparadas desde el centro en el corte
   if(c.particulas!==false){ const T=themeFor(c,alpha), sp=T&&(T.particles||[]).find(p=>p.shape&&SHAPES[p.shape]), cols=sp?sp.colors:[edge,'#FFFFFF'], t0=cut-0.12, life=Math.max(0.3,D-t0), age=t-t0;
     if(age>0) for(let i=0;i<40;i++){ const p=age/life, a=TAU*hr(i,701), sp2=(0.35+0.65*hr(i,702))*Math.max(W,H)*0.62, e=1-Math.pow(1-clamp(p),2.2), al=clamp(1-p)*clamp(age/0.08);
       if(al<=0.01) continue; ctx.save(); ctx.globalAlpha=al; ctx.translate(W/2+Math.cos(a)*sp2*e,H/2+Math.sin(a)*sp2*e); ctx.rotate(TAU*p*(hr(i,703)-0.5)*2); const sz=u*(1.3+1.4*hr(i,704));
       if(sp) SHAPES[sp.shape](ctx,sz,cols[i%cols.length],{age,u:j=>hr(i,j+710),G:{t,F:'Inter'}}); else { ctx.fillStyle=cols[i%cols.length]; star4(ctx,0,0,9*sz); } ctx.restore(); } }
   // en el medio: mascota, nombre o tu logo (con un pop justo en el corte)
-  const m=Math.max(0,1-Math.abs(t-cut)/(D*0.3)); if(m>0&&!tm&&c.logo&&c.logo!=='none'){   /* en Track Matte el centro es la escena nueva: sin logo encima */
+  let m=Math.max(0,1-Math.abs(t-cut)/(D*0.3));
+  if(stgProStyle(c)){
+    const {start,end}=stgProTime(c);
+    m*=clamp(Math.min(t/start,(D-t)/(D-end)));
+  }
+  if(m>0&&!tm&&c.logo&&c.logo!=='none'){   /* en Track Matte el centro es la escena nueva: sin logo encima */
     ctx.save(); ctx.globalAlpha=clamp(m*1.8); const s=0.8+0.3*easeOutBack(clamp(m)); ctx.translate(W/2,H/2); ctx.scale(s,s);
     if(c.logo==='mascot') drawMascot(ctx,0,170*u,330*u,t,'head');
     else if(c.logo==='img'&&c.img_logo&&ASSET_IMGS[c.img_logo]){ const im=ASSET_IMGS[c.img_logo], iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height, k=Math.min(W,H)*0.42/Math.max(iw,ih); ctx.drawImage(im,-iw*k/2,-ih*k/2,iw*k,ih*k); }
@@ -155,20 +171,22 @@ function stgWarn(c){ const w=[]; if(c.forma==='png'){ if(!c.img_forma) w.push('E
     else if(!stgImg(c)) w.push('Cargando tu PNG…'); else { const G=stgGeo(c); if(G.empty) w.push('Tu PNG es todo transparente: elige otro.'); else if(G.solid) w.push('Tu imagen no tiene transparencia: se verá como un rectángulo. Usa un PNG con fondo transparente (una silueta).'); } }
   if(c.logo==='img'&&!c.img_logo) w.push('Elige la imagen del logo (o cambia «En el medio»).');
   return w.join(' '); }
-ELEMENTS.stg = { full:true, label:'Stinger a medida', tab:'stingers',
+ELEMENTS.stg = { full:true, label:'Stinger a medida', tab:'stingers',streamMOV:true,
   hint:'Una forma que crece, gira o cruza la pantalla hasta taparla entera en el punto de corte y después descubre la escena nueva. Sale como stinger clásico, Track Matte de OBS y clip para Premiere.',
   defaults:{forma:'circle', mov:'grow', salida:'hueco', copias:1, escala:1, giro:90, estela:2, escalonado:30, dir:'l', relleno:'tema', col1:'#FFD400', col2:'#FF3D7F', borde:14, colBorde:'',
-    sombra:true, particulas:true, logo:'mascot', dur:1.2, corte:50, curva:'io', vista:'clasico', tema:'vice', pos:'c', v_out:0.5},
+    sombra:true, particulas:true, logo:'mascot', dur:1.2, corte:50, curva:'io', vista:'clasico', tema:'vice', pos:'c', v_out:0.5,
+    proHold:.24,proCutBias:50,proIntensity:100,proScale:100,proSpeed:1,proGlow:60,proDensity:16,proFacets:7,proRipples:4,proBlades:8,proReveal:'forward',proAccent:'',proPreview:'1'},
   fields:[{k:'forma',t:'select',label:'Forma',opts:STG_FORMAS},
     {k:'img_forma',t:'image',label:'Tu PNG (silueta con fondo transparente)',maxPx:1024,show:c=>c.forma==='png'},
     {k:'mov',t:'select',label:'Movimiento',opts:[['grow','Crece desde el centro (zoom)'],['sweep','Cruza la pantalla']],show:c=>!!STG_CENTER[c.forma]},
     {k:'dir',t:'select',label:'Dirección',opts:[['l','Desde la izquierda'],['r','Desde la derecha'],['u','Desde abajo'],['d','Desde arriba']],show:c=>!STG_CENTER[c.forma]&&c.forma!=='burst'||c.mov==='sweep'||c.salida==='sigue'},
-    {k:'salida',t:'select',label:'Cómo descubre la escena nueva',opts:[['hueco','Abre un hueco con la misma forma (iris)'],['encoge','Vuelve hacia atrás (encoge)'],['sigue','Sigue y sale por el otro lado']]},
+    {k:'salida',t:'select',label:'Cómo descubre la escena nueva',opts:[['hueco','Abre un hueco con la misma forma (iris)'],['encoge','Vuelve hacia atrás (encoge)'],['sigue','Sigue y sale por el otro lado']],show:c=>!stgProStyle(c)},
     {k:'copias',t:'range',label:'Copias (barras: número de barras)',min:1,max:12,step:1,show:c=>!!STG_CENTER[c.forma]||c.forma==='bars'},
     {k:'escala',t:'range',label:'Tamaño al aparecer',min:0.3,max:2.5,step:0.05,show:c=>!!STG_CENTER[c.forma]&&c.mov!=='sweep'},
     {k:'giro',t:'range',label:'Giro mientras crece',min:-720,max:720,step:15,unit:'°',show:c=>!!STG_CENTER[c.forma]},
     {k:'escalonado',t:'range',label:'Escalonado (unas copias después de otras)',min:0,max:80,step:5,unit:' %',show:c=>stgN(c)>1||c.forma==='bars'||c.forma==='burst'},
-    {k:'estela',t:'range',label:'Estela (ecos)',min:0,max:5,step:1},
+    {k:'estela',t:'range',label:'Estela (ecos)',min:0,max:5,step:1,show:c=>!stgProStyle(c)},
+    ...STG_PRO_FIELDS,
     {k:'h_col',t:'h',label:'Color'},
     {k:'relleno',t:'select',label:'Relleno',opts:[['tema','Del tema'],['color','Un color'],['degradado','Degradado propio'],['tunel','Túnel animado (ajustes en «Fondo túnel»)']],rerender:true},
     {k:'col1',t:'color',label:'Color 1',show:c=>c.relleno==='color'||c.relleno==='degradado'},{k:'col2',t:'color',label:'Color 2',show:c=>c.relleno==='degradado'},
@@ -177,13 +195,16 @@ ELEMENTS.stg = { full:true, label:'Stinger a medida', tab:'stingers',
     {k:'logo',t:'select',label:'En el medio',opts:[['mascot','Mi mascota'],['name','Mi nombre'],['img','Mi logo (imagen)'],['none','Nada']]},
     {k:'img_logo',t:'image',label:'Mi logo',maxPx:1024,show:c=>c.logo==='img'},
     {k:'h_t',t:'h',label:'Tiempo'},
-    {k:'dur',t:'range',label:'Duración',min:0.6,max:3,step:0.1,unit:' s',rerender:true},{k:'corte',t:'range',label:'Punto de corte (la pantalla queda tapada)',min:20,max:80,step:1,unit:' %',rerender:true},
+    {k:'dur',t:'range',label:'Duración',min:0.6,max:3,step:0.1,unit:' s',rerender:true,show:c=>!stgProStyle(c)},
+    {k:'corte',t:'range',label:'Punto de corte (la pantalla queda tapada)',min:20,max:80,step:1,unit:' %',rerender:true,show:c=>!stgProStyle(c)},
     {k:'curva',t:'select',label:'Curva',opts:[['io','Suave (acelera y frena)'],['out','Rápida al principio'],['in','Acelera al final'],['back','Con rebote'],['lin','Constante']]},
     {k:'vista',t:'select',label:'Vista previa',opts:[['clasico','Stinger clásico'],['matte','Track Matte: el video de color'],['mascara','Track Matte: la máscara (blanco = escena nueva)'],['lado','Track Matte: lado a lado (lo que va en el archivo)']]}],
   sounds:[['in','Entrada','in','whoosh'],['hit','Corte','click','pop'],['out','Salida','in','swoosh']],
-  dur:c=>clamp(+c.dur||1.2,0.6,3), cues:c=>[['in',0],['hit',Math.max(0,stgCut(c)-0.05)],['out',Math.min(elDur(c)-0.05,stgCut(c)+0.04)]],
+  dur:c=>stgProStyle(c)?stgProElapsed(c):clamp(+c.dur||1.2,0.6,3),
+  cues:c=>stgProStyle(c)?[['in',0],['hit',stgCut(c)],['out',stgProTime(c).end]]:
+    [['in',0],['hit',Math.max(0,stgCut(c)-0.05)],['out',Math.min(elDur(c)-0.05,stgCut(c)+0.04)]],
   cut:c=>stgCut(c), cutName:(c,fps)=>`_corte${Math.round(stgCut(c)*1000)}ms_f${Math.round(stgCut(c)*fps)}`,
-  noLayout:['card','posV','posH','offX','offY','scale','fxSize','fxGlow','aspect','h_anim','aIn','aOut','aEase','aDir','aInt','aLen'],
+  noLayout:['card','posV','posH','offX','offY','scale','fxSize','fxGlow','h_anim','aIn','aOut','aEase','aDir','aInt','aLen'],
   draw(ctx,W,H,t,c,alpha){ const out=c.stgOut||(c._live&&STG_VISTAS[c.vista])||'classic';   /* las exportaciones normales siempre son el clásico */
     if(out==='sbs'){ const w=Math.floor(W/2); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H); ctx.save(); ctx.beginPath(); ctx.rect(0,0,w,H); ctx.clip(); stgFrame(ctx,w,H,t,c,true,'tmColor'); ctx.restore();
       ctx.save(); ctx.translate(w,0); stgFrame(ctx,W-w,H,t,c,true,'matte'); ctx.restore(); return; }

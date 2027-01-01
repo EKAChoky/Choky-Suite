@@ -1,12 +1,16 @@
 # Choky Studio Development
 
+## Stingers profesionales · In Progress
+
+[#118](https://github.com/EKAChoky/Choky-Suite/issues/118) · Seis estilos procedurales, entrada, pausa de cobertura, salida y corte verificable. Preserva los estilos anteriores, Legacy y los destinos de OBS y Premiere. #82 y #117 conservan su validación manual pendiente.
+
 ## BETA 4.13.15 · Efectos cinematográficos
 
 [#117](https://github.com/EKAChoky/Choky-Suite/issues/117) · **Ready for Beta Testing**. Seis efectos procedurales con controles, bucles aplicables, entrada y salida, superposición transparente y composición VHS/CRT con imagen fija. Publicada e instalada desde `f91766f7229a`. Se conserva la validación manual pendiente de #82. [Evidencia y descarga](HANDOFF.md#entrega-vigente--117-efectos-cinematográficos--ready-for-beta-testing).
 
 ## BETA 4.13.14 · Timeline Studio
 
-[#82](https://github.com/EKAChoky/Choky-Suite/issues/82) · **Ready for Beta Testing**. Piloto de cronologías animadas con edición directa, fondos compartidos, proyectos y exportación. Publicada e instalada desde `0d0521a75397`. Otros recursos de Documentary Studio quedan pendientes. [Evidencia y descarga](HANDOFF.md#entrega-vigente--82-timeline-studio--ready-for-beta-testing).
+[#82](https://github.com/EKAChoky/Choky-Suite/issues/82) · **Ready for Beta Testing**. Piloto de cronologías animadas con edición directa, fondos compartidos, proyectos y exportación. Publicada e instalada desde `0d0521a75397`. Otros recursos de Documentary Studio quedan pendientes. [Evidencia y descarga](HANDOFF.md#82-timeline-studio--ready-for-beta-testing).
 
 ## BETA 4.13.13 · Mapas y rutas, fase 3
 

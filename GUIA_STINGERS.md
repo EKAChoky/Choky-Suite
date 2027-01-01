@@ -29,6 +29,14 @@ En la pestaña **Stingers** eliges la forma, cómo se mueve, los colores y el so
 
 Con «Vista previa» puedes ver el stinger clásico, el video de color del Track Matte, la máscara o los dos lado a lado.
 
+### Seis estilos procedurales profesionales
+
+Elige tinta orgánica, quemado fílmico, máscaras geométricas, disgregación digital, olas líquidas u obturador iris. Ajusta el ritmo y el aspecto del estilo. Puedes conservar el tema o elegir un relleno y un acento propios. El logo y los sonidos se eligen con los controles existentes.
+
+La línea de tiempo separa **Entrada**, **Pausa de cobertura** y **Salida**. La pausa admite desde 0,20 s y el corte se puede desplazar dentro de ella. **Ver el corte** detiene la vista previa en el punto exacto. Usa los milisegundos del nombre del archivo en OBS. En Premiere, alinea el fotograma indicado con el corte del montaje.
+
+Elige el lienzo horizontal, vertical o cuadrado en **Diseño y posición**. El ajuste de resolución de vista previa es independiente del tamaño exportado. En Track Matte, el archivo sigue siendo del doble de ancho. El logo se dibuja en el clip clásico, como en los estilos anteriores.
+
 ## 2. Stinger clásico para OBS («Exportar»)
 - Formato transparente: **WebM VP9 con alfa** (el más ligero para OBS) o MOV.
   - WebM y ProRes necesitan el programa de PC con ffmpeg. Puedes comprobarlo en Ajustes → «Comprobar ffmpeg».

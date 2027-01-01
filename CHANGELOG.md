@@ -1,5 +1,10 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.13.16 · Stingers profesionales
+
+- Agrega tinta orgánica, quemado fílmico, máscaras geométricas, disgregación digital, olas líquidas y obturador iris. Se ajustan por separado el color, la intensidad, la escala, la velocidad, la dirección, el brillo y los detalles de cada estilo. [#118](https://github.com/EKAChoky/Choky-Suite/issues/118)
+- Ajusta entrada, pausa de cobertura y salida, y salta al corte exacto desde la línea de tiempo. Los lienzos horizontal, vertical y cuadrado conservan las salidas MOV con alfa, Track Matte para OBS y paquete para Premiere. Los presets conservan el formato y el proyecto recupera la edición.
+
 ## 4.13.15 · Efectos cinematográficos · beta-f91766f7229a
 
 - Añade destello anamórfico, onda expansiva, VHS/CRT, grano de cine y rayas, haces de luz y arcos eléctricos al editor Efectos. Controles de color, opacidad, intensidad, tamaño, duración, velocidad, posición, dirección y brillo según el efecto. [#117](https://github.com/EKAChoky/Choky-Suite/issues/117)

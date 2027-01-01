@@ -40,6 +40,9 @@ La credencial usada para GitHub Issues carece del acceso adicional al [proyecto 
 
 ## Contratos de los editores y del runtime
 
+- Stingers profesionales (#118) amplía `STG_FORMAS` desde `src/engine/elements/stinger-styles.js`. Los seis estilos dibujan rutas normalizadas sin leer el lienzo y comparten geometría entre clásico, color y Track Matte. La pausa opaca usa el mismo reloj que el corte, el logo, el audio y el nombre de exportación. En los estilos nuevos la pausa es de al menos 0,20 s y el corte queda entre el 35 % y el 65 % de ella.
+- La edición separada de entrada, pausa y salida se traduce a los campos compartidos de duración y corte para que los presets sigan siendo compatibles con el motor. La vista previa lado a lado usa proporción doble, con un tamaño independiente del de exportación. Legacy mantiene su editor y claves de Intros.
+
 - Timeline Studio (#82) registra `timelineStudio` en `src/engine/elements/timeline.js` y usa el kit desde `src/app/tab-timeline.js`. El reloj del elemento gobierna la línea, el orden de entrada, la cámara, la pausa, la salida y las señales de audio. Vista previa y exportación comparten el dibujo. El marco DOM solo edita la tarjeta seleccionada y queda fuera del render.
 - Timeline conserva hasta 20 eventos en el orden explícito de la lista. El espaciado por fecha usa años o fechas ISO en UTC. Para etiquetas sin fecha usa la separación media. Las fechas iguales pueden compartir un punto. Los rótulos largos se ajustan al espacio de la tarjeta. La cámara de seguimiento y el tamaño por evento ayudan en secuencias densas.
 - Las imágenes y los iconos de eventos se guardan por referencia de activo y el kit conserva las referencias en borradores, presets y recursos editables. El ejemplo de la estación es ficticio, con ilustraciones geométricas dibujadas por el motor. Los campos de fondo reutilizan la Biblioteca compartida y su tema queda separado del tema de la cronología.

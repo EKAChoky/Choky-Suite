@@ -1,5 +1,11 @@
 # Relevo · Choky Studio
 
+## Lote activo · #118 Stingers profesionales · In Progress
+
+`Choky` y `origin/Choky` sincronizados en `adf5c31` al comenzar. Se verificaron la BETA 4.13.15 `f91766f7229a` y la base protegida del monitor `ff0683a27d72`. El alcance autorizado añade seis estilos al editor profesional. #82 y #117 siguen pendientes de aprobación manual.
+
+Candidata 4.13.16. Geometría en `stinger-styles.js`, integrada con Stingers y el kit de exportación. Sin recursos o dependencias de terceros nuevos. La matriz inicial pasó 18 combinaciones de estilo y proporción con cobertura completa, incluso con muestras de obturador a 24 fps. Al agrupar celdas de la cuadrícula digital, el p90 a 720p bajó de 95,8 a 15,6 ms. La espera del arnés WebView2 usaba variables privadas del editor. La comprobación ahora consulta el transporte y el lienzo mediante el DOM. Siguiente acción: completar la prueba de interfaz, archivos decodificados, puerta Windows e inspección instalada.
+
 ## Entrega vigente · #117 Efectos cinematográficos · Ready for Beta Testing
 
 `Choky` y `origin/Choky` sincronizados en `fa1a02f`. Se verificaron la BETA 4.13.14 `0d0521a75397` y la base protegida `ff0683a27d72`. El lote añade seis efectos procedurales al editor existente. Timeline Studio #82 conserva su aprobación manual pendiente.
