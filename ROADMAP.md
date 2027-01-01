@@ -1,12 +1,12 @@
 # Choky Studio Development
 
-## Stingers profesionales · In Progress
+## BETA 4.13.16 · Stingers profesionales
 
-[#118](https://github.com/EKAChoky/Choky-Suite/issues/118) · Seis estilos procedurales, entrada, pausa de cobertura, salida y corte verificable. Preserva los estilos anteriores, Legacy y los destinos de OBS y Premiere. #82 y #117 conservan su validación manual pendiente.
+[#118](https://github.com/EKAChoky/Choky-Suite/issues/118) · **Ready for Beta Testing**. Seis estilos, pausa y corte configurables, cobertura validada en las tres proporciones y exportación clásica, Track Matte y Premiere. Revisión `6c117152c2b0` publicada e instalada. #82 y #117 conservan su aprobación manual pendiente. [Evidencia y descarga](HANDOFF.md#entrega-vigente--118-stingers-profesionales--ready-for-beta-testing).
 
 ## BETA 4.13.15 · Efectos cinematográficos
 
-[#117](https://github.com/EKAChoky/Choky-Suite/issues/117) · **Ready for Beta Testing**. Seis efectos procedurales con controles, bucles aplicables, entrada y salida, superposición transparente y composición VHS/CRT con imagen fija. Publicada e instalada desde `f91766f7229a`. Se conserva la validación manual pendiente de #82. [Evidencia y descarga](HANDOFF.md#entrega-vigente--117-efectos-cinematográficos--ready-for-beta-testing).
+[#117](https://github.com/EKAChoky/Choky-Suite/issues/117) · **Ready for Beta Testing**. Seis efectos procedurales con controles, bucles aplicables, entrada y salida, superposición transparente y composición VHS/CRT con imagen fija. Publicada e instalada desde `f91766f7229a`. Se conserva la validación manual pendiente de #82. [Evidencia y descarga](HANDOFF.md#117-efectos-cinematográficos--ready-for-beta-testing).
 
 ## BETA 4.13.14 · Timeline Studio
 

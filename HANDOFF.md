@@ -1,12 +1,18 @@
 # Relevo · Choky Studio
 
-## Lote activo · #118 Stingers profesionales · In Progress
+## Entrega vigente · #118 Stingers profesionales · Ready for Beta Testing
 
 `Choky` y `origin/Choky` sincronizados en `adf5c31` al comenzar. Se verificaron la BETA 4.13.15 `f91766f7229a` y la base protegida del monitor `ff0683a27d72`. El alcance autorizado añade seis estilos al editor profesional. #82 y #117 siguen pendientes de aprobación manual.
 
-Candidata 4.13.16. Geometría en `stinger-styles.js`, integrada con Stingers y el kit de exportación. Sin recursos o dependencias de terceros nuevos. La matriz inicial pasó 18 combinaciones de estilo y proporción con cobertura completa, incluso con muestras de obturador a 24 fps. Al agrupar celdas de la cuadrícula digital, el p90 a 720p bajó de 95,8 a 15,6 ms. La espera del arnés WebView2 usaba variables privadas del editor. La comprobación ahora consulta el transporte y el lienzo mediante el DOM. Siguiente acción: completar la prueba de interfaz, archivos decodificados, puerta Windows e inspección instalada.
+**BETA 4.13.16 · `6c117152c2b0`**, instalada y publicada desde `Choky`. Geometría en `stinger-styles.js`, integrada con Stingers y el kit. Sin nuevos recursos ni dependencias de terceros. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-6c117152c2b0/Instalar-Choky-Studio-BETA.exe) · [Manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-6c117152c2b0/choky-update.json) · [Cómo actualizar](BETA_UPDATE_GUIDE.md).
 
-## Entrega vigente · #117 Efectos cinematográficos · Ready for Beta Testing
+- Pasaron las cuatro comprobaciones Win/WebView2 de `tools/pro-stingers.test.mjs`. Cobertura 100 % en 18 combinaciones, incluidas muestras del obturador a 24 fps. La cuadrícula optimizada bajó de 95,8 a 15,6 ms de p90 a 720p. La espera del arnés se corrigió para consultar el transporte por el DOM. MOV vertical completamente opaco en tres cuadros alrededor del corte, WebM cuadrado con máscara completa, ProRes horizontal con máscara MP4 y recuperación editable.
+- La puerta obligatoria pasó monitor, Descargas, proyectos, presets y actualizador. Segunda reapertura desde Explorer con 4,5 % de CPU, 472 MiB de RAM y 3 % de GPU. Refresco con 5 % / 485 MiB / 3 %. El instalador informó que Windows no podía quitar el archivo a reemplazar. Se conservó el respaldo anterior con otro nombre y se ejecutó el mismo instalador validado. Título, Stingers y Exportar respondieron desde Explorer en el binario instalado, con 5,1 % / 625 MiB / 10 %.
+- Activos descargados y cotejados por tamaño y SHA-256. Huella del instalador `6b3bda3794870ce579230d3fae7238859f3d24d81cf5f1619fb68583c170c16c`.
+
+Siguiente acción del responsable: revisar la pausa con **Ver el corte**, probar Track Matte en OBS y arrastrar el MOV con alfa desde Descargas a Premiere. Estas comprobaciones externas siguen pendientes. Registrar en [#118](https://github.com/EKAChoky/Choky-Suite/issues/118) y esperar aprobación para otro lote.
+
+## #117 Efectos cinematográficos · Ready for Beta Testing
 
 `Choky` y `origin/Choky` sincronizados en `fa1a02f`. Se verificaron la BETA 4.13.14 `0d0521a75397` y la base protegida `ff0683a27d72`. El lote añade seis efectos procedurales al editor existente. Timeline Studio #82 conserva su aprobación manual pendiente.
 

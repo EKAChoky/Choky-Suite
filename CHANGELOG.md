@@ -1,6 +1,6 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
-## 4.13.16 · Stingers profesionales
+## 4.13.16 · Stingers profesionales · beta-6c117152c2b0
 
 - Agrega tinta orgánica, quemado fílmico, máscaras geométricas, disgregación digital, olas líquidas y obturador iris. Se ajustan por separado el color, la intensidad, la escala, la velocidad, la dirección, el brillo y los detalles de cada estilo. [#118](https://github.com/EKAChoky/Choky-Suite/issues/118)
 - Ajusta entrada, pausa de cobertura y salida, y salta al corte exacto desde la línea de tiempo. Los lienzos horizontal, vertical y cuadrado conservan las salidas MOV con alfa, Track Matte para OBS y paquete para Premiere. Los presets conservan el formato y el proyecto recupera la edición.
