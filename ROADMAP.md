@@ -4,7 +4,9 @@
 
 [#56](https://github.com/EKAChoky/Choky-Suite/issues/56) · **Ready** para revisión documental. La [política canónica](AGENTS.md#dirección-vigente--cierre-funcional) fija la dirección de producto. El [inventario y plan de cierre](docs/FUNCTIONAL_COMPLETION.md) ordena los lotes y sus dependencias desde la BETA 4.13.16. Las fases anteriores conservan su evidencia y alcance.
 
-[#68 · Barra lateral y ayuda de Timeline Studio](https://github.com/EKAChoky/Choky-Suite/issues/68) · **In Progress** por prioridad explícita del responsable. El recorte de Meme Studio sigue en Backlog.
+## BETA 4.13.18 · Barra lateral y ayuda de Timeline Studio
+
+[#68](https://github.com/EKAChoky/Choky-Suite/issues/68) · **Ready for Beta Testing**. Revisión `7330908b256a` publicada e instalada. Barra plegable y redimensionable, pie de comunidad fijo, tres modos de orden y ayuda de Timeline. Pasaron cuatro comprobaciones y la puerta Windows. El recorte de Meme Studio sigue en Backlog. [Evidencia y descarga](HANDOFF.md#68-barra-lateral-y-ayuda-de-timeline-studio--ready-for-beta-testing).
 
 ## BETA 4.13.17 · Instalación y reapertura
 

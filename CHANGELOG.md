@@ -1,6 +1,6 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
-## 4.13.18 · Barra lateral y ayuda de Timeline Studio
+## 4.13.18 · Barra lateral y ayuda de Timeline Studio · beta-7330908b256a
 
 - La navegación tiene categorías plegables, ancho ajustable y modo compacto. El pie conserva la versión y agrupa feedback y apoyo voluntario.
 - Ajustes permite conservar el orden original, personalizar cada categoría u ordenar por tiempo de uso local tras abrir la aplicación o actualizar el orden.

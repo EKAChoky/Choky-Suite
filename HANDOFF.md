@@ -1,10 +1,16 @@
 # Relevo · Choky Studio
 
-## #68 Barra lateral y ayuda de Timeline Studio · In Progress
+## #68 Barra lateral y ayuda de Timeline Studio · Ready for Beta Testing
 
 Base `370dc2a686f3` sincronizada en Choky, BETA instalada 4.13.17 `d22e69583446` verificada por huella y monitor protegido `ff0683a27d72`. El recorte de Meme Studio permanece en Backlog. El lote añade navegación y ayuda sin extender el editor Timeline. #60, #82, #117 y #118 conservan su aceptación manual pendiente.
 
-Siguiente acción: comprobar los cuatro casos de barra lateral en dos arranques WebView2 aislados, ejecutar la puerta obligatoria y verificar la instalación antes de publicar 4.13.18.
+**BETA 4.13.18 · `7330908b256a`** publicada e instalada. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-7330908b256a/Instalar-Choky-Studio-BETA.exe) · [Manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-7330908b256a/choky-update.json) · [Cómo actualizar](BETA_UPDATE_GUIDE.md).
+
+- Cuatro comprobaciones en dos arranques de WebView2 aislado. Orden original y 27 accesos, pie independiente, feedback y categorías a 1280×800, 1920×1080, 1280×480, 860×1180 y 550×780. La ayuda se abre a demanda. El tirador de puntero y teclado y la barra compacta conservaron el transporte y el lienzo de Timeline. Se verificaron los tres órdenes, el límite de inactividad, la actualización explícita, el reinicio de contadores y la restauración de preferencias al reabrir. El candidato final conserva el mismo código de aplicación, con un ajuste del arnés y revisión de compilación.
+- Puerta Windows completa con monitor, GPU exigida, pestañas, Descargas MOV/ProRes, proyectos, presets y actualizador. Dos aperturas desde el acceso habitual de Explorer. Segunda lectura 3,4 % CPU, 501 MiB RAM y 5 % GPU. Refresco 2,3 % / 509 MiB / 5 %. Se comprobó el formato retrato como tamaño WebView2. El arrastre real a Premiere sigue pendiente.
+- Instalador y manifiesto públicos cotejados. SHA-256 del instalador `86d217125a2c4527e9dc981916de40503197071e0540efc8d1b3b58b2bef73b7`. Gitleaks sin hallazgos. OSV-Scanner señaló cuatro avisos altos de `ws 8.23.1`, dependencia de desarrollo presente en la base. Las versiones y entradas de los 129 paquetes se conservaron. El seguimiento corresponde al [hito formal](ROADMAP.md#hito-obligatorio-antes-del-lanzamiento-público-formal).
+
+Siguiente acción del responsable: validar la barra en su monitor, confirmar que el orden elegido persiste y probar la ayuda de Timeline mientras edita. Registrar en [#68](https://github.com/EKAChoky/Choky-Suite/issues/68) y esperar autorización. #60, #82, #117 y #118 siguen pendientes de aceptación.
 
 ## #60 Instalación y reapertura Windows · Ready for Beta Testing
 
