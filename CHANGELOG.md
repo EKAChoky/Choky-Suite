@@ -1,5 +1,11 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
+## 4.13.14 · Timeline Studio
+
+- Crea cronologías de hasta 20 eventos con año, fecha o etiqueta, texto, imagen e icono. Añade, duplica, reordena, mueve y redimensiona tarjetas. Distribución horizontal, vertical o alternada y separación uniforme, por fecha o ajustada por evento. [#82](https://github.com/EKAChoky/Choky-Suite/issues/82)
+- Anima la línea y los eventos con desplazamiento continuo, seguimiento, entrada, salida, sonido opcional y pausa. Combina cinco estilos originales editables y fondos compartidos independientes del tema.
+- Restaura proyectos y presets, aplica favoritos de Biblioteca, abre desde Creación rápida y exporta MOV con alfa, ProRes 4444 o MP4 a Descargas nativas.
+
 ## 4.13.13 · Mapas y rutas, fase 3 · beta-a6cbfc430709
 
 - Exporta recorridos en MOV transparente, ProRes 4444 con alfa y MP4, con formatos horizontal, vertical, cuadrado y personalizado. La vista previa conserva su propia resolución. Cámara, vehículos, rótulos, llegadas y pausa final usan el mismo renderizador. [#76](https://github.com/EKAChoky/Choky-Suite/issues/76)

@@ -201,6 +201,8 @@ function creativeDestination(item){
   if((type==='image'&&item.asset)||type==='audio')
     targets.push({tab:'meme',kind:'memeStudio',label:'Meme Studio · Añadir pista'});
   if(type==='image'&&item.asset) targets.push({tab:'charts',kind:'chartsStudio',label:'Gráficos y estadísticas · Imagen del dato seleccionado'});
+  if(type==='image'&&item.asset) for(const [slot,label] of [['image','Imagen'],['iconAsset','Icono']])
+    targets.push({tab:'timeline',kind:'timelineStudio',slot,label:`Timeline Studio · ${label} del evento seleccionado`});
   for(const [tab,K] of Object.entries(KIT)){
     for(const kind of K.o.kinds){
       const el=ELEMENTS[kind];
@@ -219,7 +221,7 @@ function creativeDestination(item){
   form.onsubmit=async e=>{
     e.preventDefault();
     if(busy) return;
-    const {tab,kind,field}=targets[select.selectedIndex], K=KIT[tab];
+    const {tab,kind,field,slot}=targets[select.selectedIndex], K=KIT[tab];
     const submit=form.querySelector('.go');
     submit.disabled=true;
     dialog.oncancel=e=>e.preventDefault();
@@ -230,6 +232,7 @@ function creativeDestination(item){
       await K.openKind(kind);
       if(tab==='meme') await memeAddLibrary(item);
       else if(tab==='charts'&&!field) await chartUseLibrary(item);
+      else if(tab==='timeline'&&slot) await timelineUseLibrary(item,slot);
       else await creativeSetField(K,field,item);
       await K.loadAssets();
       dialog.close();

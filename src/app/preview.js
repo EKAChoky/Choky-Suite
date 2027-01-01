@@ -168,7 +168,7 @@ function loop(now){
   let job = pv ? pv.jobs[pv.i] : curJob(), D=elDur(job.cfg);
   if (playing){
     if (pv){ tt=Math.max(0,(now-t0)/1000); if(tt>D+(pv.i<pv.jobs.length-1?pv.gap:0.4)){ pv.i++; if(pv.i>=pv.jobs.length){ endPv(); job=curJob(); D=elDur(cfg); } else { t0=now; tt=0; lastT=0; job=pv.jobs[pv.i]; D=elDur(job.cfg); pvLabel(); } } }
-    else tt=Math.max(0,((now-t0)/1000)%(['motion','meme','maps'].includes(curTab)||ambientLoop(job.cfg)?D:D+0.4));   // el reloj del fotograma puede ir un poco por detrás de t0 justo tras reiniciar
+    else tt=Math.max(0,((now-t0)/1000)%(['motion','meme','maps','timeline'].includes(curTab)||ambientLoop(job.cfg)?D:D+0.4));   // el reloj del fotograma puede ir un poco por detrás de t0 justo tras reiniciar
     $('scrub').max=D; $('scrub').value=Math.min(tt,D);
     if (curTab!=='meme'&&cfg.prevSnd && ac && ac.state==='running' && !busy){ const a=tt>=lastT?lastT:-1; events(job).forEach(x=>{ if(x.t>a && x.t<=tt) playNow(x.buf,x.vol,x.rate,pv?undefined:previewSoundKey(x.e)); }); }
     lastT=tt; }
@@ -180,7 +180,7 @@ function loop(now){
   if(curTab==='motion'&&!pv) motionSyncClock(D);
   if(curTab==='meme') memeSyncTransport(job,D);
   const motionTime=curTab==='motion'&&!pv?motionPreviewTime(job.cfg,Math.min(tt,D),playing):
-    ['meme','charts','maps'].includes(curTab)&&!playing?Math.min(tt,D):null;
+    ['meme','charts','maps','timeline'].includes(curTab)&&!playing?Math.min(tt,D):null;
   const staticMotion=motionTime!==null;
   const paintKey=motionPreviewPaint;
   const paintMatches=staticMotion&&paintKey?.job===job&&paintKey.w===cv.width&&paintKey.h===cv.height&&paintKey.guides===QUAL.guides&&paintKey.motionTime===motionTime;
@@ -196,7 +196,7 @@ function loop(now){
 const previewFrames = lifeFrame(loop), previewStates = new Map();
 function hidePreview(id){
   previewFrames.onHide();
-  if(['motion','meme','charts','maps'].includes(id)) motionPreviewPaint=null;
+  if(['motion','meme','charts','maps','timeline'].includes(id)) motionPreviewPaint=null;
   if(id==='efectos'){ clearPreview3d(); t3ReleasePreview(); showPreviewCacheStatus(); }
   previewStates.set(id, { playing, tt, lastT, pv });
 }

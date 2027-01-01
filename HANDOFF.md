@@ -1,6 +1,12 @@
 # Relevo · Choky Studio
 
-## Entrega vigente · #76 fase 3 · Ready for Beta Testing
+## Lote activo · #82 Timeline Studio · In Progress
+
+`Choky` y `origin/Choky` sincronizados en `33cac0a` al comenzar. Incluyen la etiqueta de la BETA 4.13.13 `a6cbfc430709` y la base protegida del monitor `ff0683a27d72`. El piloto autorizado incluye edición de eventos, cámara, animación, fondos, proyectos y exportación. El resto de recursos documentales sigue en el backlog.
+
+Candidata **4.13.14**, con motor y editor nuevos en `timeline.js` y `tab-timeline.js`. Se reutilizan transporte, transiciones, audio, fondos y entregas del kit. Ejemplo ficticio con ilustraciones originales, sin nuevas dependencias. Pasaron las cuatro comprobaciones aisladas de `tools/timeline-studio.test.mjs`, con edición visual y ventana estrecha, reloj, Biblioteca, persistencia, MOV, ProRes, MP4 y Descargas nativas. Siguiente acción: verificar el mismo binario limpio, superar la puerta Windows e inspeccionar la instalación antes de publicar.
+
+## BETA aprobada · #76 fase 3 · Completed
 
 **BETA 4.13.13 · `a6cbfc430709`**, publicada e instalada desde `Choky`. Base de inicio `ca1d1c5`, con las revisiones `e928ab55d4bd` y `ff0683a27d72` comprobadas. Cambios en `tab-maps.js`, `maps.js`, los componentes compartidos del kit y de fondos, y las pruebas `maps.test.mjs` y `maps-phase3.test.mjs`. Sin dependencias ni recursos de terceros nuevos. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-a6cbfc430709/Instalar-Choky-Studio-BETA.exe) · [Manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-a6cbfc430709/choky-update.json) · [Cómo actualizar](BETA_UPDATE_GUIDE.md).
 
@@ -23,6 +29,6 @@
 
 ## Siguiente acción
 
-El responsable valida Vancouver–Whistler con cámara de seguimiento y pausa final, recupera un proyecto con fondo favorito y arrastra un ProRes con alfa desde Descargas a Premiere. Registrar el resultado en [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) y esperar autorización para cualquier otro lote. Los puntos de interés ampliados y el pulido visual final siguen pendientes.
+El responsable dio su aprobación general a Mapas y rutas. Las comprobaciones manuales sugeridas, incluido el arrastre en Premiere, conservan su alcance sin nueva evidencia. Los puntos de interés ampliados y el pulido visual final siguen pendientes. Completar las pruebas y la puerta de Windows del lote #82 antes de publicar.
 
 [Restricción de GitHub Projects](PROJECT_CONTEXT.md#github-projects) · [Historial de relevos y evidencia anterior](docs/HANDOFF_HISTORY.md).
