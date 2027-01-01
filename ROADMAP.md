@@ -1,8 +1,8 @@
 # Choky Studio Development
 
-## Mapas y rutas, fase 3 · In Progress
+## BETA 4.13.13 · Mapas y rutas, fase 3
 
-[#76](https://github.com/EKAChoky/Choky-Suite/issues/76) · Exportación MOV con alfa, ProRes con alfa y MP4, proyectos editables, fondos compartidos y estilo de ruta neón. Base aprobada 4.13.12. Los puntos de interés ampliados y el pulido visual global siguen en **Backlog**.
+[#76](https://github.com/EKAChoky/Choky-Suite/issues/76) · **Ready for Beta Testing**. Exportación MOV con alfa, ProRes con alfa y MP4, proyectos editables, fondos compartidos y estilo de ruta neón. Revisión `a6cbfc430709` publicada e instalada. Los puntos de interés ampliados y el pulido visual final siguen en **Backlog**. [Evidencia y descarga](HANDOFF.md#entrega-vigente--76-fase-3--ready-for-beta-testing).
 
 ## BETA 4.13.12 · Mapas y rutas, fase 2
 
@@ -121,7 +121,7 @@ Pendientes en [GitHub](https://github.com/EKAChoky/Choky-Suite/issues): #95 bibl
 | Incidencia | Objetivo | Estado |
 |---|---|---|
 | [#75](https://github.com/EKAChoky/Choky-Suite/issues/75) | Travel Graphics Studio · gráficos de viaje | Backlog |
-| [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) | Mapas y rutas animadas · fases 2 y 3 | Fase 2 Completed para el flujo probado. Fase 3 In Progress |
+| [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) | Mapas y rutas animadas · fases 2 y 3 | Fase 2 Completed para el flujo probado. Fase 3 Ready for Beta Testing |
 | [#77](https://github.com/EKAChoky/Choky-Suite/issues/77) | Gaming Studio · marcadores y estadísticas | Backlog |
 | [#78](https://github.com/EKAChoky/Choky-Suite/issues/78) | Cinematic Titles Studio · títulos y créditos | Backlog |
 | [#79](https://github.com/EKAChoky/Choky-Suite/issues/79) | Social Media Studio · consolidación de gráficos sociales | Backlog |

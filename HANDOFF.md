@@ -1,10 +1,12 @@
 # Relevo · Choky Studio
 
-## Lote activo · #76 fase 3
+## Entrega vigente · #76 fase 3 · Ready for Beta Testing
 
-Autorizado en `Choky` desde `ca1d1c5`, sincronizado con `origin/Choky` y con las bases `e928ab55d4bd` y `ff0683a27d72` comprobadas. **In Progress**. Candidata **4.13.13**. Cambios en `tab-maps.js`, `maps.js`, los componentes compartidos del kit y de fondos, y las pruebas `maps.test.mjs` y `maps-phase3.test.mjs`. Sin dependencias ni recursos de terceros nuevos.
+**BETA 4.13.13 · `a6cbfc430709`**, publicada e instalada desde `Choky`. Base de inicio `ca1d1c5`, con las revisiones `e928ab55d4bd` y `ff0683a27d72` comprobadas. Cambios en `tab-maps.js`, `maps.js`, los componentes compartidos del kit y de fondos, y las pruebas `maps.test.mjs` y `maps-phase3.test.mjs`. Sin dependencias ni recursos de terceros nuevos. [Instalador Windows x64](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-a6cbfc430709/Instalar-Choky-Studio-BETA.exe) · [Manifiesto](https://github.com/EKAChoky/Choky-Suite/releases/download/beta-a6cbfc430709/choky-update.json) · [Cómo actualizar](BETA_UPDATE_GUIDE.md).
 
-Pasaron la regresión offline de las fases aprobadas y cuatro comprobaciones del candidato aislado de Windows. Cubren resoluciones, halo neón, Biblioteca, presets, borrador y proyecto editable, MOV transparente, ProRes y MP4 con fondo animado y nombres de descarga independientes. La puerta obligatoria y el arranque instalado deben verificarse para la revisión limpia que se publique.
+- Pasaron la regresión offline de las fases aprobadas, la regresión del fondo compartido en Gráficos y cuatro comprobaciones de Mapas sobre el binario publicado. Cubren resoluciones, halo neón, Biblioteca, presets, borrador y proyecto editable, MOV transparente, ProRes y MP4 con fondo animado, y nombres de descarga independientes.
+- La puerta Windows aprobó Descargas MOV y ProRes, proyectos, presets, actualizador, monitor y cambio de pestaña. Segunda reapertura de Explorer con 3,3 % de CPU, 477 MiB de RAM y 3 % de GPU. Tras refrescar, 2,2 % / 489 MiB / 3 %. El acceso habitual abrió la versión gráfica receptiva, con Mapas, Exportar y lecturas 2,9 % / 485 MiB / 0 %.
+- Activos descargados y comprobados por tamaño y SHA-256. Instalador `893d5d7e6217b2ce8e66b2f11301eb7e1fd013c2f730469e855b4fa533fd3121`. La prueba del arrastre directo a Premiere en esta revisión queda para el responsable.
 
 ## Base aprobada
 
@@ -21,6 +23,6 @@ Pasaron la regresión offline de las fases aprobadas y cuatro comprobaciones del
 
 ## Siguiente acción
 
-Verificar la puerta Windows y la aplicación instalada antes de publicar la 4.13.13. Tras la entrega, esperar validación del responsable de #76. Los puntos de interés ampliados y el pulido visual final siguen pendientes.
+El responsable valida Vancouver–Whistler con cámara de seguimiento y pausa final, recupera un proyecto con fondo favorito y arrastra un ProRes con alfa desde Descargas a Premiere. Registrar el resultado en [#76](https://github.com/EKAChoky/Choky-Suite/issues/76) y esperar autorización para cualquier otro lote. Los puntos de interés ampliados y el pulido visual final siguen pendientes.
 
 [Restricción de GitHub Projects](PROJECT_CONTEXT.md#github-projects) · [Historial de relevos y evidencia anterior](docs/HANDOFF_HISTORY.md).

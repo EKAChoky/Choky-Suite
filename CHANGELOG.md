@@ -1,6 +1,6 @@
 # Changelog — Choky Studio (antes "Botones de suscripción")
 
-## 4.13.13 · Mapas y rutas, fase 3
+## 4.13.13 · Mapas y rutas, fase 3 · beta-a6cbfc430709
 
 - Exporta recorridos en MOV transparente, ProRes 4444 con alfa y MP4, con formatos horizontal, vertical, cuadrado y personalizado. La vista previa conserva su propia resolución. Cámara, vehículos, rótulos, llegadas y pausa final usan el mismo renderizador. [#76](https://github.com/EKAChoky/Choky-Suite/issues/76)
 - Recupera recorridos editables y presets desde Mis proyectos y Creación rápida. Aplica imágenes y fondos favoritos desde Biblioteca creativa. Descargas de WebView2 conserva la entrega nativa y asigna nombres libres al exportar automáticamente.
